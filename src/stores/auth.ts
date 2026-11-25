@@ -19,7 +19,7 @@ interface AuthState {
   legalStatusLoaded: boolean
 
   hydrate: () => void
-  login: (email: string, password: string) => Promise<void>
+  login: (identifier: string, password: string) => Promise<void>
   loginWithGoogle: (idToken: string) => Promise<void>
   logout: () => Promise<void>
   switchCompany: (company: Company, mode?: CompanyContextMode) => void
@@ -104,7 +104,7 @@ export const useAuth = create<AuthState>((set, _get) => ({
     set({ dashboardAlertsShown: true })
   },
 
-  login: async (email: string, password: string) => {
+  login: async (identifier: string, password: string) => {
     set({ isLoading: true })
     try {
       storage.clearSession()
@@ -112,7 +112,7 @@ export const useAuth = create<AuthState>((set, _get) => ({
       sessionStorage.removeItem('overdueInvoiceModalShown');
       sessionStorage.removeItem('newsModalShown')
 
-      const raw = await apiService.post<Record<string, unknown>>('/api/auth/login', { email, password })
+      const raw = await apiService.post<Record<string, unknown>>('/api/auth/login', { identifier, password })
       const { token, refreshToken, accessTokenExpiresAtUtc, user, companies, legalAcceptanceRequired, pendingLegalDocuments } = normalizeLoginResponse(raw)
 
       if (!token) throw new Error('El login no devolvió token.')
@@ -282,6 +282,7 @@ storage.clearSession()
         modules: (item.modules ?? {}) as Record<string, boolean>,
         permissions: (item.permissions ?? {}) as Record<string, boolean>,
         isActive: (item.isActive ?? true) as boolean,
+        operationalStatus: (item.operationalStatus ?? 'Active') as Company['operationalStatus'],
         structureType: (item.structureType ?? 'Individual') as Company['structureType'],
         vertical: (item.vertical ?? null) as Company['vertical'],
         parentCompanyId: (item.parentCompanyId ?? undefined) as string | undefined,
@@ -289,7 +290,32 @@ storage.clearSession()
         children: (item.children ?? []) as Company[],
       }))
       storage.setCompanies(list)
-      set({ companies: list })
+
+      const current = _get()
+      const currentSlug = current.activeCompanySlug ?? storage.getActiveCompanySlug()
+      const currentCompany = list.find(
+        (company) => (company.slug ?? company.companySlug) === currentSlug,
+      )
+      const fallback = currentCompany ?? resolveDefaultAccess(list)
+
+      if (fallback) {
+        const slug = resolveCompanySlug(fallback)
+        const role = resolveRole(fallback)
+        const mode = resolveMode(fallback)
+
+        if (slug) storage.setActiveCompanySlug(slug)
+        if (role) storage.setActiveRole(role)
+        if (slug && role) storage.setActiveContext({ companySlug: slug, role, mode })
+
+        set({
+          companies: list,
+          activeCompanySlug: slug,
+          activeRole: role,
+          mode,
+        })
+      } else {
+        set({ companies: list })
+      }
     } catch (err) {
       if (import.meta.env.DEV) console.error('fetchCompanies: falló GET /api/admin/companies', err)
       // For non-admin users, try to get modules from student profile endpoint

@@ -8,6 +8,17 @@ import { Spinner } from '@/components/ui/spinner'
 import { EmptyState } from '@/components/ui/empty-state'
 import { fmtMoney, fmtDate, EstudianteEnrollment } from '../types'
 
+interface StudentDashboard {
+  summary: {
+    pendingAssignments: number
+    pendingDocuments: number
+    unreadNotifications: number
+    unreadMessages: number
+    pendingTotal: number
+  }
+  nextClasses: Array<{ title: string; startsAtUtc: string; location?: string | null }>
+}
+
 function accessBadge(e: EstudianteEnrollment) {
   if (e.hasAccess) return <Badge variant="success">Acceso habilitado</Badge>
   if (e.blockReason === 'Cancelled') return <Badge variant="default">Cancelada</Badge>
@@ -36,6 +47,13 @@ export function EstudianteHomePage() {
   const active = enrollments.filter((e) => e.status === 'Active')
   const displayName = profileQuery.data?.fullName || profileQuery.data?.firstName || user?.name || user?.email || 'Alumno'
 
+  const dashboardQuery = useQuery({
+    queryKey: ['student-dashboard', slug],
+    queryFn: () => apiService.get<StudentDashboard>(`/api/educativa/student/${slug}/dashboard`),
+    enabled: !!slug,
+    retry: false,
+  })
+
   return (
     <div className="mx-auto max-w-5xl space-y-5 sm:space-y-6">
       <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-violet-600 via-purple-700 to-indigo-800 px-5 py-6 text-white shadow-lg sm:px-8 sm:py-8">
@@ -46,6 +64,29 @@ export function EstudianteHomePage() {
           <p className="mt-1 text-sm text-violet-200">Tus formaciones y tu situación económica.</p>
         </div>
       </section>
+
+      {dashboardQuery.data && (
+        <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Link to="/estudiante/tareas"><Card className="p-4"><p className="text-xs font-semibold text-slate-500">Tareas pendientes</p><p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{dashboardQuery.data.summary.pendingAssignments}</p></Card></Link>
+          <Link to="/estudiante/documentos"><Card className="p-4"><p className="text-xs font-semibold text-slate-500">Documentos pendientes</p><p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{dashboardQuery.data.summary.pendingDocuments}</p></Card></Link>
+          <Link to="/estudiante/mensajes"><Card className="p-4"><p className="text-xs font-semibold text-slate-500">Mensajes sin leer</p><p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{dashboardQuery.data.summary.unreadMessages}</p></Card></Link>
+          <Link to="/estudiante/pagos"><Card className="p-4"><p className="text-xs font-semibold text-slate-500">Saldo pendiente</p><p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{fmtMoney(dashboardQuery.data.summary.pendingTotal, 'ARS')}</p></Card></Link>
+        </section>
+      )}
+
+      {dashboardQuery.data?.nextClasses?.length ? (
+        <section>
+          <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">Próximas clases</h2>
+          <Card className="divide-y divide-slate-100 dark:divide-slate-800">
+            {dashboardQuery.data.nextClasses.map((item, index) => (
+              <div key={`${item.startsAtUtc}-${index}`} className="flex items-center justify-between gap-2 px-4 py-3">
+                <p className="font-semibold text-slate-800 dark:text-slate-100">{item.title}</p>
+                <p className="text-xs text-slate-500">{new Date(item.startsAtUtc).toLocaleString('es-AR')}{item.location ? ` · ${item.location}` : ''}</p>
+              </div>
+            ))}
+          </Card>
+        </section>
+      ) : null}
 
       {enrollmentsQuery.isLoading && <div className="flex justify-center py-12 text-slate-400"><Spinner /></div>}
 

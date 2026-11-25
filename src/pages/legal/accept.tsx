@@ -117,7 +117,7 @@ export default function LegalAcceptPage() {
       <div className="flex min-h-dvh items-center justify-center bg-cc-bg px-4 text-cc-text">
         <div className="flex flex-col items-center gap-4 text-center">
           <img
-            src="/icons/icon-512.png"
+            src="/icons/icon-192.png"
             alt="ClassClick"
             className="h-16 w-16 rounded-2xl border border-cc-border bg-white p-1 shadow-2xl"
           />
@@ -134,7 +134,7 @@ export default function LegalAcceptPage() {
         <Seo title="Aceptación legal" noindex canonical="https://classclick.com.ar/legal/accept" />
         <div className="w-full max-w-lg rounded-3xl border border-cc-border bg-cc-card p-6 text-center shadow-2xl sm:p-8">
           <img
-            src="/icons/icon-512.png"
+            src="/icons/icon-192.png"
             alt="ClassClick"
             className="mx-auto h-16 w-16 rounded-2xl border border-cc-border bg-white p-1 shadow-xl"
           />
@@ -161,7 +161,7 @@ export default function LegalAcceptPage() {
         <Seo title="Aceptación legal" noindex canonical="https://classclick.com.ar/legal/accept" />
         <div className="w-full max-w-lg rounded-3xl border border-cc-border bg-cc-card p-6 text-center shadow-2xl sm:p-8">
           <img
-            src="/icons/icon-512.png"
+            src="/icons/icon-192.png"
             alt="ClassClick"
             className="mx-auto h-16 w-16 rounded-2xl border border-cc-border bg-white p-1 shadow-xl"
           />
@@ -198,7 +198,7 @@ export default function LegalAcceptPage() {
         <div className="w-full rounded-[28px] border border-cc-border bg-cc-card/95 p-6 shadow-[0_30px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:p-9">
           <div className="flex items-center gap-3">
             <img
-              src="/icons/icon-512.png"
+              src="/icons/icon-192.png"
               alt="ClassClick"
               className="h-12 w-12 rounded-2xl border border-cc-border bg-white p-1 shadow-lg sm:h-14 sm:w-14"
             />

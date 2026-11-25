@@ -2,7 +2,11 @@ const APP_VERSION = '__APP_VERSION__'
 const CACHE_PREFIX = 'classclick-'
 const CACHE_NAME = CACHE_PREFIX + APP_VERSION
 const IMAGE_CACHE_NAME = CACHE_PREFIX + 'images-' + APP_VERSION
-const IS_LOCALHOST = ['localhost', '127.0.0.1', '::1'].includes(self.location.hostname)
+// El servidor de desarrollo (Vite) no debe quedar atrapado en caché.
+// `vite preview` (4173) sí se comporta como producción para poder probar el SW.
+const IS_DEV_SERVER =
+  ['localhost', '127.0.0.1', '::1'].includes(self.location.hostname) &&
+  ['5173', '5174'].includes(self.location.port)
 
 function isOwnCache(name) {
   return name.startsWith(CACHE_PREFIX)
@@ -18,8 +22,47 @@ function deleteOwnCaches() {
   )
 }
 
-self.addEventListener('install', (event) => {
-  self.skipWaiting()
+function offlineResponse() {
+  return new Response(
+    `<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#030B1B" />
+<title>Sin conexión · ClassClick</title>
+<style>
+  html,body{height:100%;margin:0}
+  body{display:flex;align-items:center;justify-content:center;background:#030B1B;color:#fff;
+    font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;padding:24px}
+  main{max-width:420px;text-align:center}
+  img{width:64px;height:64px;border-radius:16px;background:#fff;padding:4px}
+  h1{margin:20px 0 8px;font-size:1.35rem}
+  p{margin:0;color:#B3C9E2;font-size:.95rem;line-height:1.5}
+  button{margin-top:24px;border:0;border-radius:12px;background:#008CFF;color:#fff;
+    font-size:1rem;font-weight:700;padding:12px 20px;cursor:pointer;width:100%}
+  button:focus-visible{outline:3px solid #32B9FF;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <img src="/icons/icon-192.png" alt="" />
+  <h1>Sin conexión</h1>
+  <p>No pudimos cargar ClassClick. Revisá tu conexión a internet y volvé a intentar.</p>
+  <button type="button" onclick="location.reload()">Reintentar</button>
+</main>
+</body>
+</html>`,
+    {
+      status: 503,
+      headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
+    }
+  )
+}
+
+self.addEventListener('install', () => {
+  // La nueva versión queda en espera: la app avisa y el usuario decide cuándo
+  // actualizar para no interrumpir formularios ni pagos en curso.
 })
 
 self.addEventListener('activate', (event) => {
@@ -36,7 +79,7 @@ self.addEventListener('activate', (event) => {
 })
 
 self.addEventListener('fetch', (event) => {
-  if (IS_LOCALHOST) return
+  if (IS_DEV_SERVER) return
 
   const { request } = event
   const url = new URL(request.url)
@@ -84,9 +127,10 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put('/', copy))
         }
         return res
-      }).catch(() =>
-        caches.match('/').then((r) => r ?? new Response('Offline', { status: 503 }))
-      )
+      }).catch(async () => {
+        const cachedShell = await caches.match('/')
+        return cachedShell ?? offlineResponse()
+      })
     )
     return
   }
@@ -95,6 +139,11 @@ self.addEventListener('fetch', (event) => {
 })
 
 self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') {
+    self.skipWaiting()
+    return
+  }
+
   if (event.data?.type === 'PURGE') {
     deleteOwnCaches().then(() => {
       if (event.source && 'postMessage' in event.source) {

@@ -1,4 +1,7 @@
-export type DivisionTheme = 'educativa' | 'deportiva'
+import type { PlanContent } from '@/content/site'
+import { plans as planContent } from '@/content/site'
+
+export type DivisionTheme = 'educativa' | 'deportiva' | 'fitness' | 'natatorios'
 
 export interface DivisionThemeStyles {
   eyebrow: string
@@ -56,29 +59,40 @@ export const divisionStyles: Record<DivisionTheme, DivisionThemeStyles> = {
     glow: 'bg-[radial-gradient(circle,rgba(0,207,165,0.18),transparent_68%)]',
     focusRing: 'focus-visible:ring-cc-green-bright',
   },
+  fitness: {
+    eyebrow: 'border-cc-violet/30 bg-cc-violet/10 text-cc-violet-bright',
+    accentText: 'text-cc-violet',
+    accentLightText: 'text-cc-violet-bright',
+    iconTile: 'border-cc-violet/30 bg-cc-violet/10 text-cc-violet-bright',
+    gradientText: 'bg-[linear-gradient(92deg,#C4B5FD_0%,#8B5CF6_100%)] bg-clip-text text-transparent',
+    primaryButton: `${buttonBase} bg-[linear-gradient(135deg,#7C3AED_0%,#A855F7_100%)] text-white shadow-[0_14px_38px_-16px_rgba(139,92,246,0.75)] hover:brightness-110 focus-visible:ring-cc-violet-bright`,
+    secondaryButton: `${buttonBase} border border-cc-violet/45 bg-white/[0.02] text-white hover:border-cc-violet hover:bg-cc-violet/10 focus-visible:ring-cc-violet-bright`,
+    cardBorder: 'border-cc-violet/35',
+    cardHover: 'hover:border-cc-violet/70',
+    cardGlow: 'hover:shadow-[0_24px_70px_-38px_rgba(139,92,246,0.65)]',
+    softBadge: 'border-cc-violet/25 bg-cc-violet/[0.08] text-cc-violet-bright',
+    check: 'bg-cc-violet/15 text-cc-violet-bright',
+    line: 'via-cc-violet/60',
+    glow: 'bg-[radial-gradient(circle,rgba(139,92,246,0.2),transparent_68%)]',
+    focusRing: 'focus-visible:ring-cc-violet-bright',
+  },
+  natatorios: {
+    eyebrow: 'border-cc-cyan/30 bg-cc-cyan/10 text-cc-cyan-bright',
+    accentText: 'text-cc-cyan',
+    accentLightText: 'text-cc-cyan-bright',
+    iconTile: 'border-cc-cyan/30 bg-cc-cyan/10 text-cc-cyan-bright',
+    gradientText: 'bg-[linear-gradient(92deg,#67E8F9_0%,#06B6D4_100%)] bg-clip-text text-transparent',
+    primaryButton: `${buttonBase} bg-[linear-gradient(135deg,#0891B2_0%,#22D3EE_100%)] text-[#04252b] shadow-[0_14px_38px_-16px_rgba(34,211,238,0.7)] hover:brightness-110 focus-visible:ring-cc-cyan-bright`,
+    secondaryButton: `${buttonBase} border border-cc-cyan/45 bg-white/[0.02] text-white hover:border-cc-cyan hover:bg-cc-cyan/10 focus-visible:ring-cc-cyan-bright`,
+    cardBorder: 'border-cc-cyan/35',
+    cardHover: 'hover:border-cc-cyan/70',
+    cardGlow: 'hover:shadow-[0_24px_70px_-38px_rgba(34,211,238,0.6)]',
+    softBadge: 'border-cc-cyan/25 bg-cc-cyan/[0.08] text-cc-cyan-bright',
+    check: 'bg-cc-cyan/15 text-cc-cyan-bright',
+    line: 'via-cc-cyan/60',
+    glow: 'bg-[radial-gradient(circle,rgba(34,211,238,0.18),transparent_68%)]',
+    focusRing: 'focus-visible:ring-cc-cyan-bright',
+  },
 }
 
-export const plans = [
-  {
-    name: 'Inicial',
-    envKey: 'VITE_PRICE_INITIAL' as const,
-    fallback: 'Consultar',
-    description: 'Para instituciones que quieren ordenar la gestión diaria y empezar a digitalizar.',
-    items: ['Alumnos o socios', 'Cuotas y comprobantes', 'Carnet digital', 'Soporte de arranque'],
-  },
-  {
-    name: 'Pro',
-    envKey: 'VITE_PRICE_PRO' as const,
-    fallback: 'Consultar',
-    description: 'Para instituciones que necesitan módulos avanzados y más automatización.',
-    items: ['Todo lo del plan Inicial', 'Documentación y legajos', 'Comunicaciones y eventos', 'Indumentaria'],
-    featured: true,
-  },
-  {
-    name: 'Institucional',
-    envKey: 'VITE_PRICE_INSTITUTIONAL' as const,
-    fallback: 'A medida',
-    description: 'Para organizaciones con varias sedes, mayor volumen o necesidades especiales.',
-    items: ['Multiempresa', 'Configuración personalizada', 'Acompañamiento prioritario', 'Alcance a medida'],
-  },
-]
+export const plans: PlanContent[] = planContent

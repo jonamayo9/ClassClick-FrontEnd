@@ -21,6 +21,35 @@ const updatedLabel = new Intl.DateTimeFormat('es-AR', {
   timeZone: 'UTC',
 }).format(updatedAt);
 
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: meta.title,
+  description: meta.description,
+  url: meta.canonical,
+  inLanguage: 'es-AR',
+  isPartOf: {
+    '@type': 'WebSite',
+    name: 'ClassClick',
+    url: 'https://classclick.com.ar',
+  },
+}, null, 2).replace(/\n/g, '\n    ');
+
+const organizationJsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'ClassClick',
+  legalName: 'Systems Dev Solutions',
+  url: 'https://classclick.com.ar',
+  logo: 'https://classclick.com.ar/icons/icon-512.png',
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'customer support',
+    email: 'soporte@classclick.com.ar',
+    availableLanguage: ['es-AR'],
+  },
+}, null, 2).replace(/\n/g, '\n    ');
+
 const page = `<!doctype html>
 <html lang="es-AR">
   <head>
@@ -30,6 +59,18 @@ const page = `<!doctype html>
     <meta name="description" content="${meta.description}" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="${meta.canonical}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ClassClick" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:title" content="${meta.title} | ClassClick" />
+    <meta property="og:description" content="${meta.description}" />
+    <meta property="og:url" content="${meta.canonical}" />
+    <meta property="og:image" content="https://classclick.com.ar/landing/og-classclick.png" />
+    <meta property="og:image:alt" content="ClassClick" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${meta.title} | ClassClick" />
+    <meta name="twitter:description" content="${meta.description}" />
+    <meta name="twitter:image" content="https://classclick.com.ar/landing/og-classclick.png" />
     <meta name="theme-color" content="#030B1B" />
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon.png" />
     <style>
@@ -219,6 +260,12 @@ const page = `<!doctype html>
         .topbar nav { display: none; }
       }
     </style>
+    <script type="application/ld+json">
+    ${jsonLd}
+    </script>
+    <script type="application/ld+json">
+    ${organizationJsonLd}
+    </script>
   </head>
   <body>
     <div class="page">

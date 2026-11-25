@@ -1,5 +1,5 @@
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import './index.css'
 import App from './App'
 
@@ -17,6 +17,7 @@ if (import.meta.env.PROD) {
   }
 
   let reloadInProgress = false
+  let updateRequested = false
 
   const hasCircuitBreaker = () =>
     new URL(window.location.href).searchParams.has('sw-updated')
@@ -30,7 +31,28 @@ if (import.meta.env.PROD) {
     window.location.href = url.toString()
   }
 
+  // La recarga por actualización sólo ocurre después de que el usuario confirma.
+  window.addEventListener('classclick-update-apply', () => {
+    updateRequested = true
+  })
+
   if ('serviceWorker' in navigator) {
+    const hadController = !!navigator.serviceWorker.controller
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      // En la primera instalación el SW toma control sin recargar.
+      if (!hadController && !updateRequested) return
+      reloadWithCircuitBreaker()
+    })
+
+    const announceUpdate = (registration?: ServiceWorkerRegistration) => {
+      try {
+        window.dispatchEvent(
+          new CustomEvent('classclick-update-available', { detail: { registration } }),
+        )
+      } catch { /* ignore */ }
+    }
+
     const registerSW = async () => {
       try {
         const reg = await navigator.serviceWorker.register('/service-worker.js', {
@@ -38,12 +60,18 @@ if (import.meta.env.PROD) {
         })
         console.log('SW registered')
 
+        // Una versión ya descargada en una visita anterior espera confirmación.
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          announceUpdate(reg)
+        }
+
         reg.addEventListener('updatefound', () => {
           const newSW = reg.installing
           if (!newSW) return
           newSW.addEventListener('statechange', () => {
-            if (newSW.state === 'activated' && navigator.serviceWorker.controller) {
-              reloadWithCircuitBreaker()
+            if (newSW.state === 'installed' && navigator.serviceWorker.controller) {
+              // No se aplica sola: evita recargar formularios o pagos en curso.
+              announceUpdate(reg)
             }
           })
         })
@@ -66,7 +94,8 @@ if (import.meta.env.PROD) {
             event.data.version.length > 0 &&
             event.data.version !== APP_VERSION
           ) {
-            reloadWithCircuitBreaker()
+            // Otra pestaña ya activó la nueva versión: se ofrece actualizar.
+            announceUpdate()
           }
         } catch { /* ignore handler errors */ }
       })
@@ -93,8 +122,24 @@ if (import.meta.env.DEV && 'serviceWorker' in navigator) {
   }
 }
 
-createRoot(document.getElementById('root')!).render(
+const container = document.getElementById('root')!
+const app = (
   <StrictMode>
     <App />
-  </StrictMode>,
+  </StrictMode>
 )
+
+// Las rutas públicas se prerenderizan en el build. Hidratar evita reemplazar
+// el HTML visible y mejora LCP/CLS en la primera visita. Si hay una sesión
+// guardada, se renderiza desde cero para evitar un mismatch con el HTML público.
+const hasStoredSession = Boolean(localStorage.getItem('classclick_token'))
+const normalizePath = (value: string) => (value !== '/' && value.endsWith('/') ? value.slice(0, -1) : value)
+const prerenderedRoute = container.getAttribute('data-prerender-route')
+const currentPath = normalizePath(window.location.pathname)
+const canHydrate = container.hasChildNodes() && !hasStoredSession && prerenderedRoute === currentPath
+
+if (canHydrate) {
+  hydrateRoot(container, app)
+} else {
+  createRoot(container).render(app)
+}

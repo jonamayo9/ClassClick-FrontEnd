@@ -1,19 +1,25 @@
 import { useEffect } from 'react'
+import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_ALT, SITE_NAME, SITE_URL } from '@/content/site'
+import type { BreadcrumbItem } from '@/components/landing/site/breadcrumbs'
+import { breadcrumbJsonLd } from '@/lib/seo-jsonld'
 
 interface SeoProps {
   title?: string
   description?: string
   noindex?: boolean
   canonical?: string
+  path?: string
   image?: string
   imageAlt?: string
+  type?: 'website' | 'article'
+  publishedTime?: string
+  modifiedTime?: string
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[]
+  breadcrumbs?: BreadcrumbItem[]
 }
 
-const BASE_URL = 'https://classclick.com.ar'
-const SITE_NAME = 'ClassClick'
-const DEFAULT_DESCRIPTION = 'ClassClick es una plataforma de gestión para instituciones educativas y deportivas.'
-const DEFAULT_IMAGE = `${BASE_URL}/landing/og-classclick.png`
-const DEFAULT_IMAGE_ALT = 'ClassClick: tu institución, en un solo lugar'
+const DEFAULT_DESCRIPTION =
+  'ClassClick es una plataforma de gestión para instituciones deportivas, educativas, gimnasios y natatorios.'
 
 function setMeta(name: string, content: string) {
   let el = document.querySelector(`meta[name="${name}"], meta[property="${name}"]`)
@@ -23,22 +29,57 @@ function setMeta(name: string, content: string) {
   el.setAttribute('content', content)
 }
 
-export function Seo({ title, description, noindex, canonical, image, imageAlt }: SeoProps) {
-  useEffect(() => {
-    const fullTitle = title
-      ? title.startsWith(SITE_NAME)
-        ? title
-        : `${title} | ${SITE_NAME}`
-      : `${SITE_NAME} | Gestión para instituciones`
-    const desc = description ?? DEFAULT_DESCRIPTION
-    const canon = canonical ?? BASE_URL + '/'
-    const ogImage = image ?? DEFAULT_IMAGE
-    const ogImageAlt = imageAlt ?? DEFAULT_IMAGE_ALT
+function setLink(rel: string, href: string, extra?: Record<string, string>) {
+  let el = document.querySelector(`link[rel="${rel}"]`)
+  if (!el) { el = document.createElement('link'); el.setAttribute('rel', rel); document.head.appendChild(el) }
+  el.setAttribute('href', href)
+  if (extra) Object.entries(extra).forEach(([key, value]) => el!.setAttribute(key, value))
+}
 
-    document.title = fullTitle
+function fullTitle(title?: string) {
+  if (!title) return `${SITE_NAME} | Gestión para instituciones`
+  return title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`
+}
+
+function canonicalUrl(canonical?: string, path?: string) {
+  if (canonical) return canonical
+  if (path) return `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`
+  return `${SITE_URL}/`
+}
+
+export function Seo({
+  title,
+  description,
+  noindex,
+  canonical,
+  path,
+  image,
+  imageAlt,
+  type = 'website',
+  publishedTime,
+  modifiedTime,
+  jsonLd,
+  breadcrumbs,
+}: SeoProps) {
+  const jsonLdKey = jsonLd ? JSON.stringify(jsonLd) : ''
+  const breadcrumbKey = breadcrumbs ? JSON.stringify(breadcrumbs) : ''
+
+  useEffect(() => {
+    const full = fullTitle(title)
+    const desc = description ?? DEFAULT_DESCRIPTION
+    const canon = canonicalUrl(canonical, path)
+    const ogImage = image ?? DEFAULT_OG_IMAGE
+    const ogImageAlt = imageAlt ?? DEFAULT_OG_IMAGE_ALT
+
+    document.title = full
+    document.documentElement.lang = 'es-AR'
+
     setMeta('description', desc)
-    setMeta('og:type', 'website')
-    setMeta('og:title', fullTitle)
+    setMeta('author', SITE_NAME)
+    setMeta('og:type', type)
+    setMeta('og:site_name', SITE_NAME)
+    setMeta('og:locale', 'es_AR')
+    setMeta('og:title', full)
     setMeta('og:description', desc)
     setMeta('og:url', canon)
     setMeta('og:image', ogImage)
@@ -46,24 +87,46 @@ export function Seo({ title, description, noindex, canonical, image, imageAlt }:
     setMeta('og:image:width', '1200')
     setMeta('og:image:height', '630')
     setMeta('twitter:card', 'summary_large_image')
-    setMeta('twitter:title', fullTitle)
+    setMeta('twitter:title', full)
     setMeta('twitter:description', desc)
     setMeta('twitter:image', ogImage)
     setMeta('twitter:image:alt', ogImageAlt)
 
-    const link = document.querySelector('link[rel="canonical"]') ?? document.createElement('link')
-    link.setAttribute('rel', 'canonical')
-    link.setAttribute('href', canon)
-    if (!document.querySelector('link[rel="canonical"]')) document.head.appendChild(link)
+    if (type === 'article') {
+      if (publishedTime) setMeta('article:published_time', publishedTime)
+      if (modifiedTime) setMeta('article:modified_time', modifiedTime)
+    }
+
+    setLink('canonical', canon)
+    setLink('alternate', canon, { hreflang: 'es-AR' })
 
     if (noindex) {
       setMeta('robots', 'noindex, nofollow')
       setMeta('googlebot', 'noindex, nofollow')
     } else {
-      setMeta('robots', 'index, follow')
-      setMeta('googlebot', 'index, follow')
+      setMeta('robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1')
+      setMeta('googlebot', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1')
     }
-  }, [title, description, noindex, canonical, image, imageAlt])
+
+    const scripts: HTMLScriptElement[] = []
+    function addJsonLd(data: Record<string, unknown>) {
+      const script = document.createElement('script')
+      script.type = 'application/ld+json'
+      script.setAttribute('data-seo-jsonld', 'true')
+      script.text = JSON.stringify(data)
+      document.head.appendChild(script)
+      scripts.push(script)
+    }
+
+    const graph: Record<string, unknown>[] = []
+    if (breadcrumbs && breadcrumbs.length > 0) graph.push(breadcrumbJsonLd(breadcrumbs))
+    if (jsonLd) graph.push(...(Array.isArray(jsonLd) ? jsonLd : [jsonLd]))
+    graph.forEach(addJsonLd)
+
+    return () => {
+      scripts.forEach((script) => script.remove())
+    }
+  }, [title, description, noindex, canonical, path, image, imageAlt, type, publishedTime, modifiedTime, jsonLdKey, breadcrumbKey, jsonLd, breadcrumbs])
 
   return null
 }

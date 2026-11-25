@@ -1,4 +1,4 @@
-﻿import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiService } from '@/lib/api'
 import { useAuth } from '@/stores/auth'
 
@@ -135,12 +135,6 @@ export interface CompanySettings {
   transferBankName: string | null
 }
 
-function unwrapData<T>(raw: T[] | { items?: T[]; data?: T[] }): T[] {
-  if (Array.isArray(raw)) return raw
-  if (Array.isArray((raw as { items?: T[] })?.items)) return (raw as { items: T[] }).items
-  if (Array.isArray((raw as { data?: T[] })?.data)) return (raw as { data: T[] }).data
-  return []
-}
 
 export const LATE_FEE_RECURRENCE = { ONE_TIME: 1, DAILY: 2, WEEKLY: 3 } as const
 
@@ -424,16 +418,6 @@ export function useDeactivateScholarship() {
   })
 }
 
-export function useAllStudents() {
-  return useQuery({
-    queryKey: ['pricing-all-students', slug()],
-    queryFn: () =>
-      apiService.get<Student[] | { items?: Student[] }>(
-        `/api/admin/${slug()}/students?pageSize=1000`,
-      ).then((r) => unwrapData(r as Student[] | { items?: Student[] })),
-    enabled: !!slug(),
-  })
-}
 
 export function usePaymentMethods() {
   return useQuery({

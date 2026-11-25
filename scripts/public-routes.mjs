@@ -1,0 +1,38 @@
+/**
+ * Rutas públicas indexables. Se usa para prerenderizar el HTML y generar el
+ * sitemap. Mantener sincronizado con App.tsx y src/content/*.
+ */
+export const publicRoutes = [
+  { path: '/', priority: '1.0', changefreq: 'weekly' },
+  { path: '/deportiva', priority: '0.9', changefreq: 'monthly' },
+  { path: '/educativa', priority: '0.9', changefreq: 'monthly' },
+  { path: '/fitness', priority: '0.9', changefreq: 'monthly' },
+  { path: '/natatorios', priority: '0.9', changefreq: 'monthly' },
+  { path: '/comparar', priority: '0.8', changefreq: 'monthly' },
+  { path: '/funcionalidades', priority: '0.9', changefreq: 'monthly' },
+  { path: '/funcionalidades/gestion-de-cuotas', priority: '0.8', changefreq: 'monthly' },
+  { path: '/funcionalidades/control-de-asistencia', priority: '0.8', changefreq: 'monthly' },
+  { path: '/funcionalidades/mercado-pago', priority: '0.8', changefreq: 'monthly' },
+  { path: '/funcionalidades/gestion-documental', priority: '0.8', changefreq: 'monthly' },
+  { path: '/funcionalidades/comunicaciones', priority: '0.8', changefreq: 'monthly' },
+  { path: '/funcionalidades/control-de-acceso', priority: '0.8', changefreq: 'monthly' },
+  { path: '/funcionalidades/carnet-digital', priority: '0.8', changefreq: 'monthly' },
+  { path: '/funcionalidades/inscripciones-y-cupos', priority: '0.8', changefreq: 'monthly' },
+  { path: '/funcionalidades/reportes', priority: '0.8', changefreq: 'monthly' },
+  { path: '/recursos', priority: '0.9', changefreq: 'weekly' },
+  { path: '/recursos/descripcion-general', priority: '0.7', changefreq: 'monthly' },
+  { path: '/recursos/guia-deportiva', priority: '0.7', changefreq: 'monthly' },
+  { path: '/recursos/guia-educativa', priority: '0.7', changefreq: 'monthly' },
+  { path: '/recursos/guia-fitness', priority: '0.7', changefreq: 'monthly' },
+  { path: '/recursos/guia-natatorios', priority: '0.7', changefreq: 'monthly' },
+  { path: '/recursos/comparacion-de-soluciones', priority: '0.7', changefreq: 'monthly' },
+  { path: '/recursos/preguntas-frecuentes', priority: '0.7', changefreq: 'monthly' },
+  { path: '/recursos/prueba-y-contratacion', priority: '0.7', changefreq: 'monthly' },
+  { path: '/recursos/guia-de-implementacion', priority: '0.7', changefreq: 'monthly' },
+  { path: '/recursos/estado-de-las-soluciones', priority: '0.7', changefreq: 'monthly' },
+  { path: '/recursos/seguridad-y-datos', priority: '0.7', changefreq: 'monthly' },
+  { path: '/contacto', priority: '0.8', changefreq: 'monthly' },
+  { path: '/prueba-gratis', priority: '0.8', changefreq: 'monthly' },
+  { path: '/privacidad', priority: '0.3', changefreq: 'monthly' },
+  { path: '/terminos', priority: '0.3', changefreq: 'monthly' },
+]

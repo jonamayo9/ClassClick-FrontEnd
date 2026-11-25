@@ -28,8 +28,9 @@ function resolvePermissionEnabled(company: Company | undefined, code: string): b
   if (!company) return true
 
   const permissions = company.permissions as Record<string, boolean> | undefined
-  // Compatibilidad: si el backend aún no envía `permissions`, conserva el acceso previo.
-  if (!permissions) return true
+  // Fitness y Natatorios tienen permisos funcionales obligatorios: no conceder acceso por defecto.
+  if (!permissions) return company.vertical !== 'Fitness' && company.vertical !== 'Natatorios'
+  if ((company.vertical === 'Fitness' || company.vertical === 'Natatorios') && Object.keys(permissions).length === 0) return false
 
   return permissions[code] === true
 }
@@ -59,4 +60,12 @@ export function usePermission(code?: string): boolean {
   const company = companies.find((c) => (c.slug ?? c.companySlug) === activeCompanySlug)
 
   return resolvePermissionEnabled(company, code)
+}
+
+/** Permite acceder si el usuario tiene cualquiera de los permisos indicados. */
+export function useAnyPermission(codes: string[]): boolean {
+  const activeCompanySlug = useAuth((s) => s.activeCompanySlug)
+  const companies = useAuth((s) => s.companies)
+  const company = companies.find((c) => (c.slug ?? c.companySlug) === activeCompanySlug)
+  return codes.some((code) => resolvePermissionEnabled(company, code))
 }

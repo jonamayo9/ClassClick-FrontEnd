@@ -35,6 +35,7 @@ export function ReviewBanners({ slug, vertical }: { slug: string; vertical: 'dep
     queryKey: ['reviews-pending-summary', slug],
     queryFn: () => apiService.get<PendingSummary>(`/api/admin/${slug}/reviews/pending-summary`),
     enabled: !!slug && role === 'admin',
+    staleTime: 60_000,
     refetchInterval: 5 * 60 * 1000,
   })
 

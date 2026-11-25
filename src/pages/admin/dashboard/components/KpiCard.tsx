@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import type { KeyboardEvent } from 'react'
 import { cn } from '@/lib/utils'
 
 interface KpiCardProps {
@@ -44,9 +45,22 @@ export function KpiCard({ icon, label, value, variation, variationLabel, color, 
     else if (navigateTo) navigate(navigateTo)
   }
 
+  const interactionProps = clickable ? {
+    role: 'button' as const,
+    tabIndex: 0,
+    'aria-label': `${label}: ${value}`,
+    onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        handleClick()
+      }
+    },
+  } : {}
+
   if (isSport) {
     return (
       <div
+        {...interactionProps}
         onClick={handleClick}
         title={tooltip}
         className={cn(
@@ -78,6 +92,7 @@ export function KpiCard({ icon, label, value, variation, variationLabel, color, 
 
   return (
     <div
+      {...interactionProps}
       onClick={handleClick}
       title={tooltip}
       className={cn(

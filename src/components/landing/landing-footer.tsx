@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { MessageCircle, Smartphone } from 'lucide-react'
-import { SectionLink, whatsappLink } from './landing-ui'
+import { SectionLink } from './landing-ui'
+import { whatsappLink } from './landing-utils'
 
 const footerColumnClass = 'space-y-2.5'
 const footerLinkClass =
@@ -85,8 +86,8 @@ export function LandingFooter() {
         </div>
 
         <div className="mt-10 flex flex-col gap-3 border-t border-white/[0.07] pt-6 text-[11px] text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} ClassClick — Una solución de Systems Dev Solutions. Todos los derechos reservados.</p>
-          <p>ClassClick no se distribuye en App Store ni Google Play.</p>
+          <p>{`© ${new Date().getFullYear()} ClassClick — Una solución de Systems Dev Solutions. Todos los derechos reservados.`}</p>
+          <p>Web, PWA y app Android.</p>
         </div>
       </div>
     </footer>

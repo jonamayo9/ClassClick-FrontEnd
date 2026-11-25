@@ -46,12 +46,6 @@ interface CheckoutPreview {
   methods: { transferEnabled: boolean; transferCanPay: boolean; mercadoPagoEnabled: boolean; mercadoPagoConnected: boolean }
 }
 
-function paymentPolicyText(p: Product): string {
-  if (!p.requiresDeposit) return `Pago total: ${ARS(p.price)}`
-  if (p.allowsFullPayment !== false) return `Podés reservar con ${ARS(p.depositAmount ?? 0)} o pagar el total de ${ARS(p.price)}.`
-  return `Reservá con ${ARS(p.depositAmount ?? 0)}. El saldo se abona posteriormente.`
-}
-
 function getCartKey() { return `classclick_clothing_cart_${slug()}` }
 function getCart(): CartItem[] { try { return JSON.parse(localStorage.getItem(getCartKey()) || '[]') } catch { return [] } }
 function saveCart(cart: CartItem[]) { localStorage.setItem(getCartKey(), JSON.stringify(cart)) }
@@ -153,7 +147,6 @@ function CatalogInner() {
   const pendingTotalItems = buyNowLine ? buyNowLine.price * buyNowLine.quantity : cartTotalItems
   const fullTotal = preview?.fullTotal ?? pendingTotalItems
   const minInitial = preview?.minimumInitialPayment ?? pendingTotalItems
-  const allowsFull = preview?.allowsFullCheckout ?? true
   const depositOption = preview?.options.find((o) => o.concept === 'Deposit' && o.available)
   const fullOption = preview?.options.find((o) => o.concept === 'Full' && o.available)
   const showChoice = !!depositOption && !!fullOption

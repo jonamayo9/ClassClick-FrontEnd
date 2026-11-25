@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
 import { Spinner } from '@/components/ui/spinner'
 import { ToastProvider, useToast } from '@/components/ui/toast'
 import { money } from '@/lib/currency'
@@ -59,7 +58,7 @@ function StoreInner() {
   const [streetNumber, setStreetNumber] = useState('')
   const [floor, setFloor] = useState('')
   const [references, setReferences] = useState('')
-  const [deliveryInstructions, setDeliveryInstructions] = useState('')
+  const [deliveryInstructions] = useState('')
   const [checkoutError, setCheckoutError] = useState('')
   const [paymentOption, setPaymentOption] = useState(0)
   const [previewOverride, setPreviewOverride] = useState<unknown>(null)

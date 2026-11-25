@@ -13,34 +13,62 @@ function urlBase64ToArrayBuffer(base64String: string): ArrayBuffer {
   return outputArray.buffer
 }
 
-export async function subscribeToPush(token: string): Promise<boolean> {
-  // Ya nos subscribimos antes, no repetir
-  if (localStorage.getItem(SUBSCRIBED_KEY) === 'true') return true
+export interface PushState {
+  supported: boolean
+  permission: NotificationPermission | 'unsupported'
+  subscribed: boolean
+}
 
-  if (!('serviceWorker' in navigator)) return false
-  if (!('PushManager' in window)) return false
-
-  const registration = await navigator.serviceWorker.ready
-
-  // Pide permiso al usuario (si ya denegó, el browser decide si muestra el prompt de nuevo)
-  let permission = Notification.permission
-  if (permission !== 'granted') {
-    permission = await Notification.requestPermission()
+export async function getPushState(): Promise<PushState> {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || typeof Notification === 'undefined') {
+    return { supported: false, permission: 'unsupported', subscribed: false }
   }
-  if (permission !== 'granted') return false
-
-  let subscription = await registration.pushManager.getSubscription()
-
-  if (!subscription) {
-    subscription = await registration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToArrayBuffer(config.vapidPublicKey),
-    })
-  }
-
-  const json = subscription.toJSON()
 
   try {
+    const registration = await navigator.serviceWorker.ready
+    const subscription = await registration.pushManager.getSubscription()
+    const permission = Notification.permission
+    const subscribed = !!subscription && permission === 'granted'
+    // Mantiene sincronizada la marca local con la suscripción real del navegador.
+    // Evita avisos desactualizados después de activar, revocar o desinstalar.
+    try {
+      if (subscribed) localStorage.setItem(SUBSCRIBED_KEY, 'true')
+      else localStorage.removeItem(SUBSCRIBED_KEY)
+    } catch { /* almacenamiento no disponible */ }
+    return {
+      supported: true,
+      permission,
+      subscribed,
+    }
+  } catch {
+    return { supported: true, permission: Notification.permission, subscribed: false }
+  }
+}
+
+export async function subscribeToPush(token: string): Promise<boolean> {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || typeof Notification === 'undefined') return false
+
+  try {
+    const registration = await navigator.serviceWorker.ready
+
+    let permission = Notification.permission
+    if (permission !== 'granted') {
+      permission = await Notification.requestPermission()
+    }
+    if (permission !== 'granted') {
+      localStorage.removeItem(SUBSCRIBED_KEY)
+      return false
+    }
+
+    let subscription = await registration.pushManager.getSubscription()
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToArrayBuffer(config.vapidPublicKey),
+      })
+    }
+
+    const json = subscription.toJSON()
     const response = await fetch(`${config.apiBaseUrl}/api/notifications/subscribe`, {
       method: 'POST',
       headers: {
@@ -55,11 +83,44 @@ export async function subscribeToPush(token: string): Promise<boolean> {
         },
       }),
     })
-    if (!response.ok) return false
+
+    if (!response.ok) {
+      try { await subscription.unsubscribe() } catch { /* ignore */ }
+      localStorage.removeItem(SUBSCRIBED_KEY)
+      return false
+    }
+    localStorage.setItem(SUBSCRIBED_KEY, 'true')
+    return true
   } catch {
     return false
   }
+}
 
-  localStorage.setItem(SUBSCRIBED_KEY, 'true')
-  return true
+export async function unsubscribeFromPush(token: string): Promise<boolean> {
+  try { localStorage.removeItem(SUBSCRIBED_KEY) } catch { /* almacenamiento no disponible */ }
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return true
+
+  try {
+    const registration = await navigator.serviceWorker.ready
+    const subscription = await registration.pushManager.getSubscription()
+    if (subscription) {
+      try {
+        await fetch(`${config.apiBaseUrl}/api/notifications/unsubscribe`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ endpoint: subscription.endpoint }),
+        })
+      } catch {
+        // El servidor desactivará suscripciones inválidas al intentar enviar.
+      }
+      await subscription.unsubscribe()
+    }
+    localStorage.removeItem(SUBSCRIBED_KEY)
+    return true
+  } catch {
+    return false
+  }
 }

@@ -1,5 +1,6 @@
 import { ChevronDown } from 'lucide-react'
-import { Section, SectionHeader, whatsappLink } from './landing-ui'
+import { Section, SectionHeader } from './landing-ui'
+import { whatsappLink } from './landing-utils'
 
 const faqs = [
   {
@@ -8,9 +9,9 @@ const faqs = [
       'Completás el formulario y coordinamos el alta de tu institución. La prueba es guiada: no es un registro automático. Te acompañamos con la configuración inicial para que puedas probar ClassClick con datos reales.',
   },
   {
-    question: '¿ClassClick es una aplicación nativa?',
+    question: '¿En qué plataformas está disponible ClassClick?',
     answer:
-      'No. ClassClick es una PWA: se usa desde el navegador y se puede instalar en el dispositivo. No se descarga desde App Store ni Google Play.',
+      'ClassClick está disponible en Web, como PWA instalable y mediante su aplicación Android para alumnos y socios. La administración completa se usa desde la Web.',
   },
   {
     question: '¿Cómo acceden alumnos, docentes y administradores?',

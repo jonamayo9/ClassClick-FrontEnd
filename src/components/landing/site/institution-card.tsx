@@ -31,6 +31,22 @@ const themeStyles = {
     overlay: 'bg-gradient-to-r from-[#031512]/95 via-[#031512]/72 to-[#031512]/22',
     glow: 'bg-[radial-gradient(circle,rgba(0,207,165,0.18),transparent_70%)]',
   },
+  fitness: {
+    border: 'border-cc-violet/45 hover:border-cc-violet-bright',
+    shadow: 'hover:shadow-[0_30px_90px_-46px_rgba(139,92,246,0.7)]',
+    icon: 'border-cc-violet/35 bg-cc-violet/15 text-cc-violet-bright',
+    arrow: 'bg-[linear-gradient(135deg,#7C3AED_0%,#A855F7_100%)] text-white',
+    overlay: 'bg-gradient-to-r from-[#130b25]/95 via-[#130b25]/72 to-[#130b25]/22',
+    glow: 'bg-[radial-gradient(circle,rgba(139,92,246,0.2),transparent_70%)]',
+  },
+  natatorios: {
+    border: 'border-cc-cyan/45 hover:border-cc-cyan-bright',
+    shadow: 'hover:shadow-[0_30px_90px_-46px_rgba(34,211,238,0.65)]',
+    icon: 'border-cc-cyan/35 bg-cc-cyan/15 text-cc-cyan-bright',
+    arrow: 'bg-[linear-gradient(135deg,#0891B2_0%,#22D3EE_100%)] text-[#04252b]',
+    overlay: 'bg-gradient-to-r from-[#041b22]/95 via-[#041b22]/72 to-[#041b22]/22',
+    glow: 'bg-[radial-gradient(circle,rgba(34,211,238,0.18),transparent_70%)]',
+  },
 } satisfies Record<DivisionTheme, Record<string, string>>
 
 export function InstitutionCard({

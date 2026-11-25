@@ -22,8 +22,8 @@ function BillingInner() {
   const qc = useQueryClient()
 
   const { data: companies = [], isLoading } = useQuery({
-    queryKey: ['superadmin-companies'],
-    queryFn: () => apiService.get<Company[]>('/api/superadmin/companies'),
+    queryKey: ['superadmin-company-options'],
+    queryFn: () => apiService.get<Company[]>('/api/superadmin/companies/options'),
   })
 
   const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(null)

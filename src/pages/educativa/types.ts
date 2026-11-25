@@ -10,6 +10,8 @@ export interface EducativaCommission {
   trainingCountryConfigId: string
   countryCode: string
   currency: string
+  siteId?: string | null
+  siteName?: string | null
   name: string
   startDate: string
   endDate: string

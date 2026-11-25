@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { ToastProvider, useToast } from '@/components/ui/toast'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -30,7 +30,7 @@ function fmt(value: string | null | undefined) {
 
 function BillingInner() {
   const toast = useToast()
-  const [page, setPage] = useState(1)
+  const [page] = useState(1)
   const pageSize = 15
 
   const { data: overview, isLoading } = useAdminBillingOverview(page, pageSize)
@@ -39,7 +39,6 @@ function BillingInner() {
   const [payOpen, setPayOpen] = useState(false)
   const [payInvoice, setPayInvoice] = useState<AdminBillingInvoice | null>(null)
   const [payMethod, setPayMethod] = useState<string | null>(null)
-  const fileRef = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
   const [showAllHistory, setShowAllHistory] = useState(false)
   const [proofPreview, setProofPreview] = useState<AdminBillingInvoice | null>(null)
@@ -48,11 +47,9 @@ function BillingInner() {
   const usageDetail = useAdminBillingUsageDetail(detail?.id ?? null)
   const payOptions = useBillingPaymentOptions(payInvoice?.id ?? null)
 
-  const plan = overview?.plan
   const current = overview?.currentInvoice ?? null
   const slug = useAuth((s) => s.activeCompanySlug ?? '')
 
-  const isUsageBased = plan?.billingMode === 2
   const hasAnyInvoice = !!current || (overview?.history.length ?? 0) > 0
   const isPayable = !!current && (current.statusValue === 2 || current.statusValue === 3 || current.statusValue === 6)
 
@@ -334,7 +331,7 @@ function BillingInner() {
               ) : !usageDetail.data || usageDetail.data.movements.length === 0 ? (
                 <p className="text-xs text-slate-400">Sin movimientos registrados para el período {detail.period}.</p>
               ) : (
-                <div className="max-h-52 overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-700">
+                <div className="max-h-52 overflow-x-auto overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-700">
                   <table className="w-full text-xs">
                     <thead className="bg-slate-50 dark:bg-slate-800/50">
                       <tr className="text-left text-[10px] font-bold uppercase tracking-widest text-slate-500">

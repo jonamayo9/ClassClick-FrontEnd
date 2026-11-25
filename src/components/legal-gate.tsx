@@ -58,8 +58,10 @@ export function LegalGate() {
       <div className="fixed inset-0 z-[100] flex min-h-dvh items-center justify-center bg-cc-bg px-4 text-cc-text">
         <div className="flex flex-col items-center gap-4 text-center">
           <img
-            src="/icons/icon-512.png"
+            src="/icons/icon-192.png"
             alt="ClassClick"
+            width={64}
+            height={64}
             className="h-16 w-16 rounded-2xl border border-cc-border bg-white p-1 shadow-2xl"
           />
           <div className="h-9 w-9 animate-spin rounded-full border-2 border-cc-border border-t-cc-blue" />

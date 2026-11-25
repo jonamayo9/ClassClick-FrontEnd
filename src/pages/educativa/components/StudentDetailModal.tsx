@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { usePermission } from '@/hooks/usePermission'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiService } from '@/lib/api'
 import { Modal } from '@/components/ui/modal'
@@ -132,10 +133,12 @@ export function StudentDetailModal({ open, onClose, slug, userId, initialEnrollm
     retry: false,
   })
 
+  const canViewCertificates = usePermission('certifications')
+
   const legajoQuery = useQuery({
     queryKey: ['educativa-legajo', slug, userId],
     queryFn: () => apiService.get<EducativaLegajoCertificate[]>(`/api/educativa/${slug}/certificates/legajo?userId=${userId}`),
-    enabled: open && !!userId,
+    enabled: open && !!userId && canViewCertificates,
     retry: false,
   })
 
@@ -431,7 +434,7 @@ export function StudentDetailModal({ open, onClose, slug, userId, initialEnrollm
                 </div>
 
                 {/* Legajo · Certificados */}
-                <div className="mt-4">
+                {canViewCertificates && <div className="mt-4">
                   <h3 className="mb-1 text-[11px] font-bold uppercase tracking-widest text-slate-400">Legajo · Certificados emitidos</h3>
                   <Card className="p-0">
                     <div className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -454,7 +457,7 @@ export function StudentDetailModal({ open, onClose, slug, userId, initialEnrollm
                       )}
                     </div>
                   </Card>
-                </div>
+                </div>}
               </section>
             )}
           </>

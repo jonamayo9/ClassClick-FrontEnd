@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ToastProvider, useToast } from '@/components/ui/toast'
@@ -37,6 +37,7 @@ interface ScheduleWire {
 interface CommissionForm {
   trainingId: string
   trainingCountryConfigId: string
+  siteId?: string | null
   name: string
   startDate: string
   endDate: string
@@ -118,6 +119,7 @@ function CommissionActions({ c, slug, onEdit, onToggle }: {
   return (
     <ActionMenu actions={[
       { label: 'Ver alumnos', onClick: () => navigate(`/educativa/${slug}/commissions/${c.id}/enrollments`) },
+      { label: 'Académico', onClick: () => navigate(`/educativa/${slug}/commissions/${c.id}/academico`) },
       { label: 'Editar', onClick: () => onEdit(c) },
       { label: c.isActive ? 'Desactivar' : 'Activar', onClick: () => onToggle(c) },
     ]} />
@@ -143,10 +145,18 @@ function CommissionsInner() {
   const [editing, setEditing] = useState<EducativaCommission | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [form, setForm] = useState<CommissionForm>({
-    trainingId: '', trainingCountryConfigId: '', name: '', startDate: '', endDate: '',
+    trainingId: '', trainingCountryConfigId: '', siteId: null, name: '', startDate: '', endDate: '',
     capacity: null, docenteUserId: null, compensation: null,
     schedules: [{ dayOfWeek: '', startTime: '', endTime: '' }],
   })
+
+  const sitesQuery = useQuery({
+    queryKey: ['educativa-sites', slug],
+    queryFn: () => apiService.get<{ id: string; name: string; isActive: boolean }[]>(`/api/educativa/${slug}/sites?includeInactive=false`),
+    enabled: !!slug,
+    retry: false,
+  })
+  const sites = sitesQuery.data ?? []
   const [deleting, setDeleting] = useState<EducativaCommission | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -174,7 +184,7 @@ function CommissionsInner() {
     enabled: !!slug && !!form.trainingId && (modalOpen || !editing),
     retry: false,
   })
-  const countries = trainingDetailQuery.data?.countries ?? []
+  const countries = useMemo(() => trainingDetailQuery.data?.countries ?? [], [trainingDetailQuery.data?.countries])
 
   // Argentina se resuelve automáticamente: al elegir la formación, se toma la config AR.
   useEffect(() => {
@@ -209,7 +219,8 @@ function CommissionsInner() {
   const openCreate = () => {
     setEditing(null)
     setForm({
-      trainingId: '', trainingCountryConfigId: '', name: '', startDate: '', endDate: '',
+      trainingId: '', trainingCountryConfigId: '', siteId: sites.length === 1 ? sites[0].id : null,
+      name: '', startDate: '', endDate: '',
       capacity: null, docenteUserId: null, compensation: null, schedules: emptySchedules(),
     })
     setError('')
@@ -226,7 +237,7 @@ function CommissionsInner() {
       }))
       : emptySchedules()
     setForm({
-      trainingId: c.trainingId, trainingCountryConfigId: c.trainingCountryConfigId, name: c.name,
+      trainingId: c.trainingId, trainingCountryConfigId: c.trainingCountryConfigId, siteId: c.siteId ?? null, name: c.name,
       startDate: c.startDate, endDate: c.endDate, capacity: c.capacity,
       docenteUserId: c.docenteUserId ?? null,
       compensation: c.compensation?.compensationType ? { compensationType: c.compensation.compensationType, value: c.compensation.value ?? 0 } : null,
@@ -494,6 +505,15 @@ function CommissionsInner() {
           {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600 dark:bg-red-950/40 dark:text-red-400">{error}</p>}
           <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400">Nombre *</label>
           <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          <div>
+            <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400">Sede</label>
+            <Select className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              value={form.siteId ?? ''}
+              onChange={(e) => setForm({ ...form, siteId: e.target.value || null })}>
+              <option value="">Institucional (sin sede)</option>
+              {sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </Select>
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400">Formación *</label>

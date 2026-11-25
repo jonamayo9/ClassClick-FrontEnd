@@ -72,7 +72,7 @@ export function PwaInstallPrompt() {
         <img src="/icons/icon-192.png" alt="" className="h-10 w-10 rounded-xl" />
         <div className="flex-1">
           <div className="text-sm font-bold">Instalá ClassClick</div>
-          <div className="text-xs text-slate-500">App instalable, sin descargas</div>
+          <div className="text-xs text-slate-600 dark:text-slate-300">App instalable, sin descargas</div>
         </div>
       </div>
       <div className="mt-3 flex gap-2">

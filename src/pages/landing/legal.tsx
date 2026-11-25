@@ -109,7 +109,7 @@ function LegalPage({
         <div className="rounded-[28px] border border-cc-border bg-cc-surface/60 p-6 shadow-[0_24px_70px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:p-9">
           <div className="flex flex-wrap items-center gap-3">
             <img
-              src="/icons/icon-512.png"
+              src="/icons/icon-192.png"
               alt="ClassClick"
               className="h-12 w-12 rounded-2xl border border-cc-border bg-white p-1 shadow-lg sm:h-14 sm:w-14"
             />
@@ -120,7 +120,7 @@ function LegalPage({
               </p>
             </div>
             <span className="ml-auto rounded-full border border-cc-border bg-cc-card px-3 py-1 text-[11px] font-bold text-cc-muted">
-              Versión {document.version}
+              {`Versión ${document.version}`}
             </span>
           </div>
 
@@ -128,14 +128,14 @@ function LegalPage({
             ClassClick Original
           </p>
           <h1 className="mt-2 max-w-4xl text-3xl font-black tracking-tight sm:text-5xl">
-            {titleParts.join(' ')}{' '}
+            {`${titleParts.join(' ')} `}
             <span className="text-cc-blue-light">{highlightedTitle}</span>
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-7 text-cc-muted sm:text-lg">{intro}</p>
 
           <div className="mt-5 flex flex-wrap items-center gap-2 text-xs text-cc-muted">
             <span className="rounded-full border border-cc-border bg-cc-card px-3 py-1 font-semibold">
-              Última actualización: {formatLegalDate(document.publishedAtUtc)}
+              {`Última actualización: ${formatLegalDate(document.publishedAtUtc)}`}
             </span>
           </div>
 
@@ -144,7 +144,7 @@ function LegalPage({
               to={otherPath}
               className="inline-flex min-h-10 items-center justify-center rounded-xl border border-cc-border px-4 text-sm font-bold text-cc-text transition hover:bg-white/5"
             >
-              Ver {otherLabel}
+              {`Ver ${otherLabel}`}
             </Link>
             <Link
               to="/login"
@@ -208,8 +208,7 @@ function LegalPage({
 
             <div className="mt-10 border-t border-cc-border pt-6 text-xs leading-6 text-cc-faint">
               <p>
-                Versión {document.version} · Última actualización:{' '}
-                {formatLegalDate(document.publishedAtUtc)}.
+                {`Versión ${document.version} · Última actualización: ${formatLegalDate(document.publishedAtUtc)}.`}
               </p>
               <p className="mt-3">
                 Consultas: <a className="font-bold text-cc-blue-light hover:underline" href="mailto:soporte@classclick.com.ar">soporte@classclick.com.ar</a>

@@ -15,6 +15,9 @@ interface SearchableComboboxProps {
   disabled?: boolean
   className?: string
   onSearchChange?: (value: string) => void
+  onLoadMore?: () => void
+  hasMore?: boolean
+  loadingMore?: boolean
   /** Ocultar el buscador interno (filtrado puramente local cuando no se usa). */
   showSearch?: boolean
 }
@@ -30,21 +33,33 @@ export function SearchableCombobox({
   disabled,
   className,
   onSearchChange,
+  onLoadMore,
+  hasMore,
+  loadingMore,
   showSearch = true,
 }: SearchableComboboxProps) {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
   const selected = options.find((option) => option.value === value)
   const filtered = useMemo(() => {
+    // Con búsqueda remota el filtro lo aplica el backend. Volver a filtrar
+    // localmente puede ocultar resultados válidos y desalinea la paginación.
+    if (onSearchChange) return options
     const term = search.trim().toLocaleLowerCase('es')
     if (!term) return options
     return options.filter((option) =>
       `${option.label} ${option.description ?? ''}`.toLocaleLowerCase('es').includes(term),
     )
-  }, [options, search])
+  }, [options, search, onSearchChange])
 
   return (
-    <Popover.Root open={open} onOpenChange={(next) => { setOpen(next); if (!next) setSearch('') }}>
+    <Popover.Root open={open} onOpenChange={(next) => {
+      setOpen(next)
+      if (!next) {
+        if (search) onSearchChange?.('')
+        setSearch('')
+      }
+    }}>
       <Popover.Trigger asChild>
         <button
           type="button"
@@ -107,6 +122,11 @@ export function SearchableCombobox({
               </button>
             ))}
           </div>
+          {hasMore && (
+            <button type="button" onClick={onLoadMore} disabled={loadingMore} className="mt-1 w-full rounded-lg border-t border-slate-100 px-3 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50 disabled:opacity-50 dark:border-slate-800 dark:text-blue-400 dark:hover:bg-slate-800">
+              {loadingMore ? 'Cargando...' : 'Cargar más'}
+            </button>
+          )}
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
@@ -121,6 +141,18 @@ interface MultiSelectProps {
   searchPlaceholder?: string
   disabled?: boolean
   className?: string
+  onSearchChange?: (value: string) => void
+  showSearch?: boolean
+  onLoadMore?: () => void
+  hasMore?: boolean
+  loadingMore?: boolean
+  loading?: boolean
+  emptyText?: string
+  /**
+   * Con paginación remota sólo hay una parte de las opciones cargadas.
+   * Ocultar "Seleccionar todos" evita una selección parcial silenciosa.
+   */
+  showSelectAll?: boolean
 }
 
 export function MultiSelect({
@@ -131,15 +163,24 @@ export function MultiSelect({
   searchPlaceholder = 'Buscar...',
   disabled,
   className,
+  onSearchChange,
+  showSearch = true,
+  onLoadMore,
+  hasMore,
+  loadingMore,
+  loading,
+  emptyText = 'No hay opciones',
+  showSelectAll = true,
 }: MultiSelectProps) {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
   const filtered = useMemo(() => {
+    if (onSearchChange) return options
     const term = search.trim().toLocaleLowerCase('es')
     return term
       ? options.filter((option) => `${option.label} ${option.description ?? ''}`.toLocaleLowerCase('es').includes(term))
       : options
-  }, [options, search])
+  }, [options, search, onSearchChange])
   const allEnabledValues = options.filter((option) => !option.disabled).map((option) => option.value)
   const allSelected = allEnabledValues.length > 0 && allEnabledValues.every((value) => values.includes(value))
 
@@ -148,7 +189,13 @@ export function MultiSelect({
   }
 
   return (
-    <Popover.Root open={open} onOpenChange={(next) => { setOpen(next); if (!next) setSearch('') }}>
+    <Popover.Root open={open} onOpenChange={(next) => {
+      setOpen(next)
+      if (!next) {
+        if (search) onSearchChange?.('')
+        setSearch('')
+      }
+    }}>
       <Popover.Trigger asChild>
         <button
           type="button"
@@ -173,26 +220,47 @@ export function MultiSelect({
           collisionPadding={12}
           className="z-[100] w-[var(--radix-popover-trigger-width)] rounded-xl border border-slate-200 bg-white p-2 text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-white"
         >
-          <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 dark:border-slate-700 dark:bg-slate-800">
-            <Search className="h-4 w-4 text-slate-400" />
-            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={searchPlaceholder} className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none" />
-          </div>
-          <button
-            type="button"
-            onClick={() => onValuesChange(allSelected ? [] : allEnabledValues)}
-            className="mt-1 flex w-full items-center gap-3 rounded-lg border-b border-slate-100 px-3 py-2.5 text-left text-sm font-semibold hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800"
-          >
-            <span className="flex h-5 w-5 items-center justify-center rounded border border-slate-300 dark:border-slate-600">{allSelected && <Check className="h-4 w-4" />}</span>
-            {allSelected ? 'Quitar todos' : 'Seleccionar todos'}
-          </button>
+          {showSearch && (
+            <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 dark:border-slate-700 dark:bg-slate-800">
+              <Search className="h-4 w-4 text-slate-400" />
+              <input
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value)
+                  onSearchChange?.(event.target.value)
+                }}
+                placeholder={searchPlaceholder}
+                className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none"
+              />
+            </div>
+          )}
+          {showSelectAll && (
+            <button
+              type="button"
+              onClick={() => onValuesChange(allSelected ? [] : allEnabledValues)}
+              className="mt-1 flex w-full items-center gap-3 rounded-lg border-b border-slate-100 px-3 py-2.5 text-left text-sm font-semibold hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800"
+            >
+              <span className="flex h-5 w-5 items-center justify-center rounded border border-slate-300 dark:border-slate-600">{allSelected && <Check className="h-4 w-4" />}</span>
+              {allSelected ? 'Quitar todos' : 'Seleccionar todos'}
+            </button>
+          )}
           <div className="max-h-64 overflow-y-auto pt-1">
-            {filtered.length === 0 ? <div className="px-3 py-6 text-center text-sm text-slate-400">No hay opciones</div> : filtered.map((option) => (
+            {loading ? (
+              <div className="px-3 py-6 text-center text-sm text-slate-400">Cargando...</div>
+            ) : filtered.length === 0 ? (
+              <div className="px-3 py-6 text-center text-sm text-slate-400">{emptyText}</div>
+            ) : filtered.map((option) => (
               <button key={option.value} type="button" disabled={option.disabled} onClick={() => toggle(option.value)} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-blue-50 disabled:opacity-40 dark:hover:bg-slate-800">
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded border border-slate-300 dark:border-slate-600">{values.includes(option.value) && <Check className="h-4 w-4 text-blue-600" />}</span>
                 <span className="truncate">{option.label}</span>
               </button>
             ))}
           </div>
+          {hasMore && (
+            <button type="button" onClick={onLoadMore} disabled={loadingMore} className="mt-1 w-full rounded-lg border-t border-slate-100 px-3 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50 disabled:opacity-50 dark:border-slate-800 dark:text-blue-400 dark:hover:bg-slate-800">
+              {loadingMore ? 'Cargando...' : 'Cargar más'}
+            </button>
+          )}
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>

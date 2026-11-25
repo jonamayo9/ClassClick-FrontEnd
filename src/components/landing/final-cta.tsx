@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, MessageCircle } from 'lucide-react'
-import { primaryButtonClass, secondaryButtonClass, whatsappLink } from './landing-ui'
+import { primaryButtonClass, secondaryButtonClass } from './landing-ui'
+import { whatsappLink } from './landing-utils'
 
 export function FinalCTA() {
   return (

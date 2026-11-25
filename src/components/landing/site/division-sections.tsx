@@ -17,6 +17,8 @@ import {
 } from './primitives'
 import { whatsappLink } from './landing-utils'
 import { divisionStyles, type DivisionTheme } from './theme'
+import { StatusBadge } from './content-sections'
+import type { FeatureStatus } from '@/content/site'
 
 interface BenefitItem {
   icon: LucideIcon
@@ -67,6 +69,7 @@ interface DetailItem {
   title: string
   description: string
   tags: string[]
+  status?: FeatureStatus
 }
 
 export function DetailsSection({
@@ -89,7 +92,7 @@ export function DetailsSection({
       <SectionHeading theme={theme} eyebrow={eyebrow} title={title} description={description} />
 
       <div className="mt-9 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
-        {items.map(({ icon: Icon, title: itemTitle, description: itemDescription, tags }) => (
+        {items.map(({ icon: Icon, title: itemTitle, description: itemDescription, tags, status }) => (
           <article
             key={itemTitle}
             className={`group rounded-[14px] border border-cc-border bg-cc-card/55 p-5 transition duration-200 hover:-translate-y-0.5 hover:bg-cc-card/80 ${styles.cardHover} ${styles.cardGlow}`}
@@ -97,7 +100,10 @@ export function DetailsSection({
             <span className={`flex h-10 w-10 items-center justify-center rounded-xl border ${styles.iconTile}`}>
               <Icon className="h-[19px] w-[19px]" strokeWidth={1.8} aria-hidden="true" />
             </span>
-            <h3 className="mt-4 text-[17px] font-bold tracking-[-0.015em] text-white">{itemTitle}</h3>
+            <div className="mt-4 flex flex-wrap items-start justify-between gap-2">
+              <h3 className="text-[17px] font-bold tracking-[-0.015em] text-white">{itemTitle}</h3>
+              {status ? <StatusBadge status={status} /> : null}
+            </div>
             <p className="mt-2 text-[13px] leading-6 text-cc-muted">{itemDescription}</p>
             <ul className="mt-4 flex flex-wrap gap-1.5">
               {tags.map((tag) => (
@@ -149,7 +155,7 @@ export function PlansSection({ theme }: { theme: DivisionTheme }) {
         ))}
       </div>
 
-      <p className="mt-5 text-center text-[11px] leading-5 text-slate-500">
+      <p className="mt-5 text-center text-[11px] leading-5 text-slate-400">
         El alcance final, los importes y cualquier servicio adicional se informan antes de activar la suscripción.
       </p>
     </Section>
@@ -169,8 +175,8 @@ const resourceCards = [
   },
   {
     icon: Smartphone,
-    title: 'ClassClick es una PWA',
-    description: 'Se usa desde el navegador. Podés instalarla en tu dispositivo sin pasar por una tienda de aplicaciones.',
+    title: 'Web, PWA y Android',
+    description: 'Se usa desde el navegador, puede instalarse como PWA y cuenta con app Android para alumnos y socios.',
   },
   {
     icon: MessageCircle,
@@ -286,7 +292,7 @@ export function FinalCta({
           </a>
         </div>
 
-        <p className="mt-4 text-xs text-slate-500">
+        <p className="mt-4 text-xs text-slate-400">
           También podés conversar con el equipo desde el botón de contacto del encabezado.
         </p>
       </Container>

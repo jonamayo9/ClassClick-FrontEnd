@@ -38,8 +38,6 @@ export function PhoneCountrySelect({
     )
   }, [options, search])
 
-  const selected = options?.find((o) => o.value === value)
-
   if (disabled || readOnly) return null
 
   return (

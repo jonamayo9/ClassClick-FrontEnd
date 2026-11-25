@@ -10,6 +10,7 @@ import { ConfirmModal } from '@/components/ui/confirm-modal'
 import { Select } from '@/components/ui/select'
 import { apiService, getApiError } from '@/lib/api'
 import type { CompanyStructureType, CompanyVertical } from '@/types/auth'
+import { NatatoriosGeneralAdminPanel } from './natatorios-general-admin'
 
 interface Company {
   id: string
@@ -26,6 +27,7 @@ interface Company {
   postalCode?: string
   country?: string
   isActive: boolean
+  operationalStatus?: 'Configuration' | 'Active' | 'Suspended'
   isMatchOrganizationEnabled?: boolean
   emailNotificationsEnabled?: boolean
   companySlugLanding?: string
@@ -36,23 +38,97 @@ interface Company {
   parentCompanyName?: string | null
 }
 
+interface CompaniesPage {
+  items: Company[]
+  total: number
+  page: number
+  pageSize: number
+  totalCompanies: number
+}
+
+const COMPANIES_PAGE_SIZE = 15
+
 interface GroupChildItem {
   id: string
   name: string
   slug: string
 }
 
+interface PendingNatatoriosGeneralAdmin {
+  companyId: string
+  companySlug: string
+  companyName: string
+  adminCount: number
+}
+
+interface PendingNatatoriosGeneralAdminPage {
+  items: PendingNatatoriosGeneralAdmin[]
+  totalCount: number
+  totalPages: number
+  page: number
+  pageSize: number
+}
+
+const FITNESS_MODULE_KEYS = [
+  'fitness_modalities',
+  'fitness_memberships',
+  'fitness_attendance',
+  'fitness_waitlist',
+  'fitness_credits',
+  'fitness_reports',
+]
+
+const NATATORIOS_MODULE_KEYS = [
+  'natatorios_dashboard',
+  'natatorios_members',
+  'natatorios_families',
+  'natatorios_facilities',
+  'natatorios_activities',
+  'natatorios_levels',
+  'natatorios_instructors',
+  'natatorios_schedules',
+  'natatorios_calendar',
+  'natatorios_plans',
+  'natatorios_payments',
+  'natatorios_attendance',
+  'natatorios_makeups',
+  'natatorios_free_swim',
+  'natatorios_assessments',
+  'natatorios_trial_classes',
+  'natatorios_reports',
+]
+
 const DEFAULT_MODULES: Record<string, boolean> = {
   payments: true, documents: true, news: true, sponsors: false,
   matches: false, clothing: false, tournaments: false, notifications: true,
   qr_attendance: false, public_page: false, events: false, access: false,
+  fitness_modalities: true, fitness_memberships: true, fitness_attendance: true,
+  fitness_waitlist: true, fitness_credits: true, fitness_reports: true,
+  natatorios_dashboard: true, natatorios_members: true, natatorios_families: true,
+  natatorios_facilities: true, natatorios_activities: true, natatorios_levels: true,
+  natatorios_instructors: true, natatorios_schedules: true, natatorios_calendar: true,
+  natatorios_plans: true, natatorios_payments: true, natatorios_attendance: true,
+  natatorios_makeups: true, natatorios_free_swim: true, natatorios_assessments: true,
+  natatorios_trial_classes: true, natatorios_reports: true,
 }
 
 const MODULE_LABELS: Record<string, string> = {
   payments: 'Pagos', documents: 'Documentos', news: 'Novedades', sponsors: 'Sponsors',
   matches: 'Partidos', clothing: 'Indumentaria', tournaments: 'Torneos',
   notifications: 'Notificaciones', qr_attendance: 'Asistencia QR', events: 'Eventos',
-  access: 'Access',
+  access: 'Access', fitness_modalities: 'Fitness: Modalidades',
+  fitness_memberships: 'Fitness: Membresías', fitness_attendance: 'Fitness: Asistencias',
+  fitness_waitlist: 'Fitness: Lista de espera', fitness_credits: 'Fitness: Saldos',
+  fitness_reports: 'Fitness: Reportes',
+  natatorios_dashboard: 'Natatorios: Inicio', natatorios_members: 'Natatorios: Socios',
+  natatorios_families: 'Natatorios: Grupos familiares', natatorios_facilities: 'Natatorios: Piletas y espacios',
+  natatorios_activities: 'Natatorios: Actividades', natatorios_levels: 'Natatorios: Niveles',
+  natatorios_instructors: 'Natatorios: Profesores', natatorios_schedules: 'Natatorios: Horarios',
+  natatorios_calendar: 'Natatorios: Calendario', natatorios_plans: 'Natatorios: Planes',
+  natatorios_payments: 'Natatorios: Cuotas y pagos', natatorios_attendance: 'Natatorios: Asistencias',
+  natatorios_makeups: 'Natatorios: Recuperaciones', natatorios_free_swim: 'Natatorios: Natación libre',
+  natatorios_assessments: 'Natatorios: Evaluaciones', natatorios_trial_classes: 'Natatorios: Clases de prueba',
+  natatorios_reports: 'Natatorios: Reportes',
 }
 
 const STRUCTURE_LABEL: Record<CompanyStructureType, string> = {
@@ -64,15 +140,51 @@ const STRUCTURE_LABEL: Record<CompanyStructureType, string> = {
 const VERTICAL_LABEL: Record<CompanyVertical, string> = {
   Deportiva: 'Deportiva',
   Educativa: 'Educativa',
+  Fitness: 'Fitness',
+  Natatorios: 'Natatorios',
 }
 
 function CompaniesInner() {
   const toast = useToast()
   const qc = useQueryClient()
 
-  const { data: companies = [], isLoading } = useQuery({
-    queryKey: ['superadmin-companies'],
-    queryFn: () => apiService.get<Company[]>('/api/superadmin/companies'),
+  const [page, setPage] = useState(1)
+  const [searchInput, setSearchInput] = useState('')
+  const [search, setSearch] = useState('')
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearch(searchInput.trim())
+      setPage(1)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [searchInput])
+
+  const { data: companiesPage, isLoading } = useQuery({
+    queryKey: ['superadmin-companies', page, search],
+    queryFn: () => apiService.get<CompaniesPage>(
+      `/api/superadmin/companies/paged?page=${page}&pageSize=${COMPANIES_PAGE_SIZE}&search=${encodeURIComponent(search)}`,
+    ),
+    placeholderData: (prev) => prev,
+  })
+  const companies = companiesPage?.items ?? []
+  const totalRoots = companiesPage?.total ?? 0
+  const totalPages = Math.max(1, Math.ceil(totalRoots / COMPANIES_PAGE_SIZE))
+
+  // Lista completa y liviana para el selector de "asignar empresa hija":
+  // no debe limitarse a la página visible.
+  const { data: companyOptions = [] } = useQuery({
+    queryKey: ['superadmin-company-options'],
+    queryFn: () => apiService.get<Company[]>('/api/superadmin/companies/options'),
+  })
+
+  const pendingGeneralAdminsQuery = useQuery({
+    queryKey: ['natatorios-general-admin-pending'],
+    queryFn: () =>
+      apiService.get<PendingNatatoriosGeneralAdminPage>(
+        '/api/superadmin/natatorios/general-admin/pending?page=1&pageSize=100',
+      ),
+    retry: false,
   })
 
   const [showForm, setShowForm] = useState(false)
@@ -86,6 +198,7 @@ function CompaniesInner() {
     structureType: 'Individual' as CompanyStructureType,
     vertical: '' as CompanyVertical | '',
     parentCompanyId: '',
+    principalAdminFirstName: '', principalAdminLastName: '', principalAdminEmail: '', principalAdminPassword: '',
   })
   const [modules, setModules] = useState<Record<string, boolean>>({ ...DEFAULT_MODULES })
   const [clothing, setClothing] = useState({ manualProof: true, mercadoPago: false, alias: '', aliasHolder: '' })
@@ -136,9 +249,26 @@ function CompaniesInner() {
   const fileRef = useRef<HTMLInputElement>(null)
 
   function buildModulesPayload() {
-    if (form.structureType !== 'Group') return modules
     const payload = { ...modules }
-    delete payload.access
+
+    if (form.structureType === 'Group') delete payload.access
+
+    if (form.vertical === 'Fitness') {
+      for (const key of FITNESS_MODULE_KEYS) {
+        if (payload[key] === undefined) payload[key] = true
+      }
+    } else {
+      for (const key of FITNESS_MODULE_KEYS) delete payload[key]
+    }
+
+    if (form.vertical === 'Natatorios') {
+      for (const key of NATATORIOS_MODULE_KEYS) {
+        if (payload[key] === undefined) payload[key] = true
+      }
+    } else {
+      for (const key of NATATORIOS_MODULE_KEYS) delete payload[key]
+    }
+
     return payload
   }
 
@@ -156,6 +286,14 @@ function CompaniesInner() {
     for (const key of ['email', 'phone', 'whatsapp', 'description', 'addressLine1', 'addressLine2', 'city', 'stateOrProvince', 'postalCode', 'country']) {
       if (p[key] === '') p[key] = null
     }
+
+    if (editId || (form.vertical !== 'Fitness' && form.vertical !== 'Natatorios' && form.vertical !== 'Educativa')) {
+      delete p.principalAdminFirstName
+      delete p.principalAdminLastName
+      delete p.principalAdminEmail
+      delete p.principalAdminPassword
+    }
+
     return p
   }
 
@@ -184,7 +322,8 @@ function CompaniesInner() {
         const fd = new FormData(); fd.append('file', logoFile)
         await apiService.postForm(`/api/superadmin/companies/${companyId}/logo`, fd)
       }
-      qc.invalidateQueries({ queryKey: ['superadmin-companies'] }); closeForm(); toast('Empresa creada.')
+      qc.invalidateQueries({ queryKey: ['superadmin-companies'] })
+      qc.invalidateQueries({ queryKey: ['natatorios-general-admin-pending'] }); closeForm(); toast('Empresa creada.')
     },
     onError: (err) => toast(getApiError(err) || 'Error al crear.', 'error'),
   })
@@ -210,7 +349,8 @@ function CompaniesInner() {
           await apiService.postForm(`/api/superadmin/companies/${editId}/logo`, fd)
         }
       }
-      qc.invalidateQueries({ queryKey: ['superadmin-companies'] }); closeForm(); toast('Empresa actualizada.')
+      qc.invalidateQueries({ queryKey: ['superadmin-companies'] })
+      qc.invalidateQueries({ queryKey: ['natatorios-general-admin-pending'] }); closeForm(); toast('Empresa actualizada.')
     },
     onError: (err) => toast(getApiError(err) || 'Error al actualizar.', 'error'),
   })
@@ -226,9 +366,22 @@ function CompaniesInner() {
     onError: () => toast('Error al cambiar estado.', 'error'),
   })
 
+  const activateMutation = useMutation({
+    mutationFn: ({ id, reactivate }: { id: string; reactivate: boolean }) =>
+      apiService.post(`/api/superadmin/companies/${id}/${reactivate ? 'reactivate' : 'activate'}`, {}),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['superadmin-companies'] }); toast('Institución activada.') },
+    onError: (err) => toast(getApiError(err) || 'No se pudo activar la institución.', 'error'),
+  })
+
+  function statusLabel(c: Company) {
+    if (c.operationalStatus === 'Configuration') return 'Configuración'
+    if (c.operationalStatus === 'Suspended') return 'Suspendida'
+    return c.isActive ? 'Activa' : 'Inactiva'
+  }
+
   function closeForm() { setShowForm(false); setEditId(null); setSlugTouched(false); setLogoFile(null); setLogoPreview(null) }
   function resetForm() {
-    setForm({ name: '', slug: '', description: '', email: '', phone: '', whatsapp: '', addressLine1: '', addressLine2: '', city: '', stateOrProvince: '', postalCode: '', country: '', isMatchOrganizationEnabled: false, isActive: true, emailNotificationsEnabled: false, companySlugLanding: '', structureType: 'Individual', vertical: 'Deportiva', parentCompanyId: '' })
+    setForm({ name: '', slug: '', description: '', email: '', phone: '', whatsapp: '', addressLine1: '', addressLine2: '', city: '', stateOrProvince: '', postalCode: '', country: '', isMatchOrganizationEnabled: false, isActive: true, emailNotificationsEnabled: false, companySlugLanding: '', structureType: 'Individual', vertical: 'Deportiva', parentCompanyId: '', principalAdminFirstName: '', principalAdminLastName: '', principalAdminEmail: '', principalAdminPassword: '' })
     setModules({ ...DEFAULT_MODULES })
     setClothing({ manualProof: true, mercadoPago: false, alias: '', aliasHolder: '' })
     setPaymentMethods({
@@ -243,7 +396,7 @@ function CompaniesInner() {
 
   function openEdit(c: Company) {
     setEditId(c.id)
-    setForm({ name: c.name, slug: c.slug, description: c.description ?? '', email: c.email ?? '', phone: c.phone ?? '', whatsapp: c.whatsapp ?? '', addressLine1: c.addressLine1 ?? '', addressLine2: c.addressLine2 ?? '', city: c.city ?? '', stateOrProvince: c.stateOrProvince ?? '', postalCode: c.postalCode ?? '', country: c.country ?? '', isMatchOrganizationEnabled: c.isMatchOrganizationEnabled ?? false, isActive: c.isActive, emailNotificationsEnabled: c.emailNotificationsEnabled ?? false, companySlugLanding: c.companySlugLanding ?? '', structureType: c.structureType ?? 'Individual', vertical: c.vertical ?? 'Deportiva', parentCompanyId: c.parentCompanyId ?? '' })
+    setForm({ name: c.name, slug: c.slug, description: c.description ?? '', email: c.email ?? '', phone: c.phone ?? '', whatsapp: c.whatsapp ?? '', addressLine1: c.addressLine1 ?? '', addressLine2: c.addressLine2 ?? '', city: c.city ?? '', stateOrProvince: c.stateOrProvince ?? '', postalCode: c.postalCode ?? '', country: c.country ?? '', isMatchOrganizationEnabled: c.isMatchOrganizationEnabled ?? false, isActive: c.isActive, emailNotificationsEnabled: c.emailNotificationsEnabled ?? false, companySlugLanding: c.companySlugLanding ?? '', structureType: c.structureType ?? 'Individual', vertical: c.vertical ?? 'Deportiva', parentCompanyId: c.parentCompanyId ?? '', principalAdminFirstName: '', principalAdminLastName: '', principalAdminEmail: '', principalAdminPassword: '' })
     setShowForm(true)
     // Load existing modules so editing doesn't reset or disable them
     apiService.get<{ modules: Record<string, boolean> }>(`/api/superadmin/companies/${c.id}/clothing/modules`).then((res) => {
@@ -285,6 +438,11 @@ function CompaniesInner() {
   function childCountOf(id: string) {
     return companies.filter((c) => c.parentCompanyId === id).length
   }
+
+  function openCompanyDetail(companyId: string) {
+    const company = companies.find((c) => c.id === companyId)
+    if (company) setDetailTarget(company)
+  }
   function hasChildren(id: string) {
     return childCountOf(id) > 0
   }
@@ -312,6 +470,7 @@ function CompaniesInner() {
       await apiService.post(`/api/superadmin/companies/${childrenGroup.id}/children`, { childCompanyId: assignChildId })
       setAssignChildId('')
       qc.invalidateQueries({ queryKey: ['superadmin-companies'] })
+      qc.invalidateQueries({ queryKey: ['natatorios-general-admin-pending'] })
       await openChildren(childrenGroup)
       toast('Empresa hija asignada.')
     } catch (err) {
@@ -325,6 +484,7 @@ function CompaniesInner() {
     try {
       await apiService.del(`/api/superadmin/companies/${childrenGroup.id}/children/${childId}`)
       qc.invalidateQueries({ queryKey: ['superadmin-companies'] })
+      qc.invalidateQueries({ queryKey: ['natatorios-general-admin-pending'] })
       await openChildren(childrenGroup)
       toast('Empresa hija desasignada.')
     } catch (err) {
@@ -333,7 +493,7 @@ function CompaniesInner() {
   }
 
   // Companies elegibles para ser hijas: Individual (todavía sin grupo padre).
-  const assignable = companies.filter((c) => c.structureType === 'Individual' && c.isActive && c.id !== childrenGroup?.id)
+  const assignable = companyOptions.filter((c) => c.structureType === 'Individual' && c.isActive && c.id !== childrenGroup?.id)
 
   if (isLoading) return <div className="flex items-center justify-center py-24"><Spinner className="h-8 w-8 text-slate-600" /></div>
 
@@ -344,10 +504,75 @@ function CompaniesInner() {
         <p className="mt-1 text-sm text-slate-400">Gestión de empresas, grupos y sedes</p>
       </div>
 
+      {(pendingGeneralAdminsQuery.data?.totalCount ?? 0) > 0 && (
+        <Card className="border-amber-200 bg-amber-50/70 p-4 dark:border-amber-500/20 dark:bg-amber-500/[0.06]">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <p className="text-sm font-bold text-amber-800 dark:text-amber-300">
+                Natatorios sin administrador general
+              </p>
+              <p className="mt-0.5 text-xs text-amber-700/80 dark:text-amber-400/80">
+                Asigná explícitamente un administrador general. No se completa automáticamente.
+              </p>
+            </div>
+            <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-800 dark:text-amber-300">
+              {pendingGeneralAdminsQuery.data?.totalCount}
+            </span>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {pendingGeneralAdminsQuery.data?.items.map((item) => (
+              <button
+                key={item.companyId}
+                type="button"
+                onClick={() => openCompanyDetail(item.companyId)}
+                className="rounded-lg border border-amber-300/70 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-amber-800 transition hover:bg-amber-100 dark:border-amber-500/30 dark:bg-[#0D1A2E] dark:text-amber-300 dark:hover:bg-amber-500/10"
+              >
+                {item.companyName} · {item.adminCount} admin{item.adminCount === 1 ? '' : 's'}
+              </button>
+            ))}
+          </div>
+        </Card>
+      )}
+
       <Card className="p-5 space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold">Listado</h2>
-          <Button size="sm" onClick={() => { resetForm(); setShowForm(true) }} className="bg-slate-800 text-white hover:bg-slate-700">Nueva empresa</Button>
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-bold">
+              Listado
+              <span className="ml-2 text-[11px] font-normal text-slate-400">
+                {totalRoots} {totalRoots === 1 ? 'grupo/empresa' : 'grupos/empresas'}
+              </span>
+            </h2>
+            <div className="flex items-center gap-2">
+              <Input
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Buscar empresa..."
+                className="h-8 w-44"
+                aria-label="Buscar empresa"
+              />
+              <Button size="sm" onClick={() => { resetForm(); setShowForm(true) }} className="bg-slate-800 text-white hover:bg-slate-700">Nueva empresa</Button>
+            </div>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={page <= 1}
+              onClick={() => setPage((current) => Math.max(1, current - 1))}
+            >
+              Anterior
+            </Button>
+            <span className="text-xs text-slate-500">Página {page} de {totalPages}</span>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={page >= totalPages}
+              onClick={() => setPage((current) => current + 1)}
+            >
+              Siguiente
+            </Button>
+          </div>
         </div>
         {companies.length === 0 ? (
           <p className="py-8 text-center text-sm text-slate-400">Sin empresas registradas.</p>
@@ -360,8 +585,14 @@ function CompaniesInner() {
                 <div key={c.id} className="flex flex-col gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-sm font-bold truncate">{c.name}</p>
-                    <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${c.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
-                      {c.isActive ? 'Activa' : 'Inactiva'}
+                    <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                      c.operationalStatus === 'Configuration'
+                        ? 'bg-amber-100 text-amber-700'
+                        : c.operationalStatus === 'Suspended' || !c.isActive
+                          ? 'bg-slate-100 text-slate-500'
+                          : 'bg-emerald-100 text-emerald-700'
+                    }`}>
+                      {statusLabel(c)}
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -390,9 +621,20 @@ function CompaniesInner() {
                       <Button variant="outline" size="sm" onClick={() => openChildren(c)}>Hijas ({childrenCount})</Button>
                     )}
                     <Button variant="outline" size="sm" onClick={() => openEdit(c)}>Editar</Button>
-                    <Button variant="outline" size="sm" onClick={() => setToggleTarget(c)}>
-                      {c.isActive ? 'Desactivar' : 'Activar'}
-                    </Button>
+                    {c.vertical === 'Educativa' && c.operationalStatus !== 'Active' ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        loading={activateMutation.isPending}
+                        onClick={() => activateMutation.mutate({ id: c.id, reactivate: c.operationalStatus === 'Suspended' })}
+                      >
+                        {c.operationalStatus === 'Suspended' ? 'Reactivar' : 'Activar institución'}
+                      </Button>
+                    ) : (
+                      <Button variant="outline" size="sm" onClick={() => setToggleTarget(c)}>
+                        {c.isActive ? 'Desactivar' : 'Activar'}
+                      </Button>
+                    )}
                     <Button variant="outline" size="sm" className="text-red-500 border-red-200 hover:bg-red-50" onClick={() => setDeleteTarget(c)}>Eliminar</Button>
                   </div>
                 </div>
@@ -447,7 +689,31 @@ function CompaniesInner() {
                   className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white">
                   <option value="Deportiva">Deportiva</option>
                   <option value="Educativa">Educativa</option>
+                  <option value="Fitness">Fitness</option>
+                  <option value="Natatorios">Natatorios</option>
                 </Select>
+              </div>
+            )}
+
+            {/* Administrador principal: alta de institución Fitness o Natatorios */}
+            {!editId && (form.vertical === 'Fitness' || form.vertical === 'Natatorios' || form.vertical === 'Educativa') && form.structureType !== 'Group' && (
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 dark:border-emerald-900/40 dark:bg-emerald-950/20">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  Administrador principal {form.vertical === 'Natatorios' ? 'Natatorios' : form.vertical === 'Educativa' ? 'Educativa' : 'Fitness'}
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  Recibirá explícitamente todos los permisos {form.vertical === 'Natatorios' ? 'Natatorios' : form.vertical === 'Educativa' ? 'Educativa' : 'Fitness'}. Podés ajustarlos luego desde Roles y Permisos.
+                </p>
+                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <Input placeholder="Nombre" value={form.principalAdminFirstName}
+                    onChange={(e) => setForm({ ...form, principalAdminFirstName: e.target.value })} />
+                  <Input placeholder="Apellido" value={form.principalAdminLastName}
+                    onChange={(e) => setForm({ ...form, principalAdminLastName: e.target.value })} />
+                  <Input type="email" placeholder="Email" value={form.principalAdminEmail}
+                    onChange={(e) => setForm({ ...form, principalAdminEmail: e.target.value })} />
+                  <Input type="password" autoComplete="new-password" placeholder="Contraseña" value={form.principalAdminPassword}
+                    onChange={(e) => setForm({ ...form, principalAdminPassword: e.target.value })} />
+                </div>
               </div>
             )}
 
@@ -558,6 +824,8 @@ function CompaniesInner() {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {Object.entries(modules)
                   .filter(([key]) => key !== 'public_page')
+                  .filter(([key]) => form.vertical === 'Fitness' || !FITNESS_MODULE_KEYS.includes(key))
+                  .filter(([key]) => form.vertical === 'Natatorios' || !NATATORIOS_MODULE_KEYS.includes(key))
                   .map(([key, val]) => {
                     const accessOnGroup = key === 'access' && form.structureType === 'Group'
                     return (
@@ -704,6 +972,14 @@ function CompaniesInner() {
             <Row label="País" value={detailTarget.country} />
             <Row label="CP" value={detailTarget.postalCode} />
             <Row label="Estado" value={detailTarget.isActive ? 'Activa' : 'Inactiva'} />
+
+            {detailTarget.vertical === 'Natatorios' && detailTarget.structureType !== 'Group' && (
+              <div className="pt-1">
+                <NatatoriosGeneralAdminPanel
+                  companySlug={detailTarget.slug}
+                />
+              </div>
+            )}
           </div>
         </Modal>
       )}

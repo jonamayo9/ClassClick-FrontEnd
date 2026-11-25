@@ -21,7 +21,7 @@ interface GroupInfo {
   children: GroupChild[]
 }
 
-const VERTICAL_LABEL: Record<string, string> = { Deportiva: 'Deportiva', Educativa: 'Educativa' }
+const VERTICAL_LABEL: Record<string, string> = { Deportiva: 'Deportiva', Educativa: 'Educativa', Fitness: 'Fitness' }
 
 function slugOf(c: { slug?: string; companySlug?: string }): string {
   return c.slug ?? c.companySlug ?? ''
@@ -58,6 +58,22 @@ export function GroupAdminPage() {
       vertical: child.vertical ?? null,
     }
     switchCompany(target, 'direct')
+    if (child.vertical === 'Fitness') {
+      switchCompany({
+        slug: child.slug,
+        companySlug: child.slug,
+        name: child.name,
+        companyName: child.name,
+        role: 'Admin',
+        activeRole: 'Admin',
+        structureType: 'Child',
+        vertical: 'Fitness',
+        isActive: child.isActive,
+      }, 'direct')
+      navigate('/fitness')
+      return
+    }
+
     if (child.vertical === 'Educativa') {
       navigate(`/educativa/${child.slug}`)
     } else {
@@ -145,7 +161,7 @@ export function GroupAdminPage() {
 
       <p className="text-xs text-slate-400 dark:text-slate-500">
         Como administrador del grupo podés operar todas las empresas hijas sin acceso individual.
-        Cada empresa conserva su vertical (Deportiva o Educativa) y sus propios datos.
+        Cada empresa conserva su vertical (Deportiva, Educativa o Fitness) y sus propios datos.
       </p>
     </div>
   )

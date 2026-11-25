@@ -1,24 +1,12 @@
 import type { ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-
-export const WHATSAPP_BASE = 'https://wa.me/5491140733436'
-
-export function whatsappLink(message: string): string {
-  return `${WHATSAPP_BASE}?text=${encodeURIComponent(message)}`
-}
+import { scrollToSection } from './landing-utils'
 
 export const primaryButtonClass =
   'inline-flex min-h-12 items-center justify-center gap-2 rounded-[11px] border border-white/10 bg-[linear-gradient(120deg,#0B6FD6_0%,#0077CC_100%)] px-5 py-3 text-sm font-semibold text-white shadow-[0_12px_34px_-12px_rgba(22,139,255,0.7)] transition duration-200 hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg'
 
 export const secondaryButtonClass =
   'inline-flex min-h-12 items-center justify-center gap-2 rounded-[11px] border border-landing-border bg-white/[0.03] px-5 py-3 text-sm font-semibold text-landing-text transition duration-200 hover:-translate-y-0.5 hover:border-landing-blue/60 hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg'
-
-export function scrollToSection(id: string) {
-  const target = document.getElementById(id)
-  if (!target) return
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
-}
 
 export function SectionLink({
   id,

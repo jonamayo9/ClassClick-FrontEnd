@@ -11,7 +11,7 @@ interface QrScanViewProps {
   basePath: string
 }
 
-export function QrScanView({ courseId, classId, courseName, className, hasClass, basePath }: QrScanViewProps) {
+export function QrScanView({ classId, courseName, className, hasClass, basePath }: QrScanViewProps) {
   const navigate = useNavigate()
 
   return (

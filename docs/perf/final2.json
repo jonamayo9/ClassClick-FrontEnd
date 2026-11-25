@@ -1,0 +1,696 @@
+{
+  "label": "final2",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "collectedAt": "2026-11-24T12:31:06.998Z",
+  "initialGetCount": 10,
+  "apiRequests": [
+    {
+      "path": "/api/legal/status",
+      "method": "GET",
+      "status": 200,
+      "startMs": 199,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 56,
+      "decodedBodySize": 56
+    },
+    {
+      "path": "/api/notifications/unread-count",
+      "method": "GET",
+      "status": 200,
+      "startMs": 499,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 1,
+      "decodedBodySize": 1
+    },
+    {
+      "path": "/api/admin/deportiva-e2e/billing/summary",
+      "method": "GET",
+      "status": 200,
+      "startMs": 501,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 2970,
+      "decodedBodySize": 2970
+    },
+    {
+      "path": "/api/admin/deportiva-e2e/dashboard?dateFrom=2026-11-01&dateTo=2026-11-24",
+      "method": "GET",
+      "status": 200,
+      "startMs": 502,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 2970,
+      "decodedBodySize": 2970
+    },
+    {
+      "path": "/api/admin/deportiva-e2e/charge-types",
+      "method": "GET",
+      "status": 200,
+      "startMs": 503,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 2,
+      "decodedBodySize": 2
+    },
+    {
+      "path": "/api/admin/companies",
+      "method": "GET",
+      "status": 200,
+      "startMs": 504,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 552,
+      "decodedBodySize": 552
+    },
+    {
+      "path": "/api/admin/deportiva-e2e/reviews/pending-summary",
+      "method": "GET",
+      "status": 200,
+      "startMs": 540,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 47,
+      "decodedBodySize": 47
+    },
+    {
+      "path": "/api/admin/deportiva-e2e/dashboard/alerts?dateFrom=2026-11-01&dateTo=2026-11-24",
+      "method": "GET",
+      "status": 200,
+      "startMs": 568,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 2,
+      "decodedBodySize": 2
+    },
+    {
+      "path": "/api/admin/deportiva-e2e/billing/overdue",
+      "method": "GET",
+      "status": 200,
+      "startMs": 569,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 2,
+      "decodedBodySize": 2
+    },
+    {
+      "path": "/api/admin/deportiva-e2e/news",
+      "method": "GET",
+      "status": 200,
+      "startMs": 570,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 2,
+      "decodedBodySize": 2
+    }
+  ],
+  "perf": {
+    "lcp": 568,
+    "lcpElement": "H1.text-[28px] font-extrabold leading-tight tracking-tight text-slate-900 dark:text",
+    "cls": 0,
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "fcp": 160,
+    "navStart": 0
+  },
+  "nodeCount": 514,
+  "scripts": [
+    {
+      "file": "index-BtDBM8Mp.js",
+      "transfer": 108422,
+      "encoded": 108122,
+      "decoded": 382293,
+      "duration": 34,
+      "start": 16
+    },
+    {
+      "file": "select-field-DiEqZM7a.js",
+      "transfer": 27028,
+      "encoded": 26728,
+      "decoded": 78095,
+      "duration": 20,
+      "start": 226
+    },
+    {
+      "file": "api-BFygyHDg.js",
+      "transfer": 23410,
+      "encoded": 23110,
+      "decoded": 63825,
+      "duration": 31,
+      "start": 16
+    },
+    {
+      "file": "DayPicker-DDKq1ean.js",
+      "transfer": 21169,
+      "encoded": 20869,
+      "decoded": 73021,
+      "duration": 21,
+      "start": 226
+    },
+    {
+      "file": "app-layout-BnoU1vt4.js",
+      "transfer": 16435,
+      "encoded": 16135,
+      "decoded": 79989,
+      "duration": 14,
+      "start": 176
+    },
+    {
+      "file": "dashboard-DLT6aO5B.js",
+      "transfer": 13165,
+      "encoded": 12865,
+      "decoded": 47547,
+      "duration": 12,
+      "start": 225
+    },
+    {
+      "file": "date-picker-8Pir9RbC.js",
+      "transfer": 8867,
+      "encoded": 8567,
+      "decoded": 35358,
+      "duration": 12,
+      "start": 226
+    },
+    {
+      "file": "use-assistant-conversation-CXxS9Hwg.js",
+      "transfer": 7539,
+      "encoded": 7239,
+      "decoded": 25383,
+      "duration": 11,
+      "start": 567
+    },
+    {
+      "file": "assistant-api-ZEdmoV39.js",
+      "transfer": 4570,
+      "encoded": 4270,
+      "decoded": 16164,
+      "duration": 21,
+      "start": 568
+    },
+    {
+      "file": "jsx-runtime-n5LQ9ujS.js",
+      "transfer": 3558,
+      "encoded": 3258,
+      "decoded": 8535,
+      "duration": 21,
+      "start": 16
+    },
+    {
+      "file": "removable-DzB4WxFC.js",
+      "transfer": 3111,
+      "encoded": 2811,
+      "decoded": 7298,
+      "duration": 23,
+      "start": 16
+    },
+    {
+      "file": "click-widget-CWvtwfd6.js",
+      "transfer": 2740,
+      "encoded": 2440,
+      "decoded": 6699,
+      "duration": 7,
+      "start": 567
+    },
+    {
+      "file": "auth-IuUbCkTU.js",
+      "transfer": 2150,
+      "encoded": 1850,
+      "decoded": 6344,
+      "duration": 30,
+      "start": 16
+    },
+    {
+      "file": "dist-DF7tBhNC.js",
+      "transfer": 1991,
+      "encoded": 1691,
+      "decoded": 4682,
+      "duration": 20,
+      "start": 226
+    },
+    {
+      "file": "review-banners-CwywxfQO.js",
+      "transfer": 1603,
+      "encoded": 1303,
+      "decoded": 3584,
+      "duration": 21,
+      "start": 226
+    },
+    {
+      "file": "badge-DGQY3uVG.js",
+      "transfer": 1315,
+      "encoded": 1015,
+      "decoded": 1015,
+      "duration": 18,
+      "start": 568
+    },
+    {
+      "file": "select-BU0BcUyy.js",
+      "transfer": 1268,
+      "encoded": 968,
+      "decoded": 968,
+      "duration": 20,
+      "start": 568
+    },
+    {
+      "file": "payment-labels-BhA_KJcX.js",
+      "transfer": 1205,
+      "encoded": 905,
+      "decoded": 905,
+      "duration": 20,
+      "start": 226
+    },
+    {
+      "file": "push-CkJKu6ji.js",
+      "transfer": 1116,
+      "encoded": 816,
+      "decoded": 2106,
+      "duration": 40,
+      "start": 179
+    },
+    {
+      "file": "useDialogBehavior-EErafhc8.js",
+      "transfer": 1077,
+      "encoded": 777,
+      "decoded": 1541,
+      "duration": 38,
+      "start": 178
+    },
+    {
+      "file": "preload-helper-CZgWQFsJ.js",
+      "transfer": 1008,
+      "encoded": 708,
+      "decoded": 1256,
+      "duration": 23,
+      "start": 16
+    },
+    {
+      "file": "react-BYdcUg2j.js",
+      "transfer": 951,
+      "encoded": 651,
+      "decoded": 651,
+      "duration": 21,
+      "start": 16
+    },
+    {
+      "file": "receipt-DHipAUIs.js",
+      "transfer": 943,
+      "encoded": 643,
+      "decoded": 643,
+      "duration": 31,
+      "start": 178
+    },
+    {
+      "file": "toast-DqDhUXci.js",
+      "transfer": 942,
+      "encoded": 642,
+      "decoded": 1129,
+      "duration": 39,
+      "start": 179
+    },
+    {
+      "file": "textarea-Bw9ZXBal.js",
+      "transfer": 839,
+      "encoded": 539,
+      "decoded": 539,
+      "duration": 21,
+      "start": 568
+    },
+    {
+      "file": "calendar-days-D16ywpqF.js",
+      "transfer": 783,
+      "encoded": 483,
+      "decoded": 483,
+      "duration": 26,
+      "start": 177
+    },
+    {
+      "file": "sparkles-DCD0_j_X.js",
+      "transfer": 783,
+      "encoded": 483,
+      "decoded": 483,
+      "duration": 13,
+      "start": 568
+    },
+    {
+      "file": "useAfterFirstPaint-Ddy102gJ.js",
+      "transfer": 751,
+      "encoded": 451,
+      "decoded": 451,
+      "duration": 40,
+      "start": 179
+    },
+    {
+      "file": "file-spreadsheet-W8QFHKzp.js",
+      "transfer": 717,
+      "encoded": 417,
+      "decoded": 417,
+      "duration": 9,
+      "start": 225
+    },
+    {
+      "file": "layers-DZky0HMf.js",
+      "transfer": 710,
+      "encoded": 410,
+      "decoded": 410,
+      "duration": 19,
+      "start": 176
+    },
+    {
+      "file": "clipboard-list-1l2VvduP.js",
+      "transfer": 700,
+      "encoded": 400,
+      "decoded": 400,
+      "duration": 26,
+      "start": 177
+    },
+    {
+      "file": "badge-percent-CV6p2etJ.js",
+      "transfer": 679,
+      "encoded": 379,
+      "decoded": 379,
+      "duration": 19,
+      "start": 177
+    },
+    {
+      "file": "file-text-BxQin4C_.js",
+      "transfer": 674,
+      "encoded": 374,
+      "decoded": 374,
+      "duration": 9,
+      "start": 225
+    },
+    {
+      "file": "building-2-DK5ia9mJ.js",
+      "transfer": 672,
+      "encoded": 372,
+      "decoded": 372,
+      "duration": 21,
+      "start": 177
+    },
+    {
+      "file": "life-buoy-CXgP-lxE.js",
+      "transfer": 670,
+      "encoded": 370,
+      "decoded": 370,
+      "duration": 18,
+      "start": 568
+    },
+    {
+      "file": "calendar-clock-pSuL1r1l.js",
+      "transfer": 667,
+      "encoded": 367,
+      "decoded": 367,
+      "duration": 26,
+      "start": 177
+    },
+    {
+      "file": "key-round-B6FqCckc.js",
+      "transfer": 644,
+      "encoded": 344,
+      "decoded": 344,
+      "duration": 30,
+      "start": 178
+    },
+    {
+      "file": "graduation-cap-CJ27jMAF.js",
+      "transfer": 621,
+      "encoded": 321,
+      "decoded": 321,
+      "duration": 17,
+      "start": 568
+    },
+    {
+      "file": "scan-line-DM12DHZC.js",
+      "transfer": 620,
+      "encoded": 320,
+      "decoded": 320,
+      "duration": 31,
+      "start": 178
+    },
+    {
+      "file": "shield-check-IA1SzCZo.js",
+      "transfer": 609,
+      "encoded": 309,
+      "decoded": 309,
+      "duration": 18,
+      "start": 568
+    },
+    {
+      "file": "file-check-corner-BQw_YMPH.js",
+      "transfer": 604,
+      "encoded": 304,
+      "decoded": 304,
+      "duration": 13,
+      "start": 176
+    },
+    {
+      "file": "users-DV7OYXPp.js",
+      "transfer": 595,
+      "encoded": 295,
+      "decoded": 295,
+      "duration": 37,
+      "start": 178
+    },
+    {
+      "file": "calendar-check-DlmGTAaQ.js",
+      "transfer": 594,
+      "encoded": 294,
+      "decoded": 294,
+      "duration": 25,
+      "start": 177
+    },
+    {
+      "file": "clipboard-check-D9BeqCxu.js",
+      "transfer": 593,
+      "encoded": 293,
+      "decoded": 293,
+      "duration": 25,
+      "start": 177
+    },
+    {
+      "file": "wallet-cards-CO2twLzC.js",
+      "transfer": 581,
+      "encoded": 281,
+      "decoded": 281,
+      "duration": 37,
+      "start": 178
+    },
+    {
+      "file": "send-CYz0m7FR.js",
+      "transfer": 579,
+      "encoded": 279,
+      "decoded": 279,
+      "duration": 18,
+      "start": 568
+    },
+    {
+      "file": "wallet-BQceYctM.js",
+      "transfer": 575,
+      "encoded": 275,
+      "decoded": 275,
+      "duration": 37,
+      "start": 178
+    },
+    {
+      "file": "triangle-alert-u8FC1f3A.js",
+      "transfer": 554,
+      "encoded": 254,
+      "decoded": 254,
+      "duration": 19,
+      "start": 176
+    },
+    {
+      "file": "waves-horizontal-CtFAaKHZ.js",
+      "transfer": 547,
+      "encoded": 247,
+      "decoded": 247,
+      "duration": 19,
+      "start": 177
+    },
+    {
+      "file": "users-round-Bv1EyVbu.js",
+      "transfer": 542,
+      "encoded": 242,
+      "decoded": 242,
+      "duration": 20,
+      "start": 177
+    },
+    {
+      "file": "settings-2-CNfTu8-5.js",
+      "transfer": 541,
+      "encoded": 241,
+      "decoded": 241,
+      "duration": 32,
+      "start": 178
+    },
+    {
+      "file": "circle-alert-GC5CBO3p.js",
+      "transfer": 539,
+      "encoded": 239,
+      "decoded": 239,
+      "duration": 12,
+      "start": 567
+    },
+    {
+      "file": "circle-dollar-sign-CTnMQQbG.js",
+      "transfer": 537,
+      "encoded": 237,
+      "decoded": 237,
+      "duration": 8,
+      "start": 225
+    },
+    {
+      "file": "circle-question-mark-Q6ZsP2GC.js",
+      "transfer": 537,
+      "encoded": 237,
+      "decoded": 237,
+      "duration": 12,
+      "start": 567
+    },
+    {
+      "file": "history-DYrqhfhi.js",
+      "transfer": 526,
+      "encoded": 226,
+      "decoded": 226,
+      "duration": 26,
+      "start": 178
+    },
+    {
+      "file": "media-CSxPa2Lo.js",
+      "transfer": 500,
+      "encoded": 200,
+      "decoded": 200,
+      "duration": 37,
+      "start": 179
+    },
+    {
+      "file": "credit-card-DLa0F0Px.js",
+      "transfer": 496,
+      "encoded": 196,
+      "decoded": 196,
+      "duration": 17,
+      "start": 568
+    },
+    {
+      "file": "rotate-ccw-iN2vWce4.js",
+      "transfer": 489,
+      "encoded": 189,
+      "decoded": 189,
+      "duration": 31,
+      "start": 178
+    },
+    {
+      "file": "circle-check-B_C4tyfG.js",
+      "transfer": 467,
+      "encoded": 167,
+      "decoded": 167,
+      "duration": 12,
+      "start": 567
+    },
+    {
+      "file": "trending-up-BwK5U8Wc.js",
+      "transfer": 464,
+      "encoded": 164,
+      "decoded": 164,
+      "duration": 32,
+      "start": 178
+    },
+    {
+      "file": "clock-BaHwC5hM.js",
+      "transfer": 458,
+      "encoded": 158,
+      "decoded": 158,
+      "duration": 17,
+      "start": 226
+    },
+    {
+      "file": "x-Xg68Fbu0.js",
+      "transfer": 443,
+      "encoded": 143,
+      "decoded": 143,
+      "duration": 17,
+      "start": 226
+    },
+    {
+      "file": "loader-circle-BnQ91fZd.js",
+      "transfer": 433,
+      "encoded": 133,
+      "decoded": 133,
+      "duration": 12,
+      "start": 568
+    },
+    {
+      "file": "chevron-left-GFyIF7z6.js",
+      "transfer": 419,
+      "encoded": 119,
+      "decoded": 119,
+      "duration": 13,
+      "start": 226
+    },
+    {
+      "file": "chevron-right-DqpuLByM.js",
+      "transfer": 419,
+      "encoded": 119,
+      "decoded": 119,
+      "duration": 13,
+      "start": 226
+    },
+    {
+      "file": "chevron-down-0noKo1wx.js",
+      "transfer": 417,
+      "encoded": 117,
+      "decoded": 117,
+      "duration": 10,
+      "start": 226
+    },
+    {
+      "file": "check-CMNlFasf.js",
+      "transfer": 413,
+      "encoded": 113,
+      "decoded": 113,
+      "duration": 17,
+      "start": 226
+    }
+  ],
+  "images": [
+    {
+      "file": "icon-192.png",
+      "encoded": 22942,
+      "decoded": 22942,
+      "start": 16
+    },
+    {
+      "file": "admin-panel.webp",
+      "encoded": 21478,
+      "decoded": 21478,
+      "start": 16
+    }
+  ],
+  "jsEncoded": 260484,
+  "jsTransfer": 280584,
+  "cssEncoded": 89417,
+  "imageEncoded": 44420,
+  "resourceCount": 81,
+  "memory": 10000000,
+  "nav": {
+    "ttfb": 10,
+    "domContentLoaded": 159,
+    "load": 161,
+    "transferSize": 15865
+  },
+  "cdpMetrics": {
+    "LayoutDuration": 0.113443,
+    "RecalcStyleDuration": 0.030129,
+    "ScriptDuration": 0.095147,
+    "TaskDuration": 0.310181,
+    "JSHeapUsedSize": 7125936,
+    "JSHeapTotalSize": 11603968,
+    "FirstMeaningfulPaint": 303496.289287,
+    "DomContentLoaded": 303496.290492
+  },
+  "elapsedMs": 3690
+}

@@ -21,8 +21,8 @@ import {
   TextLink,
   primaryButtonClass,
   secondaryButtonClass,
-  whatsappLink,
 } from './landing-ui'
+import { whatsappLink } from './landing-utils'
 
 const collectionFeatures = [
   'Precios por curso y frecuencia semanal.',
@@ -307,9 +307,9 @@ const ecosystemItems = [
   },
   {
     icon: Smartphone,
-    eyebrow: 'PWA',
-    title: 'Accedé desde tu navegador e instalá ClassClick',
-    description: 'ClassClick es una PWA. Se usa desde el navegador y se puede instalar en el dispositivo.',
+    eyebrow: 'Web, PWA y Android',
+    title: 'Accedé desde el navegador, la PWA o la app Android',
+    description: 'ClassClick se usa desde el navegador, puede instalarse como PWA y cuenta con app Android para alumnos y socios.',
     items: ['Instalación desde el navegador', 'Notificaciones push', 'Carnet digital'],
     accent: 'border-landing-blue/20 bg-landing-blue/10 text-landing-cyan',
   },
@@ -351,9 +351,9 @@ export function EcosystemSection() {
             <Smartphone className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-sm font-semibold text-landing-text">No es una app nativa</p>
+            <p className="text-sm font-semibold text-landing-text">Web, PWA y app Android</p>
             <p className="mt-1 max-w-2xl text-xs leading-5 text-landing-muted">
-              ClassClick se instala desde el navegador. No se descarga desde App Store ni Google Play.
+              La gestión administrativa se usa desde la Web o la PWA. La app Android acompaña a alumnos y socios.
             </p>
           </div>
         </div>
