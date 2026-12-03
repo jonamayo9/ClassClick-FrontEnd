@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiService, getApiError } from '@/lib/api'
 import { natatoriosApi } from '@/lib/natatorios-api'
 import { useToast } from '@/components/ui/toast'
@@ -71,14 +71,22 @@ export function NatatoriosAssessmentsPage() {
   const { companySlug } = useParams<{ companySlug: string }>()
   const slug = companySlug ?? ''
   const toast = useToast()
+  const queryClient = useQueryClient()
   const canManage = usePermission('natatorios-assessments-manage')
   const canAuthorize = usePermission('natatorios-level-changes-authorize')
 
+  const [activeTab, setActiveTab] = useState<'assessments' | 'evolution' | 'pending' | 'criteria'>('assessments')
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
+
+  const [evolutionMemberId, setEvolutionMemberId] = useState('')
+  const [evolutionActivityId, setEvolutionActivityId] = useState('')
+  const [evolutionPage, setEvolutionPage] = useState(1)
+
+  const listStatus = activeTab === 'pending' ? 'Submitted' : statusFilter
 
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<NatatoriosAssessment | null>(null)
@@ -101,7 +109,6 @@ export function NatatoriosAssessmentsPage() {
   const [rejectReason, setRejectReason] = useState('')
   const [rejecting, setRejecting] = useState(false)
 
-  const [criteriaOpen, setCriteriaOpen] = useState(false)
   const [criterionName, setCriterionName] = useState('')
   const [criterionDescription, setCriterionDescription] = useState('')
   const [criterionActivityId, setCriterionActivityId] = useState('')
@@ -135,7 +142,20 @@ export function NatatoriosAssessmentsPage() {
   const criteriaModalQuery = useQuery({
     queryKey: ['natatorios-assessment-modal-criteria', slug, criterionActivityId],
     queryFn: () => natatoriosApi.assessments.criteria(slug, criterionActivityId || undefined),
-    enabled: !!slug && criteriaOpen,
+    enabled: !!slug && activeTab === 'criteria',
+    retry: false,
+  })
+
+  const evolutionQuery = useQuery({
+    queryKey: ['natatorios-assessment-evolution', slug, evolutionMemberId, evolutionActivityId, evolutionPage],
+    queryFn: () =>
+      natatoriosApi.assessments.levelHistory(slug, {
+        memberId: evolutionMemberId || undefined,
+        activityId: evolutionActivityId || undefined,
+        page: evolutionPage,
+        pageSize: 20,
+      }),
+    enabled: !!slug && activeTab === 'evolution',
     retry: false,
   })
 
@@ -153,11 +173,11 @@ export function NatatoriosAssessmentsPage() {
   })
 
   const listQuery = useQuery({
-    queryKey: ['natatorios-assessments', slug, search, statusFilter, page, pageSize],
+    queryKey: ['natatorios-assessments', slug, search, listStatus, page, pageSize],
     queryFn: () =>
       natatoriosApi.assessments.list(slug, {
         search: search || undefined,
-        status: statusFilter || undefined,
+        status: listStatus || undefined,
         page,
         pageSize,
       }),
@@ -170,6 +190,19 @@ export function NatatoriosAssessmentsPage() {
   const modalCriteria = criteriaModalQuery.data ?? []
   const assessments = listQuery.data?.items ?? []
   const activeActivity = selectedActivity ?? selectedActivityQuery.data ?? null
+
+  // Una aprobación impacta la evaluación, la inscripción/nivel del socio, el
+  // historial de evolución, las aprobaciones pendientes, la ficha del socio y
+  // los indicadores del dashboard. Se invalidan todas las consultas Natatorios
+  // para que cada pantalla se actualice de inmediato.
+  async function refreshNatatoriosData() {
+    await queryClient.invalidateQueries({
+      predicate: (query) =>
+        Array.isArray(query.queryKey) &&
+        typeof query.queryKey[0] === 'string' &&
+        query.queryKey[0].startsWith('natatorios'),
+    })
+  }
 
   useEffect(() => {
     if (!formOpen || editing) return
@@ -227,10 +260,6 @@ export function NatatoriosAssessmentsPage() {
       setFormError('Seleccioná socio y actividad.')
       return
     }
-    if (submit && selectedActivity?.usesLevels && !form.recommendedLevelId) {
-      setFormError('Seleccioná un nivel recomendado.')
-      return
-    }
 
     setSaving(true)
     setFormError('')
@@ -262,7 +291,7 @@ export function NatatoriosAssessmentsPage() {
       }
       toast(submit ? 'Evaluación enviada.' : 'Borrador guardado.')
       setFormOpen(false)
-      await listQuery.refetch()
+      await refreshNatatoriosData()
     } catch (error) {
       setFormError(getApiError(error) || 'No se pudo guardar la evaluación.')
     } finally {
@@ -284,17 +313,28 @@ export function NatatoriosAssessmentsPage() {
     setApproving(true)
     setApproveError('')
     try {
-      await natatoriosApi.assessments.approve(slug, approveTarget.id, {
+      const approved = await natatoriosApi.assessments.approve(slug, approveTarget.id, {
         approvedLevelId: approveLevelId || null,
         effectiveDate: approveDate,
         scheduleId: approveScheduleId || null,
         notes: approveNotes.trim() || null,
       })
-      toast('Cambio de nivel aprobado.')
+
+      const previousLevel = approveTarget.currentLevelName?.trim() || 'Sin nivel'
+      const newLevel = approved.approvedLevelName?.trim() || approved.currentLevelName?.trim()
+
+      if (newLevel && newLevel !== previousLevel) {
+        toast(
+          `Evaluación aprobada correctamente. El socio cambió del nivel ${previousLevel} al nivel ${newLevel}.`,
+        )
+      } else {
+        toast('Evaluación aprobada correctamente.')
+      }
+
       setApproveTarget(null)
-      await listQuery.refetch()
+      await refreshNatatoriosData()
     } catch (error) {
-      setApproveError(getApiError(error) || 'No se pudo aprobar el cambio de nivel.')
+      setApproveError(getApiError(error) || 'No se pudo aprobar la evaluación.')
     } finally {
       setApproving(false)
     }
@@ -306,10 +346,10 @@ export function NatatoriosAssessmentsPage() {
     setRejecting(true)
     try {
       await natatoriosApi.assessments.reject(slug, rejectTarget.id, rejectReason.trim())
-      toast('Evaluación rechazada.')
+      toast('Evaluación rechazada. El nivel del socio no cambió.')
       setRejectTarget(null)
       setRejectReason('')
-      await listQuery.refetch()
+      await refreshNatatoriosData()
     } catch (error) {
       toast(getApiError(error) || 'No se pudo rechazar la evaluación.', 'error')
     } finally {
@@ -345,17 +385,112 @@ export function NatatoriosAssessmentsPage() {
         title="Evaluaciones"
         description="Evaluación de socios, recomendación de nivel y aprobación administrativa."
         actions={
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" className="h-10" onClick={() => setCriteriaOpen(true)}>
-              <Settings2 className="h-4 w-4" /> Criterios
-            </Button>
-            <Button className="h-10 bg-[#3478FF] text-white hover:bg-[#2563EB]" onClick={openCreate} disabled={!canManage}>
-              <Plus className="h-4 w-4" /> Nueva evaluación
-            </Button>
-          </div>
+          <Button className="h-10 bg-[#3478FF] text-white hover:bg-[#2563EB]" onClick={openCreate} disabled={!canManage}>
+            <Plus className="h-4 w-4" /> Nueva evaluación
+          </Button>
         }
       />
 
+      <div className="flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900">
+        {([
+          ['assessments', 'Evaluaciones', ClipboardCheck],
+          ['evolution', 'Evolución de niveles', TrendingUp],
+          ['pending', 'Aprobaciones pendientes', CheckCircle2],
+          ['criteria', 'Criterios', Settings2],
+        ] as const).map(([key, label, Icon]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => { setActiveTab(key); setPage(1); setEvolutionPage(1) }}
+            className={
+              activeTab === key
+                ? 'flex shrink-0 items-center gap-2 rounded-lg bg-[#3478FF] px-3 py-2 text-xs font-semibold text-white'
+                : 'flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+            }
+          >
+            <Icon className="h-4 w-4" /> {label}
+          </button>
+        ))}
+      </div>
+
+      {activeTab === 'evolution' ? (
+        <Card className="p-4 sm:p-5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <FieldLabel>Socio</FieldLabel>
+              <MemberRemoteCombobox
+                slug={slug}
+                value={evolutionMemberId}
+                onSelect={(member) => {
+                  setEvolutionMemberId(member?.id ?? '')
+                  setEvolutionPage(1)
+                }}
+                placeholder="Todos los socios"
+              />
+            </div>
+            <div>
+              <FieldLabel>Actividad</FieldLabel>
+              <RemoteCombobox
+                value={evolutionActivityId}
+                onValueChange={(value: string) => { setEvolutionActivityId(value); setEvolutionPage(1) }}
+                remoteKey={`activities:${slug}:active`}
+                fetchPage={(search, page) => remoteLookups.activities(slug, search, page, { isActive: true })}
+                placeholder="Todas las actividades"
+                searchPlaceholder="Buscar actividad..."
+              />
+            </div>
+          </div>
+          <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+            Registro histórico de cambios de nivel aprobados. Cada fila muestra el nivel anterior, el nuevo, la fecha efectiva y quién lo autorizó.
+          </p>
+        </Card>
+      ) : activeTab === 'criteria' ? (
+        <Card className="p-4 sm:p-5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <FieldLabel>Actividad</FieldLabel>
+              <RemoteCombobox
+                value={criterionActivityId}
+                onValueChange={setCriterionActivityId}
+                remoteKey={`activities:${slug}:active`}
+                fetchPage={(search, page) => remoteLookups.activities(slug, search, page, { isActive: true })}
+                placeholder="Todos / criterio general"
+                searchPlaceholder="Buscar actividad..."
+              />
+            </div>
+            <div>
+              <FieldLabel required>Nombre del criterio</FieldLabel>
+              <Input value={criterionName} onChange={(event) => setCriterionName(event.target.value)} placeholder="Ej: Flotación" />
+            </div>
+          </div>
+          <div className="mt-3">
+            <FieldLabel>Descripción</FieldLabel>
+            <Input value={criterionDescription} onChange={(event) => setCriterionDescription(event.target.value)} placeholder="Qué se evalúa y cómo se mide" />
+          </div>
+          <div className="mt-3 flex justify-end">
+            <Button className="bg-[#3478FF] text-white hover:bg-[#2563EB]" loading={criterionBusy} onClick={createCriterion} disabled={!criterionName.trim()}>
+              <Plus className="h-4 w-4" /> Agregar criterio
+            </Button>
+          </div>
+          <div className="mt-4 space-y-2">
+            {modalCriteria.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-slate-200 py-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                No hay criterios configurados. Agregá el primero para que los profesores puedan evaluar con una escala común.
+              </p>
+            ) : (
+              <div className="max-h-[420px] space-y-2 overflow-y-auto">
+                {modalCriteria.map((criterion: NatatoriosAssessmentCriterion) => (
+                  <div key={criterion.id} className="rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-800">
+                    <p className="font-semibold text-slate-800 dark:text-slate-100">{criterion.name}</p>
+                    <p className="text-xs text-slate-500">{criterion.activityName || 'General'}{criterion.description ? ` · ${criterion.description}` : ''}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </Card>
+      ) : (
+        <>
       <Card className="p-4 sm:p-5">
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
           <div className="sm:col-span-2">
@@ -364,7 +499,11 @@ export function NatatoriosAssessmentsPage() {
           </div>
           <div>
             <FieldLabel>Estado</FieldLabel>
-            <Select value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1) }}>
+            <Select
+              value={listStatus}
+              disabled={activeTab === 'pending'}
+              onChange={(event) => { setStatusFilter(event.target.value); setPage(1) }}
+            >
               <option value="">Todos</option>
               {(Object.keys(STATUS_LABELS) as NatatoriosAssessmentStatus[]).map((status) => (
                 <option key={status} value={status}>{STATUS_LABELS[status]}</option>
@@ -380,7 +519,17 @@ export function NatatoriosAssessmentsPage() {
         ) : listQuery.isLoading ? (
           <div className="flex justify-center py-16"><Spinner /></div>
         ) : assessments.length === 0 ? (
-          <EmptyState icon={<ClipboardCheck className="h-10 w-10 text-slate-400" />} title="Sin evaluaciones" description="Las evaluaciones de profesores aparecerán acá." />
+          <EmptyState
+            icon={<ClipboardCheck className="h-10 w-10 text-slate-400" />}
+            title={activeTab === 'pending' ? 'Sin aprobaciones pendientes' : 'Sin evaluaciones'}
+            description={
+              activeTab === 'pending'
+                ? 'No hay evaluaciones enviadas esperando aprobación administrativa.'
+                : 'Las evaluaciones de profesores aparecerán acá. Creá la primera para recomendar un cambio de nivel.'
+            }
+            action={canManage ? { label: 'Nueva evaluación', onClick: openCreate } : undefined}
+            actionClassName="bg-[#3478FF] hover:bg-[#2563EB]"
+          />
         ) : (
           <>
             <div className="overflow-x-auto">
@@ -414,8 +563,13 @@ export function NatatoriosAssessmentsPage() {
                           {canManage && assessment.status === 'Draft' && (
                             <Button variant="ghost" size="sm" onClick={() => openEdit(assessment)}><Pencil className="h-4 w-4" /></Button>
                           )}
-                          <Button variant="ghost" size="sm" onClick={() => { setHistoryPage(1); setHistoryTarget(assessment) }}>
-                            <TrendingUp className="h-4 w-4" /> Nivel
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            title="Ver historial de evolución de niveles"
+                            onClick={() => { setHistoryPage(1); setHistoryTarget(assessment) }}
+                          >
+                            <TrendingUp className="h-4 w-4" /> Historial
                           </Button>
                           {canAuthorize && assessment.status === 'Submitted' && (
                             <>
@@ -445,6 +599,67 @@ export function NatatoriosAssessmentsPage() {
           </>
         )}
       </Card>
+        </>
+      )}
+
+      {activeTab === 'evolution' && (
+        <Card className="overflow-hidden p-0">
+          {evolutionQuery.isError ? (
+            <NatatoriosQueryError error={evolutionQuery.error} fallback="No se pudo cargar la evolución de niveles." onRetry={() => void evolutionQuery.refetch()} />
+          ) : evolutionQuery.isLoading ? (
+            <div className="flex justify-center py-16"><Spinner /></div>
+          ) : (evolutionQuery.data?.items.length ?? 0) === 0 ? (
+            <EmptyState
+              icon={<TrendingUp className="h-10 w-10 text-slate-400" />}
+              title="Sin cambios de nivel registrados"
+              description="Cuando una evaluación se apruebe, el cambio de nivel quedará registrado acá con su fecha y responsable."
+            />
+          ) : (
+            <>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[860px] text-left text-sm">
+                  <thead className="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wide text-slate-400 dark:border-slate-800">
+                    <tr>
+                      <th className="px-4 py-3">Socio</th>
+                      <th className="px-4 py-3">Actividad</th>
+                      <th className="px-4 py-3">Nivel anterior</th>
+                      <th className="px-4 py-3">Nivel nuevo</th>
+                      <th className="px-4 py-3">Fecha efectiva</th>
+                      <th className="px-4 py-3">Autorizó</th>
+                      <th className="px-4 py-3">Motivo</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {evolutionQuery.data?.items.map((item) => (
+                      <tr key={item.id}>
+                        <td className="px-4 py-3">
+                          <p className="font-semibold text-slate-800 dark:text-slate-100">{item.memberFullName}</p>
+                        </td>
+                        <td className="px-4 py-3 text-xs text-slate-500">{item.activityName}</td>
+                        <td className="px-4 py-3 text-xs text-slate-500">{item.fromLevelName || 'Sin nivel'}</td>
+                        <td className="px-4 py-3 text-xs font-semibold text-slate-700 dark:text-slate-200">{item.toLevelName}</td>
+                        <td className="px-4 py-3 text-xs text-slate-500">{shortDate(item.effectiveDate)}</td>
+                        <td className="px-4 py-3 text-xs text-slate-500">{item.changedByName || 'Sistema'}</td>
+                        <td className="max-w-[240px] truncate px-4 py-3 text-xs text-slate-500" title={item.reason ?? undefined}>{item.reason || '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="px-4 py-3">
+                <Pagination
+                  page={evolutionPage}
+                  pageSize={20}
+                  totalCount={evolutionQuery.data?.totalCount ?? 0}
+                  onPageChange={setEvolutionPage}
+                  showPageNumbers
+                  loading={evolutionQuery.isFetching}
+                />
+              </div>
+            </>
+          )}
+        </Card>
+      )}
 
       <Modal open={formOpen} onClose={() => { if (!saving) setFormOpen(false) }} title={editing ? 'Editar evaluación' : 'Nueva evaluación'} className="sm:max-w-3xl">
         <div className="space-y-3 p-5 sm:p-6">
@@ -614,9 +829,15 @@ export function NatatoriosAssessmentsPage() {
         )}
       </Modal>
 
-      <Modal open={!!approveTarget} onClose={() => { if (!approving) setApproveTarget(null) }} title="Aprobar cambio de nivel" description={approveTarget ? `${approveTarget.memberFullName} · ${approveTarget.activityName}` : undefined}>
+      <Modal open={!!approveTarget} onClose={() => { if (!approving) setApproveTarget(null) }} title="Aprobar evaluación" description={approveTarget ? `${approveTarget.memberFullName} · ${approveTarget.activityName}` : undefined}>
         <div className="space-y-3 p-5 sm:p-6">
           {approveError && <FormError message={approveError} />}
+          {approveTarget?.recommendedLevelName && (
+            <p className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-800 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-200">
+              El profesor recomendó <strong>{approveTarget.recommendedLevelName}</strong>. Al aprobar,
+              el socio pasa automáticamente a ese nivel y el cambio queda en su historial.
+            </p>
+          )}
           <div>
             <FieldLabel>Nivel aprobado</FieldLabel>
             <RemoteCombobox
@@ -658,12 +879,13 @@ export function NatatoriosAssessmentsPage() {
             <Textarea rows={2} value={approveNotes} onChange={(event) => setApproveNotes(event.target.value)} />
           </div>
           <p className="rounded-lg bg-slate-50 px-3 py-2 text-[11px] text-slate-500 dark:bg-slate-800/60">
-            Se validará cupo y disponibilidad antes de modificar la inscripción.
+            Si elegís un nivel, se aplica al confirmar. Si no hay recomendación y lo dejás vacío,
+            la evaluación se aprueba sin modificar el nivel actual. Se validará cupo y disponibilidad del horario.
           </p>
         </div>
         <div className="flex flex-col-reverse gap-2 border-t border-slate-200 px-5 py-4 dark:border-slate-800 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={() => setApproveTarget(null)} disabled={approving}>Cancelar</Button>
-          <Button className="bg-emerald-600 text-white hover:bg-emerald-700" loading={approving} onClick={approve}>Confirmar cambio</Button>
+          <Button className="bg-emerald-600 text-white hover:bg-emerald-700" loading={approving} onClick={approve}>Aprobar evaluación</Button>
         </div>
       </Modal>
 
@@ -675,45 +897,6 @@ export function NatatoriosAssessmentsPage() {
         <div className="flex flex-col-reverse gap-2 border-t border-slate-200 px-5 py-4 dark:border-slate-800 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={() => setRejectTarget(null)} disabled={rejecting}>Cancelar</Button>
           <Button variant="danger" loading={rejecting} onClick={reject} disabled={!rejectReason.trim()}>Rechazar</Button>
-        </div>
-      </Modal>
-
-      <Modal open={criteriaOpen} onClose={() => setCriteriaOpen(false)} title="Criterios de evaluación" className="sm:max-w-2xl">
-        <div className="space-y-4 p-5 sm:p-6">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <FieldLabel>Actividad</FieldLabel>
-              <RemoteCombobox
-                value={criterionActivityId}
-                onValueChange={setCriterionActivityId}
-                remoteKey={`activities:${slug}:active`}
-                fetchPage={(search, page) => remoteLookups.activities(slug, search, page, { isActive: true })}
-                placeholder="Todos / criterio general"
-                searchPlaceholder="Buscar actividad..."
-              />
-            </div>
-            <div>
-              <FieldLabel required>Nombre</FieldLabel>
-              <Input value={criterionName} onChange={(event) => setCriterionName(event.target.value)} placeholder="Ej: Flotación" />
-            </div>
-          </div>
-          <div>
-            <FieldLabel>Descripción</FieldLabel>
-            <Input value={criterionDescription} onChange={(event) => setCriterionDescription(event.target.value)} />
-          </div>
-          <div className="flex justify-end">
-            <Button className="bg-[#3478FF] text-white hover:bg-[#2563EB]" loading={criterionBusy} onClick={createCriterion} disabled={!criterionName.trim()}>
-              <Plus className="h-4 w-4" /> Agregar criterio
-            </Button>
-          </div>
-          <div className="max-h-[320px] space-y-2 overflow-y-auto">
-            {modalCriteria.map((criterion: NatatoriosAssessmentCriterion) => (
-              <div key={criterion.id} className="rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-800">
-                <p className="font-semibold text-slate-800 dark:text-slate-100">{criterion.name}</p>
-                <p className="text-xs text-slate-500">{criterion.activityName || 'General'}{criterion.description ? ` · ${criterion.description}` : ''}</p>
-              </div>
-            ))}
-          </div>
         </div>
       </Modal>
 

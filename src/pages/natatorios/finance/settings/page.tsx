@@ -160,7 +160,7 @@ export function NatatoriosFinanceSettingsPage() {
                 <option value="Warn">Advertir</option>
                 <option value="Block">Bloquear</option>
               </Select>
-              <p className="mt-1 text-xs text-slate-500">El bloqueo aún no se aplica al control de acceso físico.</p>
+              <p className="mt-1 text-xs text-slate-500">La política se aplica al control de acceso: “Bloquear” impide el ingreso con deuda vencida; “Advertir” permite el ingreso con una advertencia.</p>
             </div>
           </div>
         </Card>

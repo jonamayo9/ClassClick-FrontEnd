@@ -36,6 +36,7 @@ import {
   formatAssistantTime,
 } from '../assistant-labels'
 import { cn } from '@/lib/utils'
+import type { ClickyScreenKey } from '../clicky-screen'
 
 const DemoRequestForm = lazy(() =>
   import('@/components/landing/site/demo-request-form').then((module) => ({
@@ -43,7 +44,7 @@ const DemoRequestForm = lazy(() =>
   })),
 )
 
-type ChatAudience = 'public' | 'student' | 'admin'
+type ChatAudience = 'public' | 'student' | 'admin' | 'instructor'
 export type ClickyVerticalHint = 'deportiva' | 'educativa' | 'fitness' | 'natatorios'
 
 interface QuickAction {
@@ -98,21 +99,192 @@ function publicQuickActions(verticalHint?: ClickyVerticalHint): QuickAction[] {
   }))
 }
 
-const QUICK_ACTIONS: Record<ChatAudience, QuickAction[]> = {
-  public: PUBLIC_COMMERCIAL_ACTIONS,
-  student: [
-    { label: 'Mis cuotas', prompt: '¿Cómo están mis cuotas?', icon: Wallet },
-    { label: 'Mis pagos', prompt: 'Quiero consultar mis pagos.', icon: CreditCard },
-    { label: 'Mis cursos', prompt: '¿Cuáles son mis cursos?', icon: GraduationCap },
-    { label: 'Mi asistencia', prompt: 'Quiero consultar mi asistencia.', icon: CalendarCheck },
-    { label: 'Mis documentos', prompt: '¿Qué documentos tengo disponibles?', icon: FileText },
+const STUDENT_QUICK_ACTIONS: QuickAction[] = [
+  { label: 'Mis cuotas', prompt: '¿Cómo están mis cuotas?', icon: Wallet },
+  { label: 'Mis pagos', prompt: 'Quiero consultar mis pagos.', icon: CreditCard },
+  { label: 'Mis cursos', prompt: '¿Cuáles son mis cursos?', icon: GraduationCap },
+  { label: 'Mi asistencia', prompt: 'Quiero consultar mi asistencia.', icon: CalendarCheck },
+  { label: 'Mis documentos', prompt: '¿Qué documentos tengo disponibles?', icon: FileText },
+]
+
+const ADMIN_QUICK_ACTIONS: QuickAction[] = [
+  { label: 'Resumen de alumnos', prompt: 'Dame un resumen de los alumnos.', icon: Users },
+  { label: 'Cobranzas', prompt: 'Quiero consultar las cobranzas.', icon: Receipt },
+  { label: 'Documentos pendientes', prompt: '¿Qué documentos están pendientes?', icon: FileText },
+  { label: 'Asistencias', prompt: 'Quiero consultar las asistencias.', icon: CalendarCheck },
+]
+
+const NATATORIOS_ADMIN_QUICK_ACTIONS: QuickAction[] = [
+  { label: 'Alta de socio', prompt: '¿Cómo doy de alta un socio en Natatorios?', icon: Users },
+  { label: 'Cuotas y pagos', prompt: '¿Cómo genero y cobro una cuota en Natatorios?', icon: Receipt },
+  { label: 'Control de acceso', prompt: '¿Cómo registro un ingreso manual en Natatorios?', icon: ShieldCheck },
+  { label: 'Clase de prueba', prompt: '¿Cómo configuro una clase de prueba en Natatorios?', icon: CalendarCheck },
+]
+
+const NATATORIOS_STUDENT_QUICK_ACTIONS: QuickAction[] = [
+  { label: 'Mis cuotas', prompt: '¿Cómo consulto mis cuotas en el portal de Natatorios?', icon: Wallet },
+  { label: 'Presentar comprobante', prompt: '¿Cómo presento un comprobante de pago en Natatorios?', icon: FileText },
+  { label: 'Natación libre', prompt: '¿Cómo reservo natación libre en Natatorios?', icon: CalendarCheck },
+  { label: 'Recuperaciones', prompt: '¿Cómo solicito una recuperación en Natatorios?', icon: RotateCcw },
+]
+
+const INSTRUCTOR_QUICK_ACTIONS: QuickAction[] = [
+  { label: 'Mi agenda', prompt: '¿Cómo veo mi agenda de clases en Natatorios?', icon: CalendarCheck },
+  { label: 'Tomar asistencia', prompt: '¿Cómo tomo asistencia de mi clase en Natatorios?', icon: CheckCircle2 },
+  { label: 'Crear evaluación', prompt: '¿Cómo registro una evaluación de un alumno en Natatorios?', icon: GraduationCap },
+  { label: 'Criterios', prompt: '¿Cómo funcionan los criterios de evaluación en Natatorios?', icon: LayoutGrid },
+  { label: 'Recuperaciones', prompt: '¿Cómo funciona una recuperación en Natatorios?', icon: RotateCcw },
+]
+
+const SCREEN_QUICK_ACTIONS: Partial<Record<ClickyScreenKey, QuickAction[]>> = {
+  dashboard: [
+    { label: 'Ocupación', prompt: '¿Qué significa el porcentaje de ocupación?', icon: LayoutGrid },
+    { label: 'Cobranza', prompt: '¿Cómo se calcula la cobranza?', icon: Receipt },
+    { label: 'Ingresos y deuda', prompt: '¿Cuál es la diferencia entre ingresos y deuda?', icon: Wallet },
   ],
-  admin: [
-    { label: 'Resumen de alumnos', prompt: 'Dame un resumen de los alumnos.', icon: Users },
-    { label: 'Cobranzas', prompt: 'Quiero consultar las cobranzas.', icon: Receipt },
-    { label: 'Documentos pendientes', prompt: '¿Qué documentos están pendientes?', icon: FileText },
-    { label: 'Asistencias', prompt: 'Quiero consultar las asistencias.', icon: CalendarCheck },
+  members: [
+    { label: 'Alta de socio', prompt: '¿Cómo doy de alta un socio?', icon: Users },
+    { label: 'Inscribir', prompt: '¿Cómo inscribo un socio en una actividad?', icon: CalendarCheck },
+    { label: 'Grupo familiar', prompt: '¿Cómo creo un grupo familiar?', icon: Users },
   ],
+  families: [
+    { label: 'Crear grupo', prompt: '¿Cómo creo un grupo familiar?', icon: Users },
+    { label: 'Agregar responsable', prompt: '¿Cómo agrego un responsable familiar y habilito su portal?', icon: Users },
+    { label: 'Pago familiar', prompt: '¿Puede pagar la madre?', icon: Wallet },
+  ],
+  enrollments: [
+    { label: 'Inscribir socio', prompt: '¿Cómo inscribo un socio paso a paso?', icon: CalendarCheck },
+    { label: 'Cupos', prompt: '¿Cómo funcionan los cupos y la capacidad física?', icon: Users },
+    { label: 'Contratar plan', prompt: '¿Cómo contrato un plan para un socio?', icon: Receipt },
+  ],
+  plans: [
+    { label: 'Crear plan', prompt: '¿Cómo configuro los planes?', icon: Receipt },
+    { label: 'Cambiar precio', prompt: '¿Cómo cambio el precio de un plan?', icon: Wallet },
+    { label: 'Descuento familiar', prompt: '¿Cómo aplico un descuento familiar?', icon: Users },
+  ],
+  contracts: [
+    { label: 'Asignar plan', prompt: '¿Cómo le asigno un plan a un socio?', icon: Receipt },
+    { label: 'Cancelar', prompt: '¿Cómo cancelo o suspendo una contratación?', icon: RotateCcw },
+  ],
+  billing: [
+    { label: 'Generar cuotas', prompt: '¿Cómo genero las cuotas del mes?', icon: Receipt },
+    { label: 'Regenerar', prompt: '¿Cómo cancelo o regenero una cuota?', icon: RotateCcw },
+    { label: 'Vencimientos', prompt: '¿Cómo funcionan el vencimiento y la mora?', icon: CalendarCheck },
+  ],
+  payments: [
+    { label: 'Registrar pago', prompt: '¿Cómo registro un pago?', icon: CreditCard },
+    { label: 'Devolución', prompt: '¿Cómo registro una devolución o reverso de pago?', icon: RotateCcw },
+    { label: 'Mercado Pago', prompt: '¿Cómo funciona Mercado Pago en Natatorios?', icon: Wallet },
+  ],
+  submissions: [
+    { label: 'Aprobar comprobante', prompt: '¿Cómo apruebo un comprobante de transferencia?', icon: CheckCircle2 },
+    { label: 'Datos bancarios', prompt: '¿Dónde configuro el alias?', icon: FileText },
+  ],
+  debt: [
+    { label: 'Quién debe', prompt: '¿Cómo veo quién debe plata?', icon: Users },
+    { label: 'Política de deuda', prompt: '¿Cómo funciona la política ante deuda?', icon: ShieldCheck },
+    { label: 'Cuotas vencidas', prompt: '¿Cómo veo el detalle de las cuotas vencidas?', icon: Receipt },
+  ],
+  discounts: [
+    { label: 'Descuento familiar', prompt: '¿Cómo aplico un descuento familiar?', icon: Users },
+    { label: 'Descuento individual', prompt: '¿Cómo aplico un descuento individual?', icon: Wallet },
+  ],
+  'finance-settings': [
+    { label: 'Vencimientos y mora', prompt: '¿Cómo configuro vencimientos y mora?', icon: CalendarCheck },
+    { label: 'Política de deuda', prompt: '¿Cómo funciona la política ante deuda?', icon: ShieldCheck },
+    { label: 'Saldo a favor', prompt: '¿Cómo funciona el saldo a favor?', icon: Wallet },
+  ],
+  pools: [
+    { label: 'Crear pileta', prompt: '¿Cómo creo una pileta?', icon: LayoutGrid },
+    { label: 'Carriles', prompt: '¿Cómo creo carriles y sectores?', icon: LayoutGrid },
+  ],
+  activities: [
+    { label: 'Crear actividad', prompt: '¿Cómo configuro las actividades?', icon: LayoutGrid },
+    { label: 'Niveles', prompt: '¿Cómo creo y ordeno los niveles?', icon: GraduationCap },
+    { label: 'Horarios', prompt: '¿Cómo creo los horarios?', icon: CalendarCheck },
+  ],
+  levels: [
+    { label: 'Crear niveles', prompt: '¿Cómo creo y ordeno los niveles?', icon: GraduationCap },
+    { label: 'Cambio de nivel', prompt: '¿Cómo cambio a un socio de nivel?', icon: CheckCircle2 },
+  ],
+  instructors: [
+    { label: 'Crear profesor', prompt: '¿Cómo creo un profesor?', icon: Users },
+    { label: 'Qué puede hacer', prompt: '¿Puede hacerlo directamente el profesor?', icon: ShieldCheck },
+  ],
+  schedules: [
+    { label: 'Crear horario', prompt: '¿Cómo creo los horarios?', icon: CalendarCheck },
+    { label: 'Agenda del profesor', prompt: '¿Cómo ve sus horarios un profesor?', icon: CalendarCheck },
+  ],
+  calendar: [
+    { label: 'Excepción', prompt: '¿Cómo creo una excepción de calendario?', icon: CalendarCheck },
+    { label: 'Ausencia de profesor', prompt: '¿Cómo registro la ausencia de un profesor?', icon: Users },
+  ],
+  attendance: [
+    { label: 'Tomar asistencia', prompt: '¿Cómo registro una asistencia?', icon: CheckCircle2 },
+    { label: 'Justificar ausencia', prompt: '¿Cómo justifico una ausencia?', icon: FileText },
+    { label: 'Configuración', prompt: '¿Cómo configuro asistencias y recuperaciones?', icon: ShieldCheck },
+  ],
+  access: [
+    { label: 'Validar credencial', prompt: '¿Cómo registro el ingreso de un socio?', icon: ShieldCheck },
+    { label: 'Sin QR', prompt: '¿Y si no tiene QR?', icon: FileText },
+    { label: 'Deuda', prompt: '¿Qué pasa si tiene deuda?', icon: Wallet },
+  ],
+  credentials: [
+    { label: 'Emitir credencial', prompt: '¿Cómo genero su credencial?', icon: CreditCard },
+    { label: 'Revocar', prompt: '¿Cómo revoco una credencial?', icon: RotateCcw },
+  ],
+  recoveries: [
+    { label: 'Registrar', prompt: '¿Cómo registro una recuperación?', icon: RotateCcw },
+    { label: 'Aprobar', prompt: '¿Cómo apruebo una recuperación?', icon: CheckCircle2 },
+    { label: 'Reglas', prompt: '¿Cómo configuro las reglas de recuperación?', icon: ShieldCheck },
+  ],
+  assessments: [
+    { label: 'Registrar evaluación', prompt: '¿Cómo evalúo a un socio?', icon: GraduationCap },
+    { label: 'Criterios', prompt: '¿Cómo configuro los criterios?', icon: LayoutGrid },
+    { label: 'Cambiar nivel', prompt: '¿Cómo cambio a un socio de nivel?', icon: CheckCircle2 },
+  ],
+  trials: [
+    { label: 'Configurar', prompt: '¿Cómo configuro una clase de prueba?', icon: CalendarCheck },
+    { label: 'Convertir en socio', prompt: '¿Cómo convierto al interesado en socio?', icon: Users },
+    { label: 'Pago sin cupo', prompt: '¿Qué sucede si paga y no hay cupo?', icon: Wallet },
+  ],
+  'free-swim': [
+    { label: 'Configurar', prompt: '¿Cómo configuro natación libre?', icon: LayoutGrid },
+    { label: 'Reservar', prompt: '¿Cómo reservo natación libre?', icon: CalendarCheck },
+  ],
+  reports: [
+    { label: 'Reportes', prompt: '¿Qué reportes puedo exportar?', icon: FileText },
+  ],
+  audit: [
+    { label: 'Auditoría', prompt: '¿Cómo consulto la auditoría?', icon: FileText },
+  ],
+  permissions: [
+    { label: 'Roles y permisos', prompt: '¿Cómo administro roles y permisos?', icon: ShieldCheck },
+  ],
+  company: [
+    { label: 'Mi empresa', prompt: '¿Cómo edito los datos de Mi empresa?', icon: FileText },
+    { label: 'Datos bancarios', prompt: '¿Dónde configuro el alias?', icon: Wallet },
+  ],
+  student: NATATORIOS_STUDENT_QUICK_ACTIONS,
+  instructor: INSTRUCTOR_QUICK_ACTIONS,
+  generic: NATATORIOS_ADMIN_QUICK_ACTIONS,
+}
+
+function quickActionsFor(
+  audience: ChatAudience,
+  verticalHint?: ClickyVerticalHint,
+  screenKey?: ClickyScreenKey,
+): QuickAction[] {
+  if (audience === 'public') return publicQuickActions(verticalHint)
+  if (verticalHint === 'natatorios') {
+    if (audience === 'instructor') return INSTRUCTOR_QUICK_ACTIONS
+    const screenActions = screenKey ? SCREEN_QUICK_ACTIONS[screenKey] : undefined
+    if (screenActions) return screenActions
+  }
+  if (verticalHint === 'natatorios') {
+    return audience === 'admin' ? NATATORIOS_ADMIN_QUICK_ACTIONS : NATATORIOS_STUDENT_QUICK_ACTIONS
+  }
+  return audience === 'admin' ? ADMIN_QUICK_ACTIONS : STUDENT_QUICK_ACTIONS
 }
 
 interface AssistantChatViewProps {
@@ -121,6 +293,7 @@ interface AssistantChatViewProps {
   variant?: 'window' | 'page'
   audience?: ChatAudience
   verticalHint?: ClickyVerticalHint
+  screenKey?: ClickyScreenKey
   onRequestDemo?: () => void
   onNewConversation?: () => void
   onClose?: () => void
@@ -133,6 +306,7 @@ export function AssistantChatView({
   variant = 'page',
   audience,
   verticalHint,
+  screenKey,
   onRequestDemo,
   onNewConversation,
   onClose,
@@ -276,6 +450,7 @@ export function AssistantChatView({
             <WelcomeMessage
               audience={activeAudience}
               verticalHint={verticalHint}
+              screenKey={screenKey}
               onPick={(prompt) => void submitMessage(prompt)}
               onRequestDemo={() => {
                 setLeadOpen(true)
@@ -490,11 +665,13 @@ export function AssistantChatView({
 function WelcomeMessage({
   audience,
   verticalHint,
+  screenKey,
   onPick,
   onRequestDemo,
 }: {
   audience: ChatAudience
   verticalHint?: ClickyVerticalHint
+  screenKey?: ClickyScreenKey
   onPick: (prompt: string) => void
   onRequestDemo: () => void
 }) {
@@ -503,11 +680,25 @@ function WelcomeMessage({
     ? solution
       ? `Veo que te interesa ClassClick ${solution}. Puedo contarte cómo resuelve la gestión de tu institución y ayudarte a pedir una demo o una cotización.`
       : '¿Qué tipo de institución administrás?'
+    : audience === 'instructor'
+      ? 'Puedo ayudarte con tu agenda, asistencias, evaluaciones, criterios y recuperaciones dentro de Natatorios. No tengo acceso a datos financieros ni administrativos.'
     : audience === 'admin'
-      ? 'Puedo ayudarte con consultas de gestión, cobranzas, documentos y asistencias según tus permisos.'
-      : 'Puedo ayudarte con tus cursos, pagos, cuotas, asistencias y documentos según tus permisos.'
+      ? verticalHint === 'natatorios'
+        ? 'Puedo explicarte socios, inscripciones, planes contratados, cuotas, accesos, evaluaciones, clases de prueba y natación libre. También puedo preparar un caso de soporte.'
+        : 'Puedo ayudarte con consultas de gestión, cobranzas, documentos y asistencias según tus permisos.'
+      : verticalHint === 'natatorios'
+        ? 'Puedo ayudarte con tus cuotas, comprobantes, reservas de natación libre, recuperaciones y credencial según los permisos de tu portal.'
+        : 'Puedo ayudarte con tus cursos, pagos, cuotas, asistencias y documentos según tus permisos.'
 
-  const actions = audience === 'public' ? publicQuickActions(verticalHint) : QUICK_ACTIONS[audience]
+  const actions = quickActionsFor(audience, verticalHint, screenKey)
+
+  const headline = audience === 'public'
+    ? '¡Hola! Soy Clicky, el asistente de ClassClick. Puedo ayudarte a conocer nuestras soluciones, funcionalidades, precios y cómo contratar.'
+    : audience === 'instructor'
+      ? '¡Hola! Soy Clicky, tu ayuda para el día a día en Natatorios.'
+    : audience === 'admin'
+      ? '¡Hola! Soy Clicky, la Mesa de Ayuda de ClassClick. Puedo explicarte cómo usar el sistema según tu rol, tu institución y tus permisos.'
+      : '¡Hola! Soy Clicky. Puedo ayudarte con tu cuenta, tus cuotas, tus reservas y tus trámites según los permisos de tu portal.'
 
   return (
     <div className="space-y-3">
@@ -516,7 +707,7 @@ function WelcomeMessage({
           <ClickMascot variant="face" size={32} className="h-full w-full" />
         </div>
         <div className="max-w-[86%] rounded-[18px] rounded-bl-md bg-[#EDF3FC] px-4 py-3 text-sm leading-relaxed text-[#0B1730] dark:bg-slate-800 dark:text-slate-100">
-          <p className="font-bold">¡Hola! Soy Clicky, el asistente de ClassClick. Puedo ayudarte a conocer nuestras soluciones, funcionalidades, precios y cómo contratar.</p>
+          <p className="font-bold">{headline}</p>
           <p className="mt-1.5">{intro}</p>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import axios, { AxiosError, AxiosRequestConfig, InternalAxiosRequestConfig } from 'axios'
 import { storage } from './storage'
 import { config } from './config'
+import { isIdempotentMethod } from './http-methods'
 
 const api = axios.create({
   baseURL: config.apiBaseUrl,
@@ -90,6 +91,19 @@ api.interceptors.response.use(
 
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true
+
+      // Nunca se reenvía una escritura: evita duplicar altas, pagos o cambios.
+      // La sesión se refresca igual para que el próximo intento del usuario ya
+      // use el token vigente.
+      if (!isIdempotentMethod(originalRequest.method)) {
+        try {
+          await refreshAccessToken()
+        } catch {
+          storage.clearSession()
+          window.location.replace('/login')
+        }
+        return Promise.reject(error)
+      }
 
       try {
         const newToken = await refreshAccessToken()

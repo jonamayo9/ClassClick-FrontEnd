@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getApiError } from '@/lib/api'
 import { natatoriosApi } from '@/lib/natatorios-api'
@@ -18,7 +18,6 @@ import { NatatoriosPageHeader } from '../components/page-header'
 import { NatatoriosQueryError } from '../components/query-error'
 import {
   FieldLabel,
-  FormError,
   NatatoriosKpiCard,
   StatusBadge,
   chargeStatusLabel,
@@ -28,12 +27,17 @@ import {
   shortDate,
 } from '../components/finance-ui'
 import { NatatoriosAuditHistory } from '../components/audit-history'
+import {
+  PaymentFormFields,
+  validatePaymentDraft,
+  type PaymentDraft,
+} from '../components/payment-form'
 import type {
   NatatoriosCharge,
   NatatoriosGenerateChargesResult,
   NatatoriosPaymentMethod,
 } from '@/types/natatorios'
-import { AlertTriangle, Eye, History, Receipt, RefreshCcw, Search, Wallet } from 'lucide-react'
+import { AlertTriangle, Eye, FileCheck2, History, Receipt, RefreshCcw, Search, Wallet } from 'lucide-react'
 
 const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
 
@@ -44,6 +48,7 @@ export function NatatoriosBillingPage() {
   const toast = useToast()
   const canManage = usePermission('natatorios-charges')
   const canPay = usePermission('natatorios-payments')
+  const canManageCredits = usePermission('natatorios-credits')
 
   const now = new Date()
   const [searchInput, setSearchInput] = useState('')
@@ -68,7 +73,9 @@ export function NatatoriosBillingPage() {
   const [paymentMethod, setPaymentMethod] = useState<NatatoriosPaymentMethod>('Cash')
   const [paymentReference, setPaymentReference] = useState('')
   const [paymentNotes, setPaymentNotes] = useState('')
+  const [paymentProofUrl, setPaymentProofUrl] = useState('')
   const [paymentBusy, setPaymentBusy] = useState(false)
+  const [mpBusy, setMpBusy] = useState(false)
   const [paymentError, setPaymentError] = useState('')
   const [cancelTarget, setCancelTarget] = useState<NatatoriosCharge | null>(null)
   const [cancelReason, setCancelReason] = useState('')
@@ -122,6 +129,7 @@ export function NatatoriosBillingPage() {
     setPaymentMethod('Cash')
     setPaymentReference('')
     setPaymentNotes('')
+    setPaymentProofUrl('')
     setPaymentError('')
   }
 
@@ -155,21 +163,39 @@ export function NatatoriosBillingPage() {
 
   async function registerPayment() {
     if (!paymentTarget) return
-    const amount = Number(paymentAmount)
-    if (!Number.isFinite(amount) || amount <= 0) {
-      setPaymentError('Ingresá un importe válido.')
+
+    const validation = validatePaymentDraft(
+      {
+        amount: paymentAmount,
+        method: paymentMethod,
+        reference: paymentReference,
+        notes: paymentNotes,
+        proofUrl: paymentProofUrl,
+      },
+      {
+        hasMember: true,
+        chargeIds: [paymentTarget.id],
+        total: paymentTarget.outstandingAmount,
+        canManageCredits,
+      },
+    )
+
+    if (validation) {
+      setPaymentError(validation)
       return
     }
+
     setPaymentBusy(true)
     setPaymentError('')
     try {
       await natatoriosApi.payments.register(slug, {
         memberId: paymentTarget.memberId,
         chargeIds: [paymentTarget.id],
-        amount,
+        amount: Number(paymentAmount),
         paymentMethod,
         externalReference: paymentReference.trim() || undefined,
         notes: paymentNotes.trim() || undefined,
+        proofUrl: paymentProofUrl.trim() || undefined,
       })
       toast('Pago registrado.')
       setPaymentTarget(null)
@@ -178,6 +204,35 @@ export function NatatoriosBillingPage() {
       setPaymentError(getApiError(error) || 'No se pudo registrar el pago.')
     } finally {
       setPaymentBusy(false)
+    }
+  }
+
+  async function startMercadoPago() {
+    if (!paymentTarget) return
+    if (!canPay) {
+      setPaymentError('No tenés permiso para generar preferencias de Mercado Pago.')
+      return
+    }
+    setMpBusy(true)
+    setPaymentError('')
+    try {
+      const result = await natatoriosApi.payments.startMercadoPago(slug, {
+        memberId: paymentTarget.memberId,
+        chargeIds: [paymentTarget.id],
+        amount: Number(paymentAmount) || undefined,
+      })
+      if (!result.initPoint) {
+        setPaymentError('Mercado Pago no devolvió un enlace de pago.')
+        return
+      }
+      window.open(result.initPoint, '_blank', 'noopener,noreferrer')
+      toast('Preferencia de Mercado Pago creada. El pago se confirmará por webhook.')
+      setPaymentTarget(null)
+      await query.refetch()
+    } catch (error) {
+      setPaymentError(getApiError(error) || 'No se pudo crear la preferencia de Mercado Pago.')
+    } finally {
+      setMpBusy(false)
     }
   }
 
@@ -204,6 +259,11 @@ export function NatatoriosBillingPage() {
         description="Emití, consultá y cobrá las obligaciones financieras de los socios."
         actions={
           <div className="flex flex-wrap gap-2">
+            {canPay && (
+              <Link to={`/natatorios/${slug}/payment-submissions`}>
+                <Button variant="outline" size="sm"><FileCheck2 className="h-4 w-4" /> Comprobantes</Button>
+              </Link>
+            )}
             {canManage && <Button variant="outline" size="sm" onClick={updateOverdue}><RefreshCcw className="h-4 w-4" /> Actualizar vencimientos</Button>}
             {canManage && <Button className="bg-[#3478FF] text-white hover:bg-[#2563EB]" onClick={() => setGenerateOpen(true)}><Receipt className="h-4 w-4" /> Generar cuotas</Button>}
           </div>
@@ -249,7 +309,13 @@ export function NatatoriosBillingPage() {
         <div className="flex justify-center py-16"><Spinner /></div>
       ) : charges.length === 0 ? (
         <Card>
-          <EmptyState icon={<Receipt className="h-10 w-10 text-slate-400" />} title="No hay cuotas" description="Generá las cuotas del período o ajustá los filtros." />
+          <EmptyState
+            icon={<Receipt className="h-10 w-10 text-slate-400" />}
+            title="No hay cuotas"
+            description="Generá las cuotas del período o ajustá los filtros para ver otros resultados."
+            action={canManage ? { label: 'Generar cuotas', onClick: () => setGenerateOpen(true) } : undefined}
+            actionClassName="bg-[#3478FF] hover:bg-[#2563EB]"
+          />
         </Card>
       ) : (
         <Card className="overflow-hidden p-0">
@@ -358,18 +424,34 @@ export function NatatoriosBillingPage() {
         description={paymentTarget ? `${paymentTarget.memberFullName} · ${paymentTarget.periodMonth}/${paymentTarget.periodYear}` : undefined}
         footer={
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button variant="outline" onClick={() => setPaymentTarget(null)} disabled={paymentBusy}>Cancelar</Button>
-            <Button className="bg-[#3478FF] text-white hover:bg-[#2563EB]" loading={paymentBusy} onClick={registerPayment}>Registrar pago</Button>
+            <Button variant="outline" onClick={() => setPaymentTarget(null)} disabled={paymentBusy || mpBusy}>Cancelar</Button>
+            <Button variant="outline" loading={mpBusy} disabled={paymentBusy} onClick={startMercadoPago}>Mercado Pago</Button>
+            <Button className="bg-[#3478FF] text-white hover:bg-[#2563EB]" loading={paymentBusy} disabled={mpBusy} onClick={registerPayment}>Registrar pago</Button>
           </div>
         }
       >
-        <div className="space-y-3 p-5 sm:p-6">
-          {paymentError && <FormError message={paymentError} />}
-          <div><FieldLabel required>Importe</FieldLabel><Input type="number" min="0" step="0.01" value={paymentAmount} onChange={(e) => setPaymentAmount(e.target.value)} /></div>
-          <div><FieldLabel>Método</FieldLabel><Select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value as NatatoriosPaymentMethod)}><option value="Cash">Efectivo</option><option value="Transfer">Transferencia</option><option value="Other">Otro</option></Select></div>
-          <div><FieldLabel>Referencia externa</FieldLabel><Input value={paymentReference} onChange={(e) => setPaymentReference(e.target.value)} /></div>
-          <div><FieldLabel>Observaciones</FieldLabel><Textarea rows={2} value={paymentNotes} onChange={(e) => setPaymentNotes(e.target.value)} /></div>
-          <p className="text-xs text-slate-500">Saldo pendiente: {money(paymentTarget?.outstandingAmount ?? 0)}. El backend valida sobrepagos y saldo a favor.</p>
+        <div className="p-5 sm:p-6">
+          <PaymentFormFields
+            draft={{
+              amount: paymentAmount,
+              method: paymentMethod,
+              reference: paymentReference,
+              notes: paymentNotes,
+              proofUrl: paymentProofUrl,
+            }}
+            onChange={(draft: PaymentDraft) => {
+              setPaymentAmount(draft.amount)
+              setPaymentMethod(draft.method)
+              setPaymentReference(draft.reference)
+              setPaymentNotes(draft.notes)
+              setPaymentProofUrl(draft.proofUrl)
+            }}
+            error={paymentError}
+            total={paymentTarget?.outstandingAmount ?? 0}
+            currency={paymentTarget?.currency}
+            summary="Saldo pendiente de la cuota. El backend valida sobrepagos, crédito y permisos."
+            disabled={paymentBusy || mpBusy}
+          />
         </div>
       </Modal>
 

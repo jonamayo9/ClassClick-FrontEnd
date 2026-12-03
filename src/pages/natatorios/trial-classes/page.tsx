@@ -29,7 +29,7 @@ import type {
   NatatoriosTrialBookingStatus,
   NatatoriosTrialClassSettings,
 } from '@/types/natatorios'
-import { CalendarCheck, CheckCircle2, Plus, Settings2, UserPlus, XCircle } from 'lucide-react'
+import { CalendarCheck, CheckCircle2, Link2, Plus, Settings2, UserPlus, XCircle } from 'lucide-react'
 
 const STATUS_LABELS: Record<NatatoriosTrialBookingStatus, string> = {
   Pending: 'Pendiente',
@@ -363,6 +363,18 @@ export function NatatoriosTrialClassesPage() {
         description="Interesados, reservas de prueba, asistencia y conversión a socio."
         actions={
           <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              className="h-10"
+              onClick={() => {
+                const url = `${window.location.origin}/natatorios/${slug}/clase-de-prueba`
+                void navigator.clipboard.writeText(url)
+                  .then(() => toast('Enlace público copiado.'))
+                  .catch(() => toast(url, 'error'))
+              }}
+            >
+              <Link2 className="h-4 w-4" /> Copiar enlace público
+            </Button>
             <Button variant="outline" className="h-10" onClick={() => setSettingsOpen(true)}><Settings2 className="h-4 w-4" /> Configuración</Button>
             <Button className="h-10 bg-[#3478FF] text-white hover:bg-[#2563EB]" onClick={openCreate} disabled={!canManage}><Plus className="h-4 w-4" /> Nueva prueba</Button>
           </div>

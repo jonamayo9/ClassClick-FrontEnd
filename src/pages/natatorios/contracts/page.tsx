@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getApiError } from '@/lib/api'
 import { natatoriosApi } from '@/lib/natatorios-api'
@@ -63,13 +63,14 @@ const EMPTY_FORM: ContractForm = {
 
 export function NatatoriosContractsPage() {
   const { companySlug } = useParams<{ companySlug: string }>()
+  const [searchParams] = useSearchParams()
   const slug = companySlug ?? ''
   const toast = useToast()
 
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
-  const [memberFilter, setMemberFilter] = useState('')
+  const [memberFilter, setMemberFilter] = useState(searchParams.get('memberId') ?? '')
   const [page, setPage] = useState(1)
   const pageSize = 25
   const [formOpen, setFormOpen] = useState(false)
@@ -205,7 +206,7 @@ export function NatatoriosContractsPage() {
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
       <NatatoriosPageHeader
-        title="Contrataciones"
+        title="Planes contratados"
         description="Vinculá socios con planes. La contratación no crea inscripciones automáticamente."
         actions={
           <Button className="h-10 bg-[#3478FF] text-white hover:bg-[#2563EB]" onClick={openCreate}>
@@ -215,7 +216,7 @@ export function NatatoriosContractsPage() {
       />
 
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
-        <NatatoriosKpiCard icon={<FileCheck2 className="h-5 w-5" />} value={query.data?.totalCount ?? 0} label="Contrataciones" tone="blue" />
+        <NatatoriosKpiCard icon={<FileCheck2 className="h-5 w-5" />} value={query.data?.totalCount ?? 0} label="Planes contratados" tone="blue" />
         <NatatoriosKpiCard icon={<FileCheck2 className="h-5 w-5" />} value={summary?.contractsActive ?? 0} label="Activas" tone="green" />
         <NatatoriosKpiCard icon={<FileCheck2 className="h-5 w-5" />} value={money(summary?.outstandingTotal ?? 0)} label="Saldo pendiente" tone="amber" />
       </div>

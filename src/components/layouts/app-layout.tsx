@@ -14,13 +14,12 @@ import {
   ClipboardList,
   FileCheck2,
   History,
-  KeyRound,
   Layers,
+  LifeBuoy,
   Receipt,
   RotateCcw,
   ScanLine,
   Settings2,
-  TrendingUp,
   Users,
   UsersRound,
   Wallet,
@@ -38,6 +37,8 @@ import { useDialogBehavior } from '@/hooks/useDialogBehavior'
 import { useAfterFirstPaint } from '@/hooks/useAfterFirstPaint'
 import { NoIndex } from '@/components/no-index'
 import { ClickyGate } from '@/features/assistant/components/clicky-gate'
+import { ClickyLayoutContext } from '@/features/assistant/clicky-layout-context'
+import type { ClickyVerticalHint } from '@/features/assistant/components/assistant-chat-view'
 
 // Widget de ayuda y carnet digital: no son necesarios para el primer render
 // del panel. Se descargan cuando corresponde usarlos.
@@ -190,6 +191,8 @@ export function AppLayout() {
   const [carnetOpen, setCarnetOpen] = useState(false)
   const [attendanceOpen, setAttendanceOpen] = useState(false)
   const [attendanceChoice, setAttendanceChoice] = useState(false)
+  const [clickyBottomReserve, setClickyBottomReserve] = useState(0)
+  const clickyLayoutControls = useMemo(() => ({ setBottomReserve: setClickyBottomReserve }), [setClickyBottomReserve])
   const assistantReady = useAfterFirstPaint()
   const drawerRef = useRef<HTMLElement>(null)
   const moreRef = useRef<HTMLDivElement>(null)
@@ -209,6 +212,11 @@ export function AppLayout() {
 
   const companyName = companyDisplayName(activeCompany ?? { name: activeCompanySlug ?? '' }) || activeCompanySlug || 'ClassClick'
   const companyLogo = activeCompany?.logoUrl || activeCompany?.LogoUrl || ''
+  const assistantUserName = (user?.name ?? user?.firstName ?? '').trim()
+  const assistantUserId = (user?.id ?? user?.email ?? '').trim()
+  const assistantVerticalHint = activeCompany?.vertical
+    ? (activeCompany.vertical.toLowerCase() as ClickyVerticalHint)
+    : undefined
   const moduleEnabled = (moduleCode?: string) => {
     if (!moduleCode) return true
     const modules = activeCompany?.modules as Record<string, boolean> | undefined
@@ -238,11 +246,12 @@ export function AppLayout() {
     activeCompany?.vertical === 'Fitness' &&
     activeCompany?.structureType !== 'Group' &&
     (isAdmin || isStudent)
+  const isNatatoriosPortalRoute = /^\/natatorios\/[^/]+\/student(?:\/|$)/.test(location.pathname)
   const isNatatoriosContext =
     !isGroupContext &&
     activeCompany?.vertical === 'Natatorios' &&
     activeCompany?.structureType !== 'Group' &&
-    (isAdmin || isStudent || isNatatoriosInstructor)
+    (isAdmin || isStudent || isNatatoriosInstructor || (isDelegate && isNatatoriosPortalRoute))
   const isStudentEducativaContext = isStudent && !isSuperAdmin && !isGroupContext && activeCompany?.vertical === 'Educativa' && activeCompany?.structureType !== 'Group'
   const isFamilyEducativaContext = isGuardian && !isGroupContext && activeCompany?.vertical === 'Educativa' && activeCompany?.structureType !== 'Group'
   const showAdminArea = isAdmin && !isGroupContext && !isEducativaContext && !isFitnessContext && !isNatatoriosContext
@@ -422,7 +431,7 @@ export function AppLayout() {
           { label: 'Clases de prueba', path: `/natatorios/${activeCompanySlug}/instructor?tab=trials`, icon: <CalendarCheck size={17} /> },
         ] },
       ]
-    : isNatatoriosContext && isStudent && activeCompanySlug
+    : isNatatoriosContext && (isStudent || (isDelegate && isNatatoriosPortalRoute)) && activeCompanySlug
     ? [
         { name: 'Natatorios', key: 'n-student', items: [
           { label: 'Inicio', path: `/natatorios/${activeCompanySlug}/student`, icon: '🏠' },
@@ -430,46 +439,53 @@ export function AppLayout() {
       ]
     : isNatatoriosContext && isAdmin && activeCompanySlug
     ? [
-        { name: 'Gestión', key: 'n-management', items: [
+        { name: 'Inicio', key: 'n-home', items: [
           { label: 'Inicio', path: `/natatorios/${activeCompanySlug}`, icon: <Waves size={17} />, module: 'natatorios_dashboard', permission: 'natatorios-dashboard' },
+        ] },
+        { name: 'Socios', key: 'n-members', items: [
           { label: 'Socios', path: `/natatorios/${activeCompanySlug}/members`, icon: <Users size={17} />, module: 'natatorios_members', permission: 'natatorios-members' },
           { label: 'Grupos familiares', path: `/natatorios/${activeCompanySlug}/families`, icon: <UsersRound size={17} />, module: 'natatorios_families', permission: 'natatorios-families' },
           { label: 'Inscripciones', path: `/natatorios/${activeCompanySlug}/enrollments`, icon: <ClipboardList size={17} />, module: 'natatorios_members', permission: 'natatorios-members' },
+          { label: 'Planes contratados', path: `/natatorios/${activeCompanySlug}/contracts`, icon: <FileCheck2 size={17} />, permissionAny: ['natatorios-plans', 'natatorios-members'] },
         ] },
-        { name: 'Operación', key: 'n-institution', items: [
-          { label: 'Piletas y espacios', path: `/natatorios/${activeCompanySlug}/pools`, icon: <Waves size={17} />, module: 'natatorios_facilities', permission: 'natatorios-facilities' },
+        { name: 'Actividades', key: 'n-activities', items: [
           { label: 'Actividades', path: `/natatorios/${activeCompanySlug}/activities`, icon: <Waves size={17} />, module: 'natatorios_activities', permission: 'natatorios-activities' },
           { label: 'Niveles', path: `/natatorios/${activeCompanySlug}/levels`, icon: <Layers size={17} />, module: 'natatorios_levels', permission: 'natatorios-levels' },
+          { label: 'Piletas y espacios', path: `/natatorios/${activeCompanySlug}/pools`, icon: <Waves size={17} />, module: 'natatorios_facilities', permission: 'natatorios-facilities' },
           { label: 'Profesores', path: `/natatorios/${activeCompanySlug}/instructors`, icon: <UsersRound size={17} />, module: 'natatorios_instructors', permission: 'natatorios-instructors' },
+        ] },
+        { name: 'Horarios y calendario', key: 'n-schedule', items: [
           { label: 'Horarios', path: `/natatorios/${activeCompanySlug}/schedules`, icon: <CalendarClock size={17} />, module: 'natatorios_schedules', permission: 'natatorios-schedules' },
           { label: 'Calendario', path: `/natatorios/${activeCompanySlug}/calendar`, icon: <CalendarDays size={17} />, module: 'natatorios_calendar', permission: 'natatorios-calendar' },
+        ] },
+        { name: 'Operación diaria', key: 'n-operations', items: [
           { label: 'Asistencias', path: `/natatorios/${activeCompanySlug}/attendance`, icon: <ClipboardList size={17} />, module: 'natatorios_attendance', permissionAny: ['natatorios-attendance', 'natatorios-attendance-view', 'natatorios-attendance-justify'] },
           { label: 'Control de acceso', path: `/natatorios/${activeCompanySlug}/access`, icon: <ScanLine size={17} />, module: 'natatorios_attendance', permissionAny: ['natatorios-access-validate', 'natatorios-access-view'] },
-          { label: 'Credenciales', path: `/natatorios/${activeCompanySlug}/credentials`, icon: <KeyRound size={17} />, module: 'natatorios_attendance', permission: 'natatorios-credentials' },
           { label: 'Recuperaciones', path: `/natatorios/${activeCompanySlug}/recoveries`, icon: <RotateCcw size={17} />, module: 'natatorios_makeups', permissionAny: ['natatorios-recoveries', 'natatorios-recoveries-view'] },
-          { label: 'Evaluaciones', path: `/natatorios/${activeCompanySlug}/assessments`, icon: <ClipboardCheck size={17} />, module: 'natatorios_assessments', permissionAny: ['natatorios-assessments-view', 'natatorios-assessments-manage', 'natatorios-assessments-teacher', 'natatorios-level-changes-authorize'] },
-          { label: 'Clases de prueba', path: `/natatorios/${activeCompanySlug}/trial-classes`, icon: <CalendarCheck size={17} />, module: 'natatorios_trial_classes', permissionAny: ['natatorios-trial-classes-view', 'natatorios-trial-classes-manage', 'natatorios-trial-classes-teacher'] },
           { label: 'Natación libre', path: `/natatorios/${activeCompanySlug}/free-swim`, icon: <Waves size={17} />, module: 'natatorios_free_swim', permissionAny: ['natatorios-free-swim-view', 'natatorios-free-swim-manage', 'natatorios-free-swim-checkin', 'natatorios-free-swim-policies'] },
-          { label: 'Evolución de niveles', path: `/natatorios/${activeCompanySlug}/assessments`, icon: <TrendingUp size={17} />, module: 'natatorios_assessments', permissionAny: ['natatorios-assessments-view', 'natatorios-level-changes-authorize'] },
         ] },
-        { name: 'Administración financiera', key: 'n-finance', items: [
+        { name: 'Evaluaciones', key: 'n-assessments', items: [
+          { label: 'Evaluaciones', path: `/natatorios/${activeCompanySlug}/assessments`, icon: <ClipboardCheck size={17} />, module: 'natatorios_assessments', permissionAny: ['natatorios-assessments-view', 'natatorios-assessments-manage', 'natatorios-assessments-teacher', 'natatorios-level-changes-authorize'] },
+        ] },
+        { name: 'Clases de prueba', key: 'n-trials', items: [
+          { label: 'Clases de prueba', path: `/natatorios/${activeCompanySlug}/trial-classes`, icon: <CalendarCheck size={17} />, module: 'natatorios_trial_classes', permissionAny: ['natatorios-trial-classes-view', 'natatorios-trial-classes-manage', 'natatorios-trial-classes-teacher'] },
+        ] },
+        { name: 'Finanzas', key: 'n-finance', items: [
           { label: 'Planes', path: `/natatorios/${activeCompanySlug}/plans`, icon: <Layers size={17} />, module: 'natatorios_plans', permission: 'natatorios-plans' },
-          { label: 'Contrataciones', path: `/natatorios/${activeCompanySlug}/contracts`, icon: <FileCheck2 size={17} />, permissionAny: ['natatorios-plans', 'natatorios-members'] },
-          { label: 'Cuotas', path: `/natatorios/${activeCompanySlug}/billing`, icon: <Receipt size={17} />, module: 'natatorios_payments', permissionAny: ['natatorios-charges', 'natatorios-charges-view'] },
-              { label: 'Pagos', path: `/natatorios/${activeCompanySlug}/payments`, icon: <Wallet size={17} />, module: 'natatorios_payments', permissionAny: ['natatorios-payments', 'natatorios-payments-view'] },
-              { label: 'Comprobantes', path: `/natatorios/${activeCompanySlug}/payment-submissions`, icon: <FileCheck2 size={17} />, module: 'natatorios_payments', permissionAny: ['natatorios-payments', 'natatorios-payments-view'] },
+          { label: 'Cuotas y cobranzas', path: `/natatorios/${activeCompanySlug}/billing`, icon: <Receipt size={17} />, module: 'natatorios_payments', permissionAny: ['natatorios-charges', 'natatorios-charges-view'] },
+          { label: 'Pagos', path: `/natatorios/${activeCompanySlug}/payments`, icon: <Wallet size={17} />, module: 'natatorios_payments', permissionAny: ['natatorios-payments', 'natatorios-payments-view'] },
+          { label: 'Comprobantes', path: `/natatorios/${activeCompanySlug}/payment-submissions`, icon: <FileCheck2 size={17} />, module: 'natatorios_payments', permissionAny: ['natatorios-payments', 'natatorios-payments-view'] },
           { label: 'Descuentos', path: `/natatorios/${activeCompanySlug}/discounts`, icon: <BadgePercent size={17} />, permission: 'natatorios-discounts' },
-          { label: 'Saldos a favor', path: `/natatorios/${activeCompanySlug}/balances`, icon: <WalletCards size={17} />, permissionAny: ['natatorios-credits', 'natatorios-payments', 'natatorios-charges', 'natatorios-payments-view', 'natatorios-charges-view'] },
-          { label: 'Deuda', path: `/natatorios/${activeCompanySlug}/debt`, icon: <AlertTriangle size={17} />, permission: 'natatorios-debt' },
+          { label: 'Saldos y créditos', path: `/natatorios/${activeCompanySlug}/balances`, icon: <WalletCards size={17} />, permissionAny: ['natatorios-credits', 'natatorios-payments', 'natatorios-charges', 'natatorios-payments-view', 'natatorios-charges-view'] },
+          { label: 'Deudores', path: `/natatorios/${activeCompanySlug}/debt`, icon: <AlertTriangle size={17} />, permission: 'natatorios-debt' },
           { label: 'Configuración financiera', path: `/natatorios/${activeCompanySlug}/finance/settings`, icon: <Settings2 size={17} />, permission: 'natatorios-finance-settings' },
         ] },
         { name: 'Administración', key: 'n-settings', items: [
-          { label: 'Auditoría', path: `/natatorios/${activeCompanySlug}/audit`, icon: <History size={17} />, permission: 'natatorios-admin-management' },
-          { label: 'Roles y Permisos', path: `/natatorios/${activeCompanySlug}/permissions`, icon: <Settings2 size={17} />, permission: 'natatorios-admin-management' },
-          { label: 'Mi empresa', path: `/natatorios/${activeCompanySlug}/company`, icon: <Building2 size={17} />, permission: 'natatorios-settings' },
-        ] },
-        { name: 'Reportes', key: 'n-reports', items: [
           { label: 'Reportes', path: `/natatorios/${activeCompanySlug}/reports`, icon: <FileCheck2 size={17} />, module: 'natatorios_reports', permission: 'natatorios-reports' },
+          { label: 'Auditoría', path: `/natatorios/${activeCompanySlug}/audit`, icon: <History size={17} />, permission: 'natatorios-admin-management' },
+          { label: 'Roles y permisos', path: `/natatorios/${activeCompanySlug}/permissions`, icon: <Settings2 size={17} />, permission: 'natatorios-admin-management' },
+          { label: 'Mi empresa', path: `/natatorios/${activeCompanySlug}/company`, icon: <Building2 size={17} />, permission: 'natatorios-settings' },
+          { label: 'Centro de ayuda', path: '/assistant', icon: <LifeBuoy size={17} /> },
         ] },
       ]
     : []
@@ -982,6 +998,13 @@ export function AppLayout() {
           )}
           <ToastProvider>
             <Outlet key={activeCompanySlug ?? 'none'} />
+            {clickyBottomReserve > 0 && (
+              <div
+                aria-hidden="true"
+                data-clicky-bottom-reserve={clickyBottomReserve}
+                style={{ height: clickyBottomReserve }}
+              />
+            )}
           </ToastProvider>
         </main>
       </div>
@@ -1405,14 +1428,19 @@ export function AppLayout() {
         </>
       )}
 
-      {(isAdmin || isStudent) && !isSuperAdmin && !isNatatoriosContext && (!isGroupContext || !!activeCompany?.vertical) && activeCompanySlug && !location.pathname.startsWith('/assistant') && assistantReady && (
-        <ClickyGate
-          surface={isAdmin ? 'admins' : 'students'}
-          mode="company"
-          companySlug={activeCompanySlug}
-          audience={isAdmin ? 'admin' : 'student'}
-        />
-      )}
+      <ClickyLayoutContext.Provider value={clickyLayoutControls}>
+        {(isAdmin || isStudent || isNatatoriosInstructor || (isNatatoriosPortalRoute && (isDelegate || isNatatoriosContext))) && !isSuperAdmin && (!isGroupContext || !!activeCompany?.vertical) && activeCompanySlug && !location.pathname.startsWith('/assistant') && assistantReady && (
+          <ClickyGate
+            surface={isAdmin || isNatatoriosInstructor ? 'admins' : 'students'}
+            mode="company"
+            companySlug={activeCompanySlug}
+            audience={isAdmin ? 'admin' : isNatatoriosInstructor ? 'instructor' : 'student'}
+            verticalHint={assistantVerticalHint}
+            userName={assistantUserName}
+            userId={assistantUserId}
+          />
+        )}
+      </ClickyLayoutContext.Provider>
     </div>
   )
 }

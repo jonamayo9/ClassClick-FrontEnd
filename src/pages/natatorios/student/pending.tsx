@@ -15,7 +15,8 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Badge } from '@/components/ui/badge'
 import { Pagination } from '@/components/ui/pagination'
 import { NatatoriosPageHeader } from '../components/page-header'
-import { localTodayIso } from '../lib'
+import { NatatoriosCarnetCard } from '../components/carnet-card'
+import { dayLabel, localTodayIso } from '../lib'
 import {
   FieldLabel,
   FormError,
@@ -24,6 +25,7 @@ import {
   StatusBadge,
   chargeStatusLabel,
   dateTime,
+  memberStatusLabel,
   money,
   paymentStatusLabel,
   shortDate,
@@ -43,7 +45,6 @@ import {
   CreditCard,
   Download,
   FileText,
-  KeyRound,
   RotateCcw,
   Upload,
   Waves,
@@ -98,8 +99,6 @@ export function NatatoriosStudentPendingPage() {
   const [submitting, setSubmitting] = useState(false)
   const [submissionError, setSubmissionError] = useState('')
   const [operationKey, setOperationKey] = useState('')
-  const [credentialToken, setCredentialToken] = useState('')
-  const [issuingCredential, setIssuingCredential] = useState(false)
   const [recoveryOpen, setRecoveryOpen] = useState(false)
   const [recoveryEnrollmentId, setRecoveryEnrollmentId] = useState('')
   const [recoveryScheduleId, setRecoveryScheduleId] = useState('')
@@ -128,7 +127,7 @@ export function NatatoriosStudentPendingPage() {
   }, [profile, selectedMemberId])
 
   useEffect(() => {
-    setCredentialToken('')
+    setOperationKey('')
   }, [selectedMemberId, tab])
 
   const dashboardQuery = useQuery({
@@ -180,11 +179,12 @@ export function NatatoriosStudentPendingPage() {
     retry: false,
   })
 
-  const credentialQuery = useQuery({
-    queryKey: ['natatorios-portal-credential', slug, selectedMemberId],
-    queryFn: () => natatoriosApi.portal.credential(slug, selectedMemberId),
+  const carnetQuery = useQuery({
+    queryKey: ['natatorios-portal-carnet', slug, selectedMemberId],
+    queryFn: () => natatoriosApi.portal.carnet(slug, selectedMemberId),
     enabled: !!slug && !!selectedMemberId && tab === 'credential',
     retry: false,
+    refetchInterval: tab === 'credential' ? 240_000 : false,
   })
 
   const eligibleQuery = useQuery({
@@ -263,20 +263,6 @@ export function NatatoriosStudentPendingPage() {
       setSubmissionError(getApiError(error) || 'No se pudo enviar el comprobante.')
     } finally {
       setSubmitting(false)
-    }
-  }
-
-  async function issueCredential() {
-    setIssuingCredential(true)
-    try {
-      const result = await natatoriosApi.portal.issueCredential(slug, selectedMemberId, { type: 'Qr' })
-      setCredentialToken(result.token)
-      toast('Credencial generada. Guardá el código, no volverá a mostrarse.')
-      await credentialQuery.refetch()
-    } catch (error) {
-      toast(getApiError(error) || 'No se pudo generar la credencial.', 'error')
-    } finally {
-      setIssuingCredential(false)
     }
   }
 
@@ -642,7 +628,7 @@ export function NatatoriosStudentPendingPage() {
               <option value="">Sin horario específico</option>
               {selectedRecoveryActivity?.schedules.map((schedule) => (
                 <option key={schedule.scheduleId} value={schedule.scheduleId}>
-                  {schedule.dayOfWeek} · {schedule.startTime.slice(0, 5)}–{schedule.endTime.slice(0, 5)}
+                  {dayLabel(schedule.dayOfWeek)} · {schedule.startTime.slice(0, 5)}–{schedule.endTime.slice(0, 5)}
                 </option>
               ))}
             </Select>
@@ -675,38 +661,16 @@ export function NatatoriosStudentPendingPage() {
       </Modal>
 
       {tab === 'credential' && (
-        <Card className="p-5">
-          {credentialQuery.isLoading ? <div className="flex justify-center py-8"><Spinner /></div> :
-           credentialQuery.isError ? <FormError message={getApiError(credentialQuery.error)} /> : (
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-100 text-cyan-600 dark:bg-cyan-500/15 dark:text-cyan-400">
-                  <KeyRound className="h-6 w-6" />
-                </div>
-                <div>
-                  <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
-                    {credentialQuery.data?.hasActiveCredential ? 'Credencial activa' : 'Sin credencial activa'}
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    {credentialQuery.data?.issuedAtUtc ? `Emitida ${dateTime(credentialQuery.data.issuedAtUtc)}` : 'Generá una credencial QR para acceder.'}
-                  </p>
-                </div>
-              </div>
-
-              {credentialToken && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
-                  <p className="font-semibold">Guardá este código. No se volverá a mostrar.</p>
-                  <p className="mt-1 break-all font-mono">{credentialToken}</p>
-                </div>
-              )}
-
-              <Button className="bg-[#3478FF] text-white hover:bg-[#2563EB]" loading={issuingCredential} onClick={issueCredential}>
-                <KeyRound className="h-4 w-4" /> Generar nueva credencial QR
-              </Button>
-              <p className="text-xs text-slate-500">La credencial anterior se revoca al generar una nueva.</p>
-            </div>
-          )}
-        </Card>
+        <div className="space-y-3">
+          <NatatoriosCarnetCard
+            carnet={carnetQuery.data}
+            loading={carnetQuery.isLoading}
+            error={carnetQuery.isError ? (getApiError(carnetQuery.error) || 'No se pudo cargar el carnet.') : null}
+          />
+          <p className="text-center text-[11px] text-slate-400">
+            El método de asistencia lo configura la institución. Si necesitás cambiarlo, contactá a administración.
+          </p>
+        </div>
       )}
 
       {tab === 'profile' && (
@@ -714,7 +678,9 @@ export function NatatoriosStudentPendingPage() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{selectedMember?.fullName}</p>
-              <p className="text-xs text-slate-500">DNI {selectedMember?.dni} · {selectedMember?.status}</p>
+              <p className="text-xs text-slate-500">
+                DNI {selectedMember?.dni} · {selectedMember?.status ? memberStatusLabel[selectedMember.status] : '—'}
+              </p>
             </div>
             <Badge variant={profile.isResponsible ? 'info' : 'default'}>
               {profile.isResponsible ? 'Responsable familiar' : 'Socio'}
@@ -896,7 +862,7 @@ function ActivityRow({ activity }: { activity: NatatoriosPortalActivity }) {
       <div className="mt-2 flex flex-wrap gap-2">
         {activity.schedules.map((schedule) => (
           <span key={schedule.scheduleId} className="rounded-full bg-slate-100 px-2 py-1 text-[11px] text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-            {schedule.dayOfWeek} {schedule.startTime}-{schedule.endTime}
+            {dayLabel(schedule.dayOfWeek)} {schedule.startTime}-{schedule.endTime}
           </span>
         ))}
       </div>
@@ -909,7 +875,7 @@ function ScheduleRow({ schedule, compact }: { schedule: NatatoriosPortalSchedule
     <div className={`flex items-center justify-between gap-3 ${compact ? '' : 'rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-800'}`}>
       <div>
         <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{schedule.activityName}</p>
-        <p className="text-xs text-slate-500">{schedule.dayOfWeek} {schedule.startTime}-{schedule.endTime} · {shortDate(schedule.nextDate)}</p>
+        <p className="text-xs text-slate-500">{dayLabel(schedule.dayOfWeek)} {schedule.startTime}-{schedule.endTime} · {shortDate(schedule.nextDate)}</p>
       </div>
       <div className="text-right text-xs text-slate-500">
         {schedule.levelName && <p>{schedule.levelName}</p>}

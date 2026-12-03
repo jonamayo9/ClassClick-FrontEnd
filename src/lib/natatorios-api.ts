@@ -10,6 +10,9 @@ import type {
   NatatoriosAttendance,
   NatatoriosAttendanceRoster,
   NatatoriosAttendanceSettings,
+  NatatoriosAttendanceMethod,
+  NatatoriosAttendanceMethodListItem,
+  NatatoriosCarnet,
   NatatoriosAvailability,
   NatatoriosCharge,
   NatatoriosChargeList,
@@ -94,6 +97,10 @@ export const natatoriosApi = {
       form.append('file', file)
       return apiService.postForm<NatatoriosMemberDetail>(`${base(slug, 'members')}/${id}/photo`, form)
     },
+    carnet: (slug: string, id: string) =>
+      apiService.get<NatatoriosCarnet>(`${base(slug, 'members')}/${id}/carnet`),
+    setAttendanceMethod: (slug: string, id: string, method: NatatoriosAttendanceMethod) =>
+      apiService.put<NatatoriosCarnet>(`${base(slug, 'members')}/${id}/attendance-method`, { method }),
   },
 
   families: {
@@ -272,6 +279,8 @@ export const natatoriosApi = {
       apiService.post<NatatoriosPayment>(`${base(slug, 'payments')}`, body),
     refund: (slug: string, id: string, body: { amount?: number; reversalType: string; reason?: string; idempotencyKey?: string }) =>
       apiService.post<NatatoriosPayment>(`${base(slug, 'payments')}/${id}/refund`, body),
+    reconcileRefunds: (slug: string) =>
+      apiService.post<{ reconciled: number }>(`${base(slug, 'payments')}/reconcile-refunds`, {}),
     startMercadoPago: (
       slug: string,
       body: { memberId: string; chargeIds: string[]; amount?: number; returnUrl?: string },
@@ -505,7 +514,7 @@ export const natatoriosApi = {
   access: {
     validate: (
       slug: string,
-      body: { token: string; method: string; deviceId?: string; clientScanId?: string },
+      body: { token?: string; memberId?: string; method: string; deviceId?: string; clientScanId?: string },
     ) => apiService.post<NatatoriosAccessValidation>(`${base(slug, 'access')}/validate`, body),
     logs: (
       slug: string,
@@ -527,6 +536,10 @@ export const natatoriosApi = {
       slug: string,
       params: { memberId?: string; type?: NatatoriosAccessCredentialType; isActive?: string; search?: string; page?: number; pageSize?: number } = {},
     ) => apiService.get<NatatoriosPaged<NatatoriosAccessCredential>>(`${base(slug, 'credentials')}${qs(params)}`),
+    methods: (
+      slug: string,
+      params: { search?: string; status?: string; method?: string; page?: number; pageSize?: number } = {},
+    ) => apiService.get<NatatoriosPaged<NatatoriosAttendanceMethodListItem>>(`${base(slug, 'credentials')}/attendance-methods${qs(params)}`),
     issue: (
       slug: string,
       body: { memberId: string; type: NatatoriosAccessCredentialType; label?: string; expiresAtUtc?: string | null },
@@ -617,8 +630,8 @@ export const natatoriosApi = {
       ),
     credential: (slug: string, memberId: string) =>
       apiService.get<import('@/types/natatorios').NatatoriosPortalCredential>(`/api/natatorios/${slug}/portal/members/${memberId}/credential`),
-    issueCredential: (slug: string, memberId: string, body: { type: string; label?: string }) =>
-      apiService.post<{ credential: NatatoriosAccessCredential; token: string }>(`/api/natatorios/${slug}/portal/members/${memberId}/credential`, body),
+    carnet: (slug: string, memberId: string) =>
+      apiService.get<NatatoriosCarnet>(`/api/natatorios/${slug}/portal/members/${memberId}/carnet`),
     eligibleCharges: (slug: string, memberIds: string[] = []) => {
       const query = memberIds.map((id) => `memberIds=${encodeURIComponent(id)}`).join('&')
       return apiService.get<import('@/types/natatorios').NatatoriosPortalEligibleCharge[]>(

@@ -78,6 +78,23 @@ export const KNOWLEDGE_CATEGORY_LABEL: Record<string, string> = {
   public_page: 'Página pública',
   assistant: 'Asistente',
   platform: 'Plataforma',
+  plans: 'Planes',
+  contracts: 'Planes contratados',
+  families: 'Grupos familiares',
+  facilities: 'Piletas y espacios',
+  levels: 'Niveles',
+  assessments: 'Evaluaciones',
+  trials: 'Clases de prueba',
+  free_swim: 'Natación libre',
+  recoveries: 'Recuperaciones',
+  memberships: 'Membresías',
+  modalities: 'Modalidades',
+  schedules: 'Horarios',
+  calendar: 'Calendario',
+  instructors: 'Profesores',
+  members: 'Socios',
+  settings: 'Configuración',
+  dashboard: 'Dashboard',
 }
 
 export const KNOWLEDGE_CATEGORY_OPTIONS = Object.entries(KNOWLEDGE_CATEGORY_LABEL).map(([value, label]) => ({

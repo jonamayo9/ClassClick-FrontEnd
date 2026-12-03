@@ -70,12 +70,17 @@ export interface DashboardDetailSpec {
   generalState?: GeneralStateData
   actions?: { label: string; spec: DashboardDetailSpec }[]
   onOpenDetail?: (spec: DashboardDetailSpec) => void
+  /** Permite ocultar exportación cuando el endpoint todavía no la soporta. */
+  exportEnabled?: boolean
+  /** Formato soportado por el endpoint. Por defecto xlsx/pdf (Deportiva). */
+  exportFormat?: 'csv' | 'xlsx' | 'pdf'
 }
 
 interface DashboardDetailModalProps {
   open: boolean
   onClose: () => void
   spec: DashboardDetailSpec | null
+  onBack?: () => void
 }
 
 interface PageShape<T> {
@@ -94,12 +99,12 @@ function buildUrl(base: string, params: Record<string, string>): string {
   return base + (base.includes('?') ? '&' : '?') + s
 }
 
-export function DashboardDetailModal({ open, onClose, spec }: DashboardDetailModalProps) {
+export function DashboardDetailModal({ open, onClose, spec, onBack }: DashboardDetailModalProps) {
   const toast = useToast()
   const [search, setSearch] = useState('')
   const [filterValues, setFilterValues] = useState<Record<string, string>>({})
   const [page, setPage] = useState(1)
-  const [exporting, setExporting] = useState<'xlsx' | 'pdf' | null>(null)
+  const [exporting, setExporting] = useState<'xlsx' | 'pdf' | 'csv' | null>(null)
 
   useEffect(() => {
     if (open) {
@@ -146,7 +151,7 @@ export function DashboardDetailModal({ open, onClose, spec }: DashboardDetailMod
     setPage(1)
   }, [])
 
-  async function handleExport(format: 'xlsx' | 'pdf') {
+  async function handleExport(format: 'xlsx' | 'pdf' | 'csv') {
     if (!spec) return
     setExporting(format)
     try {
@@ -191,7 +196,18 @@ export function DashboardDetailModal({ open, onClose, spec }: DashboardDetailMod
       className="sm:max-w-5xl"
       title={
         <div className="flex flex-wrap items-baseline justify-between gap-2 pr-2">
-          <span>{spec?.title}</span>
+          <span className="flex items-center gap-2">
+            {onBack && (
+              <button
+                type="button"
+                onClick={onBack}
+                className="rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
+              >
+                Volver
+              </button>
+            )}
+            <span>{spec?.title}</span>
+          </span>
           <span className="text-base font-black text-blue-600 dark:text-blue-400 sm:text-lg">
             {spec?.value}
             {spec?.valueLabel && <span className="ml-1.5 text-xs font-semibold text-slate-400">{spec.valueLabel}</span>}
@@ -237,28 +253,48 @@ export function DashboardDetailModal({ open, onClose, spec }: DashboardDetailMod
                 options={[{ value: '', label: `Todas las ${f.label.toLowerCase()}s` }, ...(f.options ?? [])]}
               />
             ))}
-            <div className="ml-auto flex items-center gap-2">
-              <Button variant="outline" size="sm" loading={exporting === 'xlsx'} disabled={exporting !== null} onClick={() => handleExport('xlsx')}>
-                <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
-                Excel
-              </Button>
-              <Button variant="outline" size="sm" loading={exporting === 'pdf'} disabled={exporting !== null} onClick={() => handleExport('pdf')}>
-                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                PDF
-              </Button>
-            </div>
+            {spec?.exportEnabled !== false && (
+              <div className="ml-auto flex items-center gap-2">
+                {spec?.exportFormat === 'csv' ? (
+                  <Button variant="outline" size="sm" loading={exporting === 'csv'} disabled={exporting !== null} onClick={() => handleExport('csv')}>
+                    <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
+                    CSV
+                  </Button>
+                ) : (
+                  <>
+                    <Button variant="outline" size="sm" loading={exporting === 'xlsx'} disabled={exporting !== null} onClick={() => handleExport('xlsx')}>
+                      <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
+                      Excel
+                    </Button>
+                    <Button variant="outline" size="sm" loading={exporting === 'pdf'} disabled={exporting !== null} onClick={() => handleExport('pdf')}>
+                      <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                      PDF
+                    </Button>
+                  </>
+                )}
+              </div>
+            )}
           </div>
         )}
-        {isGeneralState && (
+        {isGeneralState && spec?.exportEnabled !== false && (
           <div className="ml-auto flex items-center gap-2">
-            <Button variant="outline" size="sm" loading={exporting === 'xlsx'} disabled={exporting !== null} onClick={() => handleExport('xlsx')}>
-              <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
-              Excel
-            </Button>
-            <Button variant="outline" size="sm" loading={exporting === 'pdf'} disabled={exporting !== null} onClick={() => handleExport('pdf')}>
-              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-              PDF
-            </Button>
+            {spec?.exportFormat === 'csv' ? (
+              <Button variant="outline" size="sm" loading={exporting === 'csv'} disabled={exporting !== null} onClick={() => handleExport('csv')}>
+                <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
+                CSV
+              </Button>
+            ) : (
+              <>
+                <Button variant="outline" size="sm" loading={exporting === 'xlsx'} disabled={exporting !== null} onClick={() => handleExport('xlsx')}>
+                  <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
+                  Excel
+                </Button>
+                <Button variant="outline" size="sm" loading={exporting === 'pdf'} disabled={exporting !== null} onClick={() => handleExport('pdf')}>
+                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                  PDF
+                </Button>
+              </>
+            )}
           </div>
         )}
 

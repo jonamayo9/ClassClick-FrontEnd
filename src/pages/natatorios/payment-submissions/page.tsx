@@ -264,7 +264,7 @@ export function NatatoriosPaymentSubmissionsPage() {
       <Card className="p-0">
         {listQuery.isLoading ? <div className="flex justify-center py-16"><Spinner /></div> :
          listQuery.isError ? <div className="p-6"><FormError message={getApiError(listQuery.error)} /></div> :
-         items.length === 0 ? <div className="p-6"><EmptyState icon={<FileCheck2 className="h-10 w-10 text-slate-400" />} title="Sin solicitudes" description="No hay comprobantes para el filtro seleccionado." /></div> : (
+         items.length === 0 ? <div className="p-6"><EmptyState icon={<FileCheck2 className="h-10 w-10 text-slate-400" />} title="Sin solicitudes" description="No hay comprobantes para el filtro seleccionado. Los socios presentan transferencias desde el portal y aparecen acá para su revisión." /></div> : (
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {items.map((item: NatatoriosPendingPaymentSubmission) => (
               <button key={item.id} type="button" onClick={() => openDetail(item.id)} className="flex w-full flex-col gap-2 px-4 py-3 text-left transition hover:bg-slate-50 dark:hover:bg-slate-900/40 sm:flex-row sm:items-center sm:justify-between">

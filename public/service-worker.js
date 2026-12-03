@@ -2,6 +2,9 @@ const APP_VERSION = '__APP_VERSION__'
 const CACHE_PREFIX = 'classclick-'
 const CACHE_NAME = CACHE_PREFIX + APP_VERSION
 const IMAGE_CACHE_NAME = CACHE_PREFIX + 'images-' + APP_VERSION
+// Cachés de versiones anteriores que no tenían el prefijo actual.
+const LEGACY_CACHE_NAMES = ['images']
+const MAX_IMAGE_CACHE_ENTRIES = 80
 // El servidor de desarrollo (Vite) no debe quedar atrapado en caché.
 // `vite preview` (4173) sí se comporta como producción para poder probar el SW.
 const IS_DEV_SERVER =
@@ -9,7 +12,7 @@ const IS_DEV_SERVER =
   ['5173', '5174'].includes(self.location.port)
 
 function isOwnCache(name) {
-  return name.startsWith(CACHE_PREFIX)
+  return name.startsWith(CACHE_PREFIX) || LEGACY_CACHE_NAMES.includes(name)
 }
 
 function deleteOwnCaches() {
@@ -17,7 +20,7 @@ function deleteOwnCaches() {
     Promise.all(
       keys
         .filter((k) => isOwnCache(k) && k !== CACHE_NAME && k !== IMAGE_CACHE_NAME)
-        .map((k) => caches.delete(k))
+        .map((k) => caches.delete(k).catch(() => false))
     )
   )
 }
@@ -60,19 +63,122 @@ function offlineResponse() {
   )
 }
 
-self.addEventListener('install', () => {
+/**
+ * Sólo se cachean respuestas públicas y versionadas. Nunca se guardan
+ * respuestas autenticadas, privadas ni marcadas como no-store.
+ */
+function isCacheableResponse(response) {
+  if (!response || !response.ok || response.type !== 'basic') return false
+  if (response.headers.has('Set-Cookie')) return false
+
+  const cacheControl = (response.headers.get('Cache-Control') || '').toLowerCase()
+  if (cacheControl.includes('no-store') || cacheControl.includes('private')) return false
+
+  const vary = (response.headers.get('Vary') || '').toLowerCase()
+  if (vary.includes('*') || vary.includes('authorization') || vary.includes('cookie')) return false
+
+  return true
+}
+
+function isPublicImageResponse(response) {
+  if (!isCacheableResponse(response)) return false
+  const cacheControl = (response.headers.get('Cache-Control') || '').toLowerCase()
+  return cacheControl.includes('public') || cacheControl.includes('max-age')
+}
+
+function trimCache(cacheName, maxEntries) {
+  return caches.open(cacheName).then(async (cache) => {
+    const keys = await cache.keys()
+    const excess = keys.length - maxEntries
+    if (excess <= 0) return
+    for (let i = 0; i < excess; i++) {
+      await cache.delete(keys[i]).catch(() => false)
+    }
+  }).catch(() => {})
+}
+
+async function precacheShell() {
+  try {
+    const cache = await caches.open(CACHE_NAME)
+    // `no-store` evita depender del HTTP cache del navegador, que puede quedar
+    // corrupto o desactualizado entre despliegues.
+    const response = await fetch('/', { cache: 'no-store' })
+    if (response.ok) await cache.put('/', response.clone())
+  } catch {
+    // Sin red durante la instalación: la app seguirá funcionando online.
+  }
+}
+
+async function cacheFirst(request, cacheName, isCacheable) {
+  let cache = null
+  try {
+    cache = await caches.open(cacheName)
+  } catch {
+    // Cache Storage no disponible: se responde directo desde la red.
+  }
+
+  if (cache) {
+    try {
+      const cached = await cache.match(request)
+      if (cached) return cached
+    } catch {
+      // Entrada de caché ilegible: se ignora y se busca en la red.
+    }
+  }
+
+  const response = await fetch(request, { cache: 'no-store' })
+
+  if (cache && isCacheable(response)) {
+    try {
+      // Se espera la escritura para que el navegador no termine el SW antes de
+      // completarla (evita entradas de caché parciales/corruptas).
+      await cache.put(request, response.clone())
+    } catch {
+      // Cuota llena o escritura rechazada: la respuesta igual llega al cliente.
+    }
+  }
+
+  return response
+}
+
+async function handleNavigation(request) {
+  try {
+    return await fetch(request, { cache: 'no-store' })
+  } catch {
+    try {
+      const cache = await caches.open(CACHE_NAME)
+      const cachedShell = await cache.match('/')
+      if (cachedShell) return cachedShell
+    } catch {
+      // Cache Storage no disponible.
+    }
+    return offlineResponse()
+  }
+}
+
+self.addEventListener('install', (event) => {
   // La nueva versión queda en espera: la app avisa y el usuario decide cuándo
   // actualizar para no interrumpir formularios ni pagos en curso.
+  event.waitUntil(precacheShell())
 })
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    deleteOwnCaches().then(() => {
-      self.clients.claim()
-      return self.clients.matchAll().then((clients) =>
-        clients.forEach((client) =>
-          client.postMessage({ type: 'VERSION', version: APP_VERSION })
-        )
+    deleteOwnCaches().then(async () => {
+      await self.clients.claim()
+      // Si la instalación ocurrió sin red, intentamos dejar la shell lista.
+      try {
+        const cache = await caches.open(CACHE_NAME)
+        if (!(await cache.match('/'))) {
+          const response = await fetch('/', { cache: 'no-store' })
+          if (response.ok) await cache.put('/', response.clone())
+        }
+      } catch {
+        // La app seguirá funcionando online.
+      }
+      const clients = await self.clients.matchAll()
+      clients.forEach((client) =>
+        client.postMessage({ type: 'VERSION', version: APP_VERSION })
       )
     })
   )
@@ -87,55 +193,36 @@ self.addEventListener('fetch', (event) => {
   if (!self.location.protocol.startsWith('http')) return
   if (request.method !== 'GET') return
   if (url.origin !== self.location.origin) return
+  // La API y las descargas autenticadas nunca pasan por Cache Storage.
   if (url.pathname.startsWith('/api')) return
+  if (request.headers.has('Authorization')) return
 
-  if (request.destination === 'script' || request.destination === 'style' || request.destination === 'font') {
-    event.respondWith(
-      caches.open(CACHE_NAME).then(async (cache) => {
-        const cached = await cache.match(request)
-        if (cached) return cached
-        const res = await fetch(request)
-        if (res.ok) cache.put(request, res.clone())
-        return res
-      })
-    )
+  const requestCacheControl = (request.headers.get('Cache-Control') || '').toLowerCase()
+  if (requestCacheControl.includes('no-store')) return
+
+  const destination = request.destination
+
+  if (destination === 'script' || destination === 'style' || destination === 'font') {
+    event.respondWith(cacheFirst(request, CACHE_NAME, isCacheableResponse))
     return
   }
 
-  if (request.destination === 'image') {
-    event.respondWith(
-      caches.open(IMAGE_CACHE_NAME).then(async (cache) => {
-        const cached = await cache.match(request)
-        if (cached) return cached
-        const res = await fetch(request)
-        if (res.ok) cache.put(request, res.clone())
-        return res
-      })
-    )
+  if (destination === 'image') {
+    event.respondWith((async () => {
+      const response = await cacheFirst(request, IMAGE_CACHE_NAME, isPublicImageResponse)
+      await trimCache(IMAGE_CACHE_NAME, MAX_IMAGE_CACHE_ENTRIES)
+      return response
+    })())
     return
   }
 
   if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request).then((res) => {
-        if (
-          res.ok &&
-          res.type !== 'opaque' &&
-          res.headers.get('Content-Type')?.startsWith('text/html')
-        ) {
-          const copy = res.clone()
-          caches.open(CACHE_NAME).then((cache) => cache.put('/', copy))
-        }
-        return res
-      }).catch(async () => {
-        const cachedShell = await caches.match('/')
-        return cachedShell ?? offlineResponse()
-      })
-    )
+    event.respondWith(handleNavigation(request))
     return
   }
 
-  event.respondWith(fetch(request))
+  // El resto de peticiones (incluidas las que no son GET) las maneja el
+  // navegador directamente: sin interceptación, duplicados ni reintentos.
 })
 
 self.addEventListener('message', (event) => {

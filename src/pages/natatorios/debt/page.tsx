@@ -42,7 +42,7 @@ export function NatatoriosDebtPage() {
     <div className="flex flex-col gap-4 sm:gap-5">
       <NatatoriosPageHeader
         title="Deuda y mora"
-        description="Deuda por socio. La política de bloqueo se integrará al control de acceso en una etapa posterior."
+        description="Deuda por socio. La política vigente se aplica al control de acceso: Bloquear impide el ingreso con deuda vencida."
       />
 
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3.5">

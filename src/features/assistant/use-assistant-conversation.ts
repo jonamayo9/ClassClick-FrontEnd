@@ -72,6 +72,8 @@ interface UseAssistantConversationOptions {
   companySlug?: string | null
   initialConversationId?: string | null
   resetKey?: string
+  moduleKey?: string | null
+  routePath?: string | null
   onConversationCreated?: (conversationId: string) => void
 }
 
@@ -112,6 +114,8 @@ export function useAssistantConversation({
   companySlug,
   initialConversationId,
   resetKey,
+  moduleKey,
+  routePath,
   onConversationCreated,
 }: UseAssistantConversationOptions): AssistantConversationController {
   const [conversationId, setConversationId] = useState<string | null>(initialConversationId ?? null)
@@ -302,10 +306,14 @@ export function useAssistantConversation({
         ? await addAssistantPublicMessage(currentConversationId, tokenRef.current ?? '', {
             content: trimmed,
             clientRequestId,
+            moduleKey: moduleKey ?? undefined,
+            routePath: routePath ?? undefined,
           })
         : await addAssistantCompanyMessage(companySlug!, currentConversationId, {
             content: trimmed,
             clientRequestId,
+            moduleKey: moduleKey ?? undefined,
+            routePath: routePath ?? undefined,
           })
 
       setMessages((previous) => sortMessages([
@@ -336,7 +344,7 @@ export function useAssistantConversation({
     } finally {
       setIsSending(false)
     }
-  }, [companySlug, isSending, mode, onConversationCreated])
+  }, [companySlug, isSending, mode, moduleKey, onConversationCreated, routePath])
 
   const createSupportCase = useCallback(async (
     payload: Omit<AssistantCreateSupportRequest, 'confirmed'>,
@@ -425,6 +433,8 @@ export function useAssistantConversation({
     clearChatState()
   }, [clearChatState, mode])
 
+  const clearError = useCallback(() => setError(null), [])
+
   const canSendMessages = !isLoading && (status === null || (status === 'Active' && (detail?.canSendMessages ?? true)))
 
   return {
@@ -445,6 +455,6 @@ export function useAssistantConversation({
     resolveConversation,
     closeConversation,
     resetConversation,
-    clearError: () => setError(null),
+    clearError,
   }
 }

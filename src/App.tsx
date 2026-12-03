@@ -334,11 +334,11 @@ function PermissionAnyRoute({ codes, children }: { codes: string[]; children: Re
   return <PermissionGuard code={codes[0]}>{children}</PermissionGuard>
 }
 
-function RoleGuard({ roles, children }: { roles: string[]; children: React.ReactNode }) {
+function RoleGuard({ roles, children }: { roles?: string[]; children: React.ReactNode }) {
   const { token, user, activeRole } = useAuth()
   const role = (activeRole?.toLowerCase() ?? user?.systemRole?.toLowerCase() ?? '') as string
   if (!token || !user) return <Navigate to="/login" replace />
-  if (!roles.includes(role)) return <Navigate to={`/${role}`} replace />
+  if (roles && roles.length > 0 && !roles.includes(role)) return <Navigate to={`/${role}`} replace />
   return <>{children}</>
 }
 
@@ -437,10 +437,13 @@ function NatatoriosIndexRoute() {
 
 function NatatoriosStudentRoute({ children }: { children: React.ReactNode }) {
   const { companySlug } = useParams<{ companySlug: string }>()
-  const { activeCompanySlug, activeRole, user, companies } = useAuth()
-  const role = (activeRole?.toLowerCase() ?? user?.systemRole?.toLowerCase() ?? '')
+  const { activeCompanySlug, companies } = useAuth()
   const company = (companies ?? []).find((c) => (c.slug ?? c.companySlug) === companySlug)
-  if (!['student', 'delegate'].includes(role)) return <Navigate to={resolveHomePath()} replace />
+
+  // El portal de Natatorios no se autoriza por rol: el backend valida el
+  // vínculo con el socio o responsable. Un responsable puede tener además
+  // otro rol institucional (Admin, Delegate, etc.). Si no tiene vínculo,
+  // la API del portal devuelve 403 y la pantalla lo informa.
   if (company?.vertical !== 'Natatorios' || activeCompanySlug !== companySlug) {
     return <Navigate to="/natatorios" replace />
   }
@@ -857,7 +860,7 @@ export default function App() {
                 <Route path="natatorios/:companySlug/instructor" element={<RoleGuard roles={['natatoriosinstructor']}><NatatoriosInstructorRoute><AppLayout /></NatatoriosInstructorRoute></RoleGuard>}>
                   <Route index element={<NatatoriosInstructorWorkspacePage />} />
                 </Route>
-                <Route path="natatorios/:companySlug/student" element={<RoleGuard roles={['student', 'delegate']}><NatatoriosStudentRoute><AppLayout /></NatatoriosStudentRoute></RoleGuard>}>
+                <Route path="natatorios/:companySlug/student" element={<RoleGuard><NatatoriosStudentRoute><AppLayout /></NatatoriosStudentRoute></RoleGuard>}>
                   <Route index element={<NatatoriosStudentPendingPage />} />
                 </Route>
                 <Route path="fitness/:companySlug/public-page" element={<RoleGuard roles={['admin', 'superadmin']}><FitnessAdminRoute><AppLayout /></FitnessAdminRoute></RoleGuard>}>

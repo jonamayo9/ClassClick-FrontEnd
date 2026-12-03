@@ -27,6 +27,10 @@ interface CompanySettings {
   country?: string
   logoUrl?: string
   showOnPublicLanding?: boolean
+  transferAlias?: string
+  transferCbu?: string
+  transferAccountHolder?: string
+  transferBankName?: string
 }
 
 function slug() { return useAuth.getState().activeCompanySlug ?? '' }
@@ -50,6 +54,10 @@ function unwrapSettings(raw: unknown): CompanySettings {
     country: (source.country ?? '') as string,
     logoUrl: (source.logoUrl ?? source.logo ?? '') as string,
     showOnPublicLanding: (source.showOnPublicLanding ?? false) as boolean,
+    transferAlias: (source.transferAlias ?? '') as string,
+    transferCbu: (source.transferCbu ?? '') as string,
+    transferAccountHolder: (source.transferAccountHolder ?? '') as string,
+    transferBankName: (source.transferBankName ?? '') as string,
   }
 }
 
@@ -93,6 +101,7 @@ function CompanyPageInner() {
     name: '', description: '', whatsapp: '', email: '', phone: '',
     addressLine1: '', addressLine2: '', city: '', stateOrProvince: '',
     postalCode: '', country: '', logoUrl: '', showOnPublicLanding: false,
+    transferAlias: '', transferCbu: '', transferAccountHolder: '', transferBankName: '',
   })
   const [logoFile, setLogoFile] = useState<File | null>(null)
   const [logoPreview, setLogoPreview] = useState<string | null>(null)
@@ -145,6 +154,10 @@ function CompanyPageInner() {
         postalCode: form.postalCode?.trim() || null,
         country: form.country?.trim() || null,
         showOnPublicLanding: form.showOnPublicLanding ?? false,
+        transferAlias: form.transferAlias?.trim() || null,
+        transferCbu: form.transferCbu?.trim() || null,
+        transferAccountHolder: form.transferAccountHolder?.trim() || null,
+        transferBankName: form.transferBankName?.trim() || null,
       })
 
       if (logoFile) {
@@ -244,6 +257,31 @@ function CompanyPageInner() {
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Código postal</label>
                 <Input value={form.postalCode ?? ''} onChange={(e) => patch('postalCode', e.target.value)} />
+              </div>
+            </div>
+
+            <div className="border-t border-slate-100 pt-5 dark:border-slate-800">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Datos bancarios para transferencias</h3>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                Se muestran en el portal del socio cuando presenta un comprobante de pago. Si están vacíos, el portal no permitirá transferir.
+              </p>
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Alias</label>
+                  <Input value={form.transferAlias ?? ''} onChange={(e) => patch('transferAlias', e.target.value)} placeholder="Ej: aqua.natatorios" maxLength={120} />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">CBU / CVU</label>
+                  <Input value={form.transferCbu ?? ''} onChange={(e) => patch('transferCbu', e.target.value)} placeholder="22 dígitos" maxLength={30} />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Titular</label>
+                  <Input value={form.transferAccountHolder ?? ''} onChange={(e) => patch('transferAccountHolder', e.target.value)} placeholder="Nombre del titular" maxLength={150} />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Banco</label>
+                  <Input value={form.transferBankName ?? ''} onChange={(e) => patch('transferBankName', e.target.value)} placeholder="Entidad bancaria" maxLength={120} />
+                </div>
               </div>
             </div>
 

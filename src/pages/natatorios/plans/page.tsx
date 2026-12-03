@@ -245,7 +245,7 @@ export function NatatoriosPlansPage() {
         <NatatoriosKpiCard icon={<Layers className="h-5 w-5" />} value={totalPlans} label="Planes" tone="blue" />
         <NatatoriosKpiCard icon={<Power className="h-5 w-5" />} value={activePlans} label="Activos" tone="green" />
         <NatatoriosKpiCard icon={<Receipt className="h-5 w-5" />} value={combinedPlans} label="Combinados" tone="violet" />
-        <NatatoriosKpiCard icon={<FileCheck2 className="h-5 w-5" />} value={totalContracts} label="Contrataciones activas" tone="amber" />
+        <NatatoriosKpiCard icon={<FileCheck2 className="h-5 w-5" />} value={totalContracts} label="Planes contratados activos" tone="amber" />
       </div>
 
       <Card className="p-4 sm:p-5">

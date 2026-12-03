@@ -76,10 +76,29 @@ if (import.meta.env.PROD) {
           })
         })
 
-        const polling = setInterval(() => {
+        // Además del polling horario, revisamos si hay una versión nueva al
+        // volver a la pestaña o recuperar conexión. La actualización sigue
+        // requiriendo confirmación del usuario.
+        let lastUpdateCheckAt = Date.now()
+        const checkForUpdate = () => {
+          const now = Date.now()
+          if (now - lastUpdateCheckAt < 300000) return
+          lastUpdateCheckAt = now
           reg.update().catch(() => {})
-        }, 3600000)
-        window.addEventListener('beforeunload', () => clearInterval(polling))
+        }
+        const onVisibilityChange = () => {
+          if (document.visibilityState === 'visible') checkForUpdate()
+        }
+        const polling = setInterval(checkForUpdate, 3600000)
+        document.addEventListener('visibilitychange', onVisibilityChange)
+        window.addEventListener('focus', checkForUpdate)
+        window.addEventListener('online', checkForUpdate)
+        window.addEventListener('beforeunload', () => {
+          clearInterval(polling)
+          document.removeEventListener('visibilitychange', onVisibilityChange)
+          window.removeEventListener('focus', checkForUpdate)
+          window.removeEventListener('online', checkForUpdate)
+        })
       } catch (e) {
         console.warn('SW registration failed:', e)
       }

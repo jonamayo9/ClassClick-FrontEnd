@@ -38,6 +38,7 @@ interface PoolForm {
   lengthMeters: string
   widthMeters: string
   depthMeters: string
+  capacity: string
   notes: string
   isActive: boolean
 }
@@ -46,6 +47,7 @@ interface SpaceForm {
   name: string
   description: string
   kind: NatatoriosSpaceKind
+  capacity: string
   isActive: boolean
 }
 
@@ -56,6 +58,7 @@ const EMPTY_POOL: PoolForm = {
   lengthMeters: '',
   widthMeters: '',
   depthMeters: '',
+  capacity: '',
   notes: '',
   isActive: true,
 }
@@ -64,6 +67,7 @@ const EMPTY_SPACE: SpaceForm = {
   name: '',
   description: '',
   kind: 'Lane',
+  capacity: '',
   isActive: true,
 }
 
@@ -71,6 +75,15 @@ function toNullableNumber(value: string): number | null {
   if (value.trim() === '') return null
   const parsed = Number(value)
   return Number.isFinite(parsed) ? parsed : null
+}
+
+function parseCapacity(value: string): { value: number | null; error: string | null } {
+  if (value.trim() === '') return { value: null, error: null }
+  const parsed = Number(value)
+  if (!Number.isInteger(parsed) || parsed <= 0) {
+    return { value: null, error: 'La capacidad física debe ser un número entero mayor a cero.' }
+  }
+  return { value: parsed, error: null }
 }
 
 export function NatatoriosPoolsPage() {
@@ -143,6 +156,7 @@ export function NatatoriosPoolsPage() {
       lengthMeters: pool.lengthMeters != null ? String(pool.lengthMeters) : '',
       widthMeters: pool.widthMeters != null ? String(pool.widthMeters) : '',
       depthMeters: pool.depthMeters != null ? String(pool.depthMeters) : '',
+      capacity: pool.capacity != null ? String(pool.capacity) : '',
       notes: pool.notes ?? '',
       isActive: pool.isActive,
     })
@@ -153,6 +167,12 @@ export function NatatoriosPoolsPage() {
   async function savePool() {
     if (!poolForm.name.trim()) {
       setPoolError('El nombre es obligatorio.')
+      return
+    }
+
+    const capacity = parseCapacity(poolForm.capacity)
+    if (capacity.error) {
+      setPoolError(capacity.error)
       return
     }
 
@@ -167,6 +187,7 @@ export function NatatoriosPoolsPage() {
         lengthMeters: toNullableNumber(poolForm.lengthMeters),
         widthMeters: toNullableNumber(poolForm.widthMeters),
         depthMeters: toNullableNumber(poolForm.depthMeters),
+        capacity: capacity.value,
         notes: poolForm.notes.trim() || null,
         isActive: poolForm.isActive,
         sortOrder: editingPool?.sortOrder ?? 0,
@@ -232,6 +253,7 @@ export function NatatoriosPoolsPage() {
       name: space.name,
       description: space.description ?? '',
       kind: space.kind,
+      capacity: space.capacity != null ? String(space.capacity) : '',
       isActive: space.isActive,
     })
     setSpaceError('')
@@ -246,6 +268,12 @@ export function NatatoriosPoolsPage() {
       return
     }
 
+    const capacity = parseCapacity(spaceForm.capacity)
+    if (capacity.error) {
+      setSpaceError(capacity.error)
+      return
+    }
+
     setSavingSpace(true)
     setSpaceError('')
 
@@ -254,6 +282,7 @@ export function NatatoriosPoolsPage() {
         name: spaceForm.name.trim(),
         description: spaceForm.description.trim() || null,
         kind: spaceForm.kind,
+        capacity: capacity.value,
         isActive: spaceForm.isActive,
         sortOrder: editingSpace?.sortOrder ?? 0,
       }
@@ -395,12 +424,13 @@ export function NatatoriosPoolsPage() {
           />
         ) : (
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[760px] text-sm">
+            <table className="w-full min-w-[860px] text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-left text-[11px] uppercase tracking-wide text-slate-400 dark:border-slate-700 dark:text-slate-500">
                   <th className="py-2 pr-2 font-semibold">Pileta</th>
                   <th className="px-2 py-2 font-semibold">Tipo</th>
                   <th className="px-2 py-2 font-semibold">Dimensiones</th>
+                  <th className="px-2 py-2 font-semibold">Capacidad física</th>
                   <th className="px-2 py-2 font-semibold">Espacios</th>
                   <th className="px-2 py-2 font-semibold">Horarios</th>
                   <th className="px-2 py-2 font-semibold">Estado</th>
@@ -428,6 +458,9 @@ export function NatatoriosPoolsPage() {
                       {pool.depthMeters != null && (
                         <span className="block text-[11px] text-slate-400">Prof. {decimalLabel(pool.depthMeters)}</span>
                       )}
+                    </td>
+                    <td className="px-2 py-2.5 text-xs tabular-nums text-slate-600 dark:text-slate-300">
+                      {pool.capacity != null ? `${pool.capacity} personas` : <span className="text-amber-600 dark:text-amber-400">Sin configurar</span>}
                     </td>
                     <td className="px-2 py-2.5 text-xs tabular-nums text-slate-600 dark:text-slate-300">
                       {pool.spacesCount}
@@ -544,6 +577,19 @@ export function NatatoriosPoolsPage() {
           </div>
 
           <label className="block">
+            <span className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Capacidad física (personas)</span>
+            <Input
+              inputMode="numeric"
+              value={poolForm.capacity}
+              onChange={(event) => setPoolForm((form) => ({ ...form, capacity: event.target.value }))}
+              placeholder="Ej: 40"
+            />
+            <span className="mt-1 block text-[11px] text-slate-400">
+              Es el máximo físico de la pileta. Si configurás capacidades en los carriles, la suma nunca puede superar este valor.
+            </span>
+          </label>
+
+          <label className="block">
             <span className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Observaciones</span>
             <Textarea rows={2} value={poolForm.notes} onChange={(event) => setPoolForm((form) => ({ ...form, notes: event.target.value }))} />
           </label>
@@ -607,7 +653,9 @@ export function NatatoriosPoolsPage() {
                   <Badge variant={space.isActive ? 'success' : 'default'}>
                     {space.isActive ? 'Activo' : 'Inactivo'}
                   </Badge>
-                  <span className="text-[11px] text-slate-400">{space.schedulesCount} horario(s)</span>
+                  <span className="text-[11px] text-slate-400">
+                    {space.capacity != null ? `Cap. ${space.capacity} · ` : ''}{space.schedulesCount} horario(s)
+                  </span>
                   <div className="ml-auto flex items-center gap-1">
                     <button
                       type="button"
@@ -676,20 +724,30 @@ export function NatatoriosPoolsPage() {
                 <option value="Sector">Sector</option>
               </Select>
             </label>
-            <label className="flex items-end gap-2 pb-2 text-xs font-medium text-slate-600 dark:text-slate-300">
-              <input
-                type="checkbox"
-                checked={spaceForm.isActive}
-                onChange={(event) => setSpaceForm((form) => ({ ...form, isActive: event.target.checked }))}
-                className="rounded border-slate-300 text-slate-800 focus:ring-slate-500"
+            <label className="block">
+              <span className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Capacidad física</span>
+              <Input
+                inputMode="numeric"
+                value={spaceForm.capacity}
+                onChange={(event) => setSpaceForm((form) => ({ ...form, capacity: event.target.value }))}
+                placeholder="Ej: 8"
               />
-              Activo
             </label>
           </div>
 
           <label className="block">
             <span className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Descripción</span>
             <Textarea rows={2} value={spaceForm.description} onChange={(event) => setSpaceForm((form) => ({ ...form, description: event.target.value }))} />
+          </label>
+
+          <label className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+            <input
+              type="checkbox"
+              checked={spaceForm.isActive}
+              onChange={(event) => setSpaceForm((form) => ({ ...form, isActive: event.target.checked }))}
+              className="rounded border-slate-300 text-slate-800 focus:ring-slate-500"
+            />
+            Carril o sector activo
           </label>
 
           {spaceError && <p className="text-xs font-medium text-red-500">{spaceError}</p>}

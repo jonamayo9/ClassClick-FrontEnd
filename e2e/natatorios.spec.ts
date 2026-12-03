@@ -20,7 +20,7 @@ test.beforeEach(async ({ page }) => {
 
 test('login y dashboard con KPIs reales', async ({ page }) => {
   await login(page)
-  await expect(page.getByText('Panel administrativo de ClassClick Natatorios')).toBeVisible({ timeout: 30000 })
+  await expect(page.getByText('Estado operativo del natatorio')).toBeVisible({ timeout: 30000 })
   await expect(page.getByText('Socios activos')).toBeVisible({ timeout: 30000 })
   await expect(page.getByText('Inscripciones activas')).toBeVisible()
   const errors = (page as Page & { __pageErrors?: string[] }).__pageErrors ?? []
@@ -79,7 +79,7 @@ test('natación libre: disponibilidad y pestañas operativas', async ({ page }) 
 test('layout móvil: navegación y dashboard utilizables', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await login(page)
-  await expect(page.getByText('Panel administrativo de ClassClick Natatorios')).toBeVisible({ timeout: 30000 })
+  await expect(page.getByText('Estado operativo del natatorio')).toBeVisible({ timeout: 30000 })
   await page.goto(`/natatorios/${company}/members`)
   await expect(page.getByText('Total de socios')).toBeVisible({ timeout: 30000 })
 })

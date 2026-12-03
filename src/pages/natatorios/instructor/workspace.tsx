@@ -17,7 +17,7 @@ import { Pagination } from '@/components/ui/pagination'
 import { NatatoriosPageHeader } from '../components/page-header'
 import { NatatoriosQueryError } from '../components/query-error'
 import { FieldLabel, FormError, shortDate } from '../components/finance-ui'
-import { collectAllPages, collectCalendarPages, dayLabel, localTodayIso, scheduleTimeLabel } from '../lib'
+import { collectAllPages, collectCalendarPages, dayLabel, EXCEPTION_TYPE_LABELS, localTodayIso, OCCURRENCE_STATUS_LABELS, scheduleTimeLabel } from '../lib'
 import type {
   NatatoriosAssessment,
   NatatoriosAssessmentStatus,
@@ -375,7 +375,9 @@ export function NatatoriosInstructorWorkspacePage() {
                       <p className="text-xs text-slate-500">{shortDate(occurrence.date)} · {dayLabel(occurrence.dayOfWeek)} · {scheduleTimeLabel(occurrence.startTime, occurrence.endTime)}</p>
                       <p className="text-xs text-slate-500">{occurrence.levelName || 'Sin nivel'} · {occurrence.poolName || 'Sin pileta'}</p>
                     </div>
-                    <Badge variant={occurrence.status === 'Cancelled' || occurrence.status === 'AbsentCancelled' ? 'danger' : 'success'}>{occurrence.status}</Badge>
+                    <Badge variant={occurrence.status === 'Cancelled' || occurrence.status === 'AbsentCancelled' ? 'danger' : 'success'}>
+                      {OCCURRENCE_STATUS_LABELS[occurrence.status] ?? occurrence.status}
+                    </Badge>
                   </div>
                   <p className="mt-2 text-xs text-slate-500">{occurrence.occupied ?? 0}/{occurrence.capacity ?? 'sin cupo'} ocupados</p>
                   <div className="mt-3 flex flex-wrap justify-end gap-2">
@@ -391,7 +393,9 @@ export function NatatoriosInstructorWorkspacePage() {
               <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Novedades del período</h3>
               <div className="mt-2 space-y-1">
                 {exceptions.map((exception: NatatoriosCalendarException) => (
-                  <p key={exception.id} className="text-xs text-slate-500">{shortDate(exception.date)} · {exception.exceptionType} · {exception.reason}</p>
+                  <p key={exception.id} className="text-xs text-slate-500">
+                    {shortDate(exception.date)} · {EXCEPTION_TYPE_LABELS[exception.exceptionType] ?? exception.exceptionType} · {exception.reason}
+                  </p>
                 ))}
               </div>
             </Card>

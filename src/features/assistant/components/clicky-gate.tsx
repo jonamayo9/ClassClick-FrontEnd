@@ -12,8 +12,11 @@ interface ClickyGateProps {
   surface: ClickySurface
   mode: 'public' | 'company'
   companySlug?: string | null
-  audience?: 'student' | 'admin'
+  audience?: 'student' | 'admin' | 'instructor'
   verticalHint?: ClickyVerticalHint
+  userName?: string
+  /** Identificador estable del usuario para persistir su posición de Clicky. */
+  userId?: string
   /** Retraso opcional para no competir con el render inicial o el LCP. */
   delayMs?: number
 }
@@ -33,6 +36,8 @@ export function ClickyGate({
   companySlug,
   audience,
   verticalHint,
+  userName,
+  userId,
   delayMs = 0,
 }: ClickyGateProps) {
   const flags = useClickyFlags()
@@ -60,6 +65,8 @@ export function ClickyGate({
         companySlug={companySlug}
         audience={audience}
         verticalHint={verticalHint}
+        userName={userName}
+        userId={userId}
       />
     </Suspense>
   )

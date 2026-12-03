@@ -83,18 +83,36 @@ export function NatatoriosAttendanceSettingsPage() {
   }, [query.data])
 
   async function save() {
+    const early = Number(form.accessEarlyMinutes)
+    const late = Number(form.accessLateMinutes)
+    const maxRecoveries = form.maxRecoveriesPerMonth.trim() ? Number(form.maxRecoveriesPerMonth) : null
+    const validity = form.recoveryValidityDays.trim() ? Number(form.recoveryValidityDays) : null
+
+    if (!Number.isInteger(early) || early < 0 || !Number.isInteger(late) || late < 0) {
+      setError('Los minutos de la ventana de acceso deben ser números enteros mayores o iguales a cero.')
+      return
+    }
+    if (maxRecoveries != null && (!Number.isInteger(maxRecoveries) || maxRecoveries < 1)) {
+      setError('El máximo de recuperaciones por mes debe ser un entero mayor a cero o quedar vacío.')
+      return
+    }
+    if (validity != null && (!Number.isInteger(validity) || validity < 1)) {
+      setError('La vigencia de la recuperación debe ser un entero mayor a cero o quedar vacía.')
+      return
+    }
+
     setSaving(true)
     setError('')
     try {
       await natatoriosApi.attendance.updateSettings(slug, {
-        accessEarlyMinutes: Number(form.accessEarlyMinutes) || 0,
-        accessLateMinutes: Number(form.accessLateMinutes) || 0,
+        accessEarlyMinutes: early,
+        accessLateMinutes: late,
         requireScheduleForAccess: form.requireScheduleForAccess,
         recoveryRulesEnabled: form.recoveryRulesEnabled,
         requireRecoveryApproval: form.requireRecoveryApproval,
         allowRecoveryInOtherSchedule: form.allowRecoveryInOtherSchedule,
-        maxRecoveriesPerMonth: form.maxRecoveriesPerMonth.trim() ? Number(form.maxRecoveriesPerMonth) : null,
-        recoveryValidityDays: form.recoveryValidityDays.trim() ? Number(form.recoveryValidityDays) : null,
+        maxRecoveriesPerMonth: maxRecoveries,
+        recoveryValidityDays: validity,
       })
       toast('Configuración de asistencia actualizada.')
       await query.refetch()

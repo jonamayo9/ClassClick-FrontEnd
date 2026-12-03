@@ -8,6 +8,7 @@ export interface NatatoriosPool {
   lengthMeters?: number | null
   widthMeters?: number | null
   depthMeters?: number | null
+  capacity?: number | null
   isActive: boolean
   notes?: string | null
   sortOrder: number
@@ -24,6 +25,7 @@ export interface NatatoriosSpace {
   name: string
   description?: string | null
   kind: NatatoriosSpaceKind
+  capacity?: number | null
   sortOrder: number
   isActive: boolean
   schedulesCount: number
@@ -295,6 +297,7 @@ export interface NatatoriosDashboard {
 }
 
 export type NatatoriosMemberStatus = 'Active' | 'Inactive' | 'Suspended'
+export type NatatoriosAttendanceMethod = 'Disabled' | 'Manual' | 'Qr' | 'Nfc'
 export type NatatoriosEnrollmentStatus = 'Active' | 'Cancelled' | 'Completed'
 export type NatatoriosContractStatus = 'Active' | 'Suspended' | 'Cancelled' | 'Finished'
 export type NatatoriosChargeStatus = 'Pending' | 'PartiallyPaid' | 'Paid' | 'Overdue' | 'Cancelled'
@@ -322,6 +325,7 @@ export interface NatatoriosMember {
   address?: string | null
   photoUrl?: string | null
   status: NatatoriosMemberStatus
+  attendanceMethod: NatatoriosAttendanceMethod
   isActive: boolean
   administrativeNotes?: string | null
   joinedOn: string
@@ -640,6 +644,7 @@ export interface NatatoriosChargeSummary {
   totalAmount: number
   paidAmount: number
   outstandingAmount: number
+  currency: string
   status: NatatoriosChargeStatus
   discountSource: NatatoriosDiscountSource
   replacesChargeId?: string | null
@@ -745,6 +750,9 @@ export interface NatatoriosPayment {
   providerPreferenceId?: string | null
   providerExternalReference?: string | null
   providerStatusDetail?: string | null
+  providerRefundId?: string | null
+  providerRefundStatus?: string | null
+  providerRefundAmount?: number | null
   paidAtUtc?: string | null
   confirmedAtUtc?: string | null
   notes?: string | null
@@ -970,6 +978,49 @@ export interface NatatoriosAccessCredential {
 export interface NatatoriosIssueCredentialResponse {
   credential: NatatoriosAccessCredential
   token: string
+}
+
+export interface NatatoriosAttendanceMethodOption {
+  method: NatatoriosAttendanceMethod
+  label: string
+  enabled: boolean
+  description: string
+}
+
+export interface NatatoriosCarnet {
+  memberId: string
+  companyName: string
+  companyLogoUrl?: string | null
+  fullName: string
+  dni: string
+  photoUrl?: string | null
+  status: NatatoriosMemberStatus
+  attendanceMethod: NatatoriosAttendanceMethod
+  attendanceMethodLabel: string
+  allowedMethods: NatatoriosAttendanceMethodOption[]
+  hasActiveCredential: boolean
+  credentialType?: NatatoriosAccessCredentialType | null
+  credentialIssuedAtUtc?: string | null
+  credentialExpiresAtUtc?: string | null
+  lastUsedAtUtc?: string | null
+  qrToken?: string | null
+  qrExpiresAtUtc?: string | null
+  qrSeconds: number
+  nfcInstructions?: string | null
+  methodMessage?: string | null
+}
+
+export interface NatatoriosAttendanceMethodListItem {
+  memberId: string
+  fullName: string
+  dni: string
+  status: NatatoriosMemberStatus
+  attendanceMethod: NatatoriosAttendanceMethod
+  hasActiveCredential: boolean
+  credentialType?: NatatoriosAccessCredentialType | null
+  credentialId?: string | null
+  issuedAtUtc?: string | null
+  lastUsedAtUtc?: string | null
 }
 
 export interface NatatoriosAccessValidation {

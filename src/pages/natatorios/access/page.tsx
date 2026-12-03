@@ -15,14 +15,15 @@ import { Pagination } from '@/components/ui/pagination'
 import { NatatoriosPageHeader } from '../components/page-header'
 import { NatatoriosQueryError } from '../components/query-error'
 import { usePermission } from '@/hooks/usePermission'
-import { FieldLabel, dateTime } from '../components/finance-ui'
+import { FieldLabel, dateTime, memberStatusLabel } from '../components/finance-ui'
 import type {
   NatatoriosAccessLog,
   NatatoriosAccessMethod,
   NatatoriosAccessResult,
   NatatoriosAccessValidation,
+  NatatoriosMemberLookup,
 } from '@/types/natatorios'
-import { KeyRound, ScanLine, ShieldCheck, ShieldX, TicketCheck } from 'lucide-react'
+import { KeyRound, ScanLine, Search, ShieldCheck, ShieldX, TicketCheck, UserCheck } from 'lucide-react'
 
 const RESULT_LABELS: Record<NatatoriosAccessResult, string> = {
   Allowed: 'Permitido',
@@ -51,8 +52,11 @@ export function NatatoriosAccessPage() {
   const canValidate = usePermission('natatorios-access-validate')
   const canCredentials = usePermission('natatorios-credentials')
 
+  const [mode, setMode] = useState<'scan' | 'manual'>('scan')
   const [token, setToken] = useState('')
   const [method, setMethod] = useState<NatatoriosAccessMethod>('Qr')
+  const [memberSearch, setMemberSearch] = useState('')
+  const [selectedMember, setSelectedMember] = useState<NatatoriosMemberLookup | null>(null)
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<NatatoriosAccessValidation | null>(null)
 
@@ -81,22 +85,42 @@ export function NatatoriosAccessPage() {
     retry: false,
   })
 
+  const memberLookupQuery = useQuery({
+    queryKey: ['natatorios-access-member-lookup', slug, memberSearch],
+    queryFn: () => natatoriosApi.members.lookup(slug, { query: memberSearch.trim(), pageSize: 8 }),
+    enabled: !!slug && mode === 'manual' && memberSearch.trim().length >= 2,
+    staleTime: 30_000,
+    retry: false,
+  })
+
   async function validate() {
-    if (!token.trim()) {
-      toast('Ingresá el token de la credencial.', 'error')
+    if (mode === 'scan' && !token.trim()) {
+      toast('Escaneá el QR del carnet o leé el NFC.', 'error')
+      return
+    }
+
+    if (mode === 'manual' && !selectedMember) {
+      toast('Seleccioná un socio para registrar el ingreso manual.', 'error')
       return
     }
 
     setBusy(true)
     try {
-      const response = await natatoriosApi.access.validate(slug, {
-        token: token.trim(),
-        method,
-        deviceId: accessDeviceId(),
-        clientScanId: `web-${crypto.randomUUID()}`,
-      })
+      const response = await natatoriosApi.access.validate(slug, mode === 'manual'
+        ? {
+            memberId: selectedMember!.id,
+            method: 'Manual',
+            deviceId: accessDeviceId(),
+            clientScanId: `manual-${crypto.randomUUID()}`,
+          }
+        : {
+            token: token.trim(),
+            method,
+            deviceId: accessDeviceId(),
+            clientScanId: `web-${crypto.randomUUID()}`,
+          })
       setResult(response)
-      setToken('')
+      if (mode === 'scan') setToken('')
       await logsQuery.refetch()
     } catch (error) {
       toast(getApiError(error) || 'No se pudo validar el acceso.', 'error')
@@ -109,11 +133,11 @@ export function NatatoriosAccessPage() {
     <div className="flex flex-col gap-4 sm:gap-5">
       <NatatoriosPageHeader
         title="Control de acceso"
-        description="Validación de credenciales QR/NFC y registro de ingresos al natatorio."
+        description="Validación del carnet QR/NFC y registro de ingresos al natatorio."
         actions={
           canCredentials ? (
             <Link to={`/natatorios/${slug}/credentials`}>
-              <Button variant="outline" className="h-10"><KeyRound className="h-4 w-4" /> Credenciales</Button>
+              <Button variant="outline" className="h-10"><KeyRound className="h-4 w-4" /> Métodos</Button>
             </Link>
           ) : undefined
         }
@@ -123,34 +147,119 @@ export function NatatoriosAccessPage() {
         <Card className="p-4 sm:p-5">
           <div className="mb-3 flex items-center gap-2">
             <ScanLine className="h-5 w-5 text-cyan-500" />
-            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Validar acceso</h3>
+            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Registrar acceso</h3>
+          </div>
+          <div className="mb-3 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+            <button
+              type="button"
+              onClick={() => setMode('scan')}
+              className={`rounded-lg px-3 py-2 text-xs font-bold transition ${mode === 'scan' ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white' : 'text-slate-500'}`}
+            >
+              Carnet QR/NFC
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode('manual')}
+              className={`rounded-lg px-3 py-2 text-xs font-bold transition ${mode === 'manual' ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white' : 'text-slate-500'}`}
+            >
+              Ingreso manual
+            </button>
           </div>
           <div className="space-y-3">
-            <div>
-              <FieldLabel>Token de credencial</FieldLabel>
-              <Input
-                value={token}
-                onChange={(event) => setToken(event.target.value)}
-                placeholder="Escanear o pegar token..."
-                autoFocus
-                onKeyDown={(event) => { if (event.key === 'Enter') void validate() }}
-              />
-            </div>
-            <div>
-              <FieldLabel>Método</FieldLabel>
-              <Select value={method} onChange={(event) => setMethod(event.target.value as NatatoriosAccessMethod)}>
-                <option value="Qr">QR</option>
-                <option value="Nfc">NFC</option>
-                <option value="Manual">Manual</option>
-              </Select>
-            </div>
+            {mode === 'scan' ? (
+              <>
+                <div>
+                  <FieldLabel>QR o NFC del carnet</FieldLabel>
+                  <Input
+                    value={token}
+                    onChange={(event) => setToken(event.target.value)}
+                    placeholder="Escanear el QR del carnet..."
+                    autoFocus
+                    onKeyDown={(event) => { if (event.key === 'Enter') void validate() }}
+                  />
+                </div>
+                <div>
+                  <FieldLabel>Método</FieldLabel>
+                  <Select value={method} onChange={(event) => setMethod(event.target.value as NatatoriosAccessMethod)}>
+                    <option value="Qr">QR</option>
+                    <option value="Nfc">NFC</option>
+                  </Select>
+                </div>
+              </>
+            ) : (
+              <>
+                <div>
+                  <FieldLabel>Buscar socio</FieldLabel>
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <Input
+                      value={memberSearch}
+                      onChange={(event) => {
+                        setMemberSearch(event.target.value)
+                        setSelectedMember(null)
+                      }}
+                      placeholder="Nombre, apellido o DNI..."
+                      className="pl-9"
+                      autoFocus
+                    />
+                  </div>
+                </div>
+                {selectedMember ? (
+                  <div className="rounded-xl border border-cyan-200 bg-cyan-50/60 p-3 dark:border-cyan-900/60 dark:bg-cyan-950/20">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{selectedMember.fullName}</p>
+                        <p className="text-xs text-slate-500">DNI {selectedMember.dni} · {memberStatusLabel[selectedMember.status]}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedMember(null)}
+                        className="text-[11px] font-semibold text-slate-500 underline"
+                      >
+                        Cambiar
+                      </button>
+                    </div>
+                  </div>
+                ) : memberSearch.trim().length >= 2 ? (
+                  <div className="max-h-56 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                    {memberLookupQuery.isLoading ? (
+                      <div className="flex justify-center p-4"><Spinner /></div>
+                    ) : memberLookupQuery.isError ? (
+                      <p className="p-3 text-xs text-rose-500">No se pudo buscar socios.</p>
+                    ) : (memberLookupQuery.data?.items ?? []).length === 0 ? (
+                      <p className="p-3 text-xs text-slate-400">Sin resultados.</p>
+                    ) : (
+                      (memberLookupQuery.data?.items ?? []).map((member) => (
+                        <button
+                          key={member.id}
+                          type="button"
+                          onClick={() => setSelectedMember(member)}
+                          className="flex w-full items-center justify-between gap-2 border-b border-slate-100 px-3 py-2 text-left last:border-0 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/50"
+                        >
+                          <span className="min-w-0">
+                            <span className="block truncate text-sm font-semibold text-slate-800 dark:text-slate-100">{member.fullName}</span>
+                            <span className="block text-[11px] text-slate-400">DNI {member.dni}</span>
+                          </span>
+                          <Badge variant={member.status === 'Active' ? 'success' : 'warning'}>{memberStatusLabel[member.status]}</Badge>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                ) : (
+                  <p className="rounded-xl border border-dashed border-slate-200 p-3 text-xs text-slate-400 dark:border-slate-700">
+                    Buscá por nombre, apellido, DNI o número de credencial. El ingreso manual usa las mismas validaciones que el escaneo.
+                  </p>
+                )}
+              </>
+            )}
             <Button
               className="w-full bg-[#3478FF] text-white hover:bg-[#2563EB]"
               loading={busy}
-              disabled={!canValidate}
+              disabled={!canValidate || (mode === 'manual' && !selectedMember)}
               onClick={validate}
             >
-              <TicketCheck className="h-4 w-4" /> Validar ingreso
+              {mode === 'manual' ? <UserCheck className="h-4 w-4" /> : <TicketCheck className="h-4 w-4" />}
+              {mode === 'manual' ? 'Registrar ingreso manual' : 'Validar ingreso'}
             </Button>
           </div>
         </Card>
@@ -159,7 +268,7 @@ export function NatatoriosAccessPage() {
           {!result ? (
             <div className="flex h-full min-h-[180px] flex-col items-center justify-center text-center">
               <ScanLine className="h-10 w-10 text-slate-300 dark:text-slate-600" />
-              <p className="mt-2 text-sm font-semibold text-slate-500">Esperando una credencial</p>
+              <p className="mt-2 text-sm font-semibold text-slate-500">Esperando el carnet o un socio</p>
               <p className="text-xs text-slate-400">El resultado de la validación aparecerá acá.</p>
             </div>
           ) : (

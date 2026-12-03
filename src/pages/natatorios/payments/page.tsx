@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getApiError } from '@/lib/api'
 import { natatoriosApi } from '@/lib/natatorios-api'
@@ -20,6 +20,11 @@ import { RemoteCombobox } from '@/components/ui/remote-combobox'
 import { remoteLookups } from '../remote-lookups'
 import { NatatoriosPageHeader } from '../components/page-header'
 import {
+  PaymentFormFields,
+  validatePaymentDraft,
+  type PaymentDraft,
+} from '../components/payment-form'
+import {
   FieldLabel,
   FormError,
   NatatoriosKpiCard,
@@ -34,7 +39,7 @@ import type {
   NatatoriosPayment,
   NatatoriosPaymentMethod,
 } from '@/types/natatorios'
-import { Eye, Plus, RotateCcw, Search, Undo2, Wallet } from 'lucide-react'
+import { Eye, FileCheck2, Plus, RotateCcw, Search, Undo2, Wallet } from 'lucide-react'
 
 export function NatatoriosPaymentsPage() {
   const { companySlug } = useParams<{ companySlug: string }>()
@@ -64,6 +69,7 @@ export function NatatoriosPaymentsPage() {
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
   const [detailId, setDetailId] = useState('')
+  const [reconciling, setReconciling] = useState(false)
   const [refundTarget, setRefundTarget] = useState<NatatoriosPayment | null>(null)
   const [refundAmount, setRefundAmount] = useState('')
   const [refundReason, setRefundReason] = useState('')
@@ -154,28 +160,29 @@ export function NatatoriosPaymentsPage() {
       setFormError('No tenés permiso para registrar pagos.')
       return
     }
-    if (!selectedMember) {
-      setFormError('Seleccioná un socio.')
-      return
-    }
-    if (selectedChargeIds.length === 0) {
-      setFormError('Seleccioná al menos una cuota.')
-      return
-    }
-    const amount = Number(paymentAmount)
-    if (!Number.isFinite(amount) || amount <= 0) {
-      setFormError('Ingresá un importe válido.')
-      return
-    }
-    if (paymentMethod === 'MercadoPago' || paymentMethod === 'CreditBalance') {
-      setFormError('Para Mercado Pago usá el botón de preferencia. El saldo a favor se aplica desde Saldos.')
+
+    const validation = validatePaymentDraft(
+      {
+        amount: paymentAmount,
+        method: paymentMethod,
+        reference: paymentReference,
+        notes: paymentNotes,
+        proofUrl,
+      },
+      {
+        hasMember: !!selectedMember,
+        chargeIds: selectedChargeIds,
+        total: selectedTotal,
+        canManageCredits,
+      },
+    )
+
+    if (validation) {
+      setFormError(validation)
       return
     }
 
-    if (amount > selectedTotal + 0.009 && !canManageCredits) {
-      setFormError('El importe supera el total seleccionado. Para generar saldo a favor necesitás permiso para administrar créditos.')
-      return
-    }
+    if (!selectedMember) return
 
     setSaving(true)
     setFormError('')
@@ -183,7 +190,7 @@ export function NatatoriosPaymentsPage() {
       await natatoriosApi.payments.register(slug, {
         memberId: selectedMember.id,
         chargeIds: selectedChargeIds,
-        amount,
+        amount: Number(paymentAmount),
         paymentMethod,
         externalReference: paymentReference.trim() || undefined,
         notes: paymentNotes.trim() || undefined,
@@ -244,6 +251,21 @@ export function NatatoriosPaymentsPage() {
     setRefundReason('')
   }
 
+  async function reconcileRefunds() {
+    setReconciling(true)
+    try {
+      const result = await natatoriosApi.payments.reconcileRefunds(slug)
+      toast(result.reconciled > 0
+        ? `Se conciliaron ${result.reconciled} reembolso(s).`
+        : 'No había reembolsos pendientes de conciliar.')
+      await query.refetch()
+    } catch (error) {
+      toast(getApiError(error) || 'No se pudieron conciliar los reembolsos.', 'error')
+    } finally {
+      setReconciling(false)
+    }
+  }
+
   async function refund() {
     if (!refundTarget) return
     if (!canRegister) {
@@ -263,7 +285,9 @@ export function NatatoriosPaymentsPage() {
         reason: refundReason.trim() || undefined,
         idempotencyKey: refundKey || undefined,
       })
-      toast('Devolución registrada.')
+      toast(refundTarget.paymentMethod === 'MercadoPago'
+        ? 'Reembolso enviado a Mercado Pago. Si queda pendiente, usá “Conciliar reembolsos MP”.'
+        : 'Devolución registrada.')
       setRefundTarget(null)
       await query.refetch()
     } catch (error) {
@@ -279,11 +303,21 @@ export function NatatoriosPaymentsPage() {
         title="Pagos"
         description="Pagos manuales, comprobantes, devoluciones y Mercado Pago."
         actions={
-          canRegister ? (
-            <Button className="h-10 bg-[#3478FF] text-white hover:bg-[#2563EB]" onClick={openCreate}>
-              <Plus className="h-4 w-4" /> Registrar pago
-            </Button>
-          ) : undefined
+          <div className="flex flex-wrap gap-2">
+            <Link to={`/natatorios/${slug}/payment-submissions`}>
+              <Button variant="outline" className="h-10"><FileCheck2 className="h-4 w-4" /> Comprobantes</Button>
+            </Link>
+            {canRegister && (
+              <Button variant="outline" className="h-10" loading={reconciling} onClick={reconcileRefunds}>
+                <RotateCcw className="h-4 w-4" /> Conciliar reembolsos MP
+              </Button>
+            )}
+            {canRegister && (
+              <Button className="h-10 bg-[#3478FF] text-white hover:bg-[#2563EB]" onClick={openCreate}>
+                <Plus className="h-4 w-4" /> Registrar pago
+              </Button>
+            )}
+          </div>
         }
       />
 
@@ -327,7 +361,13 @@ export function NatatoriosPaymentsPage() {
         </Card>
       ) : payments.length === 0 ? (
         <Card>
-          <EmptyState icon={<Wallet className="h-10 w-10 text-slate-400" />} title="No hay pagos" description="Registrá el primer pago o ajustá los filtros." />
+          <EmptyState
+            icon={<Wallet className="h-10 w-10 text-slate-400" />}
+            title="No hay pagos"
+            description="Registrá el primer pago o ajustá los filtros. Los pagos aprobados desde comprobantes también aparecen acá."
+            action={canRegister ? { label: 'Registrar pago', onClick: openCreate } : undefined}
+            actionClassName="bg-[#3478FF] hover:bg-[#2563EB]"
+          />
         </Card>
       ) : (
         <Card className="overflow-hidden p-0">
@@ -358,7 +398,7 @@ export function NatatoriosPaymentsPage() {
                     <td className="px-3 py-3">
                       <div className="flex justify-end gap-1">
                         <Button variant="ghost" size="sm" onClick={() => setDetailId(payment.id)}><Eye className="h-4 w-4" /></Button>
-                        {canRegister && payment.status === 'Approved' && payment.appliedAmount - payment.reversedAmount > 0 && payment.paymentMethod !== 'CreditBalance' && payment.paymentMethod !== 'MercadoPago' && (
+                        {canRegister && payment.status === 'Approved' && payment.appliedAmount - payment.reversedAmount > 0 && payment.paymentMethod !== 'CreditBalance' && (
                           <Button variant="ghost" size="sm" onClick={() => openRefund(payment)} title="Devolver"><Undo2 className="h-4 w-4 text-rose-500" /></Button>
                         )}
                       </div>
@@ -391,7 +431,6 @@ export function NatatoriosPaymentsPage() {
         }
       >
         <div className="space-y-4 p-5 sm:p-6">
-          {formError && <FormError message={formError} />}
           <div>
             <FieldLabel required>Socio</FieldLabel>
             <RemoteCombobox
@@ -457,14 +496,26 @@ export function NatatoriosPaymentsPage() {
             </div>
           )}
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div><FieldLabel required>Importe</FieldLabel><Input type="number" min="0" step="0.01" value={paymentAmount} onChange={(e) => setPaymentAmount(e.target.value)} /></div>
-            <div><FieldLabel>Método</FieldLabel><Select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value as NatatoriosPaymentMethod)}><option value="Cash">Efectivo</option><option value="Transfer">Transferencia</option><option value="Other">Otro</option></Select></div>
-            <div><FieldLabel>Referencia</FieldLabel><Input value={paymentReference} onChange={(e) => setPaymentReference(e.target.value)} /></div>
-            <div><FieldLabel>Comprobante (URL)</FieldLabel><Input value={proofUrl} onChange={(e) => setProofUrl(e.target.value)} placeholder="https://..." /></div>
-            <div className="sm:col-span-2"><FieldLabel>Observaciones</FieldLabel><Textarea rows={2} value={paymentNotes} onChange={(e) => setPaymentNotes(e.target.value)} /></div>
-          </div>
-          <p className="text-xs text-slate-500">Total seleccionado: {money(selectedTotal)}. El backend valida saldo, sobrepagos y permisos.</p>
+          <PaymentFormFields
+            draft={{
+              amount: paymentAmount,
+              method: paymentMethod,
+              reference: paymentReference,
+              notes: paymentNotes,
+              proofUrl,
+            }}
+            onChange={(draft: PaymentDraft) => {
+              setPaymentAmount(draft.amount)
+              setPaymentMethod(draft.method)
+              setPaymentReference(draft.reference)
+              setPaymentNotes(draft.notes)
+              setProofUrl(draft.proofUrl)
+            }}
+            error={formError}
+            total={selectedTotal}
+            currency={selectedCharges[0]?.currency}
+            disabled={saving}
+          />
         </div>
       </Modal>
 
@@ -484,8 +535,10 @@ export function NatatoriosPaymentsPage() {
       <Modal
         open={!!refundTarget}
         onClose={() => setRefundTarget(null)}
-        title="Registrar devolución"
-        description="Se revierte la parte aplicada del pago. El saldo a favor se devuelve desde Saldos."
+        title={refundTarget?.paymentMethod === 'MercadoPago' ? 'Reembolso en Mercado Pago' : 'Registrar devolución'}
+        description={refundTarget?.paymentMethod === 'MercadoPago'
+          ? 'El reembolso se envía a Mercado Pago y puede quedar pendiente de confirmación. No se modifica el pago hasta que el proveedor confirme.'
+          : 'Se revierte la parte aplicada del pago. El saldo a favor se devuelve desde Saldos.'}
         footer={
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="outline" onClick={() => setRefundTarget(null)} disabled={refundBusy}>Cancelar</Button>
@@ -520,6 +573,13 @@ function PaymentDetail({ payment }: { payment: NatatoriosPayment }) {
           <DetailAmount label="Revertido" value={money(payment.reversedAmount, payment.currency)} />
         </div>
         <p className="mt-2 text-[11px] text-slate-400">Proveedor: {payment.provider}{payment.providerPaymentId ? ` · ${payment.providerPaymentId}` : ''}</p>
+        {payment.providerRefundStatus && (
+          <p className="mt-1 text-[11px] text-amber-600 dark:text-amber-400">
+            Reembolso MP: {payment.providerRefundStatus}
+            {payment.providerRefundAmount != null ? ` · ${money(payment.providerRefundAmount, payment.currency)}` : ''}
+            {payment.providerRefundId ? ` · ${payment.providerRefundId}` : ''}
+          </p>
+        )}
         {payment.notes && <p className="mt-2 text-xs text-slate-500">Observaciones: {payment.notes}</p>}
         {payment.reviewNote && <p className="mt-1 text-xs text-rose-500">Revisión: {payment.reviewNote}</p>}
       </div>

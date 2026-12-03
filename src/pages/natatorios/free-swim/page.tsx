@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getApiError } from '@/lib/api'
 import { natatoriosApi } from '@/lib/natatorios-api'
@@ -281,6 +281,17 @@ export function NatatoriosFreeSwimPage() {
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
       <NatatoriosPageHeader title="Natación libre" description="Disponibilidad, reservas, ingreso directo y políticas de capacidad." />
+
+      <div className="rounded-xl border border-cyan-200 bg-cyan-50/60 p-3 text-xs text-cyan-900 dark:border-cyan-900/60 dark:bg-cyan-950/20 dark:text-cyan-200">
+        <p className="font-semibold">Natación libre es una actividad con horarios, pileta y cupo.</p>
+        <p className="mt-1">
+          Para habilitar franjas, marcá la actividad como “Natación libre” en{' '}
+          <Link to={`/natatorios/${slug}/activities`} className="font-semibold underline">Actividades</Link>
+          {' '}y creá el horario en{' '}
+          <Link to={`/natatorios/${slug}/schedules`} className="font-semibold underline">Horarios</Link>.
+          La elegibilidad del socio depende de su plan contratado y de la política de deuda.
+        </p>
+      </div>
 
       <div className="flex flex-wrap gap-2 rounded-xl border border-slate-200 bg-white p-1.5 dark:border-slate-700 dark:bg-slate-900/60">
         {([

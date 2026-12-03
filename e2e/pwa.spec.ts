@@ -104,6 +104,83 @@ test.describe('PWA — manifest e instalabilidad', () => {
     expect(result.tokenFound, 'token encontrado en caché').toBe(false)
   })
 
+  test('las escrituras a la API no se cachean ni se reintentan', async ({ page }) => {
+    await prepare(page)
+    await page.goto('/')
+    await page.waitForLoadState('load')
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready
+    })
+    await expect
+      .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 10000 })
+      .toBe(true)
+
+    let writeRequests = 0
+    page.on('request', (request) => {
+      if (request.method() === 'POST' && request.url().includes('/api/sw-write-probe')) {
+        writeRequests += 1
+      }
+    })
+
+    const status = await page.evaluate(async () => {
+      const response = await fetch('/api/sw-write-probe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ value: 1 }),
+      })
+      return response.status
+    })
+
+    expect(status).toBe(200)
+    expect(writeRequests, 'la escritura se envió más de una vez').toBe(1)
+
+    const cachedUrls = await page.evaluate(async () => {
+      const urls: string[] = []
+      for (const name of await caches.keys()) {
+        const cache = await caches.open(name)
+        urls.push(...(await cache.keys()).map((request) => request.url))
+      }
+      return urls
+    })
+
+    expect(cachedUrls.filter((url) => url.includes('/api/sw-write-probe'))).toEqual([])
+  })
+
+  test('la shell y los assets quedan disponibles para uso offline', async ({ page, context }) => {
+    await prepare(page)
+    await page.goto('/admin/students')
+    await page.waitForLoadState('load')
+    await expect(page.getByRole('heading', { level: 1, name: 'Alumnos' })).toBeVisible()
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready
+    })
+    await expect
+      .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 10000 })
+      .toBe(true)
+
+    // Segunda carga ya controlada por el SW: los assets de la ruta visitada se
+    // guardan en Cache Storage además de la shell.
+    await page.reload({ waitUntil: 'load' })
+    await expect(page.getByRole('heading', { level: 1, name: 'Alumnos' })).toBeVisible()
+    await expect
+      .poll(async () => page.evaluate(async () => {
+        const cacheName = (await caches.keys()).find((key) => key.startsWith('classclick-'))
+        if (!cacheName) return false
+        const cache = await caches.open(cacheName)
+        return !!(await cache.match('/'))
+      }), { timeout: 10000 })
+      .toBe(true)
+
+    await context.setOffline(true)
+    try {
+      await page.goto('/admin/students', { waitUntil: 'domcontentloaded', timeout: 15000 })
+      await expect(page.getByRole('heading', { level: 1, name: 'Alumnos' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Sin conexión' })).toHaveCount(0)
+    } finally {
+      await context.setOffline(false)
+    }
+  })
+
   test('modo offline informa correctamente y se recupera al reconectar', async ({ page, context }) => {
     await prepare(page)
     await page.goto('/')
@@ -153,6 +230,14 @@ test.describe('PWA — actualización segura', () => {
     expect(source).toContain('self.skipWaiting()')
     expect(source).toContain('offlineResponse')
     expect(source).toContain("url.pathname.startsWith('/api')")
+    expect(source).toContain("request.headers.has('Authorization')")
+    expect(source).toContain("request.method !== 'GET'")
+    expect(source).toContain('isCacheableResponse')
+    expect(source).toContain("cache: 'no-store'")
+    expect(source).toContain('trimCache')
+    // Las peticiones no manejadas no se reenvían con respondWith(fetch(...)):
+    // eso evita interceptaciones redundantes y posibles duplicados.
+    expect(source).not.toContain('respondWith(fetch(request))')
   })
 })
 

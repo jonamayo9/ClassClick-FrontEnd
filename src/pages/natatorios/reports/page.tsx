@@ -100,7 +100,7 @@ const REPORTS: ReportDefinition[] = [
       { key: 'status', label: 'Estado', labels: memberStatusLabel },
       { key: 'joinedOn', label: 'Alta', kind: 'date' },
       { key: 'activeEnrollments', label: 'Inscripciones', kind: 'number', align: 'right' },
-      { key: 'activeContracts', label: 'Contrataciones', kind: 'number', align: 'right' },
+      { key: 'activeContracts', label: 'Planes contratados', kind: 'number', align: 'right' },
       { key: 'outstandingAmount', label: 'Deuda', kind: 'money', align: 'right' },
       { key: 'creditAvailable', label: 'Crédito', kind: 'money', align: 'right' },
     ],
@@ -128,7 +128,7 @@ const REPORTS: ReportDefinition[] = [
   },
   {
     key: 'contracts',
-    label: 'Contrataciones',
+    label: 'Planes contratados',
     description: 'Contrataciones de planes con cuotas y deuda pendiente.',
     period: true,
     statusOptions: [

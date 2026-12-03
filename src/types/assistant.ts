@@ -150,6 +150,8 @@ export interface AssistantConversationDetail {
 export interface AssistantAddMessageRequest {
   content: string
   clientRequestId: string
+  moduleKey?: string
+  routePath?: string
 }
 
 export interface AssistantSuggestedAction {
