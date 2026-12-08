@@ -1,0 +1,151 @@
+{
+  "label": "final2-warm",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "apiGetCount": 10,
+  "apiCalls": [
+    "/api/legal/status",
+    "/api/notifications/unread-count",
+    "/api/admin/deportiva-e2e/billing/summary",
+    "/api/admin/deportiva-e2e/dashboard",
+    "/api/admin/deportiva-e2e/charge-types",
+    "/api/admin/companies",
+    "/api/admin/deportiva-e2e/reviews/pending-summary",
+    "/api/admin/deportiva-e2e/dashboard/alerts",
+    "/api/admin/deportiva-e2e/billing/overdue",
+    "/api/admin/deportiva-e2e/news"
+  ],
+  "jsEncoded": 861132,
+  "jsTransfer": 0,
+  "imageEncoded": 44420,
+  "scripts": [
+    {
+      "file": "index-BtDBM8Mp.js",
+      "encoded": 382293,
+      "transfer": 0,
+      "start": 11
+    },
+    {
+      "file": "app-layout-BnoU1vt4.js",
+      "encoded": 79989,
+      "transfer": 0,
+      "start": 98
+    },
+    {
+      "file": "select-field-DiEqZM7a.js",
+      "encoded": 78095,
+      "transfer": 0,
+      "start": 144
+    },
+    {
+      "file": "DayPicker-DDKq1ean.js",
+      "encoded": 73021,
+      "transfer": 0,
+      "start": 145
+    },
+    {
+      "file": "api-BFygyHDg.js",
+      "encoded": 63825,
+      "transfer": 0,
+      "start": 11
+    },
+    {
+      "file": "dashboard-DLT6aO5B.js",
+      "encoded": 47547,
+      "transfer": 0,
+      "start": 144
+    },
+    {
+      "file": "date-picker-8Pir9RbC.js",
+      "encoded": 35358,
+      "transfer": 0,
+      "start": 144
+    },
+    {
+      "file": "use-assistant-conversation-CXxS9Hwg.js",
+      "encoded": 25383,
+      "transfer": 0,
+      "start": 422
+    },
+    {
+      "file": "assistant-api-ZEdmoV39.js",
+      "encoded": 16164,
+      "transfer": 0,
+      "start": 424
+    },
+    {
+      "file": "jsx-runtime-n5LQ9ujS.js",
+      "encoded": 8535,
+      "transfer": 0,
+      "start": 11
+    },
+    {
+      "file": "removable-DzB4WxFC.js",
+      "encoded": 7298,
+      "transfer": 0,
+      "start": 11
+    },
+    {
+      "file": "click-widget-CWvtwfd6.js",
+      "encoded": 6699,
+      "transfer": 0,
+      "start": 422
+    },
+    {
+      "file": "auth-IuUbCkTU.js",
+      "encoded": 6344,
+      "transfer": 0,
+      "start": 12
+    },
+    {
+      "file": "dist-DF7tBhNC.js",
+      "encoded": 4682,
+      "transfer": 0,
+      "start": 145
+    },
+    {
+      "file": "review-banners-CwywxfQO.js",
+      "encoded": 3584,
+      "transfer": 0,
+      "start": 145
+    },
+    {
+      "file": "push-CkJKu6ji.js",
+      "encoded": 2106,
+      "transfer": 0,
+      "start": 102
+    },
+    {
+      "file": "useDialogBehavior-EErafhc8.js",
+      "encoded": 1541,
+      "transfer": 0,
+      "start": 101
+    },
+    {
+      "file": "preload-helper-CZgWQFsJ.js",
+      "encoded": 1256,
+      "transfer": 0,
+      "start": 11
+    },
+    {
+      "file": "toast-DqDhUXci.js",
+      "encoded": 1129,
+      "transfer": 0,
+      "start": 102
+    },
+    {
+      "file": "badge-DGQY3uVG.js",
+      "encoded": 1015,
+      "transfer": 0,
+      "start": 424
+    }
+  ],
+  "lcp": 444,
+  "ttfb": 6.800000011920929,
+  "domContentLoaded": 38,
+  "load": 88.80000001192093,
+  "swControlled": true,
+  "resourceCount": 81
+}

@@ -133,7 +133,7 @@ function CertificacionesInner() {
   const trainings = trainingsQuery.data ?? []
 
   const commissionsQuery = useQuery({
-    queryKey: ['educativa-commissions', slug],
+    queryKey: ['educativa-commissions-paged', slug],
     queryFn: () => apiService.get<PagedResult<EducativaCommission>>(`/api/educativa/${slug}/commissions?page=1&pageSize=200`),
     enabled: !!slug,
     retry: false,

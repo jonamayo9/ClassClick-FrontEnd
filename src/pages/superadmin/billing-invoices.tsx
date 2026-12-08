@@ -79,8 +79,8 @@ function BillingInvoicesInner() {
   const proofHandled = useRef(false)
 
   const { data: companies = [] } = useQuery({
-    queryKey: ['superadmin-companies'],
-    queryFn: () => apiService.get<Company[]>('/api/superadmin/companies'),
+    queryKey: ['superadmin-company-options'],
+    queryFn: () => apiService.get<Company[]>('/api/superadmin/companies/options'),
   })
 
   // Filtros: visibles + avanzados.

@@ -51,6 +51,8 @@ function ProfilePageInner() {
   const [whatsApp, setWhatsApp] = useState('')
   const [whatsAppError, setWhatsAppError] = useState('')
   const [address, setAddress] = useState('')
+  const [country, setCountry] = useState('')
+  const [province, setProvince] = useState('')
   const [dateOfBirth, setDateOfBirth] = useState('')
   const [hasInsurance, setHasInsurance] = useState(false)
   const [insuranceName, setInsuranceName] = useState('')
@@ -59,8 +61,6 @@ function ProfilePageInner() {
   const [emergencyName, setEmergencyName] = useState('')
   const [emergencyPhone, setEmergencyPhone] = useState('')
   const [notes, setNotes] = useState('')
-  const [photoFile, setPhotoFile] = useState<File | null>(null)
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null)
   const [photoPreviewModal, setPhotoPreviewModal] = useState(false)
   const photoInputRef = useRef<HTMLInputElement>(null)
 
@@ -85,6 +85,8 @@ function ProfilePageInner() {
       setPhone(profile.phone ?? '')
       setWhatsApp((profile as any).whatsAppNumber ?? '')
       setAddress((profile as any).address ?? '')
+      setCountry((profile as any).country ?? '')
+      setProvince((profile as any).province ?? '')
       setDateOfBirth((profile as any).dateOfBirth ?? '')
       setHasInsurance((profile as any).hasHealthInsurance ?? false)
       setInsuranceName((profile as any).healthInsuranceName ?? '')
@@ -159,6 +161,8 @@ function ProfilePageInner() {
       firstName: firstName.trim(), lastName: lastName.trim(),
       phone: phone.trim() || null, whatsAppNumber: whatsApp.trim() || null,
       address: address.trim() || null,
+      country: country.trim() || null,
+      province: province.trim() || null,
       dateOfBirth: dateOfBirth || null,
       hasHealthInsurance: hasInsurance,
       healthInsuranceName: hasInsurance ? insuranceName.trim() || null : null,
@@ -257,6 +261,8 @@ function ProfilePageInner() {
               )}
             </div>
             <Field label="Dirección" value={address} onChange={setAddress} disabled={!editMode} />
+            <Field label="País" value={country} onChange={setCountry} disabled={!editMode} />
+            <Field label="Provincia" value={province} onChange={setProvince} disabled={!editMode} />
             <Field label="Fecha de nacimiento" type="date" value={dateOfBirth} onChange={setDateOfBirth} disabled={!editMode} />
           </div>
 

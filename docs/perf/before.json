@@ -1,0 +1,688 @@
+{
+  "label": "before",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "collectedAt": "2026-11-24T10:27:53.268Z",
+  "initialGetCount": 19,
+  "apiRequests": [
+    {
+      "path": "/api/legal/status",
+      "method": "GET",
+      "status": 200,
+      "startMs": 260,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 56,
+      "decodedBodySize": 56
+    },
+    {
+      "path": "/api/notifications/unread-count",
+      "method": "GET",
+      "status": 200,
+      "startMs": 603,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 1,
+      "decodedBodySize": 1
+    },
+    {
+      "path": "/api/admin/deportiva-e2e/billing/summary",
+      "method": "GET",
+      "status": 200,
+      "startMs": 607,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 2970,
+      "decodedBodySize": 2970
+    },
+    {
+      "path": "/api/admin/deportiva-e2e/dashboard?dateFrom=2026-11-01&dateTo=2026-11-24",
+      "method": "GET",
+      "status": 200,
+      "startMs": 608,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 2970,
+      "decodedBodySize": 2970
+    },
+    {
+      "path": "/api/admin/deportiva-e2e/dashboard/distribution/students?dateFrom=2026-11-01&dateTo=2026-11-24",
+      "method": "GET",
+      "status": 200,
+      "startMs": 612,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 2970,
+      "decodedBodySize": 2970
+    },
+    {
+      "path": "/api/admin/deportiva-e2e/dashboard/distribution/charges?dateFrom=2026-11-01&dateTo=2026-11-24",
+      "method": "GET",
+      "status": 200,
+      "startMs": 613,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 2970,
+      "decodedBodySize": 2970
+    },
+    {
+      "path": "/api/admin/deportiva-e2e/dashboard/evolution/income",
+      "method": "GET",
+      "status": 200,
+      "startMs": 614,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 2,
+      "decodedBodySize": 2
+    },
+    {
+      "path": "/api/admin/deportiva-e2e/dashboard/evolution/students",
+      "method": "GET",
+      "status": 200,
+      "startMs": 617,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 2,
+      "decodedBodySize": 2
+    },
+    {
+      "path": "/api/admin/deportiva-e2e/dashboard/alerts?dateFrom=2026-11-01&dateTo=2026-11-24",
+      "method": "GET",
+      "status": 200,
+      "startMs": 619,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 2,
+      "decodedBodySize": 2
+    },
+    {
+      "path": "/api/admin/deportiva-e2e/dashboard/upcoming?dateFrom=2026-11-01&dateTo=2026-11-24",
+      "method": "GET",
+      "status": 200,
+      "startMs": 622,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 2970,
+      "decodedBodySize": 2970
+    },
+    {
+      "path": "/api/admin/deportiva-e2e/charge-types",
+      "method": "GET",
+      "status": 200,
+      "startMs": 625,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 2,
+      "decodedBodySize": 2
+    },
+    {
+      "path": "/api/admin/deportiva-e2e/billing/overdue",
+      "method": "GET",
+      "status": 200,
+      "startMs": 627,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 2,
+      "decodedBodySize": 2
+    },
+    {
+      "path": "/api/admin/deportiva-e2e/news",
+      "method": "GET",
+      "status": 200,
+      "startMs": 628,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 2,
+      "decodedBodySize": 2
+    },
+    {
+      "path": "/api/admin/companies",
+      "method": "GET",
+      "status": 200,
+      "startMs": 629,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 552,
+      "decodedBodySize": 552
+    },
+    {
+      "path": "/api/admin/deportiva-e2e/reviews/pending-summary",
+      "method": "GET",
+      "status": 200,
+      "startMs": 645,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 47,
+      "decodedBodySize": 47
+    },
+    {
+      "path": "/api/admin/deportiva-e2e/clothing/financial/summary?from=2026-11-01&to=2026-11-24",
+      "method": "GET",
+      "status": 200,
+      "startMs": 647,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 2970,
+      "decodedBodySize": 2970
+    },
+    {
+      "path": "/api/admin/deportiva-e2e/clothing/orders/dashboard",
+      "method": "GET",
+      "status": 200,
+      "startMs": 648,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 2970,
+      "decodedBodySize": 2970
+    },
+    {
+      "path": "/api/admin/deportiva-e2e/dashboard/distribution/documents?dateFrom=2026-11-01&dateTo=2026-11-24",
+      "method": "GET",
+      "status": 200,
+      "startMs": 649,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 2970,
+      "decodedBodySize": 2970
+    },
+    {
+      "path": "/api/admin/deportiva-e2e/dashboard/distribution/attendance?dateFrom=2026-11-01&dateTo=2026-11-24",
+      "method": "GET",
+      "status": 200,
+      "startMs": 650,
+      "durationMs": 0,
+      "transferSize": 0,
+      "encodedBodySize": 2970,
+      "decodedBodySize": 2970
+    }
+  ],
+  "perf": {
+    "lcp": 684,
+    "lcpElement": "H1.text-[28px] font-extrabold leading-tight tracking-tight text-slate-900 dark:text",
+    "cls": 0.15865840320816624,
+    "longTasks": 1,
+    "longTaskMs": 53,
+    "fcp": 208,
+    "navStart": 0
+  },
+  "nodeCount": 560,
+  "scripts": [
+    {
+      "file": "index-CpI9E_z_.js",
+      "transfer": 182079,
+      "encoded": 181779,
+      "decoded": 684130,
+      "duration": 61,
+      "start": 21
+    },
+    {
+      "file": "CategoricalChart-BBP_Me_c.js",
+      "transfer": 90213,
+      "encoded": 89913,
+      "decoded": 304591,
+      "duration": 56,
+      "start": 318
+    },
+    {
+      "file": "select-field-CP_Skqe-.js",
+      "transfer": 27007,
+      "encoded": 26707,
+      "decoded": 78025,
+      "duration": 58,
+      "start": 233
+    },
+    {
+      "file": "api-BFygyHDg.js",
+      "transfer": 23410,
+      "encoded": 23110,
+      "decoded": 63825,
+      "duration": 45,
+      "start": 21
+    },
+    {
+      "file": "dashboard-BQrFL8UX.js",
+      "transfer": 21693,
+      "encoded": 21393,
+      "decoded": 84875,
+      "duration": 24,
+      "start": 316
+    },
+    {
+      "file": "DayPicker-DDKq1ean.js",
+      "transfer": 21169,
+      "encoded": 20869,
+      "decoded": 73021,
+      "duration": 54,
+      "start": 319
+    },
+    {
+      "file": "app-layout-CUAmOxa-.js",
+      "transfer": 15419,
+      "encoded": 15119,
+      "decoded": 77612,
+      "duration": 16,
+      "start": 231
+    },
+    {
+      "file": "dashboard-detail-modal-D86wYrgM.js",
+      "transfer": 13877,
+      "encoded": 13577,
+      "decoded": 50284,
+      "duration": 24,
+      "start": 317
+    },
+    {
+      "file": "CartesianChart-7-nBJfoW.js",
+      "transfer": 10161,
+      "encoded": 9861,
+      "decoded": 35216,
+      "duration": 39,
+      "start": 318
+    },
+    {
+      "file": "date-picker-DGBTmWQo.js",
+      "transfer": 8810,
+      "encoded": 8510,
+      "decoded": 35176,
+      "duration": 42,
+      "start": 318
+    },
+    {
+      "file": "use-assistant-conversation-De5yYd6W.js",
+      "transfer": 7345,
+      "encoded": 7045,
+      "decoded": 24864,
+      "duration": 40,
+      "start": 233
+    },
+    {
+      "file": "esm-DG-iNMZZ.js",
+      "transfer": 6263,
+      "encoded": 5963,
+      "decoded": 16137,
+      "duration": 53,
+      "start": 234
+    },
+    {
+      "file": "PieChart-Cti3AS1e.js",
+      "transfer": 5756,
+      "encoded": 5456,
+      "decoded": 17184,
+      "duration": 54,
+      "start": 319
+    },
+    {
+      "file": "assistant-api-CzrsRXUG.js",
+      "transfer": 4568,
+      "encoded": 4268,
+      "decoded": 16165,
+      "duration": 46,
+      "start": 233
+    },
+    {
+      "file": "jsx-runtime-n5LQ9ujS.js",
+      "transfer": 3558,
+      "encoded": 3258,
+      "decoded": 8535,
+      "duration": 41,
+      "start": 21
+    },
+    {
+      "file": "click-widget-DvSarhDL.js",
+      "transfer": 3451,
+      "encoded": 3151,
+      "decoded": 8759,
+      "duration": 39,
+      "start": 232
+    },
+    {
+      "file": "removable-DzB4WxFC.js",
+      "transfer": 3111,
+      "encoded": 2811,
+      "decoded": 7298,
+      "duration": 40,
+      "start": 21
+    },
+    {
+      "file": "DonutChart-B3O0MfIG.js",
+      "transfer": 2831,
+      "encoded": 2531,
+      "decoded": 11373,
+      "duration": 51,
+      "start": 319
+    },
+    {
+      "file": "auth-DLFebF9C.js",
+      "transfer": 2429,
+      "encoded": 2129,
+      "decoded": 6942,
+      "duration": 49,
+      "start": 22
+    },
+    {
+      "file": "student-carnet-CaUheSq9.js",
+      "transfer": 2243,
+      "encoded": 1943,
+      "decoded": 5862,
+      "duration": 52,
+      "start": 234
+    },
+    {
+      "file": "dist-Dti0_4MM.js",
+      "transfer": 1989,
+      "encoded": 1689,
+      "decoded": 4682,
+      "duration": 48,
+      "start": 318
+    },
+    {
+      "file": "hooks-BWiP_aZz.js",
+      "transfer": 1575,
+      "encoded": 1275,
+      "decoded": 4743,
+      "duration": 36,
+      "start": 318
+    },
+    {
+      "file": "pagination-BU32XjEj.js",
+      "transfer": 1322,
+      "encoded": 1022,
+      "decoded": 2531,
+      "duration": 31,
+      "start": 317
+    },
+    {
+      "file": "badge-CdG7pnfE.js",
+      "transfer": 1316,
+      "encoded": 1016,
+      "decoded": 1016,
+      "duration": 41,
+      "start": 233
+    },
+    {
+      "file": "modal-aq2_tm9W.js",
+      "transfer": 1269,
+      "encoded": 969,
+      "decoded": 2201,
+      "duration": 31,
+      "start": 317
+    },
+    {
+      "file": "select-BhXyT2tU.js",
+      "transfer": 1268,
+      "encoded": 968,
+      "decoded": 968,
+      "duration": 42,
+      "start": 233
+    },
+    {
+      "file": "useMutation-BFaSdG-T.js",
+      "transfer": 1248,
+      "encoded": 948,
+      "decoded": 2289,
+      "duration": 17,
+      "start": 317
+    },
+    {
+      "file": "payment-labels-BhA_KJcX.js",
+      "transfer": 1205,
+      "encoded": 905,
+      "decoded": 905,
+      "duration": 55,
+      "start": 319
+    },
+    {
+      "file": "useQrToken-BbFzaWaR.js",
+      "transfer": 1083,
+      "encoded": 783,
+      "decoded": 1611,
+      "duration": 58,
+      "start": 234
+    },
+    {
+      "file": "useDialogBehavior-EErafhc8.js",
+      "transfer": 1077,
+      "encoded": 777,
+      "decoded": 1541,
+      "duration": 61,
+      "start": 234
+    },
+    {
+      "file": "empty-state-CB77gVqU.js",
+      "transfer": 1024,
+      "encoded": 724,
+      "decoded": 724,
+      "duration": 27,
+      "start": 318
+    },
+    {
+      "file": "preload-helper-CZgWQFsJ.js",
+      "transfer": 1008,
+      "encoded": 708,
+      "decoded": 1256,
+      "duration": 41,
+      "start": 21
+    },
+    {
+      "file": "ErrorBarContext-Db3jrZlE.js",
+      "transfer": 986,
+      "encoded": 686,
+      "decoded": 686,
+      "duration": 49,
+      "start": 319
+    },
+    {
+      "file": "toast-DqDhUXci.js",
+      "transfer": 942,
+      "encoded": 642,
+      "decoded": 1129,
+      "duration": 59,
+      "start": 234
+    },
+    {
+      "file": "news-type-BwtJXZxx.js",
+      "transfer": 878,
+      "encoded": 578,
+      "decoded": 578,
+      "duration": 55,
+      "start": 319
+    },
+    {
+      "file": "textarea-CJkvWkGb.js",
+      "transfer": 840,
+      "encoded": 540,
+      "decoded": 540,
+      "duration": 48,
+      "start": 233
+    },
+    {
+      "file": "student.hooks-BBvnjWsE.js",
+      "transfer": 820,
+      "encoded": 520,
+      "decoded": 1479,
+      "duration": 56,
+      "start": 234
+    },
+    {
+      "file": "spinner-C8ZqwKRS.js",
+      "transfer": 775,
+      "encoded": 475,
+      "decoded": 475,
+      "duration": 25,
+      "start": 317
+    },
+    {
+      "file": "file-spreadsheet-DFbHozau.js",
+      "transfer": 718,
+      "encoded": 418,
+      "decoded": 418,
+      "duration": 18,
+      "start": 317
+    },
+    {
+      "file": "badge-percent-DvjDJsTs.js",
+      "transfer": 680,
+      "encoded": 380,
+      "decoded": 380,
+      "duration": 24,
+      "start": 231
+    },
+    {
+      "file": "building-2-DyvlA4PK.js",
+      "transfer": 673,
+      "encoded": 373,
+      "decoded": 373,
+      "duration": 24,
+      "start": 231
+    },
+    {
+      "file": "clsx-CjueKrWZ.js",
+      "transfer": 668,
+      "encoded": 368,
+      "decoded": 368,
+      "duration": 17,
+      "start": 317
+    },
+    {
+      "file": "key-round-BXNbz4wz.js",
+      "transfer": 645,
+      "encoded": 345,
+      "decoded": 345,
+      "duration": 25,
+      "start": 232
+    },
+    {
+      "file": "scan-line-B_QadOCs.js",
+      "transfer": 621,
+      "encoded": 321,
+      "decoded": 321,
+      "duration": 27,
+      "start": 232
+    },
+    {
+      "file": "wallet-BR5XTUrs.js",
+      "transfer": 576,
+      "encoded": 276,
+      "decoded": 276,
+      "duration": 34,
+      "start": 232
+    },
+    {
+      "file": "settings-2-6gxf9289.js",
+      "transfer": 542,
+      "encoded": 242,
+      "decoded": 242,
+      "duration": 33,
+      "start": 232
+    },
+    {
+      "file": "circle-question-mark-Bd2YGfWn.js",
+      "transfer": 538,
+      "encoded": 238,
+      "decoded": 238,
+      "duration": 40,
+      "start": 233
+    },
+    {
+      "file": "circle-dollar-sign-CIcB3ugj.js",
+      "transfer": 538,
+      "encoded": 238,
+      "decoded": 238,
+      "duration": 16,
+      "start": 317
+    },
+    {
+      "file": "history-DtDEFZ_Y.js",
+      "transfer": 527,
+      "encoded": 227,
+      "decoded": 227,
+      "duration": 25,
+      "start": 231
+    },
+    {
+      "file": "media-CSxPa2Lo.js",
+      "transfer": 500,
+      "encoded": 200,
+      "decoded": 200,
+      "duration": 34,
+      "start": 232
+    },
+    {
+      "file": "rotate-ccw-CWXcu7hX.js",
+      "transfer": 490,
+      "encoded": 190,
+      "decoded": 190,
+      "duration": 25,
+      "start": 232
+    },
+    {
+      "file": "trending-up-DjCAo6QX.js",
+      "transfer": 465,
+      "encoded": 165,
+      "decoded": 165,
+      "duration": 33,
+      "start": 232
+    },
+    {
+      "file": "date-PXBr_PBw.js",
+      "transfer": 443,
+      "encoded": 143,
+      "decoded": 143,
+      "duration": 37,
+      "start": 318
+    },
+    {
+      "file": "chevron-left-DAgbMMNp.js",
+      "transfer": 420,
+      "encoded": 120,
+      "decoded": 120,
+      "duration": 39,
+      "start": 318
+    }
+  ],
+  "images": [
+    {
+      "file": "icon-512.png",
+      "encoded": 1501293,
+      "decoded": 1501293,
+      "start": 237
+    },
+    {
+      "file": "icon-192.png",
+      "encoded": 413511,
+      "decoded": 413511,
+      "start": 22
+    },
+    {
+      "file": "admin-panel.webp",
+      "encoded": 21478,
+      "decoded": 21478,
+      "start": 22
+    }
+  ],
+  "jsEncoded": 468862,
+  "jsTransfer": 485062,
+  "cssEncoded": 89400,
+  "imageEncoded": 1936282,
+  "resourceCount": 78,
+  "memory": 10600000,
+  "nav": {
+    "ttfb": 13,
+    "domContentLoaded": 209,
+    "load": 211,
+    "transferSize": 15895
+  },
+  "cdpMetrics": {
+    "LayoutDuration": 0.15357,
+    "RecalcStyleDuration": 0.038863,
+    "ScriptDuration": 0.150228,
+    "TaskDuration": 0.455501,
+    "JSHeapUsedSize": 8637772,
+    "JSHeapTotalSize": 13176832,
+    "FirstMeaningfulPaint": 296102.554232,
+    "DomContentLoaded": 296102.558184
+  },
+  "elapsedMs": 3744
+}

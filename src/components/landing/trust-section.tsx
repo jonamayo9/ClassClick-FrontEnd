@@ -15,8 +15,8 @@ const trustBenefits = [
   },
   {
     icon: Smartphone,
-    title: 'Web + PWA',
-    description: 'Acceso desde el navegador e instalación en el dispositivo, sin tiendas de aplicaciones.',
+    title: 'Web, PWA y Android',
+    description: 'Acceso desde el navegador, instalación como PWA y app Android para alumnos y socios.',
   },
   {
     icon: Lock,

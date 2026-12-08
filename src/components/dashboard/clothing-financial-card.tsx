@@ -1,11 +1,15 @@
-import { useState } from 'react'
+import { useState, lazy, Suspense } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { apiService } from '@/lib/api'
 import { useModule } from '@/hooks/useModule'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { ClothingFinancialModal, type ClothingFinancialSummary } from './clothing-financial-modal'
 import { clothingFinancialPeriodQs } from './clothing-financial-period'
+import type { ClothingFinancialSummary } from './clothing-financial-modal'
+
+const ClothingFinancialModal = lazy(() =>
+  import('./clothing-financial-modal').then((module) => ({ default: module.ClothingFinancialModal })),
+)
 
 const ARS = (n: number) => new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(n)
 
@@ -68,7 +72,11 @@ export function ClothingFinancialDashboardCard({ slug, from, to, fromUtc, toUtc 
         )}
       </Card>
 
-      <ClothingFinancialModal open={open} onClose={() => setOpen(false)} slug={slug} from={from} to={to} fromUtc={fromUtc} toUtc={toUtc} />
+      {open && (
+        <Suspense fallback={null}>
+          <ClothingFinancialModal open onClose={() => setOpen(false)} slug={slug} from={from} to={to} fromUtc={fromUtc} toUtc={toUtc} />
+        </Suspense>
+      )}
     </>
   )
 }

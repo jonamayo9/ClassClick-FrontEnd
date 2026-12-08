@@ -313,7 +313,7 @@ function PublicPageInner() {
     setLogoSize((config.logoSize as any) ?? 'medium')
     setTextAlign((config.heroTextAlignment as any) ?? 'center')
     if (config.contactFormConfig) setFormConfigStr(config.contactFormConfig)
-  }, [config])
+  }, [config, logoFile, bannerFile, dirty])
 
   useEffect(() => {
     const visible = allCourses.filter((c: any) => c.isPubliclyVisible).map((c: any) => c.id)
@@ -1089,8 +1089,8 @@ function logoPosStyle(x: number, y: number, isMobile?: boolean): React.CSSProper
 
 function PublicLandingPreview({
   headline, description, colors, visualStyle,
-  whatsApp, instagram, facebook, email, phone, address, showContact,
-  companySlug, logoUrl, courses, bannerUrl, bannerFocalX, bannerFocalY,
+  whatsApp, instagram, facebook, email, phone, showContact,
+  logoUrl, courses, bannerUrl, bannerFocalX, bannerFocalY,
   logoPosX, logoPosY, logoSize, textAlign, galleryImages, sponsors,
 }: {
   headline: string; description: string; colors: PublicThemeColors; visualStyle: string

@@ -1,18 +1,62 @@
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/stores/auth'
 import { useTheme } from '@/stores/theme'
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react'
+import type { ReactNode } from 'react'
+import {
+  AlertTriangle,
+  BadgePercent,
+  Building2,
+  CalendarCheck,
+  CalendarClock,
+  CalendarDays,
+  ClipboardCheck,
+  ClipboardList,
+  FileCheck2,
+  History,
+  Layers,
+  LifeBuoy,
+  Receipt,
+  RotateCcw,
+  ScanLine,
+  Settings2,
+  Users,
+  UsersRound,
+  Wallet,
+  WalletCards,
+  Waves,
+} from 'lucide-react'
 import type { ThemeMode, Company, CompanyContextMode } from '@/types/auth'
 import { imgUrl } from '@/lib/media'
 import { NotificationsBell } from '@/components/notifications-bell'
-import { StudentCarnetModal } from '@/pages/student/student-carnet'
 import { CompanyBillingBanner } from '@/components/billing/company-billing-banner'
 import { ToastProvider } from '@/components/ui/toast'
 import { hasModule } from '@/hooks/useModule'
 import { hasPermission } from '@/hooks/usePermission'
+import { useDialogBehavior } from '@/hooks/useDialogBehavior'
+import { useAfterFirstPaint } from '@/hooks/useAfterFirstPaint'
+import { NoIndex } from '@/components/no-index'
+import { ClickyGate } from '@/features/assistant/components/clicky-gate'
+import { ClickyLayoutContext } from '@/features/assistant/clicky-layout-context'
+import type { ClickyVerticalHint } from '@/features/assistant/components/assistant-chat-view'
 
-interface NavItem { label: string; path: string; icon: string; module?: string; permission?: string }
+// Widget de ayuda y carnet digital: no son necesarios para el primer render
+// del panel. Se descargan cuando corresponde usarlos.
+const StudentCarnetModal = lazy(() => import('@/pages/student/student-carnet').then((module) => ({ default: module.StudentCarnetModal })))
+
+interface NavItem { label: string; path: string; icon: ReactNode; module?: string; permission?: string; permissionAny?: string[]; comingSoon?: boolean }
 interface NavGroup { name: string; key: string; items: NavItem[] }
+
+function verticalBadge(vertical?: Company['vertical']): { label: string; className: string } {
+  if (vertical === 'Educativa') {
+    return { label: 'Educativa', className: 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300' }
+  }
+  if (vertical === 'Natatorios') {
+    return { label: 'Natatorios', className: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-950 dark:text-cyan-300' }
+  }
+  // Comportamiento previo conservado para Deportiva/Fitness/null.
+  return { label: 'Deportiva', className: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' }
+}
 
 const adminGroups: NavGroup[] = [
   { name: 'Inicio', key: 'home', items: [{ label: 'Dashboard', path: '/admin', icon: '📊' }] },
@@ -52,12 +96,16 @@ const adminGroups: NavGroup[] = [
   { name: 'Access', key: 'access', items: [
     { label: 'Access', path: '/admin/access', icon: '🔑', module: 'access' },
   ]},
+  { name: 'Ayuda', key: 'help', items: [
+    { label: 'Centro de ayuda Clicky', path: '/assistant', icon: '✨' },
+  ]},
 ]
 
 const superadminNav: NavItem[] = [
   { label: 'Dashboard', path: '/superadmin', icon: '📊' },
   { label: 'Empresas', path: '/superadmin/companies', icon: '🏢' },
   { label: 'Admins', path: '/superadmin/admins', icon: '👤' },
+  { label: 'Asistente Clicky', path: '/superadmin/assistant', icon: '✨' },
   { label: 'Tipos doc.', path: '/superadmin/document-types', icon: '📄' },
   { label: 'Consumo y usuarios', path: '/superadmin/billing', icon: '💰' },
   { label: 'Cobros de empresas', path: '/superadmin/billing/invoices', icon: '🧾' },
@@ -101,6 +149,7 @@ const studentNav: NavItem[] = [
   { label: 'Indumentaria', path: '/student/clothing', icon: '🧥', module: 'clothing' },
   { label: 'Partidos', path: '/student/matches', icon: '⚽', module: 'matches' },
   { label: 'Eventos', path: '/student/events', icon: '🎪', module: 'events' },
+  { label: 'Ayuda Clicky', path: '/assistant', icon: '✨' },
 ]
 
 const bottomPrimary: NavItem[] = [
@@ -142,6 +191,13 @@ export function AppLayout() {
   const [carnetOpen, setCarnetOpen] = useState(false)
   const [attendanceOpen, setAttendanceOpen] = useState(false)
   const [attendanceChoice, setAttendanceChoice] = useState(false)
+  const [clickyBottomReserve, setClickyBottomReserve] = useState(0)
+  const clickyLayoutControls = useMemo(() => ({ setBottomReserve: setClickyBottomReserve }), [setClickyBottomReserve])
+  const assistantReady = useAfterFirstPaint()
+  const drawerRef = useRef<HTMLElement>(null)
+  const moreRef = useRef<HTMLDivElement>(null)
+  useDialogBehavior(drawerOpen, () => setDrawerOpen(false), drawerRef)
+  useDialogBehavior(moreOpen, () => setMoreOpen(false), moreRef)
 
   const companyList = useMemo(
     () => ((companies ?? []).length > 0 ? (companies ?? []) : (user?.companies ?? [])),
@@ -156,6 +212,11 @@ export function AppLayout() {
 
   const companyName = companyDisplayName(activeCompany ?? { name: activeCompanySlug ?? '' }) || activeCompanySlug || 'ClassClick'
   const companyLogo = activeCompany?.logoUrl || activeCompany?.LogoUrl || ''
+  const assistantUserName = (user?.name ?? user?.firstName ?? '').trim()
+  const assistantUserId = (user?.id ?? user?.email ?? '').trim()
+  const assistantVerticalHint = activeCompany?.vertical
+    ? (activeCompany.vertical.toLowerCase() as ClickyVerticalHint)
+    : undefined
   const moduleEnabled = (moduleCode?: string) => {
     if (!moduleCode) return true
     const modules = activeCompany?.modules as Record<string, boolean> | undefined
@@ -171,6 +232,8 @@ export function AppLayout() {
   const role = (activeRole?.toLowerCase() ?? user?.systemRole?.toLowerCase() ?? '') as string
   const isAdmin = role === 'admin'
   const isStudent = role === 'student'
+  const isGuardian = role === 'guardian'
+  const isNatatoriosInstructor = role === 'natatoriosinstructor'
   const isTeacher = role === 'teacher'
   const isDocente = role === 'docente'
   const isDelegate = role === 'delegate'
@@ -178,15 +241,45 @@ export function AppLayout() {
 
   const isGroupContext = contextMode === 'group' || activeCompany?.structureType === 'Group'
   const isEducativaContext = isAdmin && !isGroupContext && activeCompany?.vertical === 'Educativa' && activeCompany?.structureType !== 'Group'
+  const isFitnessContext =
+    !isGroupContext &&
+    activeCompany?.vertical === 'Fitness' &&
+    activeCompany?.structureType !== 'Group' &&
+    (isAdmin || isStudent)
+  const isNatatoriosPortalRoute = /^\/natatorios\/[^/]+\/student(?:\/|$)/.test(location.pathname)
+  const isNatatoriosContext =
+    !isGroupContext &&
+    activeCompany?.vertical === 'Natatorios' &&
+    activeCompany?.structureType !== 'Group' &&
+    (isAdmin || isStudent || isNatatoriosInstructor || (isDelegate && isNatatoriosPortalRoute))
   const isStudentEducativaContext = isStudent && !isSuperAdmin && !isGroupContext && activeCompany?.vertical === 'Educativa' && activeCompany?.structureType !== 'Group'
-  const showAdminArea = isAdmin && !isGroupContext && !isEducativaContext
+  const isFamilyEducativaContext = isGuardian && !isGroupContext && activeCompany?.vertical === 'Educativa' && activeCompany?.structureType !== 'Group'
+  const showAdminArea = isAdmin && !isGroupContext && !isEducativaContext && !isFitnessContext && !isNatatoriosContext
   // Ruta EXACTA del Dashboard Deportivo (solo "/admin", sin subrutas ni trailing slash).
   // En "/admin" el banner de facturación se alinea al mismo contenedor de 1320px del Dashboard.
   const isDashboardRoute = location.pathname.replace(/\/+$/, '') === '/admin'
-  const navMode = isSuperAdmin ? 'superadmin' : isGroupContext ? 'group' : isEducativaContext ? 'educativa' : isAdmin ? 'admin' : isTeacher ? 'teacher' : isDocente ? 'docente' : isDelegate ? 'delegate' : isStudentEducativaContext ? 'studentEducativa' : 'student'
+  const navMode = isSuperAdmin ? 'superadmin' : isGroupContext ? 'group' : isFitnessContext ? 'fitness' : isNatatoriosContext ? 'natatorios' : isEducativaContext ? 'educativa' : isAdmin ? 'admin' : isTeacher ? 'teacher' : isDocente ? 'docente' : isDelegate ? 'delegate' : isFamilyEducativaContext ? 'family' : isStudentEducativaContext ? 'studentEducativa' : 'student'
+
+  // Marca la sección activa también en rutas hijas (detalle, edición, subpestañas).
+  // Las rutas "raíz" de cada panel sólo se marcan con coincidencia exacta.
+  const isItemActive = (path: string) => {
+    const target = path.split('?')[0]
+    if (location.pathname === target) return true
+    const isRoot =
+      ['/admin', '/student', '/superadmin', '/teacher', '/delegate', '/docente', '/assistant', '/event-operator', '/estudiante'].includes(target) ||
+      /^\/(educativa|fitness|natatorios|familia|group-admin)\/[^/]+$/.test(target) ||
+      /^\/(fitness|natatorios)\/[^/]+\/(student|instructor)$/.test(target)
+    if (isRoot) return false
+    return location.pathname.startsWith(`${target}/`)
+  }
 
   const groupItems: NavItem[] = isGroupContext && activeCompanySlug
-    ? [{ label: 'Inicio del grupo', path: `/group-admin/${activeCompanySlug}`, icon: '🏠' }]
+    ? [
+        { label: 'Inicio del grupo', path: `/group-admin/${activeCompanySlug}`, icon: '🏠' },
+        ...(activeCompany?.vertical === 'Deportiva' || activeCompany?.vertical === 'Educativa'
+          ? [{ label: 'Centro de ayuda Clicky', path: '/assistant', icon: '✨' }]
+          : []),
+      ]
     : []
 
   const educativaGroups: NavGroup[] = isEducativaContext && activeCompanySlug
@@ -194,11 +287,17 @@ export function AppLayout() {
         { name: 'Inicio', key: 'e-home', items: [{ label: 'Dashboard', path: `/educativa/${activeCompanySlug}`, icon: '📊', permission: 'dashboard' }] },
         { name: 'Alumnos', key: 'e-students', items: [
           { label: 'Alumnos', path: `/educativa/${activeCompanySlug}/alumnos`, icon: '👥', permission: 'students' },
+          { label: 'Familias', path: `/educativa/${activeCompanySlug}/familias`, icon: '👨‍👩‍👧', permissionAny: ['students', 'records'] },
           { label: 'Legajos', path: `/educativa/${activeCompanySlug}/records`, icon: '📄', permission: 'records' },
         ] },
         { name: 'Académico', key: 'e-academic', items: [
           { label: 'Formaciones', path: `/educativa/${activeCompanySlug}/formaciones`, icon: '📚', permission: 'trainings' },
           { label: 'Comisiones', path: `/educativa/${activeCompanySlug}/commissions`, icon: '🎓', permission: 'commissions' },
+          { label: 'Académico integral', path: `/educativa/${activeCompanySlug}/academic`, icon: '🧭', permissionAny: ['institution-settings', 'commissions', 'teachers'] },
+          { label: 'Biblioteca', path: `/educativa/${activeCompanySlug}/biblioteca`, icon: '📚', permissionAny: ['commissions', 'institution-settings', 'teachers', 'students'] },
+          { label: 'Tareas y entregas', path: `/educativa/${activeCompanySlug}/tareas`, icon: '📝', permissionAny: ['commissions', 'institution-settings', 'teachers'] },
+          { label: 'Calendario', path: `/educativa/${activeCompanySlug}/calendario`, icon: '🗓️', permissionAny: ['dashboard', 'commissions', 'institution-settings', 'teachers'] },
+          { label: 'Excepciones académicas', path: `/educativa/${activeCompanySlug}/academic/exceptions`, icon: '🧾', permissionAny: ['students', 'institution-settings', 'commissions'] },
           { label: 'Docentes', path: `/educativa/${activeCompanySlug}/docentes`, icon: '👨‍🏫', permission: 'teachers' },
           { label: 'Clases', path: `/educativa/${activeCompanySlug}/classes`, icon: '📅', permission: 'commissions' },
           { label: 'Asistencia', path: `/educativa/${activeCompanySlug}/asistencias`, icon: '✅', permission: 'attendance' },
@@ -208,16 +307,25 @@ export function AppLayout() {
         ] },
         { name: 'Financiero', key: 'e-financial', items: [
           { label: 'Pagos y Cuotas', path: `/educativa/${activeCompanySlug}/pagos`, icon: '💳', permission: 'cuotas' },
+          { label: 'Finanzas integrales', path: `/educativa/${activeCompanySlug}/finanzas`, icon: '🏦', permission: 'cuotas' },
           { label: 'Config. pagos', path: `/educativa/${activeCompanySlug}/config-pagos`, icon: '⚙️', permission: 'institution-settings' },
           { label: 'Config. cuotas', path: `/educativa/${activeCompanySlug}/config-cuotas`, icon: '📋', permission: 'institution-settings' },
         ] },
         { name: 'Extras', key: 'e-extras', items: [
           { label: 'Tienda', path: `/educativa/${activeCompanySlug}/clothing`, icon: '🧥', module: 'clothing' },
           { label: 'Novedades', path: `/educativa/${activeCompanySlug}/announcements`, icon: '📢', module: 'news', permission: 'news' },
+          { label: 'Comunicaciones', path: `/educativa/${activeCompanySlug}/comunicaciones`, icon: '✉️', permissionAny: ['news', 'admin-management', 'institution-settings'] },
+          { label: 'Mensajería', path: `/educativa/${activeCompanySlug}/mensajes`, icon: '💬', permissionAny: ['news', 'admin-management', 'institution-settings', 'teachers', 'students'] },
+          { label: 'Eventos', path: `/educativa/${activeCompanySlug}/eventos`, icon: '🎉', permissionAny: ['news', 'institution-settings', 'admin-management'] },
+          { label: 'Trámites y certificados', path: `/educativa/${activeCompanySlug}/gestion`, icon: '📋', permissionAny: ['records', 'certifications', 'institution-settings', 'students'] },
         ] },
         { name: 'Configuración', key: 'e-settings', items: [
           { label: 'Página pública', path: `/educativa/${activeCompanySlug}/public-page`, icon: '🌐', module: 'public_page', permission: 'institution-settings' },
+          { label: 'Sedes', path: `/educativa/${activeCompanySlug}/sites`, icon: '🏫', permission: 'institution-settings' },
+          { label: 'Personal', path: `/educativa/${activeCompanySlug}/staff`, icon: '🧑‍💼', permissionAny: ['teachers', 'admin-management'] },
+          { label: 'Config. institucional', path: `/educativa/${activeCompanySlug}/institution-settings`, icon: '⚙️', permission: 'institution-settings' },
           { label: 'Roles y Permisos', path: `/educativa/${activeCompanySlug}/permissions`, icon: '🔐', permission: 'admin-management' },
+          { label: 'Auditoría', path: `/educativa/${activeCompanySlug}/audit`, icon: '🧾', permission: 'admin-management' },
           { label: 'Mi empresa', path: `/educativa/${activeCompanySlug}/company`, icon: '🏢', permission: 'institution-settings' },
           { label: 'Plan y facturación', path: `/educativa/${activeCompanySlug}/billing`, icon: '🧾', permission: 'billing' },
           { label: 'Mi perfil', path: `/educativa/${activeCompanySlug}/profile`, icon: '👤' },
@@ -225,21 +333,192 @@ export function AppLayout() {
         { name: 'Access', key: 'e-access', items: [
           { label: 'Access', path: `/educativa/${activeCompanySlug}/access`, icon: '🔑', module: 'access', permission: 'institution-settings' },
         ] },
+        { name: 'Ayuda', key: 'e-help', items: [
+          { label: 'Centro de ayuda Clicky', path: '/assistant', icon: '✨' },
+        ] },
       ]
     : []
 
   const visibleEducativaGroups = educativaGroups
     .map((g) => ({ ...g, items: g.items.filter((i) =>
       (!i.module || moduleEnabled(i.module)) &&
-      (!i.permission || permissionEnabled(i.permission)),
+      (!i.permission || permissionEnabled(i.permission)) &&
+      (!i.permissionAny || i.permissionAny.some((code) => permissionEnabled(code))),
     ) }))
     .filter((g) => g.items.length > 0)
 
   const educativaItems: NavItem[] = visibleEducativaGroups.flatMap((g) => g.items)
+  // La barra inferior admite como máximo 5 accesos; el resto vive en "Más" y en el menú lateral.
+  const educativaBottomItems = educativaItems.slice(0, 5)
+
+  const fitnessGroups: NavGroup[] = isFitnessContext && isStudent && activeCompanySlug
+    ? [
+        { name: 'Mi Fitness', key: 'f-student-home', items: [
+          { label: 'Inicio', path: `/fitness/${activeCompanySlug}/student`, icon: '\uD83C\uDFE0' },
+          { label: 'Mis membresías', path: `/fitness/${activeCompanySlug}/student/memberships`, icon: '\uD83C\uDFAB' },
+          { label: 'Horarios', path: `/fitness/${activeCompanySlug}/student/schedules`, icon: '\uD83D\uDCC5' },
+          { label: 'Asistencia', path: `/fitness/${activeCompanySlug}/student/attendance`, icon: '\u2705' },
+          { label: 'Credencial', path: `/fitness/${activeCompanySlug}/student/credential`, icon: '\uD83D\uDCF1' },
+        ] },
+        { name: 'Pagos y documentos', key: 'f-student', items: [
+          { label: 'Cuotas y pagos', path: `/fitness/${activeCompanySlug}/student/payments`, icon: '\uD83D\uDCB3' },
+          { label: 'Documentos', path: `/fitness/${activeCompanySlug}/student/documents`, icon: '\uD83D\uDCC4', module: 'documents' },
+        ] },
+        { name: 'Ayuda', key: 'f-student-help', items: [
+          { label: 'Ayuda Clicky', path: '/assistant', icon: '✨' },
+        ] },
+      ]
+    : isFitnessContext && isAdmin && activeCompanySlug
+    ? [
+        { name: 'Inicio', key: 'f-home', items: [
+          { label: 'Dashboard', path: `/fitness/${activeCompanySlug}/dashboard`, icon: '📊', module: 'fitness_memberships', permission: 'fitness-dashboard' },
+        ] },
+        { name: 'Gestión', key: 'f-management', items: [
+          { label: 'Socios', path: `/fitness/${activeCompanySlug}/members`, icon: '🧑‍🤝‍🧑', module: 'fitness_memberships', permission: 'fitness-members' },
+          { label: 'Membresías', path: `/fitness/${activeCompanySlug}/memberships`, icon: '💳', module: 'fitness_memberships', permission: 'fitness-memberships' },
+          { label: 'Documentación', path: `/fitness/${activeCompanySlug}/documents`, icon: '📄', module: 'documents', permission: 'fitness-documents' },
+        ] },
+        { name: 'Actividades', key: 'f-activities', items: [
+          { label: 'Modalidades', path: `/fitness/${activeCompanySlug}/modalities`, icon: '🏋️', module: 'fitness_modalities', permission: 'fitness-modalities' },
+          { label: 'Planes', path: `/fitness/${activeCompanySlug}/plans`, icon: '🎟️', module: 'fitness_modalities', permission: 'fitness-plans' },
+          { label: 'Clases y horarios', path: `/fitness/${activeCompanySlug}/schedules`, icon: <CalendarClock size={17} />, module: 'fitness_modalities', permission: 'fitness-schedules' },
+          { label: 'Calendario', path: `/fitness/${activeCompanySlug}/calendar`, icon: <CalendarDays size={17} />, module: 'fitness_modalities', permission: 'fitness-schedules' },
+        ] },
+        { name: 'Operaciones', key: 'f-operations', items: [
+          { label: 'Asistencia', path: `/fitness/${activeCompanySlug}/attendance`, icon: '\u2705', module: 'fitness_attendance', permission: 'fitness-attendance' },
+          { label: 'Lista de espera', path: `/fitness/${activeCompanySlug}/waitlist`, icon: '\u23F3', module: 'fitness_waitlist', permission: 'fitness-waitlist' },
+          { label: 'Sobrecupos', path: `/fitness/${activeCompanySlug}/capacity-overrides`, icon: '\u2795', module: 'fitness_modalities', permission: 'fitness-capacity-override' },
+        ] },
+        { name: 'Finanzas', key: 'f-finance', items: [
+          { label: 'Cuotas', path: `/fitness/${activeCompanySlug}/charges`, icon: '🧾', module: 'fitness_memberships', permission: 'fitness-charges' },
+          { label: 'Pagos', path: `/fitness/${activeCompanySlug}/payments`, icon: '💳', module: 'fitness_memberships', permission: 'fitness-payments' },
+          { label: 'Familias', path: `/fitness/${activeCompanySlug}/families`, icon: '👨‍👩‍👧', module: 'fitness_memberships', permission: 'fitness-memberships' },
+        ] },
+        { name: 'Administración', key: 'f-settings', items: [
+          { label: 'Configuración Fitness', path: `/fitness/${activeCompanySlug}/settings`, icon: '⚙️', permission: 'fitness-settings' },
+          { label: 'Mi empresa', path: `/fitness/${activeCompanySlug}/company`, icon: '🏢', permission: 'fitness-settings' },
+          { label: 'Página pública', path: `/fitness/${activeCompanySlug}/public-page`, icon: '🌐', module: 'public_page', permission: 'fitness-settings' },
+          { label: 'Roles y Permisos', path: `/fitness/${activeCompanySlug}/permissions`, icon: '🔐', permission: 'fitness-admin-management' },
+        ] },
+        { name: 'Ayuda', key: 'f-help', items: [
+          { label: 'Centro de ayuda Clicky', path: '/assistant', icon: '✨' },
+        ] },
+      ]
+    : []
+
+  const visibleFitnessGroups = fitnessGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) =>
+        (!item.module || moduleEnabled(item.module)) &&
+        (!item.permission || permissionEnabled(item.permission)) &&
+        (!item.permissionAny || item.permissionAny.some((code) => permissionEnabled(code))),
+      ),
+    }))
+    .filter((group) => group.items.length > 0)
+
+  const fitnessItems: NavItem[] = visibleFitnessGroups.flatMap((group) => group.items)
+  const fitnessBottomItems = fitnessItems.slice(0, 5)
+
+  // Natatorios: la navegación solo enlaza las pantallas realmente implementadas en esta etapa.
+  // Las secciones planificadas se listan con comingSoon=true (no navegables, sin pantallas falsas).
+  const natatoriosGroups: NavGroup[] = isNatatoriosContext && isNatatoriosInstructor && activeCompanySlug
+    ? [
+        { name: 'Profesor', key: 'n-teacher', items: [
+          { label: 'Mi agenda', path: `/natatorios/${activeCompanySlug}/instructor`, icon: <CalendarDays size={17} /> },
+          { label: 'Asistencias', path: `/natatorios/${activeCompanySlug}/instructor?tab=attendance`, icon: <ClipboardList size={17} /> },
+          { label: 'Evaluaciones', path: `/natatorios/${activeCompanySlug}/instructor?tab=assessments`, icon: <ClipboardCheck size={17} /> },
+          { label: 'Clases de prueba', path: `/natatorios/${activeCompanySlug}/instructor?tab=trials`, icon: <CalendarCheck size={17} /> },
+        ] },
+      ]
+    : isNatatoriosContext && (isStudent || (isDelegate && isNatatoriosPortalRoute)) && activeCompanySlug
+    ? [
+        { name: 'Natatorios', key: 'n-student', items: [
+          { label: 'Inicio', path: `/natatorios/${activeCompanySlug}/student`, icon: '🏠' },
+        ] },
+      ]
+    : isNatatoriosContext && isAdmin && activeCompanySlug
+    ? [
+        { name: 'Inicio', key: 'n-home', items: [
+          { label: 'Inicio', path: `/natatorios/${activeCompanySlug}`, icon: <Waves size={17} />, module: 'natatorios_dashboard', permission: 'natatorios-dashboard' },
+        ] },
+        { name: 'Socios', key: 'n-members', items: [
+          { label: 'Socios', path: `/natatorios/${activeCompanySlug}/members`, icon: <Users size={17} />, module: 'natatorios_members', permission: 'natatorios-members' },
+          { label: 'Grupos familiares', path: `/natatorios/${activeCompanySlug}/families`, icon: <UsersRound size={17} />, module: 'natatorios_families', permission: 'natatorios-families' },
+          { label: 'Inscripciones', path: `/natatorios/${activeCompanySlug}/enrollments`, icon: <ClipboardList size={17} />, module: 'natatorios_members', permission: 'natatorios-members' },
+          { label: 'Planes contratados', path: `/natatorios/${activeCompanySlug}/contracts`, icon: <FileCheck2 size={17} />, permissionAny: ['natatorios-plans', 'natatorios-members'] },
+        ] },
+        { name: 'Actividades', key: 'n-activities', items: [
+          { label: 'Actividades', path: `/natatorios/${activeCompanySlug}/activities`, icon: <Waves size={17} />, module: 'natatorios_activities', permission: 'natatorios-activities' },
+          { label: 'Niveles', path: `/natatorios/${activeCompanySlug}/levels`, icon: <Layers size={17} />, module: 'natatorios_levels', permission: 'natatorios-levels' },
+          { label: 'Piletas y espacios', path: `/natatorios/${activeCompanySlug}/pools`, icon: <Waves size={17} />, module: 'natatorios_facilities', permission: 'natatorios-facilities' },
+          { label: 'Profesores', path: `/natatorios/${activeCompanySlug}/instructors`, icon: <UsersRound size={17} />, module: 'natatorios_instructors', permission: 'natatorios-instructors' },
+        ] },
+        { name: 'Horarios y calendario', key: 'n-schedule', items: [
+          { label: 'Horarios', path: `/natatorios/${activeCompanySlug}/schedules`, icon: <CalendarClock size={17} />, module: 'natatorios_schedules', permission: 'natatorios-schedules' },
+          { label: 'Calendario', path: `/natatorios/${activeCompanySlug}/calendar`, icon: <CalendarDays size={17} />, module: 'natatorios_calendar', permission: 'natatorios-calendar' },
+        ] },
+        { name: 'Operación diaria', key: 'n-operations', items: [
+          { label: 'Asistencias', path: `/natatorios/${activeCompanySlug}/attendance`, icon: <ClipboardList size={17} />, module: 'natatorios_attendance', permissionAny: ['natatorios-attendance', 'natatorios-attendance-view', 'natatorios-attendance-justify'] },
+          { label: 'Control de acceso', path: `/natatorios/${activeCompanySlug}/access`, icon: <ScanLine size={17} />, module: 'natatorios_attendance', permissionAny: ['natatorios-access-validate', 'natatorios-access-view'] },
+          { label: 'Recuperaciones', path: `/natatorios/${activeCompanySlug}/recoveries`, icon: <RotateCcw size={17} />, module: 'natatorios_makeups', permissionAny: ['natatorios-recoveries', 'natatorios-recoveries-view'] },
+          { label: 'Natación libre', path: `/natatorios/${activeCompanySlug}/free-swim`, icon: <Waves size={17} />, module: 'natatorios_free_swim', permissionAny: ['natatorios-free-swim-view', 'natatorios-free-swim-manage', 'natatorios-free-swim-checkin', 'natatorios-free-swim-policies'] },
+        ] },
+        { name: 'Evaluaciones', key: 'n-assessments', items: [
+          { label: 'Evaluaciones', path: `/natatorios/${activeCompanySlug}/assessments`, icon: <ClipboardCheck size={17} />, module: 'natatorios_assessments', permissionAny: ['natatorios-assessments-view', 'natatorios-assessments-manage', 'natatorios-assessments-teacher', 'natatorios-level-changes-authorize'] },
+        ] },
+        { name: 'Clases de prueba', key: 'n-trials', items: [
+          { label: 'Clases de prueba', path: `/natatorios/${activeCompanySlug}/trial-classes`, icon: <CalendarCheck size={17} />, module: 'natatorios_trial_classes', permissionAny: ['natatorios-trial-classes-view', 'natatorios-trial-classes-manage', 'natatorios-trial-classes-teacher'] },
+        ] },
+        { name: 'Finanzas', key: 'n-finance', items: [
+          { label: 'Planes', path: `/natatorios/${activeCompanySlug}/plans`, icon: <Layers size={17} />, module: 'natatorios_plans', permission: 'natatorios-plans' },
+          { label: 'Cuotas y cobranzas', path: `/natatorios/${activeCompanySlug}/billing`, icon: <Receipt size={17} />, module: 'natatorios_payments', permissionAny: ['natatorios-charges', 'natatorios-charges-view'] },
+          { label: 'Pagos', path: `/natatorios/${activeCompanySlug}/payments`, icon: <Wallet size={17} />, module: 'natatorios_payments', permissionAny: ['natatorios-payments', 'natatorios-payments-view'] },
+          { label: 'Comprobantes', path: `/natatorios/${activeCompanySlug}/payment-submissions`, icon: <FileCheck2 size={17} />, module: 'natatorios_payments', permissionAny: ['natatorios-payments', 'natatorios-payments-view'] },
+          { label: 'Descuentos', path: `/natatorios/${activeCompanySlug}/discounts`, icon: <BadgePercent size={17} />, permission: 'natatorios-discounts' },
+          { label: 'Saldos y créditos', path: `/natatorios/${activeCompanySlug}/balances`, icon: <WalletCards size={17} />, permissionAny: ['natatorios-credits', 'natatorios-payments', 'natatorios-charges', 'natatorios-payments-view', 'natatorios-charges-view'] },
+          { label: 'Deudores', path: `/natatorios/${activeCompanySlug}/debt`, icon: <AlertTriangle size={17} />, permission: 'natatorios-debt' },
+          { label: 'Configuración financiera', path: `/natatorios/${activeCompanySlug}/finance/settings`, icon: <Settings2 size={17} />, permission: 'natatorios-finance-settings' },
+        ] },
+        { name: 'Administración', key: 'n-settings', items: [
+          { label: 'Reportes', path: `/natatorios/${activeCompanySlug}/reports`, icon: <FileCheck2 size={17} />, module: 'natatorios_reports', permission: 'natatorios-reports' },
+          { label: 'Auditoría', path: `/natatorios/${activeCompanySlug}/audit`, icon: <History size={17} />, permission: 'natatorios-admin-management' },
+          { label: 'Roles y permisos', path: `/natatorios/${activeCompanySlug}/permissions`, icon: <Settings2 size={17} />, permission: 'natatorios-admin-management' },
+          { label: 'Mi empresa', path: `/natatorios/${activeCompanySlug}/company`, icon: <Building2 size={17} />, permission: 'natatorios-settings' },
+          { label: 'Centro de ayuda', path: '/assistant', icon: <LifeBuoy size={17} /> },
+        ] },
+      ]
+    : []
+
+  const visibleNatatoriosGroups = natatoriosGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) =>
+        (!item.module || moduleEnabled(item.module)) &&
+        (!item.permission || permissionEnabled(item.permission)) &&
+        (!item.permissionAny || item.permissionAny.some((code) => permissionEnabled(code))),
+      ),
+    }))
+    .filter((group) => group.items.length > 0)
+
+  const natatoriosItems: NavItem[] = visibleNatatoriosGroups.flatMap((group) => group.items)
+  const natatoriosAvailableItems = natatoriosItems.filter((item) => !item.comingSoon)
+  const natatoriosBottomItems = natatoriosAvailableItems.slice(0, 5)
 
   const docenteNav: NavItem[] = isDocente
     ? [
-        { label: 'Mis clases', path: '/docente', icon: '🗓️' },
+        { label: 'Inicio', path: '/docente', icon: '🏠' },
+        { label: 'Mis cursos', path: '/docente/comisiones', icon: '🏫' },
+        { label: 'Horarios', path: '/docente/horarios', icon: '🗓️' },
+        { label: 'Planificación', path: '/docente/planificacion', icon: '📝' },
+        { label: 'Notas', path: '/docente/notas', icon: '📊' },
+        { label: 'Exámenes', path: '/docente/examenes', icon: '🎓' },
+        { label: 'Asistencia', path: '/docente/asistencia', icon: '✅' },
+        { label: 'Disponibilidad', path: '/docente/disponibilidad', icon: '⏰' },
+        { label: 'Biblioteca', path: '/docente/biblioteca', icon: '📚' },
+        { label: 'Tareas', path: '/docente/tareas', icon: '📝' },
+        { label: 'Calendario', path: '/docente/calendario', icon: '🗓️' },
+        { label: 'Mensajes', path: '/docente/mensajes', icon: '💬' },
       ]
     : []
 
@@ -248,14 +527,32 @@ export function AppLayout() {
         { label: 'Mi credencial', path: '/estudiante/acceso', icon: '🔑', module: 'access' },
         { label: 'Inicio', path: '/estudiante', icon: '🏠' },
         { label: 'Mis formaciones', path: '/estudiante/formaciones', icon: '🎓' },
+        { label: 'Académico', path: '/estudiante/academico', icon: '📚' },
+        { label: 'Biblioteca', path: '/estudiante/biblioteca', icon: '📖' },
+        { label: 'Tareas', path: '/estudiante/tareas', icon: '📝' },
+        { label: 'Calendario', path: '/estudiante/calendario', icon: '🗓️' },
+        { label: 'Trayectoria', path: '/estudiante/trayectoria', icon: '🧭' },
         { label: 'Pagos', path: '/estudiante/pagos', icon: '💳' },
         { label: 'Certificaciones', path: '/estudiante/certificaciones', icon: '🎖️' },
+        { label: 'Mensajes', path: '/estudiante/mensajes', icon: '💬' },
         { label: 'Tienda', path: '/estudiante/tienda', icon: '🧥', module: 'clothing' },
         { label: 'Perfil', path: '/estudiante/perfil', icon: '👤' },
+        { label: 'Ayuda Clicky', path: '/assistant', icon: '✨' },
       ]
     : []).filter((i) => !i.module || moduleEnabled(i.module))
 
   const groups = showAdminArea ? getFilteredGroups(moduleEnabled) : []
+  const familyItems: NavItem[] = isFamilyEducativaContext && activeCompanySlug
+    ? [
+        { label: 'Inicio', path: `/familia/${activeCompanySlug}`, icon: '🏠' },
+        { label: 'Pagos', path: `/familia/${activeCompanySlug}/pagos`, icon: '💳' },
+        { label: 'Documentos', path: `/familia/${activeCompanySlug}/documentos`, icon: '📄' },
+        { label: 'Trámites', path: `/familia/${activeCompanySlug}/tramites`, icon: '📋' },
+        { label: 'Autorizaciones', path: `/familia/${activeCompanySlug}/autorizaciones`, icon: '✍️' },
+        { label: 'Mensajes', path: `/familia/${activeCompanySlug}/mensajes`, icon: '💬' },
+        { label: 'Ayuda Clicky', path: '/assistant', icon: '✨' },
+      ]
+    : []
   const studentItems = navMode === 'student' ? studentNav.filter((item) => moduleEnabled(item.module)) : []
   const teacherItems = isTeacher ? teacherNav : []
   const delegateItems = isDelegate ? delegateNav.filter((item) => moduleEnabled(item.module)) : []
@@ -265,17 +562,52 @@ export function AppLayout() {
   const superadminMoreItems = isSuperAdmin ? superadminItems.filter((i) => !superadminBottomNav.some((b) => b.path === i.path)) : []
   const allItems = navMode === 'superadmin' ? superadminItems
     : navMode === 'group' ? groupItems
+    : navMode === 'fitness' ? fitnessItems
+    : navMode === 'natatorios' ? natatoriosItems
     : navMode === 'educativa' ? educativaItems
     : navMode === 'admin' ? groups.flatMap((g) => g.items)
     : navMode === 'delegate' ? delegateItems
     : navMode === 'teacher' ? teacherItems
     : navMode === 'docente' ? docenteNav
+    : navMode === 'family' ? familyItems
     : navMode === 'studentEducativa' ? studentEducativaItems
     : studentItems
   const primaryItems = navMode === 'admin'
     ? bottomPrimary.filter((p) => allItems.some((i) => i.path === p.path))
     : allItems
   const showStudentPayments = !isAdmin && !isTeacher && !isDelegate && !isSuperAdmin && moduleEnabled('payments')
+
+  // Contenido del panel "Más": se adapta a la vertical/rol activo.
+  const moreSections: NavGroup[] =
+    navMode === 'superadmin' ? (superadminMoreItems.length ? [{ name: 'Todas las opciones', key: 'sa-more', items: superadminMoreItems }] : [])
+    : navMode === 'educativa' ? visibleEducativaGroups
+    : navMode === 'fitness' ? visibleFitnessGroups
+    : navMode === 'natatorios' ? visibleNatatoriosGroups
+    : navMode === 'admin' ? groups
+    : navMode === 'group' ? (groupItems.length ? [{ name: 'Grupo', key: 'g-more', items: groupItems }] : [])
+    : navMode === 'teacher' ? [{ name: 'Navegación', key: 't-more', items: teacherItems }]
+    : navMode === 'docente' ? [{ name: 'Navegación', key: 'd-more', items: docenteNav }]
+    : navMode === 'delegate' ? [{ name: 'Navegación', key: 'dl-more', items: delegateItems }]
+    : navMode === 'family' ? [{ name: 'Navegación', key: 'f-more', items: familyItems }]
+    : navMode === 'studentEducativa' ? [{ name: 'Navegación', key: 'se-more', items: studentEducativaItems }]
+    : [{ name: 'Navegación', key: 's-more', items: studentItems }]
+
+  const bottomPaths = new Set(
+    (isSuperAdmin ? superadminBottomItems
+      : isEducativaContext ? educativaBottomItems
+      : isFitnessContext ? fitnessBottomItems
+      : isNatatoriosContext ? natatoriosBottomItems
+      : navMode === 'admin' ? primaryItems
+      : navMode === 'group' ? groupItems
+      : navMode === 'delegate' ? delegateBottomItems
+      : navMode === 'teacher' ? teacherItems
+      : familyItems
+    ).map((item) => item.path),
+  )
+
+  const educativaHasMore = educativaItems.length > educativaBottomItems.length
+  const fitnessHasMore = fitnessItems.length > fitnessBottomItems.length
+  const natatoriosHasMore = natatoriosAvailableItems.length > natatoriosBottomItems.length
 
   // Hijas del Group activo (acceso heredado): aparecen como Company con parentCompanyId == group.
   const groupChildren = navMode === 'group' && activeCompany
@@ -286,6 +618,10 @@ export function AppLayout() {
     switchCompany(child, 'direct')
     if (child.vertical === 'Educativa') {
       navigate(`/educativa/${companySlugValue(child)}`)
+    } else if (child.vertical === 'Fitness') {
+      navigate('/fitness')
+    } else if (child.vertical === 'Natatorios') {
+      navigate('/natatorios')
     } else {
       navigate('/admin')
     }
@@ -300,6 +636,10 @@ export function AppLayout() {
       navigate(`/group-admin/${slug}`)
     } else if (company.vertical === 'Educativa' && company.structureType !== 'Group') {
       navigate(`/educativa/${slug}/commissions`)
+    } else if (company.vertical === 'Fitness') {
+      navigate('/fitness')
+    } else if (company.vertical === 'Natatorios') {
+      navigate('/natatorios')
     } else if (location.pathname.startsWith('/group-admin')) {
       navigate('/admin')
     }
@@ -315,14 +655,44 @@ export function AppLayout() {
 
   useEffect(() => { setDrawerOpen(false); setMoreOpen(false); setCompanyOpen(false) }, [location.pathname])
 
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return
+      setCompanyOpen(false)
+      setAttendanceChoice(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [])
+
   if (!token || !user) return null
 
   const handleLogout = async () => { await logout(); navigate('/login') }
 
   const navLink = (item: NavItem, cls: string) => {
-    const active = location.pathname === item.path
+    if (item.comingSoon) {
+      return (
+        <div
+          key={`${item.label}-planned`}
+          className={`${cls} cursor-default items-center justify-between text-slate-400 opacity-70 dark:text-slate-600`}
+          aria-disabled="true"
+          title="Disponible en próximas etapas"
+        >
+          <span className="flex items-center gap-3">
+            <span className="text-base">{item.icon}</span>
+            {item.label}
+          </span>
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+            Próximamente
+          </span>
+        </div>
+      )
+    }
+
+    const active = isItemActive(item.path)
     return (
-      <Link key={item.path} to={item.path}
+      <Link key={`${item.path}-${item.label}`} to={item.path}
+        aria-current={active ? 'page' : undefined}
         className={`${cls} ${active ? 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300' : 'text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800'}`}>
         <span className="text-base">{item.icon}</span>
         {item.label}
@@ -370,10 +740,11 @@ export function AppLayout() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-slate-50 dark:bg-slate-950">
+      <NoIndex />
       {/* Top bar */}
       <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center border-b border-slate-200 bg-white/95 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/95 sm:h-16">
-        <div className="flex w-full items-center justify-between px-3 sm:px-5">
-          <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex w-full items-center justify-between gap-2 px-3 sm:px-5">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button onClick={() => setDrawerOpen(true)}
               className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 lg:hidden"
               aria-label="Menú">
@@ -415,15 +786,20 @@ export function AppLayout() {
               </Link>
             )}
           </div>
-          <div className="flex items-center gap-1.5 sm:gap-2.5">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             <NotificationsBell />
             <button onClick={() => setMode(themeNext[mode])}
               className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-xs transition hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800 sm:h-9 sm:w-9 sm:text-sm"
+              aria-label={`Cambiar tema (actual: ${mode})`}
               title={`Tema: ${mode}`}>{themeIcons[mode]}</button>
             <span className="hidden text-sm text-slate-500 dark:text-slate-400 sm:inline">{user.name ?? user.email}</span>
             <button type="button" onClick={handleLogout}
-              className="inline-flex h-8 items-center rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 sm:h-9 sm:px-3.5 sm:text-sm">
-              Salir
+              aria-label="Cerrar sesión"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-xs font-medium text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 sm:h-9 sm:w-auto sm:px-3.5 sm:text-sm">
+              <svg className="h-4 w-4 sm:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H9m4 4v1a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h6a2 2 0 012 2v1" />
+              </svg>
+              <span className="hidden sm:inline">Salir</span>
             </button>
           </div>
         </div>
@@ -446,8 +822,8 @@ export function AppLayout() {
                       <button key={child.parentCompanyId ?? child.companyId ?? child.slug} type="button" onClick={() => enterChildCompany(child)}
                         className="flex w-full items-center justify-between gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800">
                         <span className="truncate">{child.name}</span>
-                        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${child.vertical === 'Educativa' ? 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'}`}>
-                          {child.vertical === 'Educativa' ? 'Educativa' : 'Deportiva'}
+                        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${verticalBadge(child.vertical).className}`}>
+                          {verticalBadge(child.vertical).label}
                         </span>
                       </button>
                     ))}
@@ -455,6 +831,24 @@ export function AppLayout() {
                 )}
               </div>
             )
+            : navMode === 'fitness' ? visibleFitnessGroups.map((group) => (
+              <div key={group.key}>
+                <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{group.name}</h3>
+                <div className="flex flex-col gap-0.5">
+                  {group.items.map((item) => navLink(item,
+                    'flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition'))}
+                </div>
+              </div>
+            ))
+            : navMode === 'natatorios' ? visibleNatatoriosGroups.map((group) => (
+              <div key={group.key}>
+                <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{group.name}</h3>
+                <div className="flex flex-col gap-0.5">
+                  {group.items.map((item) => navLink(item,
+                    'flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition'))}
+                </div>
+              </div>
+            ))
             : navMode === 'educativa' ? visibleEducativaGroups.map((group) => (
               <div key={group.key}>
                 <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{group.name}</h3>
@@ -480,6 +874,8 @@ export function AppLayout() {
               'flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition'))
             : navMode === 'delegate' ? delegateItems.map((item) => navLink(item,
               'flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition'))
+            : navMode === 'family' ? familyItems.map((item) => navLink(item,
+              'flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition'))
             : navMode === 'studentEducativa' ? studentEducativaItems.map((item) => navLink(item,
               'flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition'))
             : studentItems.map((item) => navLink(item,
@@ -490,9 +886,26 @@ export function AppLayout() {
         {/* Mobile drawer overlay */}
         {drawerOpen && (
           <>
-            <div className="fixed inset-0 z-30 bg-black/40 backdrop-blur-sm lg:hidden" onClick={() => setDrawerOpen(false)} />
-            <aside className="fixed inset-y-0 left-0 z-40 mt-14 flex w-72 flex-col border-r border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 lg:hidden">
-              <nav className="flex-1 overflow-y-auto px-3 py-4">
+            <div className="fixed inset-0 z-30 bg-black/40 backdrop-blur-sm lg:hidden" onClick={() => setDrawerOpen(false)} aria-hidden="true" />
+            <aside
+              ref={drawerRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Menú de navegación"
+              tabIndex={-1}
+              className="fixed bottom-0 left-0 top-14 z-40 flex w-72 max-w-[85vw] flex-col border-r border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 lg:hidden"
+            >
+              <div className="flex items-center justify-between border-b border-slate-200 px-4 py-2.5 dark:border-slate-800">
+                <p className="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Menú</p>
+                <button type="button" onClick={() => setDrawerOpen(false)} data-autofocus
+                  aria-label="Cerrar menú"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800">
+                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4">
                 {navMode === 'admin' ? groups.map((group) => (
                   <div key={group.key} className="mb-4">
                     <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
@@ -516,8 +929,8 @@ export function AppLayout() {
                           <button key={child.parentCompanyId ?? child.companyId ?? child.slug} type="button" onClick={() => enterChildCompany(child)}
                             className="flex w-full items-center justify-between gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800">
                             <span className="truncate">{child.name}</span>
-                            <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${child.vertical === 'Educativa' ? 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'}`}>
-                              {child.vertical === 'Educativa' ? 'Educativa' : 'Deportiva'}
+                            <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${verticalBadge(child.vertical).className}`}>
+                              {verticalBadge(child.vertical).label}
                             </span>
                           </button>
                         ))}
@@ -525,6 +938,24 @@ export function AppLayout() {
                     )}
                   </div>
                 )
+                : navMode === 'fitness' ? visibleFitnessGroups.map((group) => (
+                  <div key={group.key}>
+                    <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{group.name}</h3>
+                    <div className="flex flex-col gap-0.5">
+                      {group.items.map((item) => navLink(item,
+                        'flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition'))}
+                    </div>
+                  </div>
+                ))
+                : navMode === 'natatorios' ? visibleNatatoriosGroups.map((group) => (
+                  <div key={group.key}>
+                    <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{group.name}</h3>
+                    <div className="flex flex-col gap-0.5">
+                      {group.items.map((item) => navLink(item,
+                        'flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition'))}
+                    </div>
+                  </div>
+                ))
                 : navMode === 'educativa' ? visibleEducativaGroups.map((group) => (
                   <div key={group.key}>
                     <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{group.name}</h3>
@@ -539,6 +970,8 @@ export function AppLayout() {
                 : navMode === 'docente' ? docenteNav.map((item) => navLink(item,
                   'flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition'))
                 : navMode === 'delegate' ? delegateItems.map((item) => navLink(item,
+                  'flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition'))
+                : navMode === 'family' ? familyItems.map((item) => navLink(item,
                   'flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition'))
                 : navMode === 'studentEducativa' ? studentEducativaItems.map((item) => navLink(item,
                   'flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition'))
@@ -557,14 +990,21 @@ export function AppLayout() {
         )}
 
         {/* Main */}
-        <main className="flex-1 overflow-x-auto px-3 py-4 sm:px-5 sm:py-6 lg:px-8 lg:py-8">
+        <main className="min-w-0 flex-1 overflow-x-auto px-3 py-4 sm:px-5 sm:py-6 lg:px-8 lg:py-8">
           {showAdminArea && (
             <div className={isDashboardRoute ? 'mx-auto w-full max-w-[1320px] px-4 sm:px-6' : ''}>
               <CompanyBillingBanner />
             </div>
           )}
           <ToastProvider>
-            <Outlet />
+            <Outlet key={activeCompanySlug ?? 'none'} />
+            {clickyBottomReserve > 0 && (
+              <div
+                aria-hidden="true"
+                data-clicky-bottom-reserve={clickyBottomReserve}
+                style={{ height: clickyBottomReserve }}
+              />
+            )}
           </ToastProvider>
         </main>
       </div>
@@ -573,9 +1013,10 @@ export function AppLayout() {
         <nav className="fixed bottom-0 left-0 right-0 z-40 flex items-center border-t border-slate-200 bg-white/95 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/95 lg:hidden"
           style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
           {superadminBottomItems.map((item) => {
-            const active = location.pathname === item.path
+            const active = isItemActive(item.path)
             return (
-              <Link key={item.path} to={item.path}
+              <Link key={`${item.path}-${item.label}`} to={item.path}
+                aria-current={active ? 'page' : undefined}
                 className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold transition sm:text-xs ${
                   active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
                 <span className="text-lg sm:text-xl">{item.icon}</span>
@@ -595,9 +1036,10 @@ export function AppLayout() {
         <nav className="fixed bottom-0 left-0 right-0 z-40 flex items-center border-t border-slate-200 bg-white/95 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/95 lg:hidden"
           style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
           {groupItems.map((item) => {
-            const active = location.pathname === item.path
+            const active = isItemActive(item.path)
             return (
-              <Link key={item.path} to={item.path}
+              <Link key={`${item.path}-${item.label}`} to={item.path}
+                aria-current={active ? 'page' : undefined}
                 className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold transition sm:text-xs ${
                   active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
                 <span className="text-lg sm:text-xl">{item.icon}</span>
@@ -609,10 +1051,11 @@ export function AppLayout() {
       ) : isEducativaContext ? (
         <nav className="fixed bottom-0 left-0 right-0 z-40 flex items-center border-t border-slate-200 bg-white/95 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/95 lg:hidden"
           style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
-          {educativaItems.map((item) => {
-            const active = location.pathname === item.path
+          {educativaBottomItems.map((item) => {
+            const active = isItemActive(item.path)
             return (
-              <Link key={item.path} to={item.path}
+              <Link key={`${item.path}-${item.label}`} to={item.path}
+                aria-current={active ? 'page' : undefined}
                 className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold transition sm:text-xs ${
                   active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
                 <span className="text-lg sm:text-xl">{item.icon}</span>
@@ -620,14 +1063,68 @@ export function AppLayout() {
               </Link>
             )
           })}
+          {educativaHasMore && (
+            <button type="button" onClick={() => setMoreOpen(true)} aria-haspopup="dialog"
+              className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold text-slate-400 transition hover:text-slate-600 dark:hover:text-slate-300 sm:text-xs">
+              <span className="text-lg sm:text-xl">⋯</span>
+              Más
+            </button>
+          )}
+        </nav>
+      ) : isFitnessContext ? (
+        <nav className="fixed bottom-0 left-0 right-0 z-40 flex items-center border-t border-slate-200 bg-white/95 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/95 lg:hidden"
+          style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+          {fitnessBottomItems.map((item) => {
+            const active = isItemActive(item.path)
+            return (
+              <Link key={`${item.path}-${item.label}`} to={item.path}
+                aria-current={active ? 'page' : undefined}
+                className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold transition sm:text-xs ${
+                  active ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
+                <span className="text-lg sm:text-xl">{item.icon}</span>
+                {item.label}
+              </Link>
+            )
+          })}
+          {fitnessHasMore && (
+            <button type="button" onClick={() => setMoreOpen(true)} aria-haspopup="dialog"
+              className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold text-slate-400 transition hover:text-slate-600 dark:hover:text-slate-300 sm:text-xs">
+              <span className="text-lg sm:text-xl">⋯</span>
+              Más
+            </button>
+          )}
+        </nav>
+      ) : isNatatoriosContext ? (
+        <nav className="fixed bottom-0 left-0 right-0 z-40 flex items-center border-t border-slate-200 bg-white/95 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/95 lg:hidden"
+          style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+          {natatoriosBottomItems.map((item) => {
+            const active = isItemActive(item.path)
+            return (
+              <Link key={`${item.path}-${item.label}`} to={item.path}
+                aria-current={active ? 'page' : undefined}
+                className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold transition sm:text-xs ${
+                  active ? 'text-[#3478FF] dark:text-[#3B9EFF]' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
+                <span className="text-lg sm:text-xl">{item.icon}</span>
+                {item.label}
+              </Link>
+            )
+          })}
+          {natatoriosHasMore && (
+            <button type="button" onClick={() => setMoreOpen(true)} aria-haspopup="dialog"
+              className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold text-slate-400 transition hover:text-slate-600 dark:hover:text-slate-300 sm:text-xs">
+              <span className="text-lg sm:text-xl">⋯</span>
+              Más
+            </button>
+          )}
         </nav>
       ) : navMode === 'admin' ? (
         <nav className="fixed bottom-0 left-0 right-0 z-40 flex items-center border-t border-slate-200 bg-white/95 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/95 lg:hidden"
           style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
           {primaryItems.map((item) => {
-            const active = location.pathname === item.path
+            const active = isItemActive(item.path)
             return (
-              <Link key={item.path} to={item.path}
+              <Link key={`${item.path}-${item.label}`} to={item.path}
+                aria-current={active ? 'page' : undefined}
                 className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold transition sm:text-xs ${
                   active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
                 <span className="text-lg sm:text-xl">{item.icon}</span>
@@ -650,9 +1147,30 @@ export function AppLayout() {
             <div className="pointer-events-auto mx-auto w-full max-w-md rounded-[30px] border border-slate-200 bg-white/95 backdrop-blur-xl px-3 py-2 shadow-[0_16px_40px_rgba(15,23,42,0.18)] dark:border-slate-700 dark:bg-slate-900/95">
               <div className="grid grid-cols-5 items-end gap-1">
                 {delegateBottomItems.map((item) => {
-                  const active = location.pathname === item.path
+                  const active = isItemActive(item.path)
                   return (
-                    <Link key={item.path} to={item.path}
+                    <Link key={`${item.path}-${item.label}`} to={item.path}
+                      className={`flex flex-col items-center justify-center py-1 rounded-2xl transition ${
+                        active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
+                      <span className="text-xl">{item.icon}</span>
+                      <span className="text-[10px] font-medium mt-0.5">{item.label}</span>
+                    </Link>
+                  )
+                })}
+              </div>
+            </div>
+          </nav>
+        </>
+      ) : isFamilyEducativaContext ? (
+        /* Floating pill nav for educativa families */
+        <>
+          <nav className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] md:hidden pointer-events-none">
+            <div className="pointer-events-auto mx-auto w-full max-w-md rounded-[30px] border border-slate-200 bg-white/95 backdrop-blur-xl px-2 py-2 shadow-[0_16px_40px_rgba(15,23,42,0.18)] dark:border-slate-700 dark:bg-slate-900/95">
+              <div className="grid grid-cols-2 items-end gap-1">
+                {familyItems.map((item) => {
+                  const active = isItemActive(item.path)
+                  return (
+                    <Link key={`${item.path}-${item.label}`} to={item.path}
                       className={`flex flex-col items-center justify-center py-1 rounded-2xl transition ${
                         active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
                       <span className="text-xl">{item.icon}</span>
@@ -671,9 +1189,9 @@ export function AppLayout() {
             <div className="pointer-events-auto mx-auto w-full max-w-md rounded-[30px] border border-slate-200 bg-white/95 backdrop-blur-xl px-2 py-2 shadow-[0_16px_40px_rgba(15,23,42,0.18)] dark:border-slate-700 dark:bg-slate-900/95">
               <div className="grid grid-cols-6 items-end gap-1">
                 {studentEducativaItems.map((item) => {
-                  const active = location.pathname === item.path || (item.path !== '/estudiante' && location.pathname.startsWith(item.path))
+                  const active = isItemActive(item.path) || (item.path !== '/estudiante' && location.pathname.startsWith(item.path))
                   return (
-                    <Link key={item.path} to={item.path}
+                    <Link key={`${item.path}-${item.label}`} to={item.path}
                       className={`flex flex-col items-center justify-center py-1 rounded-2xl transition ${
                         active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
                       <span className="text-xl">{item.icon}</span>
@@ -692,9 +1210,9 @@ export function AppLayout() {
             <div className="pointer-events-auto mx-auto w-full max-w-md rounded-[30px] border border-slate-200 bg-white/95 backdrop-blur-xl px-3 py-2 shadow-[0_16px_40px_rgba(15,23,42,0.18)] dark:border-slate-700 dark:bg-slate-900/95">
               <div className="grid grid-cols-4 items-end gap-1">
                 {teacherItems.map((item) => {
-                  const active = location.pathname === item.path
+                  const active = isItemActive(item.path)
                   return (
-                    <Link key={item.path} to={item.path}
+                    <Link key={`${item.path}-${item.label}`} to={item.path}
                       className={`flex flex-col items-center justify-center py-1 rounded-2xl transition ${
                         active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
                       <span className="text-xl">{item.icon}</span>
@@ -748,21 +1266,32 @@ export function AppLayout() {
               </div>
             </div>
           </nav>
-          <StudentCarnetModal open={carnetOpen} onClose={() => setCarnetOpen(false)} />
+          {carnetOpen && (
+            <Suspense fallback={null}>
+              <StudentCarnetModal open onClose={() => setCarnetOpen(false)} />
+            </Suspense>
+          )}
         </>
       )}
 
       {/* "Más" overlay - full screen grid */}
       {moreOpen && (
         <>
-          <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm" onClick={() => setMoreOpen(false)} />
-          <div className="fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto rounded-t-3xl bg-white p-5 pb-8 shadow-2xl dark:bg-slate-900"
-            style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 2rem)' }}>
+          <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm" onClick={() => setMoreOpen(false)} aria-hidden="true" />
+          <div
+            ref={moreRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Todos los módulos"
+            tabIndex={-1}
+            className="fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-5 pb-8 shadow-2xl supports-[height:100dvh]:max-h-[85dvh] dark:bg-slate-900"
+            style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 2rem)' }}
+          >
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-base font-black">Todos los módulos</h2>
-              <button onClick={() => setMoreOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800">
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <button type="button" onClick={() => setMoreOpen(false)} aria-label="Cerrar" data-autofocus
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800">
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
@@ -774,10 +1303,10 @@ export function AppLayout() {
                 </h3>
                 <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
                   {superadminMoreItems.map((item) => {
-                    const active = location.pathname === item.path
+                    const active = isItemActive(item.path)
                     return (
-                      <Link key={item.path} to={item.path} onClick={() => setMoreOpen(false)}
-                        className={`flex flex-col items-center justify-center gap-1 rounded-2xl p-3 text-center transition ${
+                      <Link key={`${item.path}-${item.label}`} to={item.path} onClick={() => setMoreOpen(false)}
+                        aria-current={active ? 'page' : undefined}                        className={`flex flex-col items-center justify-center gap-1 rounded-2xl p-3 text-center transition ${
                           active ? 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300' : 'text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800'}`}>
                         <span className="text-2xl">{item.icon}</span>
                         <span className="text-[10px] font-semibold leading-tight sm:text-xs">{item.label}</span>
@@ -786,7 +1315,7 @@ export function AppLayout() {
                   })}
                 </div>
               </div>
-            ) : groups.map((group) => {
+            ) : navMode === 'admin' ? groups.map((group) => {
               // Skip group if all items are already in bottom bar
               if (group.items.every((i) => primaryItems.some((p) => p.path === i.path))) return null
               return (
@@ -797,7 +1326,7 @@ export function AppLayout() {
                   <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
                     {group.items.map((item) => {
                       if (primaryItems.some((p) => p.path === item.path)) return null
-                      const active = location.pathname === item.path
+                      const active = isItemActive(item.path)
                       const tileCls = `flex flex-col items-center justify-center gap-1 rounded-2xl p-3 text-center transition ${
                         active ? 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300' : 'text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800'}`
                       if (item.path === '/admin/attendance') {
@@ -809,7 +1338,30 @@ export function AppLayout() {
                         )
                       }
                       return (
-                        <Link key={item.path} to={item.path} onClick={() => setMoreOpen(false)} className={tileCls}>
+                        <Link key={`${item.path}-${item.label}`} to={item.path} onClick={() => setMoreOpen(false)} aria-current={active ? 'page' : undefined} className={tileCls}>
+                          <span className="text-2xl">{item.icon}</span>
+                          <span className="text-[10px] font-semibold leading-tight sm:text-xs">{item.label}</span>
+                        </Link>
+                      )
+                    })}
+                  </div>
+                </div>
+              )
+            }) : moreSections.map((group) => {
+              const items = group.items.filter((item) => !bottomPaths.has(item.path))
+              if (items.length === 0) return null
+              return (
+                <div key={group.key} className="mb-4">
+                  <h3 className="mb-2 px-1 text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                    {group.name}
+                  </h3>
+                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
+                    {items.map((item) => {
+                      const active = isItemActive(item.path)
+                      const tileCls = `flex flex-col items-center justify-center gap-1 rounded-2xl p-3 text-center transition ${
+                        active ? 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300' : 'text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800'}`
+                      return (
+                        <Link key={`${item.path}-${item.label}`} to={item.path} onClick={() => setMoreOpen(false)} aria-current={active ? 'page' : undefined} className={tileCls}>
                           <span className="text-2xl">{item.icon}</span>
                           <span className="text-[10px] font-semibold leading-tight sm:text-xs">{item.label}</span>
                         </Link>
@@ -845,14 +1397,15 @@ export function AppLayout() {
       {/* Chooser móvil: Asistencia -> Alumnos / Personal */}
       {attendanceChoice && (
         <>
-          <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm" onClick={() => setAttendanceChoice(false)} />
-          <div className="fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto rounded-t-3xl bg-white p-5 pb-8 shadow-2xl dark:bg-slate-900"
+          <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm" onClick={() => setAttendanceChoice(false)} aria-hidden="true" />
+          <div role="dialog" aria-modal="true" aria-label="Elegir tipo de asistencia"
+            className="fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-5 pb-8 shadow-2xl supports-[height:100dvh]:max-h-[85dvh] dark:bg-slate-900"
             style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 2rem)' }}>
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-base font-black">Asistencia</h2>
-              <button onClick={() => setAttendanceChoice(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800">
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <button type="button" onClick={() => setAttendanceChoice(false)} aria-label="Cerrar"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800">
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
@@ -874,6 +1427,20 @@ export function AppLayout() {
           </div>
         </>
       )}
+
+      <ClickyLayoutContext.Provider value={clickyLayoutControls}>
+        {(isAdmin || isStudent || isNatatoriosInstructor || (isNatatoriosPortalRoute && (isDelegate || isNatatoriosContext))) && !isSuperAdmin && (!isGroupContext || !!activeCompany?.vertical) && activeCompanySlug && !location.pathname.startsWith('/assistant') && assistantReady && (
+          <ClickyGate
+            surface={isAdmin || isNatatoriosInstructor ? 'admins' : 'students'}
+            mode="company"
+            companySlug={activeCompanySlug}
+            audience={isAdmin ? 'admin' : isNatatoriosInstructor ? 'instructor' : 'student'}
+            verticalHint={assistantVerticalHint}
+            userName={assistantUserName}
+            userId={assistantUserId}
+          />
+        )}
+      </ClickyLayoutContext.Provider>
     </div>
   )
 }

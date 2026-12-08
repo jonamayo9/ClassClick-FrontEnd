@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Check } from 'lucide-react'
-import { Section, SectionHeader, primaryButtonClass, secondaryButtonClass, whatsappLink } from './landing-ui'
+import { Section, SectionHeader, primaryButtonClass, secondaryButtonClass } from './landing-ui'
+import { whatsappLink } from './landing-utils'
 
 function publicPrice(value: string | undefined, fallback: string) {
   return value?.trim() ? `${value.trim()} / mes` : fallback

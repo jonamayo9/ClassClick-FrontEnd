@@ -1,6 +1,8 @@
 import { cn } from '@/lib/utils'
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
+import { useDialogBehavior } from '@/hooks/useDialogBehavior'
 
 interface ModalProps {
   open: boolean
@@ -11,36 +13,34 @@ interface ModalProps {
   ariaLabel?: string
   children: React.ReactNode
   className?: string
+  /** Monta el diálogo en document.body para escapar de ancestros con transform/overflow. */
+  portal?: boolean
 }
 
-export function Modal({ open, onClose, title, description, footer, ariaLabel, children, className }: ModalProps) {
+export function Modal({ open, onClose, title, description, footer, ariaLabel, children, className, portal = false }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [open, onClose])
+  useDialogBehavior(open, onClose, panelRef)
 
   if (!open) return null
 
-  return (
+  const hasHeader = Boolean(title || description)
+
+  const dialog = (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label={ariaLabel ?? (typeof title === 'string' ? title : undefined) ?? 'Diálogo'}
+        tabIndex={-1}
         className={cn(
-          'relative z-10 flex max-h-[85vh] w-full flex-col rounded-2xl bg-white shadow-2xl sm:max-w-2xl dark:bg-slate-900 overflow-hidden',
+          'relative z-10 flex max-h-[85vh] w-full flex-col overflow-hidden rounded-2xl bg-white shadow-2xl sm:max-w-2xl dark:bg-slate-900',
+          'supports-[height:100dvh]:max-h-[85dvh]',
           className
         )}
       >
-        {(title || description) && (
+        {hasHeader ? (
           <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6 dark:border-slate-700">
             <div className="min-w-0">
               {title && <h2 className="text-base font-bold text-slate-900 sm:text-lg dark:text-white">{title}</h2>}
@@ -54,8 +54,16 @@ export function Modal({ open, onClose, title, description, footer, ariaLabel, ch
               <X className="h-4 w-4" />
             </button>
           </div>
+        ) : (
+          <button
+            onClick={onClose}
+            aria-label="Cerrar"
+            className="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-slate-100/90 text-slate-500 shadow-sm transition hover:bg-slate-200 dark:bg-slate-800/90 dark:text-slate-300 dark:hover:bg-slate-700"
+          >
+            <X className="h-4 w-4" />
+          </button>
         )}
-        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
         {footer && (
           <div className="border-t border-slate-200 px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 dark:border-slate-700">
             {footer}
@@ -64,4 +72,6 @@ export function Modal({ open, onClose, title, description, footer, ariaLabel, ch
       </div>
     </div>
   )
+
+  return portal && typeof document !== 'undefined' ? createPortal(dialog, document.body) : dialog
 }

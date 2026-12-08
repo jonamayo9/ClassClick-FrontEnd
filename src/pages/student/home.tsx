@@ -32,11 +32,6 @@ function formatDate(v: string | null | undefined) {
   return new Date(v).toLocaleDateString('es-AR', { day: '2-digit', month: 'long', year: 'numeric' })
 }
 
-function formatTime(v: string | null | undefined) {
-  if (!v) return ''
-  return new Date(v).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
-}
-
 export function StudentHome() {
   const navigate = useNavigate()
   const user = useAuth((s) => s.user)
@@ -95,11 +90,6 @@ export function StudentHome() {
   const announcements = useMemo(() => hasNews ? announcementsRaw ?? [] : [], [hasNews, announcementsRaw])
   const sponsors = useMemo(() => hasSponsors ? sponsorsRaw ?? [] : [], [hasSponsors, sponsorsRaw])
   // const matches = useMemo<StudentMatch[]>(() => [], [])
-  const companies = useAuth((s) => s.companies)
-  const activeSlug = useAuth((s) => s.activeCompanySlug)
-  const activeCompany = companies.find((c) => (c.slug ?? c.companySlug) === activeSlug)
-  const companyLogo = activeCompany?.logoUrl || activeCompany?.LogoUrl || ''
-  const companyName = activeCompany?.name || 'Local'
 
   const pendingPayments = useMemo(() => billing
     .filter((c) => {

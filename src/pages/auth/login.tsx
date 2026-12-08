@@ -7,6 +7,7 @@ import { subscribeToPush } from '@/lib/push'
 import { config } from '@/lib/config'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { ClickyGate } from '@/features/assistant/components/clicky-gate'
 import type { ThemeMode } from '@/types/auth'
 
 declare global {
@@ -46,16 +47,18 @@ export function LoginPage() {
   const { mode, setMode } = useTheme()
   const navigate = useNavigate()
   const googleButtonRef = useRef<HTMLDivElement | null>(null)
-  const [email, setEmail] = useState('')
+  const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
 
-  // Subscribe to push on mount if already logged in
+  // Sincroniza una suscripción ya autorizada; nunca pide permiso al iniciar sesión.
   useEffect(() => {
     const token = useAuth.getState().token
-    if (token) subscribeToPush(token).catch(() => {})
+    if (token && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      subscribeToPush(token).catch(() => {})
+    }
   }, [])
 
   useEffect(() => {
@@ -73,7 +76,7 @@ export function LoginPage() {
           try {
             await loginWithGoogle(response.credential)
             const currentAuth = useAuth.getState()
-            if (currentAuth.token && !currentAuth.legalAcceptanceRequired) {
+            if (currentAuth.token && !currentAuth.legalAcceptanceRequired && Notification.permission === 'granted') {
               subscribeToPush(currentAuth.token).catch(() => {})
             }
             navigateByRole(navigate)
@@ -121,9 +124,9 @@ export function LoginPage() {
     setLoading(true)
 
     try {
-      await login(email, password)
+      await login(identifier, password)
       const currentAuth = useAuth.getState()
-      if (currentAuth.token && !currentAuth.legalAcceptanceRequired) {
+      if (currentAuth.token && !currentAuth.legalAcceptanceRequired && Notification.permission === 'granted') {
         subscribeToPush(currentAuth.token).catch(() => {})
       }
       navigateByRole(navigate)
@@ -153,7 +156,7 @@ export function LoginPage() {
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <img
-            src="/icons/icon-512.png"
+            src="/icons/icon-192.png"
             alt=""
             className="mx-auto h-14 w-14 rounded-2xl bg-white p-1 shadow-lg sm:h-16 sm:w-16"
           />
@@ -169,15 +172,15 @@ export function LoginPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300">Email</label>
+            <label className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300">Usuario o email</label>
             <Input
-              type="email"
-              placeholder="tu@email.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              type="text"
+              placeholder="Usuario, DNI o email"
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
               required
               autoFocus
-              autoComplete="email"
+              autoComplete="username"
             />
           </div>
 
@@ -244,6 +247,8 @@ export function LoginPage() {
           .
         </p>
       </div>
+
+      <ClickyGate surface="landing" mode="public" />
     </div>
   )
 }

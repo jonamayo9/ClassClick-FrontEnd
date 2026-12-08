@@ -292,8 +292,6 @@ export default function RecordsPage() {
       <MainDocumentsView
         courses={courses}
         documentTypes={documentTypes}
-        onOpenDetail={(id: string) => setShowDetailId(id)}
-        onReview={(doc: StudentDocument) => setReviewDoc(doc)}
         toast={toast}
       />
     )
@@ -718,11 +716,9 @@ function RequestModal({ documentTypes, students, isSubmitting, serverError, onSu
 }
 
 /* ─── MainDocumentsView ─── */
-function MainDocumentsView({ courses, documentTypes, onOpenDetail, onReview, toast }: {
+function MainDocumentsView({ courses, documentTypes, toast }: {
   courses: { id: string; name: string }[]
   documentTypes: { id: string; name: string }[]
-  onOpenDetail: (id: string) => void
-  onReview?: (doc: StudentDocument) => void
   toast: (msg: string, type?: 'success' | 'error') => void
 }) {
   const isEducativa = isEducativaContext()
@@ -742,7 +738,6 @@ function MainDocumentsView({ courses, documentTypes, onOpenDetail, onReview, toa
   const [viewFileData, setViewFileData] = useState<{ url: string; fileName: string; isImage: boolean; isPdf: boolean } | null>(null)
   const [viewFileLoading, setViewFileLoading] = useState(false)
   const [zipLoading, setZipLoading] = useState(false)
-  const downloadMutation = useDownloadFile()
 
   function formatDateSafe(v: string | null) { return v ? formatDateOnly(v) : '-' }
 

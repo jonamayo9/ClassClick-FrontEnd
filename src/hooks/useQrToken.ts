@@ -58,9 +58,15 @@ export function useQrToken(): UseQrTokenResult {
     await fetchToken()
   }, [fetchToken])
 
+  const fetchTokenRef = useRef(fetchToken)
+
+  useEffect(() => {
+    fetchTokenRef.current = fetchToken
+  }, [fetchToken])
+
   useEffect(() => {
     mountedRef.current = true
-    fetchToken()
+    void fetchTokenRef.current()
     return () => { mountedRef.current = false }
   }, [slug])
 

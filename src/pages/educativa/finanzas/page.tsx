@@ -1,0 +1,676 @@
+import { useMemo, useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useParams } from 'react-router-dom'
+import { apiService } from '@/lib/api'
+import { Card } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
+import { Spinner } from '@/components/ui/spinner'
+import { EmptyState } from '@/components/ui/empty-state'
+import {
+  fmtDate, paymentMethodLabel,
+  EducativaFinancialPage, EducativaObligationRow, EducativaPaymentRow,
+} from '../types'
+
+type Tab = 'operations' | 'generation' | 'benefits' | 'mora' | 'refunds' | 'credits' | 'reports'
+
+interface OperationPayment {
+  id: string
+  enrollmentObligationId: string
+  studentUserId: string
+  studentName: string
+  obligationDescription: string
+  capitalAmount: number
+  moraAmount: number
+  totalAmount: number
+  refundedAmount: number
+  isPartial: boolean
+  status: string
+}
+interface Operation {
+  id: string
+  payerName: string
+  paymentMethod: string
+  receivedAmount: number
+  allocatedAmount: number
+  currency: string
+  status: string
+  source: string
+  createdAtUtc: string
+  approvedAtUtc?: string | null
+  reviewNote?: string | null
+  payments: OperationPayment[]
+  proofs: Array<{ id: string; fileName: string; fileSizeBytes: number }>
+}
+interface GenerationRun {
+  id: string
+  asOfUtc: string
+  trigger: string
+  includeHistorical: boolean
+  created: number
+  skipped: number
+  skippedInactive: number
+  skippedInvalid: number
+  createdAtUtc: string
+}
+interface Benefit {
+  id: string
+  name: string
+  type: string
+  scope: string
+  trainingId?: string | null
+  trainingName?: string | null
+  studentUserId?: string | null
+  studentName?: string | null
+  value: number
+  maxAmount?: number | null
+  priority: number
+  isStackable: boolean
+  validFrom?: string | null
+  validTo?: string | null
+  isActive: boolean
+}
+interface Refund {
+  id: string
+  enrollmentPaymentId: string
+  studentName: string
+  amount: number
+  currency: string
+  type: string
+  status: string
+  reason: string
+  requestedAtUtc: string
+  processedAtUtc?: string | null
+  notes?: string | null
+}
+interface CreditAccount {
+  studentUserId: string
+  studentName: string
+  balance: number
+  currency: string
+  movements: Array<{ id: string; type: string; source: string; amount: number; balanceAfter: number; reason?: string | null; createdAtUtc: string }>
+}
+interface FinancialReport {
+  billed: number
+  collected: number
+  pending: number
+  overdue: number
+  moraGenerated: number
+  moraWaived: number
+  benefits: number
+  refunds: number
+  chargebacks: number
+  creditsBalance: number
+  obligations: number
+  payments: number
+  bySite: ReportRow[]
+  byTraining: ReportRow[]
+  byPaymentMethod: ReportRow[]
+  byPeriod: ReportRow[]
+}
+interface ReportRow { key: string; label: string; billed: number; collected: number; pending: number; overdue: number; mora: number }
+interface StudentOption { userId: string; fullName: string; email: string }
+
+const money = (value: number, currency = 'ARS') => new Intl.NumberFormat('es-AR', { style: 'currency', currency: currency || 'ARS', maximumFractionDigits: 2 }).format(value ?? 0)
+
+const statusBadge = (status: string) => {
+  const s = status.toLowerCase()
+  if (s.includes('approved') || s.includes('processed') || s.includes('active')) return <Badge variant="success">{status}</Badge>
+  if (s.includes('pending') || s.includes('review') || s.includes('requested')) return <Badge variant="warning">{status}</Badge>
+  if (s.includes('reject') || s.includes('void') || s.includes('cancel')) return <Badge variant="danger">{status}</Badge>
+  return <Badge variant="info">{status}</Badge>
+}
+
+export function EducativaFinancePage() {
+  const { companySlug } = useParams<{ companySlug: string }>()
+  const slug = companySlug ?? ''
+  const qc = useQueryClient()
+  const [tab, setTab] = useState<Tab>('operations')
+  const [opPage, setOpPage] = useState(1)
+  const [generationPage, setGenerationPage] = useState(1)
+  const [refundPage, setRefundPage] = useState(1)
+
+  const [method, setMethod] = useState('Cash')
+  const [selectedObligations, setSelectedObligations] = useState<Record<string, number>>({})
+  const [operationNotes, setOperationNotes] = useState('')
+  const [idempotencyKey] = useState(() => `admin-${Date.now()}-${Math.random().toString(36).slice(2)}`)
+
+  const [generationAsOf, setGenerationAsOf] = useState(new Date().toISOString().slice(0, 10))
+  const [includeHistorical, setIncludeHistorical] = useState(false)
+
+  const [benefitName, setBenefitName] = useState('')
+  const [benefitType, setBenefitType] = useState('Percentage')
+  const [benefitScope, setBenefitScope] = useState('Institutional')
+  const [benefitValue, setBenefitValue] = useState('')
+  const [benefitMax, setBenefitMax] = useState('')
+  const [benefitPriority, setBenefitPriority] = useState('0')
+  const [benefitStackable, setBenefitStackable] = useState(false)
+  const [benefitTrainingId, setBenefitTrainingId] = useState('')
+  const [benefitStudentId, setBenefitStudentId] = useState('')
+
+  const [moraObligationId, setMoraObligationId] = useState('')
+  const [moraWaiveAmount, setMoraWaiveAmount] = useState('')
+  const [moraReason, setMoraReason] = useState('')
+
+  const [refundPaymentId, setRefundPaymentId] = useState('')
+  const [refundAmount, setRefundAmount] = useState('')
+  const [refundType, setRefundType] = useState('Partial')
+  const [refundReason, setRefundReason] = useState('')
+
+  const [creditStudentId, setCreditStudentId] = useState('')
+  const [creditAmount, setCreditAmount] = useState('')
+  const [creditReason, setCreditReason] = useState('')
+  const [creditAccount, setCreditAccount] = useState<CreditAccount | null>(null)
+
+  const operationsQuery = useQuery({ queryKey: ['finance-operations', slug, opPage], queryFn: () => apiService.get<{ total: number; items: Operation[] }>(`/api/educativa/${slug}/financial/operations?page=${opPage}&pageSize=20`), enabled: !!slug })
+  const obligationsQuery = useQuery({ queryKey: ['finance-pending-obligations', slug], queryFn: () => apiService.get<EducativaFinancialPage<EducativaObligationRow>>(`/api/educativa/${slug}/financial/obligations?status=Pending&page=1&pageSize=50`), enabled: !!slug && (tab === 'operations' || tab === 'mora') })
+  const generationQuery = useQuery({ queryKey: ['finance-generation', slug, generationPage], queryFn: () => apiService.get<{ total: number; items: GenerationRun[] }>(`/api/educativa/${slug}/financial/generation-runs?page=${generationPage}&pageSize=20`), enabled: !!slug && tab === 'generation' })
+  const benefitsQuery = useQuery({ queryKey: ['finance-benefits', slug], queryFn: () => apiService.get<Benefit[]>(`/api/educativa/${slug}/financial/benefits`), enabled: !!slug && tab === 'benefits' })
+  const refundsQuery = useQuery({ queryKey: ['finance-refunds', slug, refundPage], queryFn: () => apiService.get<{ total: number; items: Refund[] }>(`/api/educativa/${slug}/financial/refunds?page=${refundPage}&pageSize=20`), enabled: !!slug && tab === 'refunds' })
+  const approvedPaymentsQuery = useQuery({ queryKey: ['finance-approved-payments', slug], queryFn: () => apiService.get<EducativaFinancialPage<EducativaPaymentRow>>(`/api/educativa/${slug}/financial/payments?status=Approved&page=1&pageSize=30`), enabled: !!slug && tab === 'refunds' })
+  const studentsQuery = useQuery({ queryKey: ['finance-students', slug], queryFn: () => apiService.get<{ items: StudentOption[] }>(`/api/educativa/${slug}/students?page=1&pageSize=50`), enabled: !!slug && (tab === 'credits' || tab === 'benefits') })
+  const trainingsQuery = useQuery({ queryKey: ['finance-trainings', slug], queryFn: () => apiService.get<Array<{ id: string; name: string }>>(`/api/educativa/${slug}/trainings`), enabled: !!slug && tab === 'benefits' })
+  const reportQuery = useQuery({ queryKey: ['finance-report', slug], queryFn: () => apiService.get<FinancialReport>(`/api/educativa/${slug}/financial/reports`), enabled: !!slug && tab === 'reports' })
+
+  const invalidate = (keys: string[]) => Promise.all(keys.map((key) => qc.invalidateQueries({ queryKey: [key, slug] })))
+
+  const createOperation = useMutation({
+    mutationFn: () => {
+      const items = Object.entries(selectedObligations).map(([id, amount]) => ({ enrollmentObligationId: id, amount }))
+      return apiService.post(`/api/educativa/${slug}/financial/operations`, {
+        paymentMethod: method,
+        receivedAmount: items.reduce((sum, item) => sum + item.amount, 0),
+        idempotencyKey,
+        notes: operationNotes || null,
+        items,
+      })
+    },
+    onSuccess: async () => {
+      setSelectedObligations({})
+      setOperationNotes('')
+      await invalidate(['finance-operations', 'finance-pending-obligations', 'finance-report'])
+    },
+  })
+
+  const approveOperation = useMutation({
+    mutationFn: (id: string) => apiService.post(`/api/educativa/${slug}/financial/operations/${id}/approve`, { note: 'Aprobado por administración' }),
+    onSuccess: () => invalidate(['finance-operations', 'finance-pending-obligations', 'finance-report']),
+  })
+  const rejectOperation = useMutation({
+    mutationFn: (id: string) => apiService.post(`/api/educativa/${slug}/financial/operations/${id}/reject`, { reason: window.prompt('Motivo del rechazo') ?? 'Rechazado' }),
+    onSuccess: () => invalidate(['finance-operations', 'finance-report']),
+  })
+
+  const runGeneration = useMutation({
+    mutationFn: () => apiService.post(`/api/educativa/${slug}/financial/generation/run`, { asOfUtc: `${generationAsOf}T12:00:00Z`, includeHistorical }),
+    onSuccess: () => invalidate(['finance-generation', 'finance-pending-obligations', 'finance-report']),
+  })
+
+  const createBenefit = useMutation({
+    mutationFn: () => apiService.post(`/api/educativa/${slug}/financial/benefits`, {
+      name: benefitName,
+      type: benefitType,
+      scope: benefitScope,
+      value: Number(benefitValue),
+      maxAmount: benefitMax ? Number(benefitMax) : null,
+      priority: Number(benefitPriority || 0),
+      isStackable: benefitStackable,
+      trainingId: benefitScope === 'Training' ? benefitTrainingId || null : null,
+      studentUserId: benefitScope === 'Student' ? benefitStudentId || null : null,
+    }),
+    onSuccess: async () => {
+      setBenefitName(''); setBenefitValue(''); setBenefitMax('')
+      setBenefitTrainingId(''); setBenefitStudentId('')
+      await invalidate(['finance-benefits'])
+    },
+  })
+  const toggleBenefit = useMutation({
+    mutationFn: ({ benefit, active }: { benefit: Benefit; active: boolean }) => apiService.put(`/api/educativa/${slug}/financial/benefits/${benefit.id}`, {
+      name: benefit.name,
+      type: benefit.type,
+      scope: benefit.scope,
+      trainingId: benefit.trainingId ?? null,
+      studentUserId: benefit.studentUserId ?? null,
+      value: benefit.value,
+      maxAmount: benefit.maxAmount ?? null,
+      priority: benefit.priority,
+      isStackable: benefit.isStackable,
+      validFrom: benefit.validFrom ?? null,
+      validTo: benefit.validTo ?? null,
+      isActive: active,
+    }),
+    onSuccess: () => invalidate(['finance-benefits']),
+  })
+
+  const recalcMora = useMutation({
+    mutationFn: (obligationId?: string) => apiService.post(`/api/educativa/${slug}/financial/mora/recalculate`, obligationId ? { obligationIds: [obligationId], reason: moraReason || 'Recálculo manual' } : { allPending: true, reason: moraReason || 'Recálculo masivo' }),
+    onSuccess: () => invalidate(['finance-pending-obligations', 'finance-report']),
+  })
+  const waiveMora = useMutation({
+    mutationFn: () => apiService.post(`/api/educativa/${slug}/financial/obligations/${moraObligationId}/mora/waive`, { amount: Number(moraWaiveAmount), reason: moraReason || 'Condonación de mora' }),
+    onSuccess: async () => { setMoraWaiveAmount(''); await invalidate(['finance-pending-obligations', 'finance-report']) },
+  })
+  const suspendMora = useMutation({
+    mutationFn: (obligationId: string) => apiService.post(`/api/educativa/${slug}/financial/obligations/${obligationId}/mora/suspension`, {
+      untilUtc: new Date(Date.now() + 30 * 86400000).toISOString(),
+      reason: moraReason || 'Suspensión temporal de mora',
+    }),
+    onSuccess: () => invalidate(['finance-pending-obligations', 'finance-report']),
+  })
+  const waiveObligation = useMutation({
+    mutationFn: (obligationId: string) => apiService.post(`/api/educativa/${slug}/financial/obligations/${obligationId}/waive`, {
+      reason: window.prompt('Motivo de la condonación') ?? 'Condonación administrativa',
+    }),
+    onSuccess: () => invalidate(['finance-pending-obligations', 'finance-report']),
+  })
+  const cancelFuture = useMutation({
+    mutationFn: (enrollmentId: string) => apiService.post(`/api/educativa/${slug}/financial/enrollments/${enrollmentId}/cancel-future`, {
+      reason: window.prompt('Motivo de la baja / cancelación de obligaciones futuras') ?? 'Baja administrativa',
+    }),
+    onSuccess: () => invalidate(['finance-pending-obligations', 'finance-report']),
+  })
+
+  const requestRefund = useMutation({
+    mutationFn: () => apiService.post(`/api/educativa/${slug}/financial/refunds`, { enrollmentPaymentId: refundPaymentId, amount: Number(refundAmount), type: refundType, reason: refundReason }),
+    onSuccess: async () => { setRefundAmount(''); setRefundReason(''); await invalidate(['finance-refunds']) },
+  })
+  const processRefund = useMutation({
+    mutationFn: (id: string) => apiService.post(`/api/educativa/${slug}/financial/refunds/${id}/process`, { refundMethod: 'Cash', createCredit: true, notes: 'Procesado por administración' }),
+    onSuccess: () => invalidate(['finance-refunds', 'finance-report']),
+  })
+  const rejectRefund = useMutation({
+    mutationFn: (id: string) => apiService.post(`/api/educativa/${slug}/financial/refunds/${id}/reject`, { reason: window.prompt('Motivo del rechazo') ?? 'Rechazado' }),
+    onSuccess: () => invalidate(['finance-refunds']),
+  })
+
+  const loadCredit = useMutation({
+    mutationFn: (studentId: string) => apiService.get<CreditAccount>(`/api/educativa/${slug}/financial/credits/${studentId}`),
+    onSuccess: (data) => setCreditAccount(data),
+  })
+  const addCredit = useMutation({
+    mutationFn: () => apiService.post(`/api/educativa/${slug}/financial/credits/manual`, { studentUserId: creditStudentId, amount: Number(creditAmount), reason: creditReason, idempotencyKey: `credit-${Date.now()}` }),
+    onSuccess: async () => { setCreditAmount(''); setCreditReason(''); if (creditStudentId) loadCredit.mutate(creditStudentId); await invalidate(['finance-report']) },
+  })
+
+  const pendingObligations = obligationsQuery.data?.items ?? []
+  const selectedTotal = Object.values(selectedObligations).reduce((a, b) => a + b, 0)
+  const report = reportQuery.data
+
+  const openProof = async (operationId: string, proofId: string) => {
+    const res = await apiService.get<{ url: string }>(`/api/educativa/${slug}/financial/operations/${operationId}/proofs/${proofId}/view`)
+    window.open(res.url, '_blank', 'noopener,noreferrer')
+  }
+  const tabs = useMemo(() => [
+    ['operations', 'Operaciones'], ['generation', 'Generación'], ['benefits', 'Becas y descuentos'],
+    ['mora', 'Mora y cobranzas'], ['refunds', 'Devoluciones'], ['credits', 'Saldos a favor'], ['reports', 'Reportes'],
+  ] as [Tab, string][], [])
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-2xl font-black text-slate-900 dark:text-white">Finanzas integrales</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Pagos parciales y agrupados, generación, beneficios, mora, devoluciones, saldos y reportes.</p>
+      </div>
+
+      <div className="flex gap-2 overflow-x-auto pb-1">
+        {tabs.map(([id, label]) => (
+          <button key={id} onClick={() => setTab(id)}
+            className={`whitespace-nowrap rounded-xl px-4 py-2 text-sm font-bold transition ${tab === id ? 'bg-violet-600 text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700'}`}>
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'operations' && (
+        <div className="space-y-5">
+          <Card className="overflow-hidden">
+            <div className="border-b border-slate-200 p-4 dark:border-slate-800">
+              <h3 className="font-black text-slate-900 dark:text-white">Cobro agrupado / parcial</h3>
+              <p className="text-xs text-slate-500">Seleccioná obligaciones y ajustá el importe imputado. La suma debe coincidir con el dinero recibido.</p>
+            </div>
+            <div className="grid gap-2 border-b border-slate-200 p-4 dark:border-slate-800 sm:grid-cols-[180px_1fr_auto]">
+              <Select value={method} onChange={(e) => setMethod(e.target.value)}>
+                <option value="Cash">Efectivo</option>
+                <option value="Transfer">Transferencia</option>
+                <option value="DebitCard">Débito</option>
+                <option value="CreditCard">Crédito</option>
+                <option value="MercadoPago">Mercado Pago</option>
+              </Select>
+              <Input placeholder="Notas / referencia" value={operationNotes} onChange={(e) => setOperationNotes(e.target.value)} />
+              <Button variant="primary" disabled={Object.keys(selectedObligations).length === 0} loading={createOperation.isPending} onClick={() => createOperation.mutate()}>
+                Cobrar {money(selectedTotal)}
+              </Button>
+            </div>
+            {obligationsQuery.isLoading ? <div className="flex justify-center p-6"><Spinner /></div> : pendingObligations.length === 0 ? <EmptyState icon="💳" title="Sin obligaciones pendientes" description="No hay cuotas para cobrar." /> : (
+              <div className="max-h-[420px] divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800">
+                {pendingObligations.map((o) => {
+                  const selected = o.id in selectedObligations
+                  const value = selectedObligations[o.id] ?? o.totalToPay
+                  return (
+                    <div key={o.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                      <input type="checkbox" checked={selected} onChange={(e) => setSelectedObligations((prev) => {
+                        const next = { ...prev }
+                        if (e.target.checked) next[o.id] = o.totalToPay
+                        else delete next[o.id]
+                        return next
+                      })} />
+                      <div className="min-w-0 flex-1">
+                        <p className="font-bold text-slate-800 dark:text-slate-100">{o.studentName}</p>
+                        <p className="text-xs text-slate-500">{o.description} · {o.trainingName} · vence {fmtDate(o.dueDateUtc)}</p>
+                      </div>
+                      <div className="text-right text-xs text-slate-500">
+                        <p>Total {money(o.totalToPay, o.currency)}</p>
+                        {o.moraAmount > 0 && <p className="text-rose-500">Mora {money(o.moraAmount, o.currency)}</p>}
+                      </div>
+                      <Input
+                        className="max-w-[120px]"
+                        type="number"
+                        disabled={!selected}
+                        value={value}
+                        onChange={(e) => setSelectedObligations((prev) => ({ ...prev, [o.id]: Number(e.target.value) }))}
+                      />
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </Card>
+
+          <Card className="overflow-hidden">
+            <div className="border-b border-slate-200 p-4 dark:border-slate-800"><h3 className="font-black text-slate-900 dark:text-white">Operaciones recientes</h3></div>
+            {operationsQuery.isLoading ? <div className="flex justify-center p-8"><Spinner /></div> : (operationsQuery.data?.items ?? []).length === 0 ? <EmptyState icon="🧾" title="Sin operaciones" description="Todavía no hay pagos registrados." /> : (
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                {(operationsQuery.data?.items ?? []).map((op) => (
+                  <div key={op.id} className="p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="font-bold text-slate-800 dark:text-slate-100">{op.payerName} · {paymentMethodLabel[op.paymentMethod] ?? op.paymentMethod}</p>
+                        <p className="text-xs text-slate-500">{fmtDate(op.createdAtUtc)} · {op.payments.length} imputaciones · recibido {money(op.receivedAmount, op.currency)}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {op.proofs.map((proof) => (
+                          <Button key={proof.id} size="sm" variant="outline" onClick={() => openProof(op.id, proof.id)}>
+                            Ver comprobante
+                          </Button>
+                        ))}
+                        {statusBadge(op.status)}
+                        {op.status === 'InReview' && <Button size="sm" variant="primary" onClick={() => approveOperation.mutate(op.id)}>Aprobar</Button>}
+                        {op.status === 'InReview' && <Button size="sm" variant="danger" onClick={() => rejectOperation.mutate(op.id)}>Rechazar</Button>}
+                      </div>
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-1 text-xs text-slate-500">
+                      {op.payments.map((p) => <Badge key={p.id} variant="default">{p.studentName}: {p.obligationDescription} · {money(p.totalAmount, op.currency)}{p.isPartial ? ' (parcial)' : ''}</Badge>)}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="flex items-center justify-between border-t border-slate-200 p-4 text-xs text-slate-500 dark:border-slate-800">
+              <span>{operationsQuery.data?.total ?? 0} operaciones</span>
+              <div className="flex gap-2">
+                <Button size="sm" variant="outline" disabled={opPage <= 1} onClick={() => setOpPage((p) => Math.max(1, p - 1))}>Anterior</Button>
+                <span className="self-center">Página {opPage}</span>
+                <Button size="sm" variant="outline" disabled={opPage * 20 >= (operationsQuery.data?.total ?? 0)} onClick={() => setOpPage((p) => p + 1)}>Siguiente</Button>
+              </div>
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {tab === 'generation' && (
+        <div className="space-y-5">
+          <Card className="p-4">
+            <div className="grid gap-2 md:grid-cols-[180px_auto_auto]">
+              <Input type="date" value={generationAsOf} onChange={(e) => setGenerationAsOf(e.target.value)} />
+              <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                <input type="checkbox" checked={includeHistorical} onChange={(e) => setIncludeHistorical(e.target.checked)} />
+                Completar períodos históricos impagos
+              </label>
+              <Button variant="primary" loading={runGeneration.isPending} onClick={() => runGeneration.mutate()}>Ejecutar generación</Button>
+            </div>
+            <p className="mt-2 text-xs text-slate-500">La generación es idempotente: no duplica cuotas por reintentos o ejecuciones simultáneas.</p>
+          </Card>
+
+          <Card className="overflow-hidden">
+            <div className="border-b border-slate-200 p-4 dark:border-slate-800"><h3 className="font-black text-slate-900 dark:text-white">Historial de generación</h3></div>
+            {generationQuery.isLoading ? <div className="flex justify-center p-8"><Spinner /></div> : (generationQuery.data?.items ?? []).length === 0 ? <EmptyState icon="🔄" title="Sin ejecuciones" description="Todavía no se ejecutó la generación." /> : (
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                {(generationQuery.data?.items ?? []).map((g) => (
+                  <div key={g.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                    <div>
+                      <p className="font-bold text-slate-800 dark:text-slate-100">{g.trigger}{g.includeHistorical ? ' · histórico' : ''}</p>
+                      <p className="text-xs text-slate-500">{fmtDate(g.asOfUtc)} · creadas {g.created} · omitidas {g.skipped}</p>
+                    </div>
+                    <Badge variant={g.created > 0 ? 'success' : 'default'}>{g.created} cuotas</Badge>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="flex items-center justify-between border-t border-slate-200 p-4 text-xs text-slate-500 dark:border-slate-800">
+              <span>{generationQuery.data?.total ?? 0} ejecuciones</span>
+              <div className="flex gap-2">
+                <Button size="sm" variant="outline" disabled={generationPage <= 1} onClick={() => setGenerationPage((p) => Math.max(1, p - 1))}>Anterior</Button>
+                <span className="self-center">Página {generationPage}</span>
+                <Button size="sm" variant="outline" disabled={generationPage * 20 >= (generationQuery.data?.total ?? 0)} onClick={() => setGenerationPage((p) => p + 1)}>Siguiente</Button>
+              </div>
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {tab === 'benefits' && (
+        <div className="space-y-5">
+          <Card className="p-4">
+            <div className="grid gap-2 md:grid-cols-6">
+              <Input placeholder="Nombre del beneficio" value={benefitName} onChange={(e) => setBenefitName(e.target.value)} />
+              <Select value={benefitType} onChange={(e) => setBenefitType(e.target.value)}>
+                <option value="Percentage">Porcentaje</option>
+                <option value="FixedAmount">Importe fijo</option>
+                <option value="SiblingPercentage">Hermano (%)</option>
+              </Select>
+              <Select value={benefitScope} onChange={(e) => setBenefitScope(e.target.value)}>
+                <option value="Institutional">Institucional</option>
+                <option value="Training">Por formación</option>
+                <option value="Student">Individual</option>
+              </Select>
+              {benefitScope === 'Training' && (
+                <Select value={benefitTrainingId} onChange={(e) => setBenefitTrainingId(e.target.value)}>
+                  <option value="">Formación</option>
+                  {(trainingsQuery.data ?? []).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                </Select>
+              )}
+              {benefitScope === 'Student' && (
+                <Select value={benefitStudentId} onChange={(e) => setBenefitStudentId(e.target.value)}>
+                  <option value="">Alumno</option>
+                  {(studentsQuery.data?.items ?? []).map((s) => <option key={s.userId} value={s.userId}>{s.fullName}</option>)}
+                </Select>
+              )}
+              <Input type="number" placeholder="Valor" value={benefitValue} onChange={(e) => setBenefitValue(e.target.value)} />
+              <Input type="number" placeholder="Tope $" value={benefitMax} onChange={(e) => setBenefitMax(e.target.value)} />
+              <Input type="number" placeholder="Prioridad" value={benefitPriority} onChange={(e) => setBenefitPriority(e.target.value)} />
+            </div>
+            <div className="mt-3 flex items-center gap-3">
+              <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                <input type="checkbox" checked={benefitStackable} onChange={(e) => setBenefitStackable(e.target.checked)} />
+                Acumulable
+              </label>
+              <Button size="sm" variant="primary" disabled={!benefitName || !benefitValue} loading={createBenefit.isPending} onClick={() => createBenefit.mutate()}>Crear beneficio</Button>
+            </div>
+          </Card>
+          <Card className="overflow-hidden">
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              {(benefitsQuery.data ?? []).map((b) => (
+                <div key={b.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                  <div>
+                    <p className="font-bold text-slate-800 dark:text-slate-100">{b.name}</p>
+                    <p className="text-xs text-slate-500">{b.type} · {b.scope} · {b.type === 'FixedAmount' ? money(b.value) : `${b.value}%`}{b.maxAmount ? ` · tope ${money(b.maxAmount)}` : ''}</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Badge variant={b.isActive ? 'success' : 'default'}>{b.isActive ? 'Activo' : 'Inactivo'}</Badge>
+                    <Button size="sm" variant="outline" onClick={() => toggleBenefit.mutate({ benefit: b, active: !b.isActive })}>{b.isActive ? 'Desactivar' : 'Activar'}</Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {tab === 'mora' && (
+        <div className="space-y-5">
+          <Card className="p-4">
+            <div className="grid gap-2 md:grid-cols-4">
+              <Select value={moraObligationId} onChange={(e) => setMoraObligationId(e.target.value)}>
+                <option value="">Obligación</option>
+                {pendingObligations.map((o) => <option key={o.id} value={o.id}>{o.studentName} · {o.description} · {money(o.totalToPay, o.currency)}</option>)}
+              </Select>
+              <Input type="number" placeholder="Monto a condonar" value={moraWaiveAmount} onChange={(e) => setMoraWaiveAmount(e.target.value)} />
+              <Input placeholder="Motivo" value={moraReason} onChange={(e) => setMoraReason(e.target.value)} />
+              <div className="flex gap-2">
+                <Button size="sm" variant="outline" loading={recalcMora.isPending} onClick={() => recalcMora.mutate(undefined)}>Recalcular todo</Button>
+                <Button size="sm" variant="primary" disabled={!moraObligationId || !moraWaiveAmount} loading={waiveMora.isPending} onClick={() => waiveMora.mutate()}>Condonar</Button>
+              </div>
+            </div>
+            <p className="mt-2 text-xs text-slate-500">La mora no bloquea automáticamente el acceso académico.</p>
+            {moraObligationId && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button size="sm" variant="outline" onClick={() => suspendMora.mutate(moraObligationId)}>Suspender mora 30 días</Button>
+                <Button size="sm" variant="danger" onClick={() => waiveObligation.mutate(moraObligationId)}>Condonar obligación</Button>
+                {(() => {
+                  const selected = pendingObligations.find((o) => o.id === moraObligationId)
+                  return selected ? (
+                    <Button size="sm" variant="outline" onClick={() => cancelFuture.mutate(selected.commissionEnrollmentId)}>
+                      Cancelar obligaciones futuras
+                    </Button>
+                  ) : null
+                })()}
+              </div>
+            )}
+          </Card>
+          <Card className="overflow-hidden">
+            <div className="border-b border-slate-200 p-4 dark:border-slate-800"><h3 className="font-black text-slate-900 dark:text-white">Obligaciones con mora</h3></div>
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              {pendingObligations.filter((o) => o.moraAmount > 0).map((o) => (
+                <div key={o.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                  <div>
+                    <p className="font-bold text-slate-800 dark:text-slate-100">{o.studentName} · {o.description}</p>
+                    <p className="text-xs text-slate-500">Vence {fmtDate(o.dueDateUtc)} · total {money(o.totalToPay, o.currency)}</p>
+                  </div>
+                  <Badge variant="warning">Mora {money(o.moraAmount, o.currency)}</Badge>
+                </div>
+              ))}
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {tab === 'refunds' && (
+        <div className="space-y-5">
+          <Card className="p-4">
+            <div className="grid gap-2 md:grid-cols-5">
+              <Select value={refundPaymentId} onChange={(e) => setRefundPaymentId(e.target.value)}>
+                <option value="">Pago aprobado</option>
+                {(approvedPaymentsQuery.data?.items ?? []).map((p) => <option key={p.id} value={p.id}>{p.studentName} · {p.obligationDescription} · {money(p.totalAmount, p.currency)}</option>)}
+              </Select>
+              <Input type="number" placeholder="Importe" value={refundAmount} onChange={(e) => setRefundAmount(e.target.value)} />
+              <Select value={refundType} onChange={(e) => setRefundType(e.target.value)}>
+                <option value="Partial">Parcial</option>
+                <option value="Full">Total</option>
+                <option value="Reversal">Reverso</option>
+                <option value="Chargeback">Contracargo</option>
+              </Select>
+              <Input placeholder="Motivo" value={refundReason} onChange={(e) => setRefundReason(e.target.value)} />
+              <Button size="sm" variant="primary" disabled={!refundPaymentId || !refundAmount || !refundReason} loading={requestRefund.isPending} onClick={() => requestRefund.mutate()}>Solicitar</Button>
+            </div>
+          </Card>
+          <Card className="overflow-hidden">
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              {(refundsQuery.data?.items ?? []).map((r) => (
+                <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                  <div>
+                    <p className="font-bold text-slate-800 dark:text-slate-100">{r.studentName} · {money(r.amount, r.currency)}</p>
+                    <p className="text-xs text-slate-500">{r.type} · {r.reason} · {fmtDate(r.requestedAtUtc)}</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {statusBadge(r.status)}
+                    {r.status === 'Requested' && <Button size="sm" variant="primary" onClick={() => processRefund.mutate(r.id)}>Procesar</Button>}
+                    {r.status === 'Requested' && <Button size="sm" variant="danger" onClick={() => rejectRefund.mutate(r.id)}>Rechazar</Button>}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="flex items-center justify-between border-t border-slate-200 p-4 text-xs text-slate-500 dark:border-slate-800">
+              <span>{refundsQuery.data?.total ?? 0} devoluciones</span>
+              <div className="flex gap-2">
+                <Button size="sm" variant="outline" disabled={refundPage <= 1} onClick={() => setRefundPage((p) => Math.max(1, p - 1))}>Anterior</Button>
+                <span className="self-center">Página {refundPage}</span>
+                <Button size="sm" variant="outline" disabled={refundPage * 20 >= (refundsQuery.data?.total ?? 0)} onClick={() => setRefundPage((p) => p + 1)}>Siguiente</Button>
+              </div>
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {tab === 'credits' && (
+        <div className="space-y-5">
+          <Card className="p-4">
+            <div className="grid gap-2 md:grid-cols-5">
+              <Select value={creditStudentId} onChange={(e) => { setCreditStudentId(e.target.value); if (e.target.value) loadCredit.mutate(e.target.value) }}>
+                <option value="">Alumno</option>
+                {(studentsQuery.data?.items ?? []).map((s) => <option key={s.userId} value={s.userId}>{s.fullName}</option>)}
+              </Select>
+              <Input type="number" placeholder="Importe" value={creditAmount} onChange={(e) => setCreditAmount(e.target.value)} />
+              <Input placeholder="Motivo" value={creditReason} onChange={(e) => setCreditReason(e.target.value)} />
+              <Button size="sm" variant="primary" disabled={!creditStudentId || !creditAmount || !creditReason} loading={addCredit.isPending} onClick={() => addCredit.mutate()}>Acreditar</Button>
+              <Button size="sm" variant="outline" disabled={!creditStudentId} onClick={() => loadCredit.mutate(creditStudentId)}>Ver saldo</Button>
+            </div>
+            {creditAccount && (
+              <div className="mt-4 rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                <p className="text-xs text-slate-500">Saldo a favor de {creditAccount.studentName}</p>
+                <p className="text-2xl font-black text-slate-900 dark:text-white">{money(creditAccount.balance, creditAccount.currency)}</p>
+                <div className="mt-2 space-y-1 text-xs text-slate-500">
+                  {creditAccount.movements.slice(0, 10).map((m) => (
+                    <p key={m.id}>{fmtDate(m.createdAtUtc)} · {m.type} · {money(m.amount, creditAccount.currency)} · saldo {money(m.balanceAfter, creditAccount.currency)}</p>
+                  ))}
+                </div>
+              </div>
+            )}
+          </Card>
+        </div>
+      )}
+
+      {tab === 'reports' && (
+        <div className="space-y-5">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              ['Devengado', report?.billed], ['Cobrado', report?.collected], ['Pendiente', report?.pending], ['Deuda vencida', report?.overdue],
+              ['Mora generada', report?.moraGenerated], ['Mora condonada', report?.moraWaived], ['Becas/descuentos', report?.benefits], ['Saldos a favor', report?.creditsBalance],
+            ].map(([label, value]) => (
+              <Card key={String(label)} className="p-4"><p className="text-xs font-semibold text-slate-500">{label}</p><p className="mt-1 text-xl font-black text-slate-900 dark:text-white">{money(Number(value ?? 0))}</p></Card>
+            ))}
+          </div>
+          {[['Por sede', report?.bySite], ['Por formación', report?.byTraining], ['Por medio de pago', report?.byPaymentMethod], ['Por período', report?.byPeriod]].map(([title, rows]) => (
+            <Card key={String(title)} className="overflow-hidden">
+              <div className="border-b border-slate-200 p-4 dark:border-slate-800"><h3 className="font-black text-slate-900 dark:text-white">{String(title)}</h3></div>
+              {((rows as ReportRow[] | undefined) ?? []).length === 0 ? <EmptyState icon="📊" title="Sin datos" description="No hay movimientos para el filtro." /> : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900/60"><tr><th className="px-4 py-3">Concepto</th><th className="px-4 py-3">Devengado</th><th className="px-4 py-3">Cobrado</th><th className="px-4 py-3">Pendiente</th><th className="px-4 py-3">Vencido</th><th className="px-4 py-3">Mora</th></tr></thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      {((rows as ReportRow[] | undefined) ?? []).map((r) => (
+                        <tr key={r.key}><td className="px-4 py-3 font-semibold">{r.label}</td><td className="px-4 py-3">{money(r.billed)}</td><td className="px-4 py-3">{money(r.collected)}</td><td className="px-4 py-3">{money(r.pending)}</td><td className="px-4 py-3 text-rose-600">{money(r.overdue)}</td><td className="px-4 py-3">{money(r.mora)}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+

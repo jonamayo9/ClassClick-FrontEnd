@@ -70,6 +70,35 @@ export interface StudentBilling {
   isCustom?: boolean
   isRefund?: boolean
   detailItems?: { id: string; description: string; amount: number; sortOrder: number }[]
+  earlierDebt?: StudentBillingEarlierDebt | null
+}
+
+export interface StudentBillingEarlierDebt {
+  chargeId: string
+  year: number
+  month: number
+}
+
+export interface StudentBillingSummary {
+  totalCount: number
+  unresolvedCount: number
+  pendingCount: number
+  overdueCount: number
+  paidCount: number
+  paidAmount: number
+  pendingAmount: number
+  overdueAmount: number
+  hasSharedCharges: boolean
+}
+
+export interface StudentBillingPage {
+  items: StudentBilling[]
+  page: number
+  pageSize: number
+  totalCount: number
+  totalPages: number
+  hasNextPage: boolean
+  summary: StudentBillingSummary
 }
 
 export interface PaymentMethod {

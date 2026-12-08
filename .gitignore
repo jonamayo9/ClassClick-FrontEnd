@@ -10,8 +10,13 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+dist-dev*
 *.local
 .app-version
+
+# Playwright
+test-results
+playwright-report
 
 # Editor directories and files
 .vscode/*

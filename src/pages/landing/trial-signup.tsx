@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Seo } from '@/components/seo'
+import { organizationJsonLd, webPageJsonLd } from '@/lib/seo-jsonld'
 
 const WHATSAPP_NUMBER = '5491140733436'
 const trialEndpoint = import.meta.env.VITE_TRIAL_SIGNUP_ENDPOINT as string | undefined
@@ -11,6 +12,7 @@ interface TrialForm {
   email: string
   whatsApp: string
   estimatedStudents: string
+  website: string
 }
 
 type TrialFormErrors = Partial<Record<keyof TrialForm, string>>
@@ -21,6 +23,7 @@ const initialForm: TrialForm = {
   email: '',
   whatsApp: '',
   estimatedStudents: '',
+  website: '',
 }
 
 export function TrialSignupPage() {
@@ -30,6 +33,7 @@ export function TrialSignupPage() {
   const [error, setError] = useState('')
   const [fieldErrors, setFieldErrors] = useState<TrialFormErrors>({})
   const [sent, setSent] = useState(false)
+  const startedAt = useRef(Date.now())
 
   function update<K extends keyof TrialForm>(key: K, value: TrialForm[K]) {
     setForm((current) => ({ ...current, [key]: value }))
@@ -51,6 +55,8 @@ export function TrialSignupPage() {
     if (!Number.isInteger(students) || students < 1) {
       errors.estimatedStudents = 'Ingresá una cantidad de alumnos mayor a cero.'
     }
+    if (form.website.trim()) errors.email = 'No pudimos validar el formulario.'
+    if (Date.now() - startedAt.current < 2500) errors.email = 'Esperá un momento y volvé a intentar.'
 
     setFieldErrors(errors)
     return Object.keys(errors).length === 0
@@ -104,10 +110,20 @@ export function TrialSignupPage() {
   return (
     <section className="bg-slate-100 px-4 py-10 text-slate-950 dark:bg-slate-950 dark:text-white sm:px-6 sm:py-16">
       <Seo
-        title="Prueba gratis"
-        description="Solicitá una prueba guiada de ClassClick y te acompañamos en la configuración inicial de tu institución."
-        canonical="https://classclick.com.ar/prueba-gratis"
+        title="Prueba gratis de 7 días"
+        description="Solicitá una prueba guiada de ClassClick y te acompañamos en la configuración inicial de tu institución. Sin tarjeta para pedir la prueba."
+        path="/prueba-gratis"
         image="https://classclick.com.ar/landing/og-classclick.png"
+        breadcrumbs={[{ label: 'Prueba gratis' }]}
+        jsonLd={[
+          organizationJsonLd(),
+          webPageJsonLd({
+            name: 'Prueba gratis de ClassClick',
+            description:
+              'Solicitud de prueba guiada de 7 días para instituciones deportivas, educativas, gimnasios y natatorios.',
+            url: 'https://classclick.com.ar/prueba-gratis',
+          }),
+        ]}
       />
       <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
         <div className="lg:sticky lg:top-24">
@@ -117,7 +133,10 @@ export function TrialSignupPage() {
             Completá los datos básicos y coordinamos el alta de tu empresa. Tenés 7 días para probar ClassClick con acompañamiento y datos reales.
           </p>
 
-          <div className="mt-8 space-y-4 border-l-2 border-blue-500 pl-5">
+          <h2 className="mt-8 text-sm font-black uppercase tracking-[0.18em] text-blue-600 dark:text-blue-300">
+            Cómo funciona la prueba
+          </h2>
+          <div className="mt-4 space-y-4 border-l-2 border-blue-500 pl-5">
             <Step number="1" text="Creamos la empresa, el acceso administrador y su identidad visual." />
             <Step number="2" text="Configurás cursos, alumnos, docentes, cuotas y medios de pago." />
             <Step number="3" text="Probás el circuito completo antes de elegir la suscripción mensual." />
@@ -134,6 +153,17 @@ export function TrialSignupPage() {
         </div>
 
         <form noValidate onSubmit={handleSubmit} className="rounded-lg border border-slate-200 bg-white p-5 shadow-xl shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/20 sm:p-8">
+          <div className="sr-only" aria-hidden="true">
+            <label htmlFor="trial-website">No completar</label>
+            <input
+              id="trial-website"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              value={form.website}
+              onChange={(event) => update('website', event.target.value)}
+            />
+          </div>
           <div className="grid gap-5 sm:grid-cols-2">
             <Field label="Tu nombre" value={form.contactName} error={fieldErrors.contactName} onChange={(value) => update('contactName', value)} autoComplete="name" />
             <Field label="Nombre de la institución" value={form.institutionName} error={fieldErrors.institutionName} onChange={(value) => update('institutionName', value)} />
@@ -150,13 +180,16 @@ export function TrialSignupPage() {
               className="mt-0.5 h-4 w-4 shrink-0 accent-blue-600"
             />
             <span>
-              Acepto los <Link to="/terminos" className="font-bold text-blue-700 hover:underline dark:text-blue-300">términos de uso</Link> y la{' '}
-              <Link to="/privacidad" className="font-bold text-blue-700 hover:underline dark:text-blue-300">política de privacidad</Link>.
+              {'Acepto los '}
+              <Link to="/terminos" className="font-bold text-blue-700 hover:underline dark:text-blue-300">términos de uso</Link>
+              {' y la '}
+              <Link to="/privacidad" className="font-bold text-blue-700 hover:underline dark:text-blue-300">política de privacidad</Link>
+              {'.'}
             </span>
           </label>
 
-          {error && <p role="alert" className="mt-4 rounded-md bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 dark:bg-red-950/40 dark:text-red-300">{error}</p>}
-          {sent && <p role="status" className="mt-4 rounded-md bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">Solicitud preparada. Te vamos a acompañar con los próximos pasos.</p>}
+          {error && <p role="alert" aria-live="polite" className="mt-4 rounded-md bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 dark:bg-red-950/40 dark:text-red-300">{error}</p>}
+          {sent && <p role="status" aria-live="polite" className="mt-4 rounded-md bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">Solicitud preparada. Te vamos a acompañar con los próximos pasos.</p>}
 
           <button
             type="submit"
@@ -175,7 +208,7 @@ export function TrialSignupPage() {
 function Step({ number, text }: { number: string; text: string }) {
   return (
     <div className="flex gap-3">
-      <span className="font-black text-blue-600 dark:text-blue-300">{number}.</span>
+      <span className="font-black text-blue-600 dark:text-blue-300">{`${number}.`}</span>
       <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">{text}</p>
     </div>
   )

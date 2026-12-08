@@ -299,6 +299,9 @@ function StudentsPageInner() {
     if (!form.firstName.trim()) e.firstName = 'Requerido'
     if (!form.lastName.trim()) e.lastName = 'Requerido'
     if (!form.email.trim()) e.email = 'Requerido'
+    // La creación administrativa de Deportiva admite claves iniciales simples,
+    // pero nunca menores a 4 caracteres.
+    if (form.password && form.password.length < 4) e.password = 'Mínimo 4 caracteres'
     setErrors(e); return Object.keys(e).length === 0
   }
 
@@ -535,7 +538,7 @@ function StudentsPageInner() {
             <Field label="Nombre" error={errors.firstName}><Input value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} /></Field>
             <Field label="Apellido" error={errors.lastName}><Input value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} /></Field>
             <Field label="Email" error={errors.email}><Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></Field>
-            <Field label="Contraseña" error={errors.password}><Input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></Field>
+            <Field label="Contraseña" error={errors.password}><Input type="password" minLength={4} autoComplete="new-password" placeholder="Mínimo 4 caracteres" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></Field>
             <div className="sm:col-span-2">
               <Field label="N° Carnet" error={errors.memberNumber}>
                 <Input value={form.memberNumber} onChange={(e) => setForm({ ...form, memberNumber: e.target.value })} placeholder="Automático" maxLength={15} />
@@ -585,7 +588,7 @@ function StudentsPageInner() {
                   <p><b>Nombre</b> — obligatorio</p>
                   <p><b>Apellido</b> — obligatorio</p>
                   <p><b>Correo</b> — obligatorio, único por empresa</p>
-                  <p><b>Contraseña</b> — obligatoria si MetodoAcceso es password</p>
+                  <p><b>Contraseña</b> — obligatoria si MetodoAcceso es password (mínimo 4 caracteres)</p>
                   <p><b>MetodoAcceso</b> — opcional. Valores: <code>password</code>, <code>google</code> o vacío (equivale a password)</p>
                   <p><b>Contraseña</b> — obligatoria si MetodoAcceso es <code>password</code> o está vacío</p>
                   <p><b>N° Carnet</b> — opcional, se genera automáticamente si se deja vacío</p>

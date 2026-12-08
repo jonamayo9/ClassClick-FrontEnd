@@ -1,30 +1,53 @@
-import { useState, useCallback, useMemo, useEffect } from 'react'
+import { useState, useCallback, useEffect, lazy, Suspense } from 'react'
+import type { ReactNode } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Users, CircleDollarSign, Receipt, BadgePercent, BarChart3, FileText, Calendar, CalendarDays, FileSpreadsheet, FileDown } from 'lucide-react'
 import { useAuth } from '@/stores/auth'
 import { resolveHomePath } from '@/lib/auth-route'
 import { apiService } from '@/lib/api'
+import { useAfterFirstPaint } from '@/hooks/useAfterFirstPaint'
+import { LazyMount } from '@/components/ui/lazy-mount'
 import { useDashboardKpis, useStudentDistribution, useChargeDistribution, useDocumentDistribution,
   useAttendanceDistribution, useIncomeEvolution, useStudentEvolution, useDashboardAlerts, useUpcomingItems,
   useChargeTypeOptions } from '@/hooks/useDashboard'
 import { DateRangePicker } from '@/components/ui/date-picker'
 import { KpiCard } from './components/KpiCard'
-import { DonutChart } from './components/DonutChart'
-import { LineChartWidget } from './components/LineChart'
-import { AlertModal } from './components/AlertModal'
-import { OverdueInvoiceModal, type OverdueInvoice } from './components/OverdueInvoiceModal'
-import { NovedadesModal, type AdminNews } from './components/NovedadesModal'
-import { UpcomingTable } from './components/UpcomingTable'
 import { EstadoGeneralCard } from './components/EstadoGeneralCard'
 import { DashboardSkeleton } from './components/DashboardSkeleton'
 import { cn } from '@/lib/utils'
 import { ReviewBanners } from '@/components/reviews/review-banners'
-import { ClothingOrdersDashboardCard } from '@/components/dashboard/clothing-orders-card'
-import { ClothingFinancialDashboardCard } from '@/components/dashboard/clothing-financial-card'
-import { DashboardDetailModal, type DashboardDetailSpec, type DetailColumn, type DetailFilter } from '@/components/dashboard/dashboard-detail-modal'
 import { paymentMethodLabel } from '@/lib/payment-labels'
+import type { OverdueInvoice } from './components/OverdueInvoiceModal'
+import type { AdminNews } from './components/NovedadesModal'
+import type { DashboardDetailSpec, DetailColumn, DetailFilter } from '@/components/dashboard/dashboard-detail-modal'
 import type { EvolutionPoint } from '@/types/dashboard'
+
+const ClothingFinancialDashboardCard = lazy(() => import('@/components/dashboard/clothing-financial-card').then((module) => ({ default: module.ClothingFinancialDashboardCard })))
+const ClothingOrdersDashboardCard = lazy(() => import('@/components/dashboard/clothing-orders-card').then((module) => ({ default: module.ClothingOrdersDashboardCard })))
+
+// Componentes costosos y modales: se descargan sólo cuando el bloque entra en
+// viewport o el usuario abre el modal. Evita cargar Recharts y los detalles
+// de tablas antes del primer render.
+const DonutChart = lazy(() => import('./components/DonutChart').then((module) => ({ default: module.DonutChart })))
+const LineChartWidget = lazy(() => import('./components/LineChart').then((module) => ({ default: module.LineChartWidget })))
+const UpcomingTable = lazy(() => import('./components/UpcomingTable').then((module) => ({ default: module.UpcomingTable })))
+const AlertModal = lazy(() => import('./components/AlertModal').then((module) => ({ default: module.AlertModal })))
+const OverdueInvoiceModal = lazy(() => import('./components/OverdueInvoiceModal').then((module) => ({ default: module.OverdueInvoiceModal })))
+const NovedadesModal = lazy(() => import('./components/NovedadesModal').then((module) => ({ default: module.NovedadesModal })))
+const DashboardDetailModal = lazy(() => import('@/components/dashboard/dashboard-detail-modal').then((module) => ({ default: module.DashboardDetailModal })))
+
+function ChartFallback() {
+  return <div className="h-full min-h-[280px] w-full animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" aria-hidden="true" />
+}
+
+function DeferredChart({ children, minHeight = 300, onVisible }: { children: ReactNode; minHeight?: number; onVisible?: () => void }) {
+  return (
+    <LazyMount minHeight={minHeight} onVisible={onVisible}>
+      <Suspense fallback={<ChartFallback />}>{children}</Suspense>
+    </LazyMount>
+  )
+}
 
 function formatPeriodTitle(from: string, to: string): string {
   const opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }
@@ -182,7 +205,6 @@ export function AdminDashboard() {
   const currentMonth = new Date().toLocaleDateString('es-AR', { month: 'long', year: 'numeric' })
   const currentMonthLabel = currentMonth.charAt(0).toUpperCase() + currentMonth.slice(1)
   const [exporting, setExporting] = useState<'excel' | 'pdf' | null>(null)
-  const now = useMemo(() => new Date(), [])
   const [dateFrom, setDateFrom] = useState(() => {
     const d = new Date(); d.setDate(1)
     return d.toISOString().slice(0, 10)
@@ -198,6 +220,13 @@ export function AdminDashboard() {
   // Modal activo del dashboard (uno por vez). Coordina la apertura visual sin superponer.
   const [activeModal, setActiveModal] = useState<'news' | 'overdue' | 'alerts' | null>(null)
 
+  // Diferimos consultas secundarias (modales, evolución, próximos vencimientos)
+  // hasta después del primer pintado. Los KPI y el estado general no esperan.
+  const secondaryReady = useAfterFirstPaint()
+  const [distributionsVisible, setDistributionsVisible] = useState(false)
+  const [evolutionsVisible, setEvolutionsVisible] = useState(false)
+  const [upcomingVisible, setUpcomingVisible] = useState(false)
+
   // Al cambiar período o tipo de cuota, volver a la página 1 de próximos vencimientos.
   useEffect(() => { setUpcomingPage(1) }, [dateFrom, dateTo, chargeTypeId])
 
@@ -206,14 +235,15 @@ export function AdminDashboard() {
   const evoTo = hasCustomPeriod ? dateTo : undefined
 
   const kpis = useDashboardKpis(dataSlug, dateFrom, dateTo, chargeTypeId || undefined)
-  const studentsDist = useStudentDistribution(dataSlug, dateFrom, dateTo)
-  const chargesDist = useChargeDistribution(dataSlug, dateFrom, dateTo, chargeTypeId || undefined)
-  const docsDist = useDocumentDistribution(dataSlug, dateFrom, dateTo, !!kpis.data?.hasDocumentTypes)
-  const attendanceDist = useAttendanceDistribution(dataSlug, dateFrom, dateTo, !!kpis.data?.hasAttendanceSetup)
-  const incomeEvo = useIncomeEvolution(dataSlug, evoFrom, evoTo, chargeTypeId || undefined)
-  const studentsEvo = useStudentEvolution(dataSlug, evoFrom, evoTo)
-  const alerts = useDashboardAlerts(dataSlug, dateFrom, dateTo)
-  const upcoming = useUpcomingItems(dataSlug, dateFrom, dateTo, chargeTypeId || undefined, upcomingPage)
+  const distributionsEnabled = secondaryReady && distributionsVisible
+  const studentsDist = useStudentDistribution(dataSlug, dateFrom, dateTo, distributionsEnabled)
+  const chargesDist = useChargeDistribution(dataSlug, dateFrom, dateTo, chargeTypeId || undefined, distributionsEnabled)
+  const docsDist = useDocumentDistribution(dataSlug, dateFrom, dateTo, distributionsEnabled && !!kpis.data?.hasDocumentTypes)
+  const attendanceDist = useAttendanceDistribution(dataSlug, dateFrom, dateTo, distributionsEnabled && !!kpis.data?.hasAttendanceSetup)
+  const incomeEvo = useIncomeEvolution(dataSlug, evoFrom, evoTo, chargeTypeId || undefined, secondaryReady && evolutionsVisible)
+  const studentsEvo = useStudentEvolution(dataSlug, evoFrom, evoTo, secondaryReady && evolutionsVisible)
+  const alerts = useDashboardAlerts(dataSlug, dateFrom, dateTo, secondaryReady)
+  const upcoming = useUpcomingItems(dataSlug, dateFrom, dateTo, chargeTypeId || undefined, upcomingPage, secondaryReady && upcomingVisible)
   const upcomingData = upcoming.data ?? { items: [], page: 1, pageSize: 15, totalCount: 0, totalPages: 1 }
   const { data: chargeTypes = [] } = useChargeTypeOptions(dataSlug)
 
@@ -226,15 +256,17 @@ export function AdminDashboard() {
   // y sessionStorage. Una novedad sólo se marca como vista al cerrarse el modal.
   const overdueQuery = useQuery({
     queryKey: ['admin-overdue-invoices', dataSlug],
-    queryFn: () => apiService.get<OverdueInvoice[]>(`/api/admin/${dataSlug}/billing/overdue`),
-    enabled: !!dataSlug,
+    queryFn: ({ signal }) => apiService.get<OverdueInvoice[]>(`/api/admin/${dataSlug}/billing/overdue`, { signal }),
+    enabled: !!dataSlug && secondaryReady,
+    staleTime: 60_000,
   })
   const overdueInvoices = overdueQuery.data ?? []
 
   const newsQuery = useQuery({
     queryKey: ['admin-news', dataSlug],
-    queryFn: () => apiService.get<{ items: AdminNews[]; count: number }>(`/api/admin/${dataSlug}/news`),
-    enabled: !!dataSlug,
+    queryFn: ({ signal }) => apiService.get<{ items: AdminNews[]; count: number }>(`/api/admin/${dataSlug}/news`, { signal }),
+    enabled: !!dataSlug && secondaryReady,
+    staleTime: 60_000,
   })
   const newsItems = newsQuery.data?.items ?? []
 
@@ -264,7 +296,7 @@ export function AdminDashboard() {
   // Etapas "listas para decidir". Se consideran resueltas también ante error (isError), de modo
   // que una consulta que falla no bloquee indefinidamente a las etapas siguientes.
   const alertsResolved =
-    !alerts.isLoading && ((alerts.data?.length ?? 0) === 0 || dashboardAlertsShown)
+    !alerts.isPending && ((alerts.data?.length ?? 0) === 0 || dashboardAlertsShown)
   const overdueSettled = overdueQuery.isSuccess || overdueQuery.isError
 
   // En el vertical Deportiva la factura vencida se muestra como BANNER persistente (no es un
@@ -322,13 +354,7 @@ export function AdminDashboard() {
     }
   }
 
-  function clearPeriod() {
-    const d = new Date(); d.setDate(1)
-    setDateFrom(d.toISOString().slice(0, 10))
-    setDateTo(new Date().toISOString().slice(0, 10))
-    setHasCustomPeriod(false)
-    setDateRangeError('')
-  }
+
 
   const handleExport = useCallback(async (format: 'excel' | 'pdf') => {
     if (!slug) return
@@ -647,26 +673,30 @@ export function AdminDashboard() {
 
       {/* Modales del dashboard: coordinados para no superponerse, en el orden original
           alertas → facturas vencidas → novedades. En Deportiva la factura vencida es un
-          banner persistente (no bloquea la secuencia). */}
-      <AlertModal
-        open={activeModal === 'alerts'}
-        alerts={alertData}
-        onClose={closeAlertsModal}
-      />
+          banner persistente (no bloquea la secuencia). Los modales se descargan recién
+          cuando se abren. */}
+      {activeModal === 'alerts' && (
+        <Suspense fallback={null}>
+          <AlertModal open alerts={alertData} onClose={closeAlertsModal} />
+        </Suspense>
+      )}
 
-      <OverdueInvoiceModal
-        open={overdueAsBanner ? showOverdueBanner : activeModal === 'overdue'}
-        invoices={overdueInvoices}
-        onClose={closeOverdueModal}
-        isSport={isSport}
-      />
+      {(overdueAsBanner ? showOverdueBanner : activeModal === 'overdue') && (
+        <Suspense fallback={null}>
+          <OverdueInvoiceModal
+            open
+            invoices={overdueInvoices}
+            onClose={closeOverdueModal}
+            isSport={isSport}
+          />
+        </Suspense>
+      )}
 
-      <NovedadesModal
-        open={activeModal === 'news'}
-        slug={slug}
-        news={newsItems}
-        onClose={closeNewsModal}
-      />
+      {activeModal === 'news' && (
+        <Suspense fallback={null}>
+          <NovedadesModal open slug={slug} news={newsItems} onClose={closeNewsModal} />
+        </Suspense>
+      )}
 
       {/* Estado General */}
       <EstadoGeneralCard
@@ -776,6 +806,7 @@ export function AdminDashboard() {
           <div className="min-w-[11rem]">
             <label className={cn('mb-1 block text-xs font-semibold', isSport ? 'text-slate-600 dark:text-slate-400' : 'text-slate-600 dark:text-slate-400')}>Tipo de cuota</label>
             <select
+              aria-label="Tipo de cuota"
               value={chargeTypeId}
               onChange={(e) => setChargeTypeId(e.target.value)}
               className={cn(
@@ -817,69 +848,97 @@ export function AdminDashboard() {
       </div>
 
       {/* Indumentaria financiera: inmediatamente debajo de la barra de filtros de período */}
-      <ClothingFinancialDashboardCard slug={dataSlug} from={dateFrom} to={dateTo} />
+      <LazyMount minHeight={170}>
+        <Suspense fallback={<div className="h-[150px] animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" aria-hidden="true" />}>
+          <ClothingFinancialDashboardCard slug={dataSlug} from={dateFrom} to={dateTo} />
+        </Suspense>
+      </LazyMount>
 
       {/* Fila 2: Donuts (grilla dinámica, mismo criterio) */}
       <div className={DONUT_GRID[2 + (hasDocumentData ? 1 : 0) + (hasAttendanceData ? 1 : 0)]}>
-        <DonutChart data={studentsDist.data?.segments ?? []} title="Alumnos" centerLabel="activos" centerValue={k?.activeStudents} loading={studentsDist.isLoading} error={studentsDist.isError}
-          rows={studentsDist.data?.byStatus ?? []}
-          onGeneralClick={openStudents}
-          onSegmentClick={() => openStudents()}
-          onRowClick={() => openStudents()}
-          onSeeAll={openStudents}
-          isSport={isSport} icon={isSport ? <Users className="h-[18px] w-[18px] text-emerald-600 dark:text-emerald-400" /> : undefined}
-          sportColors={['#22c55e', '#f59e0b']} />
-        <DonutChart data={chargesDist.data?.segments ?? []} title="Cuotas" centerLabel="cuotas" loading={chargesDist.isLoading} error={chargesDist.isError}
-          breakdown={chargesDist.data?.byType ?? []}
-          onGeneralClick={() => openCharges()}
-          onSegmentClick={(seg) => openCharges({ title: `Cuotas · ${seg.label}`, value: seg.count, status: CUOTA_SEGMENT_STATUS[seg.label] })}
-          isSport={isSport} icon={isSport ? <CircleDollarSign className="h-[18px] w-[18px] text-amber-600 dark:text-amber-400" /> : undefined}
-          sportColors={['#f59e0b', '#3b82f6']} />
+        <DeferredChart onVisible={() => setDistributionsVisible(true)}>
+          <DonutChart data={studentsDist.data?.segments ?? []} title="Alumnos" centerLabel="activos" centerValue={k?.activeStudents} loading={studentsDist.isPending} error={studentsDist.isError}
+            rows={studentsDist.data?.byStatus ?? []}
+            onGeneralClick={openStudents}
+            onSegmentClick={() => openStudents()}
+            onRowClick={() => openStudents()}
+            onSeeAll={openStudents}
+            isSport={isSport} icon={isSport ? <Users className="h-[18px] w-[18px] text-emerald-600 dark:text-emerald-400" /> : undefined}
+            sportColors={['#22c55e', '#f59e0b']} />
+        </DeferredChart>
+        <DeferredChart>
+          <DonutChart data={chargesDist.data?.segments ?? []} title="Cuotas" centerLabel="cuotas" loading={chargesDist.isPending} error={chargesDist.isError}
+            breakdown={chargesDist.data?.byType ?? []}
+            onGeneralClick={() => openCharges()}
+            onSegmentClick={(seg) => openCharges({ title: `Cuotas · ${seg.label}`, value: seg.count, status: CUOTA_SEGMENT_STATUS[seg.label] })}
+            isSport={isSport} icon={isSport ? <CircleDollarSign className="h-[18px] w-[18px] text-amber-600 dark:text-amber-400" /> : undefined}
+            sportColors={['#f59e0b', '#3b82f6']} />
+        </DeferredChart>
         {hasDocumentData && (
-          <DonutChart data={docsDist.data?.segments ?? []} title="Requisitos documentales" centerLabel="requisitos" loading={docsDist.isLoading} error={docsDist.isError}
-            rows={docsDist.data?.byDocumentType ?? []}
-            onGeneralClick={openDocuments}
-            onSegmentClick={() => openDocuments()}
-            onRowClick={() => openDocuments()}
-            onSeeAll={openDocuments}
-            isSport={isSport} icon={isSport ? <FileText className="h-[18px] w-[18px] text-blue-600 dark:text-blue-400" /> : undefined}
-            sportColors={['#3b82f6', '#64748b']} />
+          <DeferredChart>
+            <DonutChart data={docsDist.data?.segments ?? []} title="Requisitos documentales" centerLabel="requisitos" loading={docsDist.isPending} error={docsDist.isError}
+              rows={docsDist.data?.byDocumentType ?? []}
+              onGeneralClick={openDocuments}
+              onSegmentClick={() => openDocuments()}
+              onRowClick={() => openDocuments()}
+              onSeeAll={openDocuments}
+              isSport={isSport} icon={isSport ? <FileText className="h-[18px] w-[18px] text-blue-600 dark:text-blue-400" /> : undefined}
+              sportColors={['#3b82f6', '#64748b']} />
+          </DeferredChart>
         )}
         {hasAttendanceData && (
-          <DonutChart data={attendanceDist.data?.segments ?? []} title="Asistencia" centerLabel="registros" loading={attendanceDist.isLoading} error={attendanceDist.isError}
-            rows={attendanceDist.data?.byCourse ?? []}
-            onGeneralClick={() => openAttendance()}
-            onSegmentClick={(seg) => openAttendance({ present: seg.label === 'Presentes', title: `Asistencia · ${seg.label}` })}
-            onRowClick={() => openAttendance()}
-            onSeeAll={() => openAttendance()}
-            isSport={isSport} icon={isSport ? <CalendarDays className="h-[18px] w-[18px] text-violet-600 dark:text-violet-400" /> : undefined}
-            sportColors={['#6366f1', '#94a3b8']}
-            emptyActionTo={isSport ? '/admin/attendance' : undefined} />
+          <DeferredChart>
+            <DonutChart data={attendanceDist.data?.segments ?? []} title="Asistencia" centerLabel="registros" loading={attendanceDist.isPending} error={attendanceDist.isError}
+              rows={attendanceDist.data?.byCourse ?? []}
+              onGeneralClick={() => openAttendance()}
+              onSegmentClick={(seg) => openAttendance({ present: seg.label === 'Presentes', title: `Asistencia · ${seg.label}` })}
+              onRowClick={() => openAttendance()}
+              onSeeAll={() => openAttendance()}
+              isSport={isSport} icon={isSport ? <CalendarDays className="h-[18px] w-[18px] text-violet-600 dark:text-violet-400" /> : undefined}
+              sportColors={['#6366f1', '#94a3b8']}
+              emptyActionTo={isSport ? '/admin/attendance' : undefined} />
+          </DeferredChart>
         )}
       </div>
 
       {/* Fila 3: Líneas de evolución */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <LineChartWidget data={incomeEvo.data ?? []} title={hasCustomPeriod ? `Ingresos del ${formatPeriodTitle(dateFrom, dateTo)}` : 'Ingresos últimos 12 meses'} color="#10b981" format="currency" loading={incomeEvo.isLoading} error={incomeEvo.isError} isSport={isSport}
-          onGeneralClick={() => openRevenue()} onPointClick={openRevenuePoint} />
-        <LineChartWidget data={studentsEvo.data ?? []} title={hasCustomPeriod ? `Altas de alumnos del ${formatPeriodTitle(dateFrom, dateTo)}` : 'Altas de alumnos últimos 12 meses'} color="#6366f1" format="number" loading={studentsEvo.isLoading} error={studentsEvo.isError} isSport={isSport}
-          onGeneralClick={() => openEnrollments()} onPointClick={openEnrollmentsPoint} />
+        <DeferredChart minHeight={320} onVisible={() => setEvolutionsVisible(true)}>
+          <LineChartWidget data={incomeEvo.data ?? []} title={hasCustomPeriod ? `Ingresos del ${formatPeriodTitle(dateFrom, dateTo)}` : 'Ingresos últimos 12 meses'} color="#10b981" format="currency" loading={incomeEvo.isLoading} error={incomeEvo.isError} isSport={isSport}
+            onGeneralClick={() => openRevenue()} onPointClick={openRevenuePoint} />
+        </DeferredChart>
+        <DeferredChart minHeight={320}>
+          <LineChartWidget data={studentsEvo.data ?? []} title={hasCustomPeriod ? `Altas de alumnos del ${formatPeriodTitle(dateFrom, dateTo)}` : 'Altas de alumnos últimos 12 meses'} color="#6366f1" format="number" loading={studentsEvo.isLoading} error={studentsEvo.isError} isSport={isSport}
+            onGeneralClick={() => openEnrollments()} onPointClick={openEnrollmentsPoint} />
+        </DeferredChart>
       </div>
 
       {/* Fila 4: Indumentaria (Pedidos inmediatamente antes de Próximos vencimientos) */}
-      <ClothingOrdersDashboardCard slug={dataSlug} vertical="deportivo" />
+      <LazyMount minHeight={210}>
+        <Suspense fallback={<div className="h-[190px] animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" aria-hidden="true" />}>
+          <ClothingOrdersDashboardCard slug={dataSlug} vertical="deportivo" />
+        </Suspense>
+      </LazyMount>
 
       {/* Fila 5: Próximos vencimientos */}
-      <UpcomingTable
-        items={upcomingData.items}
-        loading={upcoming.isLoading}
-        page={upcomingData.page}
-        totalPages={upcomingData.totalPages}
-        onPageChange={setUpcomingPage}
-        isSport={isSport}
-      />
+      <LazyMount minHeight={420} onVisible={() => setUpcomingVisible(true)}>
+        <Suspense fallback={<div className="h-[400px] animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" aria-hidden="true" />}>
+          <UpcomingTable
+            items={upcomingData.items}
+            loading={upcoming.isPending}
+            page={upcomingData.page}
+            totalPages={upcomingData.totalPages}
+            onPageChange={setUpcomingPage}
+            isSport={isSport}
+          />
+        </Suspense>
+      </LazyMount>
 
-      <DashboardDetailModal open={detailOpen} onClose={() => setDetailOpen(false)} spec={detailSpec} />
+      {detailOpen && (
+        <Suspense fallback={null}>
+          <DashboardDetailModal open onClose={() => setDetailOpen(false)} spec={detailSpec} />
+        </Suspense>
+      )}
     </div>
   )
 }

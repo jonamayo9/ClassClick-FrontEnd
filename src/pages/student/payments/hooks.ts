@@ -1,7 +1,14 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMemo } from 'react'
+import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-query'
 import { apiService } from '@/lib/api'
 import { useAuth } from '@/stores/auth'
-import { StudentBilling, PaymentMethod, ProofView, unwrap as u } from '../student.hooks'
+import {
+  StudentBilling,
+  StudentBillingPage,
+  PaymentMethod,
+  ProofView,
+  unwrap as u,
+} from '../student.hooks'
 
 function slug() { return useAuth.getState().activeCompanySlug ?? '' }
 
@@ -56,6 +63,47 @@ export function useBilling() {
     refetchInterval: 30_000,
     refetchOnWindowFocus: 'always',
   })
+}
+
+const BILLING_PAGE_SIZE = 10
+
+export function usePagedBilling() {
+  const companySlug = slug()
+  const query = useInfiniteQuery({
+    queryKey: ['student-billing', companySlug, 'paged', 'all', 'standard'],
+    queryFn: ({ pageParam }) =>
+      apiService.get<StudentBillingPage>(
+        `/api/student/${companySlug}/billing/paged?page=${pageParam}&pageSize=${BILLING_PAGE_SIZE}&filter=all&sort=standard`,
+      ),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) =>
+      lastPage.hasNextPage ? lastPage.page + 1 : undefined,
+    enabled: !!companySlug,
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: 'always',
+  })
+
+  const billing = useMemo(() => {
+    const byId = new Map<string, StudentBilling>()
+    for (const page of query.data?.pages ?? []) {
+      for (const item of page.items) {
+        if (!byId.has(item.chargeId)) byId.set(item.chargeId, item)
+      }
+    }
+    return [...byId.values()]
+  }, [query.data])
+
+  return {
+    billing,
+    summary: query.data?.pages[0]?.summary ?? null,
+    isLoading: query.isLoading,
+    isError: query.isError,
+    isFetchingNextPage: query.isFetchingNextPage,
+    isFetchNextPageError: query.isFetchNextPageError,
+    hasNextPage: query.hasNextPage ?? false,
+    fetchNextPage: query.fetchNextPage,
+    refetch: query.refetch,
+  }
 }
 
 export function usePaymentMethods() {

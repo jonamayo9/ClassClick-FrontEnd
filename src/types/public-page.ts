@@ -104,7 +104,9 @@ export interface PublicLandingSponsor {
 export interface PublicLanding {
   company: {
     name: string
+    companySlug?: string
     companySlugLanding: string
+    vertical?: string
     logoUrl?: string
     bannerImageUrl?: string
     bannerFocalPointX: number

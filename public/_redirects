@@ -1,2 +1,59 @@
+# Documentos legales estáticos
 /privacidad /privacidad.html 200
 /terminos /terminos.html 200
+
+# Redirecciones permanentes de URLs anteriores o equivalentes
+/educacion /educativa 301
+/educacion/* /educativa 301
+/deportes /deportiva 301
+/deportes/* /deportiva 301
+/gimnasios /fitness 301
+/gimnasios/* /fitness 301
+/natatorio /natatorios 301
+/natatorio/* /natatorios 301
+/planes /#precios 301
+/precios /#precios 301
+/soluciones /#soluciones 301
+/funciones /funcionalidades 301
+/contact /contacto 301
+
+# Rutas internas de la SPA. No se usa un catch-all global para que las URLs
+# públicas inexistentes respondan 404 real en Cloudflare Pages/Netlify.
+/admin /index.html 200
+/admin/* /index.html 200
+/student /index.html 200
+/student/* /index.html 200
+/teacher /index.html 200
+/teacher/* /index.html 200
+/docente /index.html 200
+/docente/* /index.html 200
+/delegate /index.html 200
+/delegate/* /index.html 200
+/familia /index.html 200
+/familia/* /index.html 200
+/estudiante /index.html 200
+/estudiante/* /index.html 200
+/group-admin /index.html 200
+/group-admin/* /index.html 200
+/superadmin /index.html 200
+/superadmin/* /index.html 200
+/event-operator /index.html 200
+/event-operator/* /index.html 200
+/access-reception /index.html 200
+/access-reception/* /index.html 200
+/app /index.html 200
+/app/* /index.html 200
+/login /index.html 200
+/register /index.html 200
+/forgot-password /index.html 200
+/reset-password /index.html 200
+/home /index.html 200
+/validar-certificado/* /index.html 200
+/registro/educativa/* /index.html 200
+/src/pages/* /index.html 200
+
+# Rutas internas por institución. Las landings /deportiva, /educativa,
+# /fitness y /natatorios son archivos prerenderizados y tienen prioridad.
+/fitness/* /index.html 200
+/natatorios/* /index.html 200
+/educativa/* /index.html 200

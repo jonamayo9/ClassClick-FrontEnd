@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ToastProvider, useToast } from '@/components/ui/toast'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -15,7 +15,7 @@ import { useAuth } from '@/stores/auth'
 import { formatDate } from '../student.hooks'
 import type { PaymentMethod, StudentBilling } from '../student.hooks'
 import {
-  useBilling,
+  usePagedBilling,
   useFinancingConfig,
   useFinancingRequests,
   usePaymentMethods,
@@ -75,7 +75,18 @@ function normalizeChargeStatus(value: string | number | null | undefined): strin
 
 function PaymentPageInner() {
   const toast = useToast()
-  const { data: billing = [], isLoading } = useBilling()
+  const activeCompanySlug = useAuth((state) => state.activeCompanySlug)
+  const {
+    billing,
+    summary: billingSummary,
+    isLoading,
+    isError,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    hasNextPage,
+    fetchNextPage,
+    refetch,
+  } = usePagedBilling()
   const { data: paymentMethods = [] } = usePaymentMethods()
   const { data: transferInfo } = useTransferInfo()
   const { data: financingConfig } = useFinancingConfig()
@@ -105,20 +116,26 @@ function PaymentPageInner() {
   const { data: proofView, isLoading: loadProof } = useProofView(viewId)
   const item = billing.find((charge) => charge.chargeId === payId)
 
-  const summary = useMemo(() => {
-    return billing.reduce(
-      (acc, charge) => {
-        const paymentStatus = normalizePaymentStatus(charge.paymentStatus)
-        const chargeStatus = normalizeChargeStatus(charge.chargeStatus)
-        if (chargeStatus === 'cancelled') return acc
-        if (paymentStatus === 'approved' || chargeStatus === 'paid') acc.paid += Number(charge.finalAmountPaid || charge.finalAmount || 0)
-        else if (chargeStatus === 'overdue') acc.overdue += Number(charge.finalAmount || 0)
-        else acc.pending += Number(charge.finalAmount || 0)
-        return acc
-      },
-      { paid: 0, pending: 0, overdue: 0 },
-    )
-  }, [billing])
+  useEffect(() => {
+    setStep('idle')
+    setPayId(null)
+    setMethod(null)
+    setFile(null)
+    setCopied(false)
+    setDetail(null)
+    setViewId(null)
+    setFinanceCharge(null)
+    setStartingMpChargeId(null)
+  }, [activeCompanySlug])
+
+  const summary = useMemo(
+    () => ({
+      paid: Number(billingSummary?.paidAmount ?? 0),
+      pending: Number(billingSummary?.pendingAmount ?? 0),
+      overdue: Number(billingSummary?.overdueAmount ?? 0),
+    }),
+    [billingSummary],
+  )
 
   const preview = useMemo(() => {
     if (!item || !method) return null
@@ -221,56 +238,24 @@ function PaymentPageInner() {
     setStep('transfer')
   }
 
-  const pendingCount = billing.filter((charge) => {
-    const paymentStatus = normalizePaymentStatus(charge.paymentStatus)
-    const chargeStatus = normalizeChargeStatus(charge.chargeStatus)
-    return paymentStatus !== 'approved' &&
-      chargeStatus !== 'paid' &&
-      chargeStatus !== 'cancelled' &&
-      chargeStatus !== 'refundpending'
-  }).length
-  const hasSharedCharges = billing.some((charge) => charge.isOwnCharge === false)
-  const earlierDebtByChargeId = useMemo(() => {
-    const result = new Map<string, StudentBilling>()
-    for (const current of billing) {
-      const ownerKey = current.studentId || current.studentFullName || ''
-      // La dependencia económica "primero el período más antiguo" sólo aplica a la
-      // MISMA obligación real: mismo curso/inscripción y mismo concepto (tipo de
-      // cuota). Cuotas de otro curso o de otro concepto son independientes.
-      const currentCourseKey = current.courseId || current.courseName || ''
-      const currentTypeKey = `${current.chargeTypeId || ''}|${current.isCustom ? 'custom' : ''}`
-      const isSameObligation = (candidate: StudentBilling) => {
-        const candidateCourseKey = candidate.courseId || candidate.courseName || ''
-        const candidateTypeKey = `${candidate.chargeTypeId || ''}|${candidate.isCustom ? 'custom' : ''}`
-        return candidateCourseKey === currentCourseKey && candidateTypeKey === currentTypeKey
-      }
-      const isEarlierPeriod = (candidate: StudentBilling) =>
-        candidate.year < current.year ||
-        (candidate.year === current.year && candidate.month < current.month)
-      const earlier = billing
-        .filter((candidate) => {
-          const candidateOwnerKey = candidate.studentId || candidate.studentFullName || ''
-          const status = normalizeChargeStatus(candidate.chargeStatus)
-          const paymentStatus = normalizePaymentStatus(candidate.paymentStatus)
-          return candidate.chargeId !== current.chargeId &&
-            candidateOwnerKey === ownerKey &&
-            isSameObligation(candidate) &&
-            (status === 'pending' || status === 'overdue') &&
-            paymentStatus !== 'approved' &&
-            Number(candidate.finalAmount) > 0 &&
-            isEarlierPeriod(candidate)
-        })
-        .sort((a, b) =>
-          (a.year - b.year) ||
-          (a.month - b.month) ||
-          new Date(a.dueDateUtc).getTime() - new Date(b.dueDateUtc).getTime())[0]
-      if (earlier) result.set(current.chargeId, earlier)
-    }
-    return result
-  }, [billing])
+  const pendingCount = billingSummary?.unresolvedCount ?? 0
+  const hasSharedCharges = billingSummary?.hasSharedCharges ?? false
 
   if (isLoading) {
     return <div className="flex items-center justify-center py-24"><Spinner className="h-8 w-8 text-blue-600" /></div>
+  }
+
+  if (isError && billing.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-3 py-24 text-center">
+        <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+          No pudimos cargar tus cuotas.
+        </p>
+        <Button variant="outline" onClick={() => void refetch()}>
+          Reintentar
+        </Button>
+      </div>
+    )
   }
 
   return (
@@ -282,7 +267,7 @@ function PaymentPageInner() {
           ? 'Las cuotas compartidas muestran siempre a qué alumno pertenecen.'
           : 'Tus cuotas, vencimientos y comprobantes en un solo lugar.'}
         stats={[
-          { label: 'Cuotas', value: billing.length },
+          { label: 'Cuotas', value: billingSummary?.totalCount ?? 0 },
           { label: 'Pendiente', value: money(summary.pending) },
           ...(pendingCount > 0 ? [{ label: 'A resolver', value: pendingCount }] : []),
         ]}
@@ -293,6 +278,19 @@ function PaymentPageInner() {
         <MiniStat label="Pendiente" value={money(summary.pending)} tone="amber" />
         <MiniStat label="Vencido" value={money(summary.overdue)} tone="red" />
       </div>
+
+      {isError && billing.length > 0 ? (
+        <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/20 dark:text-red-300">
+          No pudimos actualizar tus cuotas.
+          <button
+            type="button"
+            className="font-semibold underline"
+            onClick={() => void refetch()}
+          >
+            Reintentar
+          </button>
+        </div>
+      ) : null}
 
       {billing.length === 0 ? (
         <EmptyState icon="P" title="Sin cuotas" description="Cuando el sistema genere tus cuotas, las vas a ver aca." />
@@ -306,7 +304,7 @@ function PaymentPageInner() {
               financingRequest={financingRequests.find(
                 (request) => request.chargeId === charge.chargeId,
               )}
-              earlierDebt={earlierDebtByChargeId.get(charge.chargeId)}
+              earlierDebt={charge.earlierDebt ?? undefined}
               mpAvailable={mpOnlineAvailable}
               mpStarting={startingMpChargeId === charge.chargeId}
               onPay={() => startPayment(charge)}
@@ -318,6 +316,32 @@ function PaymentPageInner() {
           ))}
         </div>
       )}
+
+      {billing.length > 0 && hasNextPage && !isFetchNextPageError ? (
+        <div className="flex justify-center pt-2">
+          <Button
+            variant="outline"
+            loading={isFetchingNextPage}
+            disabled={isFetchingNextPage}
+            onClick={() => void fetchNextPage()}
+          >
+            Cargar más
+          </Button>
+        </div>
+      ) : null}
+
+      {isFetchNextPageError ? (
+        <div className="flex flex-wrap items-center justify-center gap-2 pt-2 text-xs text-red-600 dark:text-red-400">
+          No pudimos cargar más cuotas.
+          <button
+            type="button"
+            className="font-semibold underline"
+            onClick={() => void fetchNextPage()}
+          >
+            Reintentar
+          </button>
+        </div>
+      ) : null}
 
       <PaymentMethodModal
         open={step === 'method'}
@@ -408,7 +432,7 @@ function StudentChargeCard({
   charge: StudentBilling
   financingEnabled: boolean
   financingRequest?: FinancingRequest
-  earlierDebt?: StudentBilling
+  earlierDebt?: { year: number; month: number }
   mpAvailable: boolean
   mpStarting: boolean
   onPay: () => void

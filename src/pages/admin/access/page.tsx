@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Modal } from '@/components/ui/modal'
 import { Select } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
+import { Pagination } from '@/components/ui/pagination'
 import { apiService, getApiError } from '@/lib/api'
 import { config } from '@/lib/config'
 import { useAuth } from '@/stores/auth'
@@ -160,7 +161,7 @@ interface AccessAuthorization {
 
 const TABS: { key: Tab; label: string }[] = [
   { key: 'dashboard', label: 'Dashboard' },
-  { key: 'settings', label: 'ConfiguraciÃ³n' },
+  { key: 'settings', label: 'Configuración' },
   { key: 'students', label: 'Alumnos y cupos' },
   { key: 'logs', label: 'Historial' },
   { key: 'devices', label: 'Dispositivos' },
@@ -175,7 +176,7 @@ function useSlug() {
 }
 
 function formatDate(value?: string | null) {
-  if (!value) return 'â€”'
+  if (!value) return '—'
   return new Date(value).toLocaleString('es-AR')
 }
 
@@ -185,7 +186,7 @@ function decisionBadge(log: AccessLog) {
       {log.decision === 'Granted'
         ? <Badge variant={log.isWarning ? 'warning' : 'success'}>{log.isWarning ? 'Advertencia' : 'Autorizado'}</Badge>
         : <Badge variant="danger">{log.denialReason === 'DebtBlocked' ? 'Deuda' : log.denialReason === 'QuotaExceeded' ? 'Cupo' : 'Rechazado'}</Badge>}
-      {(log.overrideDebt || log.overrideQuota) && <Badge variant="violet">ExcepciÃ³n</Badge>}
+      {(log.overrideDebt || log.overrideQuota) && <Badge variant="violet">Excepción</Badge>}
     </span>
   )
 }
@@ -229,7 +230,7 @@ function DashboardTab({ slug }: { slug: string }) {
         <Stat label="Autorizados" value={data.granted} tone="success" />
         <Stat label="Rechazados" value={data.denied} tone="danger" />
         <Stat label="Advertencias" value={data.warnings} tone="warning" />
-        <Stat label="Alumnos Ãºnicos" value={data.uniqueStudents} />
+        <Stat label="Alumnos únicos" value={data.uniqueStudents} />
         <Stat label="Hoy autorizados" value={data.todayGranted} tone="success" />
         <Stat label="Hoy rechazados" value={data.todayDenied} tone="danger" />
         <Stat label="Dispositivos online" value={`${data.devicesOnline}/${data.devicesTotal}`} />
@@ -251,7 +252,7 @@ function DashboardTab({ slug }: { slug: string }) {
       )}
 
       <Card className="p-4">
-        <h3 className="mb-3 text-sm font-bold">Ãšltimos ingresos</h3>
+        <h3 className="mb-3 text-sm font-bold">Últimos ingresos</h3>
         <LogsTable logs={data.recent} compact />
       </Card>
     </div>
@@ -300,9 +301,9 @@ function SettingsTab({ slug }: { slug: string }) {
       const limitText = form.defaultMonthlyLimit.trim()
       const limit = limitText === '' ? null : Number(limitText)
       const duplicateWindow = Number(form.duplicateWindowSeconds)
-      if (limit != null && (!Number.isInteger(limit) || limit <= 0)) throw new Error('El cupo debe ser un entero positivo o vacÃ­o para ilimitado.')
+      if (limit != null && (!Number.isInteger(limit) || limit <= 0)) throw new Error('El cupo debe ser un entero positivo o vacío para ilimitado.')
       if (!Number.isInteger(duplicateWindow) || duplicateWindow < 0 || duplicateWindow > 300) throw new Error('La ventana anti-duplicado debe estar entre 0 y 300.')
-      if (form.requirePassageConfirmation && !form.isTurnstileEnabled) throw new Error('La confirmaciÃ³n de paso requiere modo molinete.')
+      if (form.requirePassageConfirmation && !form.isTurnstileEnabled) throw new Error('La confirmación de paso requiere modo molinete.')
       return apiService.put<AccessSettings>(`/api/admin/${slug}/access/settings`, {
         debtPolicy: form.debtPolicy,
         defaultMonthlyLimit: limit,
@@ -318,7 +319,7 @@ function SettingsTab({ slug }: { slug: string }) {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['admin-access-settings', slug] })
-      toast('ConfiguraciÃ³n guardada.')
+      toast('Configuración guardada.')
     },
     onError: (error) => toast(error instanceof Error ? error.message : getApiError(error) || 'No se pudo guardar.', 'error'),
   })
@@ -331,13 +332,13 @@ function SettingsTab({ slug }: { slug: string }) {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-bold">Deuda y cupos</h2>
-            <p className="mt-1 text-xs text-slate-400">La evaluaciÃ³n se aplica en el backend. La configuraciÃ³n no modifica los flujos de cobro.</p>
+            <p className="mt-1 text-xs text-slate-400">La evaluación se aplica en el backend. La configuración no modifica los flujos de cobro.</p>
           </div>
-          <Badge variant={data?.isModuleEnabled ? 'success' : 'danger'}>{data?.isModuleEnabled ? 'MÃ³dulo habilitado' : 'MÃ³dulo deshabilitado'}</Badge>
+          <Badge variant={data?.isModuleEnabled ? 'success' : 'danger'}>{data?.isModuleEnabled ? 'Módulo habilitado' : 'Módulo deshabilitado'}</Badge>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">PolÃ­tica de deuda</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Política de deuda</label>
             <Select value={form.debtPolicy} onChange={(event) => setForm({ ...form, debtPolicy: event.target.value as 'Block' | 'Warn' })}>
               <option value="Warn">Advertir (permitir ingreso)</option>
               <option value="Block">Bloquear ingreso</option>
@@ -345,7 +346,7 @@ function SettingsTab({ slug }: { slug: string }) {
           </div>
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Cupo mensual predeterminado</label>
-            <Input type="number" min={1} value={form.defaultMonthlyLimit} onChange={(event) => setForm({ ...form, defaultMonthlyLimit: event.target.value })} placeholder="VacÃ­o = ilimitado" />
+            <Input type="number" min={1} value={form.defaultMonthlyLimit} onChange={(event) => setForm({ ...form, defaultMonthlyLimit: event.target.value })} placeholder="Vacío = ilimitado" />
           </div>
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Zona horaria</label>
@@ -359,26 +360,26 @@ function SettingsTab({ slug }: { slug: string }) {
       </Card>
 
       <Card className="space-y-3">
-        <h2 className="text-base font-bold">RecepciÃ³n y dispositivos</h2>
+        <h2 className="text-base font-bold">Recepción y dispositivos</h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Toggle checked={form.isReceptionEnabled} onChange={(value) => setForm({ ...form, isReceptionEnabled: value })} label="RecepciÃ³n sin molinete" description="Habilita la pantalla de recepciÃ³n y el registro manual." />
+          <Toggle checked={form.isReceptionEnabled} onChange={(value) => setForm({ ...form, isReceptionEnabled: value })} label="Recepción sin molinete" description="Habilita la pantalla de recepción y el registro manual." />
           <Toggle checked={form.isTurnstileEnabled} onChange={(value) => setForm({ ...form, isTurnstileEnabled: value, requirePassageConfirmation: value ? form.requirePassageConfirmation : false })} label="Acceso con molinete" description="Autoriza apertura al registrar ingreso. El cupo se consume al autorizar." />
           <Toggle checked={form.requirePassageConfirmation} onChange={(value) => setForm({ ...form, requirePassageConfirmation: value })} label="Confirmar paso del molinete" description="Informativo. No condiciona el consumo de cupo." disabled={!form.isTurnstileEnabled} />
-          <Toggle checked={form.isPublicReceptionEnabled} onChange={(value) => setForm({ ...form, isPublicReceptionEnabled: value })} label="Modo pÃºblico de recepciÃ³n" description="Prepara una pantalla futura sin datos confidenciales." />
+          <Toggle checked={form.isPublicReceptionEnabled} onChange={(value) => setForm({ ...form, isPublicReceptionEnabled: value })} label="Modo público de recepción" description="Prepara una pantalla futura sin datos confidenciales." />
         </div>
       </Card>
 
       <Card className="space-y-3">
         <h2 className="text-base font-bold">Excepciones autorizadas</h2>
-        <p className="text-xs text-slate-400">Requieren permiso explÃ­cito por usuario, motivo obligatorio y quedan auditadas.</p>
+        <p className="text-xs text-slate-400">Requieren permiso explícito por usuario, motivo obligatorio y quedan auditadas.</p>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Toggle checked={form.allowDebtOverride} onChange={(value) => setForm({ ...form, allowDebtOverride: value })} label="Permitir excepciÃ³n de deuda" />
-          <Toggle checked={form.allowQuotaOverride} onChange={(value) => setForm({ ...form, allowQuotaOverride: value })} label="Permitir excepciÃ³n de cupo" description="Un Warn no habilita cupo inexistente; esta excepciÃ³n sÃ­ puede autorizarlo." />
+          <Toggle checked={form.allowDebtOverride} onChange={(value) => setForm({ ...form, allowDebtOverride: value })} label="Permitir excepción de deuda" />
+          <Toggle checked={form.allowQuotaOverride} onChange={(value) => setForm({ ...form, allowQuotaOverride: value })} label="Permitir excepción de cupo" description="Un Warn no habilita cupo inexistente; esta excepción sí puede autorizarlo." />
         </div>
       </Card>
 
       <div className="flex justify-end">
-        <Button variant="primary" onClick={() => save.mutate()} loading={save.isPending}>Guardar configuraciÃ³n</Button>
+        <Button variant="primary" onClick={() => save.mutate()} loading={save.isPending}>Guardar configuración</Button>
       </div>
     </div>
   )
@@ -413,11 +414,11 @@ function LogsTable({ logs, compact = false }: { logs: AccessLog[]; compact?: boo
               {!compact && (
                 <td className="py-2 pr-3">
                   <span>{log.quotaPeriodSource}</span>
-                  <span className="ml-1 text-slate-400">{log.quotaUsedAfter}/{log.quotaLimit ?? 'âˆž'}</span>
+                  <span className="ml-1 text-slate-400">{log.quotaUsedAfter}/{log.quotaLimit ?? '∞'}</span>
                 </td>
               )}
-              {!compact && <td className="py-2 pr-3">{log.deviceName || 'RecepciÃ³n'}</td>}
-              {!compact && <td className="py-2">{log.operatorName || 'â€”'}</td>}
+              {!compact && <td className="py-2 pr-3">{log.deviceName || 'Recepción'}</td>}
+              {!compact && <td className="py-2">{log.operatorName || '—'}</td>}
             </tr>
           ))}
         </tbody>
@@ -441,7 +442,7 @@ function StudentSearchSelect({ slug, onSelect }: { slug: string; onSelect: (stud
         <div className="max-h-40 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700">
           {data.map((student) => (
             <button key={student.studentId} type="button" onClick={() => onSelect(student)} className="block w-full px-3 py-2 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-800">
-              {student.fullName} {student.memberNumber ? `Â· #${student.memberNumber}` : ''}
+              {student.fullName} {student.memberNumber ? `· #${student.memberNumber}` : ''}
             </button>
           ))}
         </div>
@@ -476,7 +477,7 @@ function StudentPolicyModal({ slug, studentId, onClose }: { slug: string; studen
   const savePolicy = useMutation({
     mutationFn: () => {
       const value = limit.trim() === '' ? null : Number(limit)
-      if (value != null && (!Number.isInteger(value) || value <= 0)) throw new Error('El cupo debe ser un entero positivo o vacÃ­o para ilimitado.')
+      if (value != null && (!Number.isInteger(value) || value <= 0)) throw new Error('El cupo debe ser un entero positivo o vacío para ilimitado.')
       return apiService.put(`/api/admin/${slug}/access/students/${studentId}/policy`, { monthlyLimit: value })
     },
     onSuccess: () => {
@@ -491,8 +492,8 @@ function StudentPolicyModal({ slug, studentId, onClose }: { slug: string; studen
     mutationFn: () => {
       const delta = Number(adjustment.delta)
       if (!Number.isInteger(delta) || delta === 0) throw new Error('El ajuste debe ser un entero distinto de cero.')
-      if (adjustment.type === 'ManualCredit' && delta > 0) throw new Error('El crÃ©dito manual debe ser negativo.')
-      if (adjustment.type === 'ManualDebit' && delta < 0) throw new Error('El dÃ©bito manual debe ser positivo.')
+      if (adjustment.type === 'ManualCredit' && delta > 0) throw new Error('El crédito manual debe ser negativo.')
+      if (adjustment.type === 'ManualDebit' && delta < 0) throw new Error('El débito manual debe ser positivo.')
       if (!adjustment.reason.trim()) throw new Error('El motivo es obligatorio.')
       return apiService.post(`/api/admin/${slug}/access/students/${studentId}/quota-adjustments`, {
         requestId: crypto.randomUUID(),
@@ -513,7 +514,7 @@ function StudentPolicyModal({ slug, studentId, onClose }: { slug: string; studen
   })
 
   return (
-    <Modal open={!!studentId} onClose={onClose} title="Cupo y situaciÃ³n del alumno" description={data?.fullName} className="sm:max-w-3xl">
+    <Modal open={!!studentId} onClose={onClose} title="Cupo y situación del alumno" description={data?.fullName} className="sm:max-w-3xl">
       {isLoading || !data ? (
         <div className="flex justify-center py-10"><Spinner className="h-7 w-7 text-slate-600" /></div>
       ) : (
@@ -529,7 +530,7 @@ function StudentPolicyModal({ slug, studentId, onClose }: { slug: string; studen
             </div>
             <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
               <p className="text-[11px] uppercase text-slate-400">Saldo anterior en gracia</p>
-              <p className="text-lg font-black">{data.previousMonthQuotaRemaining ?? 'â€”'}</p>
+              <p className="text-lg font-black">{data.previousMonthQuotaRemaining ?? '—'}</p>
             </div>
           </div>
 
@@ -542,30 +543,30 @@ function StudentPolicyModal({ slug, studentId, onClose }: { slug: string; studen
             <div className="rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-700">
               <p className="text-xs font-semibold text-slate-400">Deuda</p>
               <p className={`mt-1 font-bold ${data.hasDebt ? 'text-red-600' : 'text-emerald-600'}`}>{data.hasDebt ? `$${data.debtAmount}` : 'Sin deuda'}</p>
-              <p className="text-xs text-slate-400">{data.debtDescription || 'â€”'}</p>
+              <p className="text-xs text-slate-400">{data.debtDescription || '—'}</p>
             </div>
           </div>
 
           <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
             <h3 className="text-sm font-bold">Cupo individual</h3>
-            <p className="mt-1 text-xs text-slate-400">VacÃ­o = ilimitado. Los lÃ­mites positivos cuentan ingresos autorizados del mes.</p>
+            <p className="mt-1 text-xs text-slate-400">Vacío = ilimitado. Los límites positivos cuentan ingresos autorizados del mes.</p>
             <div className="mt-3 flex gap-2">
-              <Input type="number" min={1} value={limit} onChange={(event) => setLimit(event.target.value)} placeholder="VacÃ­o = ilimitado" />
+              <Input type="number" min={1} value={limit} onChange={(event) => setLimit(event.target.value)} placeholder="Vacío = ilimitado" />
               <Button variant="primary" onClick={() => savePolicy.mutate()} loading={savePolicy.isPending}>Guardar</Button>
             </div>
           </div>
 
           <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
             <h3 className="text-sm font-bold">Ajuste manual de cupo</h3>
-            <p className="mt-1 text-xs text-slate-400">ManualCredit reduce consumo; ManualDebit aumenta consumo. Motivo obligatorio y auditorÃ­a.</p>
+            <p className="mt-1 text-xs text-slate-400">ManualCredit reduce consumo; ManualDebit aumenta consumo. Motivo obligatorio y auditoría.</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               <Select value={adjustment.type} onChange={(event) => setAdjustment({ ...adjustment, type: event.target.value })}>
-                <option value="ManualCredit">CrÃ©dito manual</option>
-                <option value="ManualDebit">DÃ©bito manual</option>
-                <option value="Correction">CorrecciÃ³n</option>
+                <option value="ManualCredit">Crédito manual</option>
+                <option value="ManualDebit">Débito manual</option>
+                <option value="Correction">Corrección</option>
               </Select>
               <Input type="number" value={adjustment.delta} onChange={(event) => setAdjustment({ ...adjustment, delta: event.target.value })} placeholder="Delta (ej. -1 o 1)" />
-              <Input type="number" value={adjustment.year} onChange={(event) => setAdjustment({ ...adjustment, year: event.target.value })} placeholder="AÃ±o" />
+              <Input type="number" value={adjustment.year} onChange={(event) => setAdjustment({ ...adjustment, year: event.target.value })} placeholder="Año" />
               <Input type="number" min={1} max={12} value={adjustment.month} onChange={(event) => setAdjustment({ ...adjustment, month: event.target.value })} placeholder="Mes" />
               <div className="sm:col-span-2">
                 <Input value={adjustment.reason} onChange={(event) => setAdjustment({ ...adjustment, reason: event.target.value })} placeholder="Motivo obligatorio" />
@@ -584,16 +585,17 @@ function StudentPolicyModal({ slug, studentId, onClose }: { slug: string; studen
 function StudentsTab({ slug }: { slug: string }) {
   const [search, setSearch] = useState('')
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null)
+  const [page, setPage] = useState(1)
 
   const { data, isLoading } = useQuery({
-    queryKey: ['access-students', slug, search],
-    queryFn: () => apiService.get<{ items: StudentSummary[]; total: number }>(`/api/admin/${slug}/access/students?search=${encodeURIComponent(search)}&page=1&pageSize=100`),
+    queryKey: ['access-students', slug, search, page],
+    queryFn: () => apiService.get<{ items: StudentSummary[]; total: number }>(`/api/admin/${slug}/access/students?search=${encodeURIComponent(search)}&page=${page}&pageSize=20`),
     enabled: !!slug,
   })
 
   return (
     <div className="space-y-4">
-      <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por nombre, DNI o carnet" />
+      <Input value={search} onChange={(event) => { setSearch(event.target.value); setPage(1) }} placeholder="Buscar por nombre, DNI o carnet" />
       <Card className="p-0">
         {isLoading ? (
           <div className="flex justify-center py-16"><Spinner className="h-8 w-8 text-slate-600" /></div>
@@ -615,11 +617,11 @@ function StudentsTab({ slug }: { slug: string }) {
                 {(data?.items ?? []).map((student) => (
                   <tr key={student.studentId}>
                     <td className="px-4 py-3 font-semibold">{student.fullName}</td>
-                    <td className="px-4 py-3">{student.dni || 'â€”'}</td>
-                    <td className="px-4 py-3">{student.memberNumber || 'â€”'}</td>
+                    <td className="px-4 py-3">{student.dni || '—'}</td>
+                    <td className="px-4 py-3">{student.memberNumber || '—'}</td>
                     <td className="px-4 py-3">{student.monthlyLimit ?? student.effectiveMonthlyLimit ?? 'Ilimitado'}</td>
                     <td className="px-4 py-3">{student.currentMonthUsed}</td>
-                    <td className="px-4 py-3">{student.currentMonthRemaining ?? 'âˆž'}</td>
+                    <td className="px-4 py-3">{student.currentMonthRemaining ?? '∞'}</td>
                     <td className="px-4 py-3 text-right">
                       <Button size="sm" variant="outline" onClick={() => setSelectedStudentId(student.studentId)}>Ver / editar</Button>
                     </td>
@@ -631,6 +633,7 @@ function StudentsTab({ slug }: { slug: string }) {
           </div>
         )}
       </Card>
+      <Pagination page={page} pageSize={20} totalCount={data?.total ?? 0} onPageChange={setPage} loading={isLoading} />
       <StudentPolicyModal slug={slug} studentId={selectedStudentId} onClose={() => setSelectedStudentId(null)} />
     </div>
   )
@@ -648,6 +651,7 @@ function LogsTab({ slug }: { slug: string }) {
   const [quotaMonth, setQuotaMonth] = useState('')
   const [refundLog, setRefundLog] = useState<AccessLog | null>(null)
   const [reason, setReason] = useState('')
+  const [page, setPage] = useState(1)
 
   const { data: devices = [] } = useQuery({
     queryKey: ['access-devices', slug],
@@ -656,9 +660,9 @@ function LogsTab({ slug }: { slug: string }) {
   })
 
   const { data, isLoading } = useQuery({
-    queryKey: ['access-logs', slug, from, to, decision, deviceId, studentFilter?.studentId, quotaYear, quotaMonth],
+    queryKey: ['access-logs', slug, from, to, decision, deviceId, studentFilter?.studentId, quotaYear, quotaMonth, page],
     queryFn: () => {
-      const params = new URLSearchParams({ page: '1', pageSize: '100' })
+      const params = new URLSearchParams({ page: String(page), pageSize: '20' })
       if (from) params.set('from', from)
       if (to) params.set('to', to)
       if (decision) params.set('decision', decision)
@@ -673,7 +677,7 @@ function LogsTab({ slug }: { slug: string }) {
 
   const refund = useMutation({
     mutationFn: () => {
-      if (!refundLog) throw new Error('SeleccionÃ¡ un ingreso.')
+      if (!refundLog) throw new Error('Seleccioná un ingreso.')
       if (!reason.trim()) throw new Error('El motivo es obligatorio.')
       return apiService.post(`/api/admin/${slug}/access/students/${refundLog.studentId}/quota-adjustments`, {
         requestId: crypto.randomUUID(),
@@ -708,7 +712,7 @@ function LogsTab({ slug }: { slug: string }) {
             <option value="">Todos los dispositivos</option>
             {devices.map((device) => <option key={device.id} value={device.id}>{device.name}</option>)}
           </Select>
-          <Input type="number" value={quotaYear} onChange={(event) => setQuotaYear(event.target.value)} placeholder="AÃ±o del cupo" />
+          <Input type="number" value={quotaYear} onChange={(event) => setQuotaYear(event.target.value)} placeholder="Año del cupo" />
           <Input type="number" min={1} max={12} value={quotaMonth} onChange={(event) => setQuotaMonth(event.target.value)} placeholder="Mes del cupo" />
         </div>
         <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
@@ -746,9 +750,9 @@ function LogsTab({ slug }: { slug: string }) {
                     <td className="px-4 py-3">{formatDate(log.occurredAtUtc)}</td>
                     <td className="px-4 py-3 font-semibold">{log.studentName}</td>
                     <td className="px-4 py-3">{decisionBadge(log)}</td>
-                    <td className="px-4 py-3">{log.quotaPeriodSource} Â· {log.quotaUsedAfter}/{log.quotaLimit ?? 'âˆž'} {log.quotaYear ? `(${log.quotaMonth}/${log.quotaYear})` : ''}</td>
-                    <td className="px-4 py-3">{log.deviceName || 'RecepciÃ³n'}</td>
-                    <td className="px-4 py-3">{log.operatorName || 'â€”'}</td>
+                    <td className="px-4 py-3">{log.quotaPeriodSource} · {log.quotaUsedAfter}/{log.quotaLimit ?? '∞'} {log.quotaYear ? `(${log.quotaMonth}/${log.quotaYear})` : ''}</td>
+                    <td className="px-4 py-3">{log.deviceName || 'Recepción'}</td>
+                    <td className="px-4 py-3">{log.operatorName || '—'}</td>
                     <td className="px-4 py-3 text-right">
                       {log.decision === 'Granted' && log.quotaConsumed && log.quotaPeriodSource !== 'Unlimited' && (
                         <Button size="sm" variant="outline" onClick={() => { setRefundLog(log); setReason('') }}>Reintegrar</Button>
@@ -762,15 +766,16 @@ function LogsTab({ slug }: { slug: string }) {
           </div>
         )}
       </Card>
+      <Pagination page={page} pageSize={20} totalCount={data?.total ?? 0} onPageChange={setPage} loading={isLoading} />
 
-      <Modal open={!!refundLog} onClose={() => setRefundLog(null)} title="Reintegrar cupo" description={refundLog ? `${refundLog.studentName} Â· perÃ­odo ${refundLog.quotaMonth}/${refundLog.quotaYear}` : undefined} footer={
+      <Modal open={!!refundLog} onClose={() => setRefundLog(null)} title="Reintegrar cupo" description={refundLog ? `${refundLog.studentName} · período ${refundLog.quotaMonth}/${refundLog.quotaYear}` : undefined} footer={
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={() => setRefundLog(null)}>Cancelar</Button>
           <Button variant="danger" onClick={() => refund.mutate()} loading={refund.isPending}>Registrar reintegro</Button>
         </div>
       }>
         <div className="space-y-3 p-5">
-          <p className="text-xs text-slate-400">El reintegro se aplica al perÃ­odo de cupo efectivamente consumido, no al mes de ocurrencia.</p>
+          <p className="text-xs text-slate-400">El reintegro se aplica al período de cupo efectivamente consumido, no al mes de ocurrencia.</p>
           <Input value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Motivo obligatorio" />
         </div>
       </Modal>
@@ -820,7 +825,7 @@ function DevicesTab({ slug }: { slug: string }) {
 
   const update = useMutation({
     mutationFn: () => {
-      if (!editDevice) throw new Error('SeleccionÃ¡ un dispositivo.')
+      if (!editDevice) throw new Error('Seleccioná un dispositivo.')
       if (!editForm.name.trim()) throw new Error('El nombre es obligatorio.')
       return apiService.put(`/api/admin/${slug}/access/devices/${editDevice.id}`, {
         name: editForm.name.trim(),
@@ -850,7 +855,7 @@ function DevicesTab({ slug }: { slug: string }) {
     onSuccess: (result, device) => {
       setSecretDevice({ name: device.name, deviceId: device.id, pairingToken: result.pairingToken })
     },
-    onError: (error) => toast(error instanceof Error ? error.message : 'No se pudo generar el QR de vinculaciÃ³n.', 'error'),
+    onError: (error) => toast(error instanceof Error ? error.message : 'No se pudo generar el QR de vinculación.', 'error'),
   })
 
   const revoke = useMutation({
@@ -867,13 +872,13 @@ function DevicesTab({ slug }: { slug: string }) {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-xs">
               <thead className="border-b border-slate-200 text-slate-400 dark:border-slate-700">
-                <tr><th className="px-4 py-3">Nombre</th><th className="px-4 py-3">UbicaciÃ³n</th><th className="px-4 py-3">Modo</th><th className="px-4 py-3">Estado</th><th className="px-4 py-3">Ãšltimo heartbeat</th><th className="px-4 py-3"></th></tr>
+                <tr><th className="px-4 py-3">Nombre</th><th className="px-4 py-3">Ubicación</th><th className="px-4 py-3">Modo</th><th className="px-4 py-3">Estado</th><th className="px-4 py-3">Último heartbeat</th><th className="px-4 py-3"></th></tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {devices.map((device) => (
                   <tr key={device.id}>
                     <td className="px-4 py-3 font-semibold">{device.name}<div className="text-[11px] text-slate-400">{device.keyPrefix}</div></td>
-                    <td className="px-4 py-3">{device.location || 'â€”'}</td>
+                    <td className="px-4 py-3">{device.location || '—'}</td>
                     <td className="px-4 py-3">{device.mode}</td>
                     <td className="px-4 py-3"><Badge variant={device.status === 'Active' ? (device.isOnline ? 'success' : 'warning') : 'danger'}>{device.status === 'Active' ? (device.isOnline ? 'Online' : 'Offline') : device.status}</Badge></td>
                     <td className="px-4 py-3">{formatDate(device.lastSeenAtUtc)}</td>
@@ -898,9 +903,9 @@ function DevicesTab({ slug }: { slug: string }) {
       <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Registrar dispositivo Access">
         <div className="space-y-3 p-5">
           <Input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Nombre del lector" />
-          <Input value={form.location} onChange={(event) => setForm({ ...form, location: event.target.value })} placeholder="UbicaciÃ³n" />
+          <Input value={form.location} onChange={(event) => setForm({ ...form, location: event.target.value })} placeholder="Ubicación" />
           <Select value={form.mode} onChange={(event) => setForm({ ...form, mode: event.target.value })}>
-            <option value="Reception">RecepciÃ³n</option>
+            <option value="Reception">Recepción</option>
             <option value="Turnstile">Molinete</option>
             <option value="Monitor">Monitor</option>
           </Select>
@@ -911,9 +916,9 @@ function DevicesTab({ slug }: { slug: string }) {
       <Modal open={!!editDevice} onClose={() => setEditDevice(null)} title="Editar dispositivo" description={editDevice?.name}>
         <div className="space-y-3 p-5">
           <Input value={editForm.name} onChange={(event) => setEditForm({ ...editForm, name: event.target.value })} placeholder="Nombre del lector" />
-          <Input value={editForm.location} onChange={(event) => setEditForm({ ...editForm, location: event.target.value })} placeholder="UbicaciÃ³n" />
+          <Input value={editForm.location} onChange={(event) => setEditForm({ ...editForm, location: event.target.value })} placeholder="Ubicación" />
           <Select value={editForm.mode} onChange={(event) => setEditForm({ ...editForm, mode: event.target.value })}>
-            <option value="Reception">RecepciÃ³n</option>
+            <option value="Reception">Recepción</option>
             <option value="Turnstile">Molinete</option>
             <option value="Monitor">Monitor</option>
           </Select>
@@ -947,7 +952,7 @@ function DevicesTab({ slug }: { slug: string }) {
             </div>
           )}
           {secretDevice?.pairingToken && (
-            <p className="text-center text-xs font-semibold text-slate-600 dark:text-slate-300">EscaneÃ¡ este QR desde la app ClassClick Access Reader para vincular el dispositivo.</p>
+            <p className="text-center text-xs font-semibold text-slate-600 dark:text-slate-300">Escaneá este QR desde la app ClassClick Access Reader para vincular el dispositivo.</p>
           )}
           {secretDevice?.key && (
             <>
@@ -958,14 +963,14 @@ function DevicesTab({ slug }: { slug: string }) {
         </div>
       </Modal>
 
-      <Modal open={!!readingsDevice} onClose={() => setReadingsDevice(null)} title={`Lecturas Â· ${readingsDevice?.name ?? ''}`} className="sm:max-w-4xl">
-        <div className="max-h-[60vh] overflow-y-auto p-5">
+      <Modal open={!!readingsDevice} onClose={() => setReadingsDevice(null)} title={`Lecturas · ${readingsDevice?.name ?? ''}`} className="sm:max-w-4xl">
+        <div className="max-h-[60vh] overflow-x-auto overflow-y-auto p-5">
           {readings.length === 0 ? <p className="text-sm text-slate-400">Sin lecturas.</p> : (
             <table className="w-full text-left text-xs">
               <thead><tr><th className="py-2">Fecha</th><th className="py-2">Tipo</th><th className="py-2">Resultado</th><th className="py-2">Alumno</th><th className="py-2">Mensaje</th></tr></thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {readings.map((reading: any) => (
-                  <tr key={reading.id}><td className="py-2">{formatDate(reading.createdAtUtc)}</td><td className="py-2">{reading.requestType}</td><td className="py-2">{reading.result}</td><td className="py-2">{reading.studentName || 'â€”'}</td><td className="py-2">{reading.message || reading.errorCode || 'â€”'}</td></tr>
+                  <tr key={reading.id}><td className="py-2">{formatDate(reading.createdAtUtc)}</td><td className="py-2">{reading.requestType}</td><td className="py-2">{reading.result}</td><td className="py-2">{reading.studentName || '—'}</td><td className="py-2">{reading.message || reading.errorCode || '—'}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -995,7 +1000,7 @@ function CredentialsTab({ slug }: { slug: string }) {
 
   const issue = useMutation({
     mutationFn: () => {
-      if (!selectedStudent) throw new Error('SeleccionÃ¡ un alumno.')
+      if (!selectedStudent) throw new Error('Seleccioná un alumno.')
       return apiService.post<{ credentialCode: string; secret: string; studentName: string }>(`/api/admin/${slug}/access/credentials`, {
         studentId: selectedStudent.studentId,
         type: form.type,
@@ -1040,7 +1045,7 @@ function CredentialsTab({ slug }: { slug: string }) {
 
   const replace = useMutation({
     mutationFn: () => {
-      if (!replaceTarget) throw new Error('SeleccionÃ¡ una credencial.')
+      if (!replaceTarget) throw new Error('Seleccioná una credencial.')
       if (!replaceReason.trim()) throw new Error('El motivo es obligatorio.')
       return apiService.post<{ credentialCode: string; secret: string; studentName: string }>(`/api/admin/${slug}/access/credentials/${replaceTarget.id}/replace`, {
         reason: replaceReason.trim(),
@@ -1064,7 +1069,7 @@ function CredentialsTab({ slug }: { slug: string }) {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px] text-left text-xs">
               <thead className="border-b border-slate-200 text-slate-400 dark:border-slate-700">
-                <tr><th className="px-4 py-3">Alumno</th><th className="px-4 py-3">CÃ³digo</th><th className="px-4 py-3">Tipo</th><th className="px-4 py-3">Estado</th><th className="px-4 py-3">Ãšltimo uso</th><th className="px-4 py-3">Contador</th><th className="px-4 py-3"></th></tr>
+                <tr><th className="px-4 py-3">Alumno</th><th className="px-4 py-3">Código</th><th className="px-4 py-3">Tipo</th><th className="px-4 py-3">Estado</th><th className="px-4 py-3">Último uso</th><th className="px-4 py-3">Contador</th><th className="px-4 py-3"></th></tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {credentials.map((credential) => (
@@ -1077,11 +1082,11 @@ function CredentialsTab({ slug }: { slug: string }) {
                     <td className="px-4 py-3">{credential.lastCounter}</td>
                     <td className="px-4 py-3 text-right">
                       <div className="flex justify-end gap-1">
-                        <Button size="sm" variant="outline" onClick={() => setAuditTarget(credential)}>AuditorÃ­a</Button>
+                        <Button size="sm" variant="outline" onClick={() => setAuditTarget(credential)}>Auditoría</Button>
                         {credential.status === 'Suspended' && <Button size="sm" variant="outline" onClick={() => activate.mutate(credential)}>Activar</Button>}
                         {credential.status === 'Active' && (
                           <Button size="sm" variant="outline" onClick={() => {
-                            const reason = window.prompt('Motivo de la suspensiÃ³n')
+                            const reason = window.prompt('Motivo de la suspensión')
                             if (reason?.trim()) suspend.mutate({ credential, reason: reason.trim() })
                           }}>Suspender</Button>
                         )}
@@ -1107,13 +1112,13 @@ function CredentialsTab({ slug }: { slug: string }) {
           <StudentSearchSelect slug={slug} onSelect={setSelectedStudent} />
           {selectedStudent && <p className="text-xs text-slate-500">Seleccionado: <strong>{selectedStudent.fullName}</strong></p>}
           <Select value={form.type} onChange={(event) => setForm({ ...form, type: event.target.value })}>
-            <option value="QrFallback">QR de respaldo (recepciÃ³n PWA)</option>
+            <option value="QrFallback">QR de respaldo (recepción PWA)</option>
             <option value="NfcSecureTag">Tarjeta/llavero NFC seguro</option>
-            <option value="MobileHce">Credencial mÃ³vil Android HCE</option>
+            <option value="MobileHce">Credencial móvil Android HCE</option>
           </Select>
           <Input value={form.label} onChange={(event) => setForm({ ...form, label: event.target.value })} placeholder="Etiqueta opcional" />
           <Input type="date" value={form.validUntil} onChange={(event) => setForm({ ...form, validUntil: event.target.value })} />
-          <p className="text-xs text-slate-400">Las credenciales NFC seguras requieren un lector autenticado. La PWA de recepciÃ³n solo acepta credenciales QR de respaldo.</p>
+          <p className="text-xs text-slate-400">Las credenciales NFC seguras requieren un lector autenticado. La PWA de recepción solo acepta credenciales QR de respaldo.</p>
           <div className="flex justify-end"><Button variant="primary" onClick={() => issue.mutate()} loading={issue.isPending}>Emitir</Button></div>
         </div>
       </Modal>
@@ -1125,7 +1130,7 @@ function CredentialsTab({ slug }: { slug: string }) {
         </div>
       </Modal>
 
-      <Modal open={!!auditTarget} onClose={() => setAuditTarget(null)} title="AuditorÃ­a de credencial" description={auditTarget?.studentName}>
+      <Modal open={!!auditTarget} onClose={() => setAuditTarget(null)} title="Auditoría de credencial" description={auditTarget?.studentName}>
         <div className="max-h-[60vh] overflow-y-auto p-5">
           {auditRows.length === 0 ? <p className="text-sm text-slate-400">Sin eventos.</p> : (
             <div className="space-y-2">
@@ -1134,7 +1139,7 @@ function CredentialsTab({ slug }: { slug: string }) {
                   <div className="flex items-center justify-between"><span className="font-bold">{row.action}</span><span className="text-slate-400">{formatDate(row.createdAtUtc)}</span></div>
                   <p className="mt-1 text-slate-500">{row.reason || 'Sin motivo'}</p>
                   <p className="mt-1 text-slate-400">{row.replacedCredentialCode ? `Reemplazada: ${row.replacedCredentialCode}` : ''} {row.newCredentialCode ? `Nueva: ${row.newCredentialCode}` : ''}</p>
-                  <p className="text-slate-400">Actor: {row.actorName || 'â€”'}</p>
+                  <p className="text-slate-400">Actor: {row.actorName || '—'}</p>
                 </div>
               ))}
             </div>
@@ -1146,14 +1151,14 @@ function CredentialsTab({ slug }: { slug: string }) {
         <div className="space-y-3 p-5">
           <p className="text-sm font-semibold">{issued?.name}</p>
           <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
-            <p className="text-[11px] uppercase text-slate-400">CÃ³digo de credencial</p>
+            <p className="text-[11px] uppercase text-slate-400">Código de credencial</p>
             <p className="font-mono text-sm">{issued?.code}</p>
           </div>
           <div className="rounded-xl bg-slate-900 p-3 text-emerald-300">
             <p className="text-[11px] uppercase text-slate-400">Secreto</p>
             <p className="break-all font-mono text-xs">{issued?.secret}</p>
           </div>
-          <p className="text-xs text-slate-400">Para NFC seguro, grabÃ¡ el cÃ³digo y el secreto en el lector/tag mediante el proceso de provisioning. No uses el UID como identidad.</p>
+          <p className="text-xs text-slate-400">Para NFC seguro, grabá el código y el secreto en el lector/tag mediante el proceso de provisioning. No uses el UID como identidad.</p>
         </div>
       </Modal>
     </div>
@@ -1186,7 +1191,7 @@ function OperatorsTab({ slug }: { slug: string }) {
 
   const save = useMutation({
     mutationFn: () => {
-      if (!target) throw new Error('SeleccionÃ¡ un usuario.')
+      if (!target) throw new Error('Seleccioná un usuario.')
       return apiService.put(`/api/admin/${slug}/access/authorizations/${target.userId}`, flags)
     },
     onSuccess: () => {
@@ -1212,9 +1217,9 @@ function OperatorsTab({ slug }: { slug: string }) {
                   <tr key={user.userId}>
                     <td className="px-4 py-3"><span className="font-semibold">{user.fullName}</span><div className="text-[11px] text-slate-400">{user.email}</div></td>
                     <td className="px-4 py-3">{user.role}</td>
-                    <td className="px-4 py-3">{user.canOperate ? 'SÃ­' : 'No'}</td>
-                    <td className="px-4 py-3">{user.canMonitor ? 'SÃ­' : 'No'}</td>
-                    <td className="px-4 py-3">{user.canOverrideDebt || user.canOverrideQuota || user.canAdjustQuota ? 'SÃ­' : 'No'}</td>
+                    <td className="px-4 py-3">{user.canOperate ? 'Sí' : 'No'}</td>
+                    <td className="px-4 py-3">{user.canMonitor ? 'Sí' : 'No'}</td>
+                    <td className="px-4 py-3">{user.canOverrideDebt || user.canOverrideQuota || user.canAdjustQuota ? 'Sí' : 'No'}</td>
                     <td className="px-4 py-3 text-right"><Button size="sm" variant="outline" onClick={() => openUser(user)}>Editar</Button></td>
                   </tr>
                 ))}
@@ -1227,10 +1232,10 @@ function OperatorsTab({ slug }: { slug: string }) {
 
       <Modal open={!!target} onClose={() => setTarget(null)} title="Permisos Access" description={target?.fullName}>
         <div className="space-y-3 p-5">
-          <Toggle checked={flags.canOperate} onChange={(value) => setFlags({ ...flags, canOperate: value })} label="Operar recepciÃ³n" description="Puede buscar alumnos y registrar ingresos." />
+          <Toggle checked={flags.canOperate} onChange={(value) => setFlags({ ...flags, canOperate: value })} label="Operar recepción" description="Puede buscar alumnos y registrar ingresos." />
           <Toggle checked={flags.canMonitor} onChange={(value) => setFlags({ ...flags, canMonitor: value })} label="Ver monitor" description="Puede ver el monitor con datos limitados." />
-          <Toggle checked={flags.canOverrideDebt} onChange={(value) => setFlags({ ...flags, canOverrideDebt: value })} label="ExcepciÃ³n de deuda" />
-          <Toggle checked={flags.canOverrideQuota} onChange={(value) => setFlags({ ...flags, canOverrideQuota: value })} label="ExcepciÃ³n de cupo" />
+          <Toggle checked={flags.canOverrideDebt} onChange={(value) => setFlags({ ...flags, canOverrideDebt: value })} label="Excepción de deuda" />
+          <Toggle checked={flags.canOverrideQuota} onChange={(value) => setFlags({ ...flags, canOverrideQuota: value })} label="Excepción de cupo" />
           <Toggle checked={flags.canAdjustQuota} onChange={(value) => setFlags({ ...flags, canAdjustQuota: value })} label="Ajustar cupos" />
           <div className="flex justify-end"><Button variant="primary" onClick={() => save.mutate()} loading={save.isPending}>Guardar permisos</Button></div>
         </div>
@@ -1244,16 +1249,16 @@ function AccessAdminInner() {
   const [tab, setTab] = useState<Tab>('dashboard')
 
   if (!slug) {
-    return <Card><p className="text-sm text-slate-500">SeleccionÃ¡ una empresa para administrar Access.</p></Card>
+    return <Card><p className="text-sm text-slate-500">Seleccioná una empresa para administrar Access.</p></Card>
   }
 
   return (
     <div className="space-y-5">
       <div className="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-700 p-5 text-white sm:p-6">
         <h1 className="text-xl font-black sm:text-2xl">ClassClick Access</h1>
-        <p className="mt-1 text-sm text-slate-300">RecepciÃ³n, cupos, credenciales, dispositivos y operadores.</p>
+        <p className="mt-1 text-sm text-slate-300">Recepción, cupos, credenciales, dispositivos y operadores.</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <a href={`/access/reception/${slug}`} target="_blank" rel="noreferrer" className="rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold hover:bg-white/10">Abrir recepciÃ³n</a>
+          <a href={`/access/reception/${slug}`} target="_blank" rel="noreferrer" className="rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold hover:bg-white/10">Abrir recepción</a>
           <a href={`/access/monitor/${slug}`} target="_blank" rel="noreferrer" className="rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold hover:bg-white/10">Abrir monitor</a>
         </div>
       </div>

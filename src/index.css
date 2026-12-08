@@ -43,6 +43,10 @@
   --color-cc-blue-light: #32B9FF;
   --color-cc-green: #00CFA5;
   --color-cc-green-bright: #00E6B2;
+  --color-cc-violet: #8B5CF6;
+  --color-cc-violet-bright: #C4B5FD;
+  --color-cc-cyan: #06B6D4;
+  --color-cc-cyan-bright: #67E8F9;
   --color-cc-text: #FFFFFF;
   --color-cc-muted: #B3C9E2;
   --color-cc-faint: #7896B5;
@@ -346,4 +350,169 @@ body {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
+}
+
+@keyframes click-robot-blink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  93% { transform: scaleY(0.12); }
+  95% { transform: scaleY(1); }
+}
+
+.click-robot-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: click-robot-blink 6.4s ease-in-out infinite;
+}
+
+@keyframes click-robot-wave {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-28deg); }
+  40% { transform: rotate(-20deg); }
+  62% { transform: rotate(-30deg); }
+  82% { transform: rotate(-4deg); }
+}
+
+.click-robot-wave-arm {
+  transform-box: view-box;
+  transform-origin: 151px 126px;
+}
+
+.click-robot-wave .click-robot-wave-arm {
+  animation: click-robot-wave 1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s 1;
+}
+
+@keyframes click-robot-head-tilt {
+  0%, 100% { transform: rotate(0deg); }
+  24% { transform: rotate(-3deg); }
+  52% { transform: rotate(2.2deg); }
+  76% { transform: rotate(-1.4deg); }
+}
+
+.click-robot-head {
+  transform-box: view-box;
+  transform-origin: 100px 97px;
+}
+
+.click-robot-wave .click-robot-head {
+  animation: click-robot-head-tilt 1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s 1;
+}
+
+@keyframes click-happy-eyes {
+  0%, 100% { opacity: 0; }
+  18%, 72% { opacity: 1; }
+}
+
+@keyframes click-idle-eyes {
+  0%, 100% { opacity: 1; }
+  18%, 72% { opacity: 0; }
+}
+
+.click-robot-happy-eyes { opacity: 0; }
+.click-robot-idle-eyes { opacity: 1; }
+
+.click-robot-wave .click-robot-happy-eyes {
+  animation: click-happy-eyes 1s ease-in-out 0.1s 1;
+}
+
+.click-robot-wave .click-robot-idle-eyes {
+  animation: click-robot-blink 6.4s ease-in-out infinite, click-idle-eyes 1s ease-in-out 0.1s 1;
+}
+
+@keyframes click-widget-enter {
+  from { opacity: 0; transform: translateY(15px) scale(0.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.click-widget-enter {
+  animation: click-widget-enter 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes click-widget-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.click-widget-float {
+  animation: click-widget-float 3.2s ease-in-out infinite;
+}
+
+@keyframes click-cliky-shadow {
+  0%, 100% { opacity: 0.3; transform: translateX(-50%) scaleX(1); }
+  50% { opacity: 0.2; transform: translateX(-50%) scaleX(0.84); }
+}
+
+.click-cliky-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -2px;
+  width: 72%;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(59, 164, 255, 0.3);
+  filter: blur(15px);
+  transform: translateX(-50%);
+  animation: click-cliky-shadow 3.2s ease-in-out infinite;
+}
+
+@keyframes click-bubble-in {
+  from { opacity: 0; transform: translateX(10px) scale(0.98); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes click-bubble-out {
+  from { opacity: 1; transform: translateX(0) scale(1); }
+  to { opacity: 0; transform: translateX(8px) scale(0.98); }
+}
+
+.click-bubble-in {
+  animation: click-bubble-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.click-bubble-out {
+  animation: click-bubble-out 240ms ease-in both;
+}
+
+@keyframes click-chat-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes click-chat-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(8px) scale(0.97); }
+}
+
+.click-chat-in {
+  animation: click-chat-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.click-chat-out {
+  animation: click-chat-out 210ms ease-in both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .click-robot-blink,
+  .click-robot-wave .click-robot-wave-arm,
+  .click-robot-wave .click-robot-head,
+  .click-robot-wave .click-robot-happy-eyes,
+  .click-robot-wave .click-robot-idle-eyes,
+  .click-widget-enter,
+  .click-widget-float,
+  .click-cliky-shadow,
+  .click-bubble-in,
+  .click-bubble-out,
+  .click-chat-in,
+  .click-chat-out {
+    animation: none !important;
+  }
+
+  .click-widget-enter,
+  .click-bubble-in,
+  .click-chat-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  .click-robot-happy-eyes { display: none; }
+  .click-robot-idle-eyes { opacity: 1; }
 }

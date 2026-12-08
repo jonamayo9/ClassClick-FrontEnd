@@ -141,6 +141,16 @@ const ACTIVIDAD_GRID: Record<number, string> = {
   3: 'grid grid-cols-1 gap-4 sm:grid-cols-2 min-[1704px]:grid-cols-3',
 }
 
+interface EducativaDashboardOverview {
+  dashboard: EducativaDashboard
+  generalState: GeneralStateData
+  cuotasSummary: DashboardCuotasSummary
+  revenueEvolution: EvolutionPoint[]
+  attendanceSummary: EducativaAttendanceReportPage['summary']
+  certificatesSummary: CertificatesSummary
+  upcoming: EducativaFinancialPage<EducativaObligationRow>
+}
+
 export function EducativaDashboardPage() {
   const { companySlug } = useParams<{ companySlug: string }>()
   const slug = companySlug ?? ''
@@ -167,74 +177,71 @@ export function EducativaDashboardPage() {
   const evoFrom = hasCustomPeriod ? dateFrom : monthsAgoStartArg(11)
   const evoTo = hasCustomPeriod ? dateTo : todayArg()
 
-  const dashQuery = useQuery({
-    queryKey: ['educativa-dashboard', slug, dateFrom, dateTo],
-    queryFn: () => apiService.get<EducativaDashboard>(`/api/educativa/${slug}/dashboard?fromUtc=${argDayStartUtc(dateFrom)}&toUtc=${argDayStartUtc(dateTo)}`),
+  // Una sola llamada agrega los datos de la mayoría de los widgets. Los filtros
+  // financieros (catálogos) se mantienen aparte porque se reutilizan en otras pantallas.
+  const overviewQuery = useQuery({
+    queryKey: ['educativa-dashboard-overview', slug, dateFrom, dateTo, evoFrom, evoTo, upcomingPage],
+    queryFn: ({ signal }) => apiService.get<EducativaDashboardOverview>(
+      `/api/educativa/${slug}/dashboard/overview?fromUtc=${argDayStartUtc(dateFrom)}&toUtc=${argDayStartUtc(dateTo)}&from=${dateFrom}&to=${dateTo}&evolutionFrom=${argDayStartUtc(evoFrom)}&evolutionTo=${argDayStartUtc(evoTo)}&upcomingPage=${upcomingPage}&upcomingPageSize=10`,
+      { signal },
+    ),
     enabled: !!slug,
     retry: false,
     placeholderData: (prev) => prev,
   })
+
+  const overview = overviewQuery.data
+  const overviewLoading = overviewQuery.isLoading
+
+  const dashQuery = {
+    data: overview?.dashboard,
+    isLoading: overviewLoading,
+    isError: overviewQuery.isError,
+  }
   const d = dashQuery.data
 
-  const generalStateQuery = useQuery({
-    queryKey: ['educativa-general-state', slug],
-    queryFn: () => apiService.get<GeneralStateData>(`/api/educativa/${slug}/dashboard/general-state`),
-    enabled: !!slug,
-    retry: false,
-    placeholderData: (prev) => prev,
-  })
+  const generalStateQuery = {
+    data: overview?.generalState,
+    isLoading: overviewLoading,
+  }
   const generalState = generalStateQuery.data
 
   const filtersQuery = useQuery({
     queryKey: ['educativa-financial-filters', slug],
-    queryFn: () => apiService.get<FinancialFilters>(`/api/educativa/${slug}/financial/filters`),
+    queryFn: ({ signal }) => apiService.get<FinancialFilters>(`/api/educativa/${slug}/financial/filters`, { signal }),
     enabled: !!slug,
     retry: false,
     placeholderData: (prev) => prev,
   })
   const finFilters = filtersQuery.data
 
-  const attQuery = useQuery({
-    queryKey: ['educativa-attendance-report', slug, dateFrom, dateTo],
-    queryFn: () => apiService.get<EducativaAttendanceReportPage>(`/api/educativa/${slug}/attendance/report?from=${dateFrom}&to=${dateTo}&page=1&pageSize=200`),
-    enabled: !!slug,
-    retry: false,
-  })
+  const attQuery = {
+    data: overview ? { summary: overview.attendanceSummary } : undefined,
+    isLoading: overviewLoading,
+  }
   const attSummary = attQuery.data?.summary
 
-  const finQuery = useQuery({
-    queryKey: ['educativa-dashboard-cuotas-summary', slug, dateFrom, dateTo],
-    queryFn: () => apiService.get<DashboardCuotasSummary>(`/api/educativa/${slug}/dashboard/detail/cuotas-summary?fromUtc=${argDayStartUtc(dateFrom)}&toUtc=${argDayStartUtc(dateTo)}`),
-    enabled: !!slug,
-    retry: false,
-    placeholderData: (prev) => prev,
-  })
+  const finQuery = {
+    data: overview?.cuotasSummary,
+    isLoading: overviewLoading,
+  }
   const fin = finQuery.data
 
-  const evoQuery = useQuery({
-    queryKey: ['educativa-revenue-evolution', slug, evoFrom, evoTo],
-    queryFn: () => apiService.get<EvolutionPoint[]>(`/api/educativa/${slug}/dashboard/revenue-evolution?from=${argDayStartUtc(evoFrom)}&to=${argDayStartUtc(evoTo)}`),
-    enabled: !!slug,
-    retry: false,
-    placeholderData: (prev) => prev,
-  })
+  const evoQuery = {
+    data: overview?.revenueEvolution,
+    isLoading: overviewLoading,
+  }
 
-  const certSummaryQuery = useQuery({
-    queryKey: ['educativa-cert-summary', slug, dateFrom, dateTo],
-    queryFn: () => apiService.get<CertificatesSummary>(`/api/educativa/${slug}/dashboard/detail/certificates-summary?fromUtc=${argDayStartUtc(dateFrom)}&toUtc=${argDayStartUtc(dateTo)}`),
-    enabled: !!slug,
-    retry: false,
-    placeholderData: (prev) => prev,
-  })
+  const certSummaryQuery = {
+    data: overview?.certificatesSummary,
+    isLoading: overviewLoading,
+  }
   const certSummary = certSummaryQuery.data
 
-  const upcomingQuery = useQuery({
-    queryKey: ['educativa-upcoming', slug, dateFrom, dateTo, upcomingPage],
-    queryFn: () => apiService.get<EducativaFinancialPage<EducativaObligationRow>>(`/api/educativa/${slug}/dashboard/detail/obligations?fromUtc=${argDayStartUtc(dateFrom)}&toUtc=${argDayStartUtc(dateTo)}&status=Unpaid&page=${upcomingPage}&pageSize=10`),
-    enabled: !!slug,
-    retry: false,
-    placeholderData: (prev) => prev,
-  })
+  const upcomingQuery = {
+    data: overview?.upcoming,
+    isLoading: overviewLoading,
+  }
   const upcoming = (upcomingQuery.data?.items ?? []).filter(isActionableObligation)
   const upcomingTotalPages = Math.max(1, Math.ceil((upcomingQuery.data?.total ?? 0) / (upcomingQuery.data?.pageSize ?? 10)))
 

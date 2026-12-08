@@ -61,7 +61,7 @@ const COUNTRY_NAMES: Record<string, string> = {
 }
 
 function CountrySelect({
-  value, onChange, options, disabled, readOnly, ...rest
+  value, onChange, options, disabled, readOnly
 }: {
   value?: string; onChange?: (value?: string) => void; options?: { value?: string; label: string; divider?: boolean }[]
   disabled?: boolean; readOnly?: boolean; [key: string]: any
@@ -275,6 +275,14 @@ export default function LandingPage() {
                 style={{ backgroundColor: colors.accent, color: theme.onAccent }}>
                 Consultar por WhatsApp
               </a>
+            ) : null}
+            {c.vertical === 'Natatorios' && (c.companySlug ?? c.companySlugLanding) ? (
+              <div>
+                <a href={`/natatorios/${c.companySlug ?? c.companySlugLanding}/clase-de-prueba`}
+                  className="mt-3 inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/10 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-white/20">
+                  Reservar clase de prueba
+                </a>
+              </div>
             ) : null}
           </div>
         </div>

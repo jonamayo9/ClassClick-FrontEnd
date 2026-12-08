@@ -51,7 +51,7 @@ export default function StudentAccessCredentialPage() {
   const remaining = useCountdown(data?.expiresAtUtc)
 
   if (!slug) {
-    return <Card><p className="text-sm text-slate-500">SeleccionÃ¡ una empresa para ver tu credencial.</p></Card>
+    return <Card><p className="text-sm text-slate-500">Seleccioná una empresa para ver tu credencial.</p></Card>
   }
 
   return (
@@ -60,7 +60,7 @@ export default function StudentAccessCredentialPage() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-xl font-black sm:text-2xl">Mi credencial de acceso</h1>
-            <p className="mt-1 text-sm text-slate-300">QR dinÃ¡mico para presentar en recepciÃ³n. Se renueva automÃ¡ticamente y es de un solo uso.</p>
+            <p className="mt-1 text-sm text-slate-300">QR dinámico para presentar en recepción. Se renueva automáticamente y es de un solo uso.</p>
           </div>
           <Badge variant="success">Access</Badge>
         </div>
@@ -71,7 +71,7 @@ export default function StudentAccessCredentialPage() {
       ) : error ? (
         <Card className="space-y-3 text-center">
           <h2 className="text-lg font-bold">Credencial no disponible</h2>
-          <p className="text-sm text-slate-500">{getApiError(error) || 'El mÃ³dulo Access no estÃ¡ habilitado para esta empresa.'}</p>
+          <p className="text-sm text-slate-500">{getApiError(error) || 'El módulo Access no está habilitado para esta empresa.'}</p>
           <Button variant="outline" onClick={() => refetch()}>Reintentar</Button>
         </Card>
       ) : data ? (
@@ -81,10 +81,10 @@ export default function StudentAccessCredentialPage() {
           </div>
           <div className="space-y-1">
             <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-              {remaining > 0 ? `VÃ¡lido por ${remaining}s` : 'Generando nuevo cÃ³digo...'}
+              {remaining > 0 ? `Válido por ${remaining}s` : 'Generando nuevo código...'}
             </p>
             <p className="text-xs text-slate-400">
-              {isFetching ? 'Renovando credencial...' : `Se renueva automÃ¡ticamente cada ${data.seconds}s. No compartas una captura: el cÃ³digo es de un solo uso.`}
+              {isFetching ? 'Renovando credencial...' : `Se renueva automáticamente cada ${data.seconds}s. No compartas una captura: el código es de un solo uso.`}
             </p>
           </div>
           <Button variant="outline" onClick={() => refetch()} loading={isFetching}>Renovar ahora</Button>
@@ -95,22 +95,22 @@ export default function StudentAccessCredentialPage() {
         <Card className="space-y-2">
           <Badge variant="info">QR</Badge>
           <h3 className="text-sm font-bold">Cualquier celular</h3>
-          <p className="text-xs text-slate-400">Funciona en Android e iPhone a travÃ©s de la cÃ¡mara del lector o de la recepciÃ³n web.</p>
+          <p className="text-xs text-slate-400">Funciona en Android e iPhone a través de la cámara del lector o de la recepción web.</p>
         </Card>
         <Card className="space-y-2">
           <Badge variant="violet">NFC</Badge>
           <h3 className="text-sm font-bold">Android HCE</h3>
-          <p className="text-xs text-slate-400">Si tenÃ©s la app Android complementaria, podÃ©s acercar tu celular al lector de recepciÃ³n. Requiere Android compatible.</p>
+          <p className="text-xs text-slate-400">Si tenés la app Android complementaria, podés acercar tu celular al lector de recepción. Requiere Android compatible.</p>
         </Card>
         <Card className="space-y-2">
-          <Badge variant="default">FÃ­sica</Badge>
+          <Badge variant="default">Física</Badge>
           <h3 className="text-sm font-bold">Tarjeta o llavero</h3>
-          <p className="text-xs text-slate-400">Para alumnos sin celular, la instituciÃ³n puede entregar una credencial NFC compatible.</p>
+          <p className="text-xs text-slate-400">Para alumnos sin celular, la institución puede entregar una credencial NFC compatible.</p>
         </Card>
       </div>
 
       <p className="text-center text-[11px] text-slate-400">
-        El backend valida empresa, alumno, vigencia, revocaciÃ³n y uso Ãºnico. El QR no contiene datos personales.
+        El backend valida empresa, alumno, vigencia, revocación y uso único. El QR no contiene datos personales.
       </p>
       
     </div>

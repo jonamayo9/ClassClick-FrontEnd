@@ -41,7 +41,8 @@ export function EducativaPermissionsPage() {
   const { companySlug } = useParams<{ companySlug: string }>()
   const slug = companySlug ?? ''
   const toast = useToast()
-  const { fetchCompanies } = useAuth()
+  const { fetchCompanies, user } = useAuth()
+  const canCreateAdmins = user?.isSuperAdmin === true
 
   const usersQuery = useQuery({
     queryKey: ['educativa-permission-users', slug],
@@ -197,10 +198,12 @@ export function EducativaPermissionsPage() {
             Asigná el acceso de cada administrador por módulo. Comisiones incluye automáticamente el acceso a Clases.
           </p>
         </div>
-        <Button onClick={openCreate}>
-          <UserPlus className="h-4 w-4" aria-hidden="true" />
-          Agregar administrador
-        </Button>
+        {canCreateAdmins && (
+          <Button onClick={openCreate}>
+            <UserPlus className="h-4 w-4" aria-hidden="true" />
+            Agregar administrador
+          </Button>
+        )}
       </div>
 
       {usersQuery.isLoading ? (

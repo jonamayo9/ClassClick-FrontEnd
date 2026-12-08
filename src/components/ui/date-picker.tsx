@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Button } from './button'
 import { SelectField } from './select-field'
+import { useDialogBehavior } from '@/hooks/useDialogBehavior'
 
 function parseDate(value?: string | null) {
   if (!value) return undefined
@@ -51,14 +52,24 @@ function PickerSurface({
   children: React.ReactNode
 }) {
   const mobile = useIsMobile()
+  const panelRef = useRef<HTMLDivElement>(null)
+  useDialogBehavior(mobile && open, () => onOpenChange(false), panelRef)
+
   if (mobile) {
     return (
       <>
         <div onClick={() => onOpenChange(true)}>{trigger}</div>
         {open && (
           <>
-            <div className="fixed inset-0 z-[130]" onClick={() => onOpenChange(false)} />
-            <div className="fixed inset-x-2 bottom-2 z-[131] max-h-[85vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+            <div className="fixed inset-0 z-[130] bg-black/40 backdrop-blur-sm" onClick={() => onOpenChange(false)} aria-hidden="true" />
+            <div
+              ref={panelRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label={title}
+              tabIndex={-1}
+              className="fixed inset-x-2 bottom-2 z-[131] max-h-[85vh] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-slate-900 shadow-2xl supports-[height:100dvh]:max-h-[85dvh] dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+            >
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-base font-bold">{title}</h2>
                 <button type="button" onClick={() => onOpenChange(false)}

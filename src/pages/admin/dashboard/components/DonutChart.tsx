@@ -64,7 +64,7 @@ export function DonutChart({ data, title, centerLabel, centerValue, loading, err
 
   if (isSport && total === 0 && emptyActionTo) {
     return (
-      <div className="flex h-[330px] flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-[rgba(120,150,200,0.25)] dark:bg-[#111C30] dark:shadow-[0_1px_6px_rgba(2,8,23,0.45)]">
+      <div className="flex h-full min-h-[330px] flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-[rgba(120,150,200,0.25)] dark:bg-[#111C30] dark:shadow-[0_1px_6px_rgba(2,8,23,0.45)]">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 dark:bg-blue-500/15">
             <CalendarDays className="h-4 w-4 text-blue-600 dark:text-indigo-400" />
@@ -93,10 +93,10 @@ export function DonutChart({ data, title, centerLabel, centerValue, loading, err
     return (
       <div className={cn(
         'rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800',
-        isSport && 'rounded-xl border-slate-200 bg-white dark:border-[rgba(120,150,200,0.25)] dark:bg-[#111C30]',
+        isSport && 'flex h-full min-h-[330px] flex-col rounded-xl border-slate-200 bg-white dark:border-[rgba(120,150,200,0.25)] dark:bg-[#111C30]',
       )}>
         <h3 className={cn('text-sm font-bold text-slate-800 dark:text-slate-200', isSport && 'text-slate-900 dark:text-white')}>{title}</h3>
-        <div className="flex h-48 items-center justify-center">
+        <div className={cn('flex items-center justify-center', isSport ? 'min-h-[150px] flex-1' : 'h-48')}>
           {error ? (
             <p className="text-xs text-rose-500">No se pudieron cargar los datos.</p>
           ) : (
@@ -124,7 +124,7 @@ export function DonutChart({ data, title, centerLabel, centerValue, loading, err
       <div
         onClick={onGeneralClick}
         className={cn(
-          'flex h-[330px] flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-[rgba(120,150,200,0.25)] dark:bg-[#111C30] dark:shadow-[0_1px_6px_rgba(2,8,23,0.45)]',
+          'flex h-full min-h-[330px] flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-[rgba(120,150,200,0.25)] dark:bg-[#111C30] dark:shadow-[0_1px_6px_rgba(2,8,23,0.45)]',
           onGeneralClick && 'cursor-pointer transition hover:border-slate-300 dark:hover:border-[rgba(150,180,235,0.45)]',
         )}
       >
@@ -180,7 +180,7 @@ export function DonutChart({ data, title, centerLabel, centerValue, loading, err
         </div>
         {breakdown && breakdown.length > 0 && (
           <div className="mt-1.5 space-y-0.5 border-t border-slate-100 pt-1.5 dark:border-[rgba(120,150,200,0.15)]">
-            {breakdown.slice(0, 3).map((b) => (
+            {breakdown.map((b) => (
               <div key={b.name} className="flex items-center justify-between gap-2 rounded-md px-2 py-1 text-[11px]">
                 <span className="truncate text-slate-500 dark:text-slate-400">{b.name}</span>
                 <span className="font-bold text-slate-800 dark:text-white">{b.total}</span>

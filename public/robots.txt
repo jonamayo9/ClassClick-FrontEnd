@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 
+# Áreas privadas de la aplicación
 Disallow: /admin
 Disallow: /login
 Disallow: /register
@@ -8,7 +9,22 @@ Disallow: /forgot-password
 Disallow: /reset-password
 Disallow: /home
 Disallow: /student
+Disallow: /teacher
+Disallow: /docente
+Disallow: /delegate
+Disallow: /familia
+Disallow: /estudiante
+Disallow: /group-admin
+Disallow: /superadmin
+Disallow: /event-operator
+Disallow: /access-reception
 Disallow: /app
 Disallow: /api
+Disallow: /validar-certificado/
+
+# Rutas internas por institución (las landings públicas están en /deportiva, /educativa, /fitness y /natatorios)
+Disallow: /educativa/
+Disallow: /fitness/
+Disallow: /natatorios/
 
 Sitemap: https://classclick.com.ar/sitemap.xml

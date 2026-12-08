@@ -1,0 +1,27 @@
+# ClassClick — variables propuestas para revisión de producción
+# Auditoría: docs/PRODUCTION_ENV_AUDIT_2026-11-25.md
+#
+# No contiene secretos reales.
+# No reemplaza el .env del servidor.
+# Los flags de Clicky NO se configuran aquí: viven en AssistantGlobalSettings (DB).
+
+# ---------------------------------------------------------------------------
+# Frontend (build-time)
+# ---------------------------------------------------------------------------
+
+# Opcional. Si se define, el formulario de demo/contacto envía por API.
+# El backend actual no expone un endpoint de contacto.
+# Si queda vacío, el formulario usa WhatsApp como fallback.
+VITE_CONTACT_ENDPOINT=
+
+# Opcional. Dominio público usado para enlaces de páginas públicas.
+# El código usa https://classclick.com.ar como default.
+VITE_PUBLIC_BASE_URL=https://classclick.com.ar
+
+# ---------------------------------------------------------------------------
+# Backend (runtime) — solo salvaguarda operativa
+# ---------------------------------------------------------------------------
+
+# No habilitar en producción.
+# Si es true, la API importa el seed de conocimiento y termina sin servir HTTP.
+Assistant__ImportKnowledgeSeedOnStartup=false

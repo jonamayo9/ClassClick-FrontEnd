@@ -1,23 +1,18 @@
 ﻿import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Menu, X } from 'lucide-react'
+import { ChevronDown, Menu, X } from 'lucide-react'
 import { HashLink } from './primitives'
 import { WHATSAPP_BASE } from './landing-utils'
+import { verticalList } from '@/content/verticals'
 import type { DivisionTheme } from './theme'
 
 type HeaderVariant = 'home' | 'division'
 
-const divisionNav = [
-  { id: 'funcionalidades', label: 'Funcionalidades' },
-  { id: 'precios', label: 'Precios' },
-  { id: 'recursos', label: 'Recursos' },
-]
-
-const homeNav = [
-  { id: 'sobre-classclick', label: 'Conocé ClassClick' },
-  { id: 'beneficios', label: 'Por qué elegir' },
-  { id: 'plataforma', label: 'Plataforma' },
-  { id: 'tecnologia', label: 'Tecnología' },
+const generalNav = [
+  { to: '/funcionalidades', label: 'Funcionalidades' },
+  { to: '/#precios', label: 'Precios' },
+  { to: '/recursos', label: 'Recursos' },
+  { to: '/contacto', label: 'Contacto' },
 ]
 
 const contactHref = `${WHATSAPP_BASE}?text=${encodeURIComponent('Hola, quiero hablar con el equipo de ClassClick.')}`
@@ -34,16 +29,21 @@ const loginLinkClass =
 const trialLinkClass =
   'inline-flex min-h-10 items-center justify-center rounded-[9px] bg-[linear-gradient(135deg,#0069D9_0%,#00A8FF_100%)] px-4 text-[13px] font-semibold text-white shadow-[0_10px_30px_-14px_rgba(0,140,255,0.8)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cc-blue-light focus-visible:ring-offset-2 focus-visible:ring-offset-cc-bg'
 
+const divisionAccent: Record<DivisionTheme, string> = {
+  educativa: 'text-cc-blue-light',
+  deportiva: 'text-cc-green-bright',
+  fitness: 'text-cc-violet-bright',
+  natatorios: 'text-cc-cyan-bright',
+}
+
 function BrandLogo() {
   return (
     <Link
       to="/"
-      aria-label="ClassClick, ir al inicio"
       className="flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cc-blue-light focus-visible:ring-offset-2 focus-visible:ring-offset-cc-bg"
     >
       <img
-        src="/icons/icon-512.png"
-        srcSet="/icons/icon-192.png 1x, /icons/icon-512.png 2x"
+        src="/icons/icon-192.png"
         width="36"
         height="36"
         alt=""
@@ -55,24 +55,27 @@ function BrandLogo() {
         <span className="block truncate text-[10.5px] font-medium text-slate-400">Tu institución, más simple</span>
       </span>
       <span className="truncate text-[16px] font-semibold tracking-[-0.02em] text-white sm:hidden">ClassClick</span>
+      <span className="sr-only">Ir al inicio</span>
     </Link>
   )
 }
 
 export function LandingHeader({
-  variant = 'home',
   activeDivision,
 }: {
   variant?: HeaderVariant
   activeDivision?: DivisionTheme
 }) {
   const [open, setOpen] = useState(false)
+  const [solutionsOpen, setSolutionsOpen] = useState(false)
   const location = useLocation()
   const menuRef = useRef<HTMLDivElement | null>(null)
   const buttonRef = useRef<HTMLButtonElement | null>(null)
+  const solutionsRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     setOpen(false)
+    setSolutionsOpen(false)
   }, [location.pathname])
 
   useEffect(() => {
@@ -110,8 +113,29 @@ export function LandingHeader({
     }
   }, [open])
 
-  const isHome = variant === 'home'
-  const navItems = isHome ? homeNav : divisionNav
+  useEffect(() => {
+    if (!solutionsOpen) return
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setSolutionsOpen(false)
+    }
+
+    function onPointerDown(event: MouseEvent | TouchEvent) {
+      const target = event.target as Node
+      if (solutionsRef.current?.contains(target)) return
+      setSolutionsOpen(false)
+    }
+
+    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('mousedown', onPointerDown)
+    document.addEventListener('touchstart', onPointerDown)
+
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('mousedown', onPointerDown)
+      document.removeEventListener('touchstart', onPointerDown)
+    }
+  }, [solutionsOpen])
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-cc-bg/90 backdrop-blur-xl">
@@ -119,14 +143,65 @@ export function LandingHeader({
         <BrandLogo />
 
         <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Navegación principal">
-          {navItems.map((item) => (
-            <HashLink key={item.id} id={item.id} className={navLinkClass}>
-              {item.label}
-            </HashLink>
-          ))}
-          <a href={contactHref} target="_blank" rel="noopener noreferrer" className={navLinkClass}>
-            Contacto
-          </a>
+          <div className="relative" ref={solutionsRef}>
+            <button
+              type="button"
+              onClick={() => setSolutionsOpen((value) => !value)}
+              aria-expanded={solutionsOpen}
+              aria-controls="solutions-menu"
+              className={`${navLinkClass} inline-flex items-center gap-1.5`}
+            >
+              Soluciones
+              <ChevronDown className={`h-3.5 w-3.5 transition ${solutionsOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+            </button>
+            {solutionsOpen ? (
+              <div
+                id="solutions-menu"
+                className="absolute left-0 top-full mt-2 w-[330px] rounded-[14px] border border-cc-border bg-cc-surface p-2 shadow-[0_28px_70px_-30px_rgba(0,0,0,0.9)]"
+              >
+                {verticalList.map((vertical) => (
+                  <Link
+                    key={vertical.slug}
+                    to={`/${vertical.slug}`}
+                    onClick={() => setSolutionsOpen(false)}
+                    className="flex items-start gap-3 rounded-[10px] px-3 py-2.5 transition hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cc-blue-light"
+                  >
+                    <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] ${divisionAccent[vertical.slug]}`}>
+                      <span className="text-[13px] font-bold">{vertical.shortName.charAt(0)}</span>
+                    </span>
+                    <span>
+                      <span className={`block text-[13px] font-semibold ${activeDivision === vertical.slug ? divisionAccent[vertical.slug] : 'text-white'}`}>
+                        {`ClassClick ${vertical.shortName}`}
+                      </span>
+                      <span className="mt-0.5 block text-[11px] leading-5 text-slate-400">{vertical.tagline}</span>
+                    </span>
+                  </Link>
+                ))}
+                <div className="mt-1 border-t border-white/[0.07] pt-1">
+                  <Link
+                    to="/comparar"
+                    onClick={() => setSolutionsOpen(false)}
+                    className="flex items-center justify-between rounded-[10px] px-3 py-2.5 text-[12px] font-semibold text-cc-blue-light transition hover:bg-white/[0.04]"
+                  >
+                    Comparar soluciones
+                    <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+              </div>
+            ) : null}
+          </div>
+
+          {generalNav.map((item) =>
+            item.to.startsWith('/#') ? (
+              <HashLink key={item.to} id={item.to.slice(2)} path="/" className={navLinkClass}>
+                {item.label}
+              </HashLink>
+            ) : (
+              <Link key={item.to} to={item.to} className={navLinkClass}>
+                {item.label}
+              </Link>
+            ),
+          )}
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex lg:gap-3">
@@ -162,35 +237,46 @@ export function LandingHeader({
               Inicio
             </Link>
 
-            {navItems.map((item) => (
-              <HashLink key={item.id} id={item.id} onNavigate={() => setOpen(false)} className={mobileLinkClass}>
-                {item.label}
-              </HashLink>
+            <p className="px-4 pb-1 pt-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Soluciones</p>
+            {verticalList.map((vertical) => (
+              <Link
+                key={vertical.slug}
+                to={`/${vertical.slug}`}
+                onClick={() => setOpen(false)}
+                className={`rounded-xl px-4 py-3 text-[15px] font-medium transition hover:bg-white/[0.05] ${
+                  activeDivision === vertical.slug ? divisionAccent[vertical.slug] : 'text-slate-200 hover:text-white'
+                }`}
+              >
+                {`ClassClick ${vertical.shortName}`}
+                <span className="mt-0.5 block text-[11px] font-normal text-slate-400">{vertical.tagline}</span>
+              </Link>
             ))}
-            <a href={contactHref} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} className={mobileLinkClass}>
-              Contacto
-            </a>
+            <Link to="/comparar" onClick={() => setOpen(false)} className={mobileLinkClass}>
+              Comparar soluciones
+            </Link>
 
             <div className="my-2 border-t border-white/[0.07]" />
 
-            <Link
-              to="/educativa"
+            {generalNav.map((item) =>
+              item.to.startsWith('/#') ? (
+                <HashLink key={item.to} id={item.to.slice(2)} path="/" onNavigate={() => setOpen(false)} className={mobileLinkClass}>
+                  {item.label}
+                </HashLink>
+              ) : (
+                <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className={mobileLinkClass}>
+                  {item.label}
+                </Link>
+              ),
+            )}
+            <a
+              href={contactHref}
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={() => setOpen(false)}
-              className={`rounded-xl px-4 py-3 text-[15px] font-medium transition hover:bg-white/[0.05] ${
-                activeDivision === 'educativa' ? 'text-cc-blue-light' : 'text-slate-200 hover:text-white'
-              }`}
+              className={mobileLinkClass}
             >
-              ClassClick Educativa
-            </Link>
-            <Link
-              to="/deportiva"
-              onClick={() => setOpen(false)}
-              className={`rounded-xl px-4 py-3 text-[15px] font-medium transition hover:bg-white/[0.05] ${
-                activeDivision === 'deportiva' ? 'text-cc-green-bright' : 'text-slate-200 hover:text-white'
-              }`}
-            >
-              ClassClick Deportiva
-            </Link>
+              WhatsApp
+            </a>
           </nav>
 
           <div className="mx-auto mt-4 flex max-w-[1200px] flex-col gap-2 border-t border-white/[0.07] pt-4">

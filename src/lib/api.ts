@@ -1,12 +1,14 @@
-import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios'
+import axios, { AxiosError, AxiosRequestConfig, InternalAxiosRequestConfig } from 'axios'
 import { storage } from './storage'
 import { config } from './config'
+import { isIdempotentMethod } from './http-methods'
 
 const api = axios.create({
   baseURL: config.apiBaseUrl,
 })
 
 let refreshPromise: Promise<string> | null = null
+let lastPermissionsSyncAt = 0
 
 api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   const isAuthRequest =
@@ -75,10 +77,33 @@ api.interceptors.response.use(
         }
         return Promise.reject(error)
       }
+
+      // Un 403 puede significar que un permiso cambió mientras la sesión
+      // seguía abierta. Refrescamos el snapshot sin obligar a cerrar sesión.
+      // Evitamos el bucle cuando el propio endpoint de empresas responde 403.
+      const isCompaniesRequest = originalRequest.url?.includes('/api/admin/companies')
+      const now = Date.now()
+      if (!isCompaniesRequest && now - lastPermissionsSyncAt > 3000) {
+        lastPermissionsSyncAt = now
+        window.dispatchEvent(new Event('classclick-permissions-changed'))
+      }
     }
 
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true
+
+      // Nunca se reenvía una escritura: evita duplicar altas, pagos o cambios.
+      // La sesión se refresca igual para que el próximo intento del usuario ya
+      // use el token vigente.
+      if (!isIdempotentMethod(originalRequest.method)) {
+        try {
+          await refreshAccessToken()
+        } catch {
+          storage.clearSession()
+          window.location.replace('/login')
+        }
+        return Promise.reject(error)
+      }
 
       try {
         const newToken = await refreshAccessToken()
@@ -129,7 +154,8 @@ async function refreshAccessToken(): Promise<string> {
 }
 
 export const apiService = {
-  get: <T = unknown>(url: string) => api.get<T>(url).then((r) => r.data),
+  get: <T = unknown>(url: string, config?: AxiosRequestConfig) =>
+    api.get<T>(url, config).then((r) => r.data),
   post: <T = unknown>(url: string, body?: unknown) => api.post<T>(url, body).then((r) => r.data),
   put: <T = unknown>(url: string, body?: unknown) => api.put<T>(url, body).then((r) => r.data),
   patch: <T = unknown>(url: string, body?: unknown) => api.patch<T>(url, body).then((r) => r.data),

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { apiService } from '@/lib/api'
 import { resolveNotificationRoute } from '@/lib/notification-route'
 import { useAuth } from '@/stores/auth'
+import { PushNotificationToggle } from '@/components/push-notification-toggle'
 
 interface NotificationItem {
   id: string
@@ -33,6 +34,8 @@ export function NotificationsBell() {
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   const fetchUnread = useCallback(async () => {
+    // Con la pestaña oculta el polling solo consume backend y cuota de datos.
+    if (document.visibilityState === 'hidden') return
     try {
       const data = await apiService.get<unknown>('/api/notifications/unread-count')
       const count = typeof data === 'number' ? Number(data) : Number((data as Record<string, unknown>)?.count ?? (data as Record<string, unknown>)?.unreadCount ?? (data as Record<string, unknown>)?.unread ?? 0)
@@ -89,6 +92,11 @@ export function NotificationsBell() {
 
   useEffect(() => {
     if (!open) return
+    panelRef.current?.focus({ preventScroll: true })
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
     function onKey(e: KeyboardEvent) { if (e.key === 'Escape') setOpen(false) }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
@@ -97,9 +105,11 @@ export function NotificationsBell() {
   return (
     <div className="relative">
       <button onClick={() => setOpen(!open)}
-        className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800"
-        aria-label="Notificaciones">
-        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        aria-label="Notificaciones"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800">
+        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
         </svg>
         {unread > 0 && (
@@ -111,9 +121,12 @@ export function NotificationsBell() {
 
       {open && (
         <>
-          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
+          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} aria-hidden="true" />
           <div ref={panelRef}
-            className="fixed right-4 top-14 z-50 w-80 origin-top-right animate-slide-up rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:right-6">
+            role="dialog"
+            aria-label="Notificaciones"
+            tabIndex={-1}
+            className="fixed right-3 top-14 z-50 w-[min(20rem,calc(100vw-1.5rem))] origin-top-right animate-slide-up overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:right-6">
             <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-700">
               <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Notificaciones</p>
               <div className="flex gap-2">
@@ -165,6 +178,9 @@ export function NotificationsBell() {
                   </div>
                 ))
               )}
+            </div>
+            <div className="border-t border-slate-100 p-3 dark:border-slate-800">
+              <PushNotificationToggle compact />
             </div>
           </div>
         </>

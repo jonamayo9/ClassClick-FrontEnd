@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import { Modal } from '@/components/ui/modal'
-import { Badge } from '@/components/ui/badge'
+
 import { ConfirmModal } from '@/components/ui/confirm-modal'
 import { apiService } from '@/lib/api'
 import { StudentsTab } from './students-tab'
@@ -37,8 +37,8 @@ function AdminsInner() {
   })
 
   const { data: companies = [] } = useQuery({
-    queryKey: ['superadmin-companies'],
-    queryFn: () => apiService.get<Company[]>('/api/superadmin/companies'),
+    queryKey: ['superadmin-company-options'],
+    queryFn: () => apiService.get<Company[]>('/api/superadmin/companies/options'),
   })
 
   const [showForm, setShowForm] = useState(false)
@@ -70,6 +70,7 @@ function AdminsInner() {
     mutationFn: () => apiService.post<Admin>('/api/superadmin/admins', form),
     onSuccess: async (createdAdmin) => {
       qc.invalidateQueries({ queryKey: ['superadmin-admins'] })
+      qc.invalidateQueries({ queryKey: ['natatorios-general-admin-pending'] })
       qc.invalidateQueries({ queryKey: ['superadmin-superadmins'] })
       if (!form.isSuperAdmin && selectedCompanies.size > 0 && createdAdmin) {
         try {
@@ -91,6 +92,7 @@ function AdminsInner() {
     mutationFn: () => apiService.put(`/api/superadmin/admins/${editId}`, { firstName: form.firstName, lastName: form.lastName, email: form.email, isActive: form.isActive }),
     onSuccess: async () => {
       qc.invalidateQueries({ queryKey: ['superadmin-admins'] })
+      qc.invalidateQueries({ queryKey: ['natatorios-general-admin-pending'] })
       qc.invalidateQueries({ queryKey: ['superadmin-superadmins'] })
       if (editId && !form.isSuperAdmin) {
         const admin = admins.find((a) => a.id === editId)
@@ -115,6 +117,7 @@ function AdminsInner() {
     mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) => apiService.post(`/api/superadmin/admins/${id}/status`, { isActive }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['superadmin-admins'] })
+      qc.invalidateQueries({ queryKey: ['natatorios-general-admin-pending'] })
       qc.invalidateQueries({ queryKey: ['superadmin-superadmins'] })
       setToggleTarget(null)
       toast('Estado actualizado.')

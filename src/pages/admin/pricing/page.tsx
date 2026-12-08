@@ -4,12 +4,14 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { DatePicker } from '@/components/ui/date-picker'
 import { Select } from '@/components/ui/select'
-import { getApiError } from '@/lib/api'
+import { RemoteCombobox } from '@/components/ui/remote-combobox'
+import { apiService, getApiError } from '@/lib/api'
+import { useAuth } from '@/stores/auth'
 import {
   useCourses, useCompanySettings, usePaymentSettings, useCoursePricings,
   useLatePaymentConfigs, useSiblingDiscounts, useScholarships,
   useScholarshipAssignments, useAssignScholarship, useStudentScholarships,
-  useDeactivateScholarship, useAllStudents, usePaymentMethods,
+  useDeactivateScholarship, usePaymentMethods,
   useSavePaymentMethods, useMercadoPagoStatus, useMercadoPagoConnectUrl,
   useDisconnectMercadoPago, useCreatePricing, useDeletePricing,
   useCreateLateFee, useUpdateLateFee, useDeleteLateFee,
@@ -59,7 +61,6 @@ export default function PricingPage() {
   const { data: siblingDiscounts = [], isLoading: sdLoading } = useSiblingDiscounts()
   const { data: scholarships = [], isLoading: schLoading } = useScholarships()
   const { data: scholarshipAssignments = [], isLoading: saLoading } = useScholarshipAssignments()
-  const { data: students = [] } = useAllStudents()
   const { data: pMethods = [], isLoading: pmLoading } = usePaymentMethods()
   const { data: mpStatus, isLoading: mpStatusLoading } = useMercadoPagoStatus()
 
@@ -187,7 +188,7 @@ export default function PricingPage() {
       )}
 
       {showAssignScholarshipModal && (
-        <AssignScholarshipModal students={students} scholarships={scholarships}
+        <AssignScholarshipModal scholarships={scholarships}
           assignMutation={assignScholarshipMutation}
           onClose={() => setShowAssignScholarshipModal(false)} toast={toast} />
       )}
@@ -1625,8 +1626,8 @@ function ScholarshipsModal({ scholarships, saveMutation, onClose, toast }: {
 }
 
 /* ─── Assign Scholarship Modal ─── */
-function AssignScholarshipModal({ students, scholarships, assignMutation, onClose, toast }: {
-  students: Student[]; scholarships: Scholarship[]
+function AssignScholarshipModal({ scholarships, assignMutation, onClose, toast }: {
+  scholarships: Scholarship[]
   assignMutation: ReturnType<typeof useAssignScholarship>
   onClose: () => void; toast: (msg: string, type?: 'success' | 'error') => void
 }) {
@@ -1638,10 +1639,9 @@ function AssignScholarshipModal({ students, scholarships, assignMutation, onClos
   const [endDate, setEndDate] = useState('')
   const [notes, setNotes] = useState('')
   const [error, setError] = useState('')
+  const activeSlug = useAuth((state) => state.activeCompanySlug) ?? ''
 
-  const filtered = students.filter(
-    (s) => !search || s.fullName.toLowerCase().includes(search.toLowerCase()) || s.dni?.includes(search),
-  )
+
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault(); setError('')
@@ -1664,21 +1664,31 @@ function AssignScholarshipModal({ students, scholarships, assignMutation, onClos
     <SlidePanel title="Asignar beca" description="Elegí el alumno, la beca y el curso donde aplica." onClose={onClose}>
       <form onSubmit={handleSave} className="space-y-4">
         <div>
-          <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Buscar alumno</label>
-          <Input type="text" placeholder="Nombre o DNI" value={search} onChange={(e) => setSearch(e.target.value)} />
-          {search && filtered.length > 0 && (
-            <div className="mt-1 max-h-40 overflow-y-auto rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
-              {filtered.map((s) => (
-                <button key={s.id} type="button"
-                  className={`w-full px-3 py-2 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-700 ${
-                    studentId === s.id ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30' : 'text-slate-900 dark:text-white'
-                  }`}
-                  onClick={() => { setStudentId(s.id); setSearch(s.fullName) }}>
-                  {s.fullName} {s.dni ? `· ${s.dni}` : ''}
-                </button>
-              ))}
-            </div>
-          )}
+          <RemoteCombobox
+            value={studentId}
+            onValueChange={setStudentId}
+            onSelectOption={(option) => {
+              if (option) setSearch(option.label)
+            }}
+            selectedOption={studentId && search ? { value: studentId, label: search } : null}
+            remoteKey={`pricing-students:${activeSlug}`}
+            fetchPage={async (query, page) => {
+              const result = await apiService.get<{ items: Student[]; totalPages: number; page: number }>(
+                `/api/admin/${activeSlug}/students?search=${encodeURIComponent(query)}&page=${page}&pageSize=20`,
+              )
+              return {
+                items: result.items.map((student) => ({
+                  value: student.id,
+                  label: student.fullName,
+                  description: student.dni ? `DNI ${student.dni}` : undefined,
+                })),
+                page: result.page,
+                totalPages: result.totalPages,
+              }
+            }}
+            placeholder="Buscar alumno por nombre o DNI..."
+            searchPlaceholder="Nombre o DNI..."
+          />
         </div>
 
         <div>
@@ -1740,11 +1750,7 @@ function StudentScholarshipsModal({ deactivateMutation, onClose, toast }: {
   const [search, setSearch] = useState('')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [viewingStudentId, setViewingStudentId] = useState<string | null>(null)
-
-  const { data: allStudents = [] } = useAllStudents()
-  const filteredStudents = allStudents.filter(
-    (s) => !search || s.fullName.toLowerCase().includes(search.toLowerCase()) || s.dni?.includes(search),
-  )
+  const activeSlug = useAuth((state) => state.activeCompanySlug) ?? ''
 
   function selectStudent(id: string, name: string) {
     setSelectedId(id)
@@ -1769,20 +1775,31 @@ function StudentScholarshipsModal({ deactivateMutation, onClose, toast }: {
     <SlidePanel title="Becas otorgadas" description="Seleccioná un alumno para ver y desactivar sus becas." onClose={onClose}>
       <div>
         <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Buscar alumno</label>
-        <Input type="text" placeholder="Nombre o DNI" value={search} onChange={(e) => setSearch(e.target.value)} />
-        {search && filteredStudents.length > 0 && (
-          <div className="mt-1 max-h-40 overflow-y-auto rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
-            {filteredStudents.slice(0, 20).map((s) => (
-              <button key={s.id} type="button"
-                className={`w-full px-3 py-2 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-700 ${
-                  selectedId === s.id ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30' : 'text-slate-900 dark:text-white'
-                }`}
-                onClick={() => selectStudent(s.id, s.fullName)}>
-                {s.fullName} {s.dni ? `· ${s.dni}` : ''}
-              </button>
-            ))}
-          </div>
-        )}
+        <RemoteCombobox
+          value={selectedId ?? ''}
+          onValueChange={setSelectedId}
+          onSelectOption={(option) => {
+            if (option) selectStudent(option.value, option.label)
+          }}
+          selectedOption={selectedId && search ? { value: selectedId, label: search } : null}
+          remoteKey={`pricing-scholarship-students:${activeSlug}`}
+          fetchPage={async (query, page) => {
+            const result = await apiService.get<{ items: Student[]; totalPages: number; page: number }>(
+              `/api/admin/${activeSlug}/students?search=${encodeURIComponent(query)}&page=${page}&pageSize=20`,
+            )
+            return {
+              items: result.items.map((student) => ({
+                value: student.id,
+                label: student.fullName,
+                description: student.dni ? `DNI ${student.dni}` : undefined,
+              })),
+              page: result.page,
+              totalPages: result.totalPages,
+            }
+          }}
+          placeholder="Buscar alumno por nombre o DNI..."
+          searchPlaceholder="Nombre o DNI..."
+        />
       </div>
 
       {viewingStudentId && (

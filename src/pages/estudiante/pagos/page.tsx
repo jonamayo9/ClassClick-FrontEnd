@@ -68,7 +68,7 @@ function EnrollmentPaymentsCard({ slug, enrollment }: { slug: string; enrollment
   })
 
   const obligations = obligationsQuery.data ?? []
-  const payments = paymentsQuery.data ?? []
+  const payments = useMemo(() => paymentsQuery.data ?? [], [paymentsQuery.data])
   const methods = methodsQuery.data ?? []
   const transferMethod = methods.find((m) => m.paymentMethod === 'Transfer')
   const mpEnabled = methods.some((m) => m.paymentMethod === 'MercadoPago')

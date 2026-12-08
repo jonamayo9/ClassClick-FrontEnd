@@ -29,6 +29,7 @@ export function CompanyBillingBanner() {
     queryKey: ['admin-billing-summary', slug],
     queryFn: () => apiService.get<Summary>(`/api/admin/${slug}/billing/summary`),
     enabled: !!slug && role === 'admin',
+    staleTime: 5 * 60 * 1000,
     refetchInterval: 5 * 60 * 1000,
   })
 

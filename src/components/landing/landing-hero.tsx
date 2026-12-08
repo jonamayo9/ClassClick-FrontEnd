@@ -65,12 +65,12 @@ export function LandingHero() {
 
           <div className="mt-7 flex flex-wrap justify-center gap-2 lg:justify-start">
             <CheckPill>Prueba guiada</CheckPill>
-            <CheckPill>Web + PWA</CheckPill>
+            <CheckPill>Web + PWA + Android</CheckPill>
             <CheckPill>Acompañamiento inicial</CheckPill>
           </div>
 
           <p className="mt-4 text-xs leading-5 text-slate-500">
-            ClassClick es una PWA: se usa desde el navegador y se puede instalar en tu dispositivo.
+            ClassClick está disponible en Web, como PWA instalable y mediante su app Android para alumnos y socios.
           </p>
         </div>
 

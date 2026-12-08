@@ -23,8 +23,6 @@ interface ClassClickBillingSettings {
   updatedAtUtc: string | null
 }
 
-const SurchargeType = { None: 0, Percentage: 1, Fixed: 2 } as const
-
 function BillingSettingsInner() {
   const toast = useToast()
   const qc = useQueryClient()
