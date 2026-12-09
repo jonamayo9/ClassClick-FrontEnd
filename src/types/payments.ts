@@ -9,6 +9,8 @@ export interface Payment {
   courseName: string
   month: number
   year: number
+  chargeTypeId?: string | null
+  chargeTypeName?: string | null
   eventTicketPurchaseId?: string
   eventTitle?: string
   eventQuantity?: number

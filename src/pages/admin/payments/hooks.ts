@@ -93,6 +93,7 @@ export interface PaymentListFilters {
   method: string
   status: string
   eventId: string
+  chargeTypeId: string
   page: number
   pageSize: number
 }
@@ -119,6 +120,7 @@ function appendPaymentFilters(params: URLSearchParams, filters: PaymentListFilte
     params.set('eventId', filters.eventId)
   } else {
     if (filters.courseId) params.set('courseId', filters.courseId)
+    if (filters.chargeTypeId) params.set('chargeTypeId', filters.chargeTypeId)
     const period = parsePeriodParam(filters.period)
     if (period) {
       params.set('year', String(period.year))
@@ -372,7 +374,8 @@ export function usePaymentsPage() {
     refetch: refetchPayments,
   } = usePayments({
     search: paySearch, courseId: payCourseId, period: payPeriod,
-    method: payMethod, status: payStatus, eventId: payEventId, page: payPage, pageSize: payPageSize,
+    method: payMethod, status: payStatus, eventId: payEventId,
+    chargeTypeId: payChargeType, page: payPage, pageSize: payPageSize,
   })
   const { data: chargesData, isLoading: loadingCharges } = useCharges(chargeYear, chargeMonth, chargeStatus, chargeSearch, chargePage, chargeTypeId || undefined, chargeCourseId || undefined, chargePageSize)
   const {
