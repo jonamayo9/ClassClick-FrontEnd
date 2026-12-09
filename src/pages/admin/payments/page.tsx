@@ -665,7 +665,8 @@ function PaymentsTab({ ctx, chargeTypes, onViewDetail, onExport }: {
                 })),
               ]} aria-label="Método de pago" />
           </div>
-          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          <div className="mt-2">
+            <label className="mb-1 block text-sm font-bold">Tipo de cuota</label>
             <SelectField
               value={ctx.payChargeType}
               onValueChange={(value) => {
@@ -1597,6 +1598,7 @@ function ExportPaymentsModal({ ctx, chargeTypes, onClose }: {
         <div>
           <label className="mb-1 block text-sm font-bold">Tipo de cuota</label>
           <SelectField value={chargeTypeId} onValueChange={(value) => { setChargeTypeId(value); if (value) setEventId('') }} placeholder="Todos los tipos"
+            aria-label="Tipo de cuota"
             options={[
               { value: '', label: 'Todos los tipos' },
               ...chargeTypes.map((ct: any) => ({ value: ct.id, label: ct.name })),
@@ -1621,12 +1623,13 @@ function ExportPaymentsModal({ ctx, chargeTypes, onClose }: {
         <div>
           <label className="mb-1 block text-sm font-bold">Estado del pago</label>
           <SelectField value={status} onValueChange={setStatus} placeholder="Todos los estados"
+            aria-label="Estado del pago"
             options={[
               { value: '', label: 'Todos los estados' },
-              { value: 'Pending', label: 'Pendiente' },
-              { value: 'InReview', label: 'En revisión' },
-              { value: 'Approved', label: 'Aprobado' },
-              { value: 'Rejected', label: 'Rechazado' },
+              { value: '1', label: 'Pendiente' },
+              { value: '2', label: 'En revisión' },
+              { value: '3', label: 'Aprobado' },
+              { value: '4', label: 'Rechazado' },
             ]} />
         </div>
 

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { mockApi } from './support/mock-api'
 import { seedSession } from './support/session'
 
-test.use({ baseURL: 'http://127.0.0.1:5175' })
+test.use({ baseURL: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:5175' })
 
 const SLUG = 'demo'
 const TYPES = [
@@ -154,12 +154,21 @@ function filterCommon<T extends { chargeTypeId: string; courseId: string; month:
   const year = params.get('year')
   const status = params.get('status')
   const paymentStatus = params.get('paymentStatus')
+  const paymentStatusByCode: Record<string, string> = {
+    '1': 'pending',
+    '2': 'inreview',
+    '3': 'approved',
+    '4': 'rejected',
+  }
+  const expectedPaymentStatus = paymentStatus
+    ? paymentStatusByCode[paymentStatus] ?? paymentStatus
+    : null
   return filterByType(items, chargeTypeId).filter((item) => {
     if (courseId && item.courseId !== courseId) return false
     if (month && item.month !== Number(month)) return false
     if (year && item.year !== Number(year)) return false
     if (status && item.status !== status) return false
-    if (paymentStatus && item.paymentStatus !== paymentStatus) return false
+    if (expectedPaymentStatus && item.paymentStatus !== expectedPaymentStatus) return false
     return true
   })
 }
@@ -319,7 +328,11 @@ test('pagos: filtra por tipo de cuota, pagina y exporta sin duplicar importes', 
   await openFilters(page)
   await selectChargeType(page, 'Seguro')
 
+  await page.getByLabel('Estado del pago').click()
+  await page.getByRole('option', { name: 'Aprobado', exact: true }).click()
+
   await expect.poll(() => api.lastPaymentsUrl?.searchParams.get('chargeTypeId')).toBe('type-seguro')
+  await expect.poll(() => api.lastPaymentsUrl?.searchParams.get('paymentStatus')).toBe('3')
   await expect(page.locator('table tbody tr')).toHaveCount(10)
   await expect(page.getByText('Seguro').first()).toBeVisible()
   await expect(page.getByText('Matrícula')).toHaveCount(0)
@@ -330,9 +343,12 @@ test('pagos: filtra por tipo de cuota, pagina y exporta sin duplicar importes', 
   await expect(page.locator('table tbody tr')).toHaveCount(2)
 
   await page.getByRole('button', { name: 'Exportar' }).click()
-  await expect(page.getByRole('dialog')).toBeVisible()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByLabel('Estado del pago')).toContainText('Aprobado')
   await page.getByRole('button', { name: 'Excel', exact: true }).click()
   await expect.poll(() => api.lastPaymentsExportUrl?.searchParams.get('chargeTypeId')).toBe('type-seguro')
+  await expect.poll(() => api.lastPaymentsExportUrl?.searchParams.get('paymentStatus')).toBe('3')
 })
 
 test('modo oscuro y responsive: el filtro de tipo sigue visible y sin overflow', async ({ page }) => {
