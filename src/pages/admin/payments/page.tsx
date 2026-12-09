@@ -63,9 +63,9 @@ function PaymentsPageInner() {
   const [showExportModal, setShowExportModal] = useState(false)
 
   const { data: chargeTypeOptions = [] } = useQuery({
-    queryKey: ['charge-types-filter', useAuth.getState().activeCompanySlug],
-    queryFn: () => apiService.get<any[]>(`/api/admin/${useAuth.getState().activeCompanySlug}/charge-types`),
-    enabled: !!useAuth.getState().activeCompanySlug,
+    queryKey: ['charge-types-filter', ctx.activeSlug],
+    queryFn: () => apiService.get<any[]>(`/api/admin/${ctx.activeSlug}/charge-types`),
+    enabled: !!ctx.activeSlug,
   })
 
   const notifyPendingMutation = useMutation({
@@ -150,7 +150,7 @@ function PaymentsPageInner() {
       {ctx.tab === 'charges' ? (
         <ChargesTab ctx={ctx} chargeTypes={chargeTypeOptions} exportOpen={exportOpen} setExportOpen={setExportOpen} exporting={ctx.exporting} onExport={handleExportCharges} onPay={setShowPayModal} onEdit={setShowEditModal} onViewProof={setShowProofModal} onViewDetail={setSelectedCharge} />
       ) : ctx.tab === 'payments' ? (
-        <PaymentsTab ctx={ctx} onViewDetail={setSelectedPayment} onExport={() => setShowExportModal(true)} />
+        <PaymentsTab ctx={ctx} chargeTypes={chargeTypeOptions} onViewDetail={setSelectedPayment} onExport={() => setShowExportModal(true)} />
       ) : (
         <FinancingRequestsTab />
       )}
@@ -584,8 +584,8 @@ function ChargeBadges({ charge }: { charge: Charge }) {
 }
 
 /* ── Payments Tab ── */
-function PaymentsTab({ ctx, onViewDetail, onExport }: {
-  ctx: ReturnType<typeof usePaymentsPage>; onViewDetail: (payment: Payment) => void; onExport: () => void
+function PaymentsTab({ ctx, chargeTypes, onViewDetail, onExport }: {
+  ctx: ReturnType<typeof usePaymentsPage>; chargeTypes: any[]; onViewDetail: (payment: Payment) => void; onExport: () => void
 }) {
   const [filtersOpen, setFiltersOpen] = useState(false)
   const eventsEnabled = hasModule('events')
@@ -595,8 +595,8 @@ function PaymentsTab({ ctx, onViewDetail, onExport }: {
     () => (ctx.paymentMethods ?? []).filter((pm) => pm.enabledBySuperAdmin && pm.isEnabledByAdmin),
     [ctx.paymentMethods],
   )
-  const secondaryActiveCount = [ctx.payCourseId, ctx.payStatus, ctx.payMethod, ctx.payEventId].filter(Boolean).length
-  const hasFilters = Boolean(ctx.paySearch || ctx.payPeriod || ctx.payCourseId || ctx.payStatus || ctx.payMethod || ctx.payEventId)
+  const secondaryActiveCount = [ctx.payCourseId, ctx.payStatus, ctx.payMethod, ctx.payEventId, ctx.payChargeType].filter(Boolean).length
+  const hasFilters = Boolean(ctx.paySearch || ctx.payPeriod || ctx.payCourseId || ctx.payStatus || ctx.payMethod || ctx.payEventId || ctx.payChargeType)
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -664,6 +664,23 @@ function PaymentsTab({ ctx, onViewDetail, onExport }: {
                   label: pm.displayName || paymentMethodLabel(pm.paymentMethod),
                 })),
               ]} aria-label="Método de pago" />
+          </div>
+          <div className="mt-2">
+            <label className="mb-1 block text-sm font-bold">Tipo de cuota</label>
+            <SelectField
+              value={ctx.payChargeType}
+              onValueChange={(value) => {
+                ctx.setPayChargeType(value)
+                // Evento y tipo de cuota son dimensiones excluyentes.
+                if (value) ctx.setPayEventId('')
+              }}
+              placeholder="Todos los tipos"
+              options={[
+                { value: '', label: 'Todos los tipos' },
+                ...chargeTypes.map((ct: any) => ({ value: ct.id, label: ct.name })),
+              ]}
+              aria-label="Tipo de cuota"
+            />
           </div>
           <div className="mt-2 flex justify-end">
             <Button variant="ghost" size="sm" onClick={ctx.resetPaymentsFilters}>Limpiar filtros</Button>
@@ -753,7 +770,14 @@ function PaymentRow({ payment, index, onViewDetail }: { payment: Payment; index:
             {payment.eventQuantity != null && <span className="mt-0.5 block text-[10px] text-slate-400">{payment.eventQuantity} entradas</span>}
           </>
         ) : (
-          payment.courseName
+          <>
+            {payment.courseName}
+            {payment.chargeTypeName && (
+              <span className="ml-1.5 rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-900 dark:text-blue-300">
+                {formatDisplayName(payment.chargeTypeName)}
+              </span>
+            )}
+          </>
         )}
       </td>
       <td className="px-4 py-2.5 text-slate-500">{isEvent ? '—' : `${payment.month}/${payment.year}`}</td>
@@ -789,6 +813,11 @@ function PaymentCard({ payment, onViewDetail }: { payment: Payment; onViewDetail
               ? `${payment.eventTitle || 'Entradas de evento'}${payment.eventQuantity != null ? ` · ${payment.eventQuantity} entradas` : ''}`
               : `${payment.courseName} · ${payment.month}/${payment.year}`}
           </div>
+          {!isEvent && payment.chargeTypeName && (
+            <span className="mt-1 inline-block rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-900 dark:text-blue-300">
+              {formatDisplayName(payment.chargeTypeName)}
+            </span>
+          )}
         </div>
         <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${badge.classes}`}>{badge.label}</span>
       </div>
@@ -1444,12 +1473,12 @@ function ExportPaymentsModal({ ctx, chargeTypes, onClose }: {
   const [year, setYear] = useState(prefilledPeriod?.year ?? now.getFullYear())
   const [month, setMonth] = useState(prefilledPeriod?.month ?? now.getMonth() + 1)
   const [courseId, setCourseId] = useState(ctx.payCourseId)
-  const [chargeTypeId, setChargeTypeId] = useState('')
+  const [chargeTypeId, setChargeTypeId] = useState(ctx.payChargeType)
   const [eventId, setEventId] = useState(ctx.payEventId)
   const eventsEnabled = hasModule('events')
   const { data: eventOptions = [] } = useEventOptions()
-  const [method, setMethod] = useState('')
-  const [status, setStatus] = useState('')
+  const [method, setMethod] = useState(ctx.payMethod)
+  const [status, setStatus] = useState(ctx.payStatus)
   const [search, setSearch] = useState(ctx.paySearch)
   const [exporting, setExporting] = useState<'pdf' | 'xlsx' | null>(null)
 
@@ -1569,6 +1598,7 @@ function ExportPaymentsModal({ ctx, chargeTypes, onClose }: {
         <div>
           <label className="mb-1 block text-sm font-bold">Tipo de cuota</label>
           <SelectField value={chargeTypeId} onValueChange={(value) => { setChargeTypeId(value); if (value) setEventId('') }} placeholder="Todos los tipos"
+            aria-label="Tipo de cuota"
             options={[
               { value: '', label: 'Todos los tipos' },
               ...chargeTypes.map((ct: any) => ({ value: ct.id, label: ct.name })),
@@ -1593,12 +1623,13 @@ function ExportPaymentsModal({ ctx, chargeTypes, onClose }: {
         <div>
           <label className="mb-1 block text-sm font-bold">Estado del pago</label>
           <SelectField value={status} onValueChange={setStatus} placeholder="Todos los estados"
+            aria-label="Estado del pago"
             options={[
               { value: '', label: 'Todos los estados' },
-              { value: 'Pending', label: 'Pendiente' },
-              { value: 'InReview', label: 'En revisión' },
-              { value: 'Approved', label: 'Aprobado' },
-              { value: 'Rejected', label: 'Rechazado' },
+              { value: '1', label: 'Pendiente' },
+              { value: '2', label: 'En revisión' },
+              { value: '3', label: 'Aprobado' },
+              { value: '4', label: 'Rechazado' },
             ]} />
         </div>
 
