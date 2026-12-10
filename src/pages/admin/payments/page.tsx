@@ -35,6 +35,13 @@ import { FinancingRequestsTab } from './financing'
 const effectivePaid = (c: Charge) =>
   c.finalAmountPaid > 0 ? c.finalAmountPaid : (c.paymentAmount > 0 ? c.paymentAmount : c.finalAmount)
 
+// Posición original de la cuota dentro del plan (1/6, 2/6, ...). No depende de
+// filtros, paginación ni estado. Guion cuando la cuota no es de financiación.
+const financingInstallmentLabel = (c: Charge) =>
+  c.financingInstallmentNumber && c.financingInstallmentCount
+    ? `${c.financingInstallmentNumber}/${c.financingInstallmentCount}`
+    : '-'
+
 function PaymentsPageInner() {
   const ctx = usePaymentsPage()
   const toast = useToast()
@@ -383,6 +390,7 @@ function ChargesTab({ ctx, chargeTypes, exportOpen, setExportOpen, exporting, on
                   <tr className="bg-slate-100 text-left text-xs font-semibold uppercase tracking-wider text-slate-600 dark:bg-slate-800 dark:text-slate-400">
                     <th className="px-4 py-2.5">Alumno</th>
                     <th className="px-4 py-2.5 text-center">Tipo</th>
+                    <th className="px-4 py-2.5 text-center">Cuota</th>
                     <th className="px-4 py-2.5">Curso</th>
                     <th className="px-4 py-2.5 text-right">Base</th>
                     <th className="px-4 py-2.5 text-right">Total</th>
@@ -450,6 +458,7 @@ function ChargeRow({ charge, index, onPay, onEdit, onViewProof, onViewDetail }: 
         <div className="text-xs text-slate-400">{charge.studentDni}</div>
       </td>
       <td className="px-4 py-2.5 text-center">{chargeTypeBadge(charge)}</td>
+      <td className="px-4 py-2.5 text-center text-slate-600 dark:text-slate-300">{financingInstallmentLabel(charge)}</td>
       <td className="px-4 py-2.5 text-slate-500">{formatDisplayName(charge.courseName, 'Curso')}</td>
       <td className="px-4 py-2.5 text-right text-slate-400">{money(charge.basePrice)}</td>
       <td className="px-4 py-2.5 text-right font-semibold text-slate-900 dark:text-white">{money(charge.finalAmount)}</td>
@@ -507,6 +516,11 @@ function ChargeCard({ charge, onPay, onEdit, onViewProof, onViewDetail }: {
           <div className="flex items-center gap-2 mt-0.5">
             <span className="text-xs text-slate-400">{formatDisplayName(charge.courseName, 'Curso')}</span>
             {chargeTypeBadge(charge)}
+            {charge.financingInstallmentNumber && charge.financingInstallmentCount && (
+              <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-900 dark:text-indigo-300">
+                Cuota {charge.financingInstallmentNumber}/{charge.financingInstallmentCount}
+              </span>
+            )}
           </div>
         </div>
         <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${badge.classes}`}>{badge.label}</span>

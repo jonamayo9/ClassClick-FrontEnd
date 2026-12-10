@@ -80,6 +80,8 @@ export interface Charge {
   notes: string
   chargeTypeId?: string
   chargeTypeName?: string
+  financingInstallmentNumber?: number | null
+  financingInstallmentCount?: number | null
   detailItems?: { id: string; description: string; amount: number; sortOrder: number }[]
 }
 
