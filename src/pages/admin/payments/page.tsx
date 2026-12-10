@@ -42,6 +42,13 @@ const financingInstallmentLabel = (c: Charge) =>
     ? `${c.financingInstallmentNumber}/${c.financingInstallmentCount}`
     : '-'
 
+// Misma regla para Pagos: relación directa Payment -> MonthlyCharge.
+// No se infiere numeración cuando el pago no referencia una cuota financiada.
+const paymentFinancingInstallmentLabel = (p: Payment) =>
+  p.financingInstallmentNumber && p.financingInstallmentCount
+    ? `${p.financingInstallmentNumber}/${p.financingInstallmentCount}`
+    : '-'
+
 function PaymentsPageInner() {
   const ctx = usePaymentsPage()
   const toast = useToast()
@@ -731,6 +738,7 @@ function PaymentsTab({ ctx, chargeTypes, onViewDetail, onExport }: {
                     <th className="px-4 py-2.5">Alumno</th>
                     <th className="px-4 py-2.5">Curso</th>
                     <th className="px-4 py-2.5">Período</th>
+                    <th className="px-4 py-2.5 text-center">Cuota</th>
                     <th className="px-4 py-2.5 text-right">Monto</th>
                     <th className="px-4 py-2.5 text-center">Estado</th>
                     <th className="px-4 py-2.5">Método</th>
@@ -795,6 +803,7 @@ function PaymentRow({ payment, index, onViewDetail }: { payment: Payment; index:
         )}
       </td>
       <td className="px-4 py-2.5 text-slate-500">{isEvent ? '—' : `${payment.month}/${payment.year}`}</td>
+      <td className="px-4 py-2.5 text-center text-slate-600 dark:text-slate-300">{paymentFinancingInstallmentLabel(payment)}</td>
       <td className="px-4 py-2.5 text-right font-semibold text-slate-900 dark:text-white">{money(payment.finalAmount)}</td>
       <td className="px-4 py-2.5 text-center">
         <span className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold ${badge.classes}`}>{badge.label}</span>
@@ -826,6 +835,11 @@ function PaymentCard({ payment, onViewDetail }: { payment: Payment; onViewDetail
             {isEvent
               ? `${payment.eventTitle || 'Entradas de evento'}${payment.eventQuantity != null ? ` · ${payment.eventQuantity} entradas` : ''}`
               : `${payment.courseName} · ${payment.month}/${payment.year}`}
+            {!isEvent && payment.financingInstallmentNumber && payment.financingInstallmentCount && (
+              <span className="ml-2 rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-900 dark:text-indigo-300">
+                Cuota {payment.financingInstallmentNumber}/{payment.financingInstallmentCount}
+              </span>
+            )}
           </div>
           {!isEvent && payment.chargeTypeName && (
             <span className="mt-1 inline-block rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-900 dark:text-blue-300">
