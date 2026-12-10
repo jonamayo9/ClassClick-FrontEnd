@@ -41,6 +41,8 @@ export interface Payment {
   lateChargeAmount: number
   manualDiscountAmount: number
   manualIncreaseAmount: number
+  financingInstallmentNumber?: number | null
+  financingInstallmentCount?: number | null
 }
 
 export interface Charge {
