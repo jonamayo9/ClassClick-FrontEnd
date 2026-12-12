@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import { EmptyState } from '@/components/ui/empty-state'
+import { DatePicker } from '@/components/ui/date-picker'
 
 interface StudentRow { userId: string; fullName?: string; firstName?: string; lastName?: string; email?: string }
 interface Plan { id: string; name: string; version: number }
@@ -137,7 +138,7 @@ export function EducativaAcademicExceptionsPage() {
             <option value="Payment">Pago</option>
           </Select>
           <Input placeholder="Motivo (obligatorio)" value={reason} onChange={(e) => setReason(e.target.value)} />
-          <Input type="date" value={validUntil} onChange={(e) => setValidUntil(e.target.value)} />
+          <DatePicker value={validUntil} onChange={setValidUntil} />
           <Button size="sm" variant="primary" disabled={!studentId || !reason.trim()} loading={create.isPending} onClick={() => create.mutate()}>
             Registrar excepción
           </Button>

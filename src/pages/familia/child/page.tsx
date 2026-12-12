@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 import { apiService } from '@/lib/api'
@@ -116,6 +116,7 @@ interface Communication {
   title: string
   text?: string | null
   isRead: boolean
+  readAtUtc?: string | null
   createdAtUtc: string
 }
 
@@ -176,6 +177,9 @@ export function FamiliaChildPage() {
   const childId = studentId ?? ''
   const [tab, setTab] = useState<Tab>('resumen')
   const [payFiles, setPayFiles] = useState<Record<string, File | null>>({})
+  const [expandedCommunication, setExpandedCommunication] = useState<string | null>(null)
+  const [unreadOnly, setUnreadOnly] = useState(false)
+  const readInFlightRef = useRef<Set<string>>(new Set())
   const qc = useQueryClient()
 
   const summaryQuery = useQuery({
@@ -230,8 +234,61 @@ export function FamiliaChildPage() {
   const communicationsQuery = useQuery({
     queryKey: ['familia-communications', slug, childId],
     queryFn: () => apiService.get<Communication[]>(`/api/educativa/family/${slug}/children/${childId}/communications`),
-    enabled: !!summary && tab === 'comunicaciones',
+    enabled: !!summary,
   })
+
+  const markCommunicationRead = useMutation({
+    mutationFn: (id: string) => apiService.post<{ read: boolean; readAtUtc?: string | null }>(
+      `/api/educativa/${slug}/communications/${id}/read`,
+    ),
+    onMutate: async (id) => {
+      const key = ['familia-communications', slug, childId]
+      await qc.cancelQueries({ queryKey: key })
+      const previous = qc.getQueryData<Communication[]>(key)
+      qc.setQueryData<Communication[]>(key, (current) =>
+        current?.map((item) =>
+          item.source === 'communication' && item.id === id
+            ? { ...item, isRead: true, readAtUtc: item.readAtUtc ?? new Date().toISOString() }
+            : item,
+        ),
+      )
+      return { previous }
+    },
+    onError: (_error, id, context) => {
+      if (context?.previous) {
+        qc.setQueryData(['familia-communications', slug, childId], context.previous)
+      }
+      readInFlightRef.current.delete(id)
+    },
+    onSuccess: (data, id) => {
+      qc.setQueryData<Communication[]>(['familia-communications', slug, childId], (current) =>
+        current?.map((item) =>
+          item.source === 'communication' && item.id === id
+            ? { ...item, isRead: true, readAtUtc: data?.readAtUtc ?? item.readAtUtc ?? null }
+            : item,
+        ),
+      )
+    },
+  })
+
+  const communications = Array.isArray(communicationsQuery.data) ? communicationsQuery.data : []
+  const unreadCommunications = communications.filter((item) => item.source === 'communication' && !item.isRead)
+  const visibleCommunications = unreadOnly ? unreadCommunications : communications
+
+  const toggleCommunication = (item: Communication) => {
+    const key = `${item.source}-${item.id}`
+    const willOpen = expandedCommunication !== key
+    setExpandedCommunication(willOpen ? key : null)
+    if (
+      willOpen &&
+      item.source === 'communication' &&
+      !item.isRead &&
+      !readInFlightRef.current.has(item.id)
+    ) {
+      readInFlightRef.current.add(item.id)
+      markCommunicationRead.mutate(item.id)
+    }
+  }
 
   const authorizationsQuery = useQuery({
     queryKey: ['familia-authorizations', slug, childId],
@@ -292,10 +349,10 @@ export function FamiliaChildPage() {
       ...(summary.canViewAcademic ? [{ id: 'academico' as Tab, label: 'Académico' }] : []),
       ...(summary.canViewPayments ? [{ id: 'pagos' as Tab, label: 'Pagos' }] : []),
       ...(summary.canViewDocuments ? [{ id: 'documentos' as Tab, label: 'Documentos' }] : []),
-      { id: 'comunicaciones' as Tab, label: 'Comunicaciones' },
+      { id: 'comunicaciones' as Tab, label: unreadCommunications.length > 0 ? `Comunicaciones (${unreadCommunications.length})` : 'Comunicaciones' },
       { id: 'autorizaciones' as Tab, label: 'Autorizaciones' },
     ]
-  }, [summary])
+  }, [summary, unreadCommunications.length])
 
   if (summaryQuery.isLoading) {
     return <div className="flex justify-center p-16"><Spinner /></div>
@@ -640,18 +697,74 @@ export function FamiliaChildPage() {
 
       {tab === 'comunicaciones' && (
         <div className="space-y-3">
-          {(communicationsQuery.data ?? []).length === 0 ? (
-            <Card><EmptyState icon="📣" title="Sin comunicaciones" description="No hay novedades por ahora." /></Card>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              {unreadCommunications.length === 0 ? 'Todo leído' : `${unreadCommunications.length} comunicado(s) sin leer`}
+            </p>
+            <Button
+              size="sm"
+              variant={unreadOnly ? 'primary' : 'outline'}
+              onClick={() => setUnreadOnly((value) => !value)}
+            >
+              {unreadOnly ? 'Ver todos' : 'Solo no leídos'}
+            </Button>
+          </div>
+
+          {markCommunicationRead.isError && (
+            <Card className="border border-rose-200 p-4 text-sm text-rose-600 dark:border-rose-900 dark:text-rose-300">
+              No se pudo marcar la lectura. Volvé a abrir el comunicado para reintentar.
+            </Card>
+          )}
+
+          {communicationsQuery.isLoading ? (
+            <div className="flex justify-center p-10"><Spinner /></div>
+          ) : communicationsQuery.isError ? (
+            <Card className="p-5 text-sm text-rose-600 dark:text-rose-300">
+              <p>No se pudieron cargar las comunicaciones.</p>
+              <Button size="sm" variant="outline" className="mt-2" onClick={() => communicationsQuery.refetch()}>Reintentar</Button>
+            </Card>
+          ) : visibleCommunications.length === 0 ? (
+            <Card>
+              <EmptyState
+                icon="📣"
+                title={unreadOnly ? 'Sin comunicados pendientes' : 'Sin comunicaciones'}
+                description={unreadOnly ? 'Todos los comunicados están leídos.' : 'No hay novedades por ahora.'}
+              />
+            </Card>
           ) : (
-            (communicationsQuery.data ?? []).map((item) => (
-              <Card key={`${item.source}-${item.id}`} className="p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-black text-slate-900 dark:text-white">{item.title}</p>
-                  <span className="text-xs text-slate-400">{new Date(item.createdAtUtc).toLocaleString('es-AR')}</span>
-                </div>
-                {item.text && <p className="mt-2 whitespace-pre-line text-sm text-slate-600 dark:text-slate-300">{item.text}</p>}
-              </Card>
-            ))
+            visibleCommunications.map((item) => {
+              const key = `${item.source}-${item.id}`
+              const isOpen = expandedCommunication === key
+              const isInstitutional = item.source === 'communication'
+              return (
+                <Card key={key} className="overflow-hidden p-0">
+                  <button
+                    type="button"
+                    onClick={() => toggleCommunication(item)}
+                    aria-expanded={isOpen}
+                    className="w-full px-5 py-4 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="break-words font-black text-slate-900 dark:text-white">{item.title}</p>
+                        <span className="text-xs text-slate-400">{new Date(item.createdAtUtc).toLocaleString('es-AR')}</span>
+                      </div>
+                      {isInstitutional && (
+                        <Badge variant={item.isRead ? 'success' : 'warning'}>{item.isRead ? 'Leído' : 'Sin leer'}</Badge>
+                      )}
+                    </div>
+                    {item.text && (
+                      <p className={`mt-2 whitespace-pre-line break-words text-sm text-slate-600 dark:text-slate-300 ${isOpen ? '' : 'line-clamp-2'}`}>
+                        {item.text}
+                      </p>
+                    )}
+                    <span className="mt-2 inline-block text-xs font-bold text-violet-600 dark:text-violet-300">
+                      {isOpen ? 'Ocultar' : 'Abrir'}
+                    </span>
+                  </button>
+                </Card>
+              )
+            })
           )}
         </div>
       )}

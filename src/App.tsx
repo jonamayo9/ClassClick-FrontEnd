@@ -49,6 +49,7 @@ const PrivacyPage = lazyNamed(() => import('@/pages/landing/legal'), 'PrivacyPag
 const TermsPage = lazyNamed(() => import('@/pages/landing/legal'), 'TermsPage')
 
 const LoginPage = lazyNamed(() => import('@/pages/auth/login'), 'LoginPage')
+const VideoTestPage = lazyDefault(() => import('@/pages/video-test/page'))
 const ForgotPasswordPage = lazyNamed(() => import('@/pages/auth/forgot-password'), 'ForgotPasswordPage')
 const ResetPasswordPage = lazyNamed(() => import('@/pages/auth/reset-password'), 'ResetPasswordPage')
 const LegalAcceptPage = lazyDefault(() => import('@/pages/legal/accept'))
@@ -218,11 +219,25 @@ const EducativaCommissionClassesPage = lazyNamed(() => import('@/pages/educativa
 const EducativaAsistenciasPage = lazyNamed(() => import('@/pages/educativa/asistencias/page'), 'EducativaAsistenciasPage')
 const PagosPage = lazyDefault(() => import('@/pages/educativa/pagos/page'))
 const AlumnosPage = lazyDefault(() => import('@/pages/educativa/alumnos/page'))
+const EducativaExpedientePage = lazyNamed(() => import('@/pages/educativa/expediente/page'), 'EducativaExpedientePage')
 const DocentesPage = lazyDefault(() => import('@/pages/educativa/docentes/page'))
 const EducativaClasesPage = lazyNamed(() => import('@/pages/educativa/clases/page'), 'EducativaClasesPage')
 const ConfigPagosPage = lazyDefault(() => import('@/pages/educativa/config-pagos/page'))
 const ConfigCuotasPage = lazyDefault(() => import('@/pages/educativa/config-cuotas/page'))
+const ConfigFinanzasPage = lazyDefault(() => import('@/pages/educativa/config-finanzas/page'))
+const ConfigVideoPage = lazyDefault(() => import('@/pages/educativa/config-video/page'))
+const EducativaVideoRoomPage = lazyNamed(() => import('@/pages/educativa/video/page'), 'EducativaVideoRoomPage')
+const VideollamadasPage = lazyDefault(() => import('@/pages/educativa/videollamadas/page'))
 const GraduadosPage = lazyDefault(() => import('@/pages/educativa/graduados/page'))
+const EducativaBoletinesPage = lazyNamed(() => import('@/pages/educativa/boletines/page'), 'EducativaBoletinesPage')
+const EducativaPromocionesAcademicasPage = lazyNamed(() => import('@/pages/educativa/promociones-academicas/page'), 'EducativaPromocionesAcademicasPage')
+const EducativaReinscripcionesPage = lazyNamed(() => import('@/pages/educativa/reinscripciones/page'), 'EducativaReinscripcionesPage')
+const EducativaComprobantesPage = lazyNamed(() => import('@/pages/educativa/comprobantes/page'), 'EducativaComprobantesPage')
+const EducativaRecordatoriosPage = lazyNamed(() => import('@/pages/educativa/recordatorios/page'), 'EducativaRecordatoriosPage')
+const EducativaJustificacionesPage = lazyNamed(() => import('@/pages/educativa/justificaciones/page'), 'EducativaJustificacionesPage')
+const EducativaAulaPage = lazyNamed(() => import('@/pages/educativa/aula/page'), 'EducativaAulaPage')
+const EducativaConvivenciaPage = lazyNamed(() => import('@/pages/educativa/convivencia/page'), 'EducativaConvivenciaPage')
+const EducativaRequisitosPage = lazyNamed(() => import('@/pages/educativa/requisitos-documentales/page'), 'EducativaRequisitosPage')
 const PromocionesPage = lazyDefault(() => import('@/pages/educativa/promociones/page'))
 const EducativaPermissionsPage = lazyNamed(() => import('@/pages/educativa/permissions/page'), 'EducativaPermissionsPage')
 const EducativaSitesPage = lazyNamed(() => import('@/pages/educativa/sites/page'), 'EducativaSitesPage')
@@ -252,9 +267,16 @@ const FamiliaPaymentsPage = lazyNamed(() => import('@/pages/familia/payments/pag
 const FamiliaMercadoPagoResultPage = lazyNamed(() => import('@/pages/familia/payments/mercadopago-result'), 'FamiliaMercadoPagoResultPage')
 const DocentePortalPage = lazyNamed(() => import('@/pages/docente/portal/page'), 'DocentePortalPage')
 const EstudianteAcademicoPage = lazyNamed(() => import('@/pages/estudiante/academico/page'), 'EstudianteAcademicoPage')
+const EstudianteJustificacionesPage = lazyNamed(() => import('@/pages/estudiante/justificaciones/page'), 'EstudianteJustificacionesPage')
+const EstudianteAulaPage = lazyNamed(() => import('@/pages/estudiante/aula/page'), 'EstudianteAulaPage')
 const FamiliaHomePage = lazyNamed(() => import('@/pages/familia/home/page'), 'FamiliaHomePage')
 const FamiliaChildPage = lazyNamed(() => import('@/pages/familia/child/page'), 'FamiliaChildPage')
+const FamiliaJustificacionesPage = lazyNamed(() => import('@/pages/familia/justificaciones/page'), 'FamiliaJustificacionesPage')
+const FamiliaAulaPage = lazyNamed(() => import('@/pages/familia/aula/page'), 'FamiliaAulaPage')
+const FamiliaConvivenciaPage = lazyNamed(() => import('@/pages/familia/convivencia/page'), 'FamiliaConvivenciaPage')
 const EducativaPublicRegistrationPage = lazyNamed(() => import('@/pages/public/educativa-register/page'), 'EducativaPublicRegistrationPage')
+const EducativaInvitationsPage = lazyNamed(() => import('@/pages/educativa/invitaciones/page'), 'EducativaInvitationsPage')
+const EducativaInvitationAcceptPage = lazyNamed(() => import('@/pages/public/educativa-invitation/page'), 'EducativaInvitationAcceptPage')
 const DocenteMisClasesPage = lazyNamed(() => import('@/pages/docente/mis-clases/page'), 'DocenteMisClasesPage')
 
 const queryClient = new QueryClient({
@@ -678,7 +700,9 @@ export default function App() {
                 </Route>
 
                 <Route path="login" element={<RouteSuspense><LoginPage /></RouteSuspense>} />
+                <Route path="video-test" element={<VideoTestPage />} />
                 <Route path="registro/educativa/:companySlug" element={<RouteSuspense><EducativaPublicRegistrationPage /></RouteSuspense>} />
+                <Route path="invitacion/educativa/:companySlug" element={<RouteSuspense><EducativaInvitationAcceptPage /></RouteSuspense>} />
                 <Route path="validar-certificado/:code" element={<RouteSuspense><CertificateValidationPage /></RouteSuspense>} />
                 <Route element={<RouteSuspense><Outlet /></RouteSuspense>}>
                 <Route path="fitness/:companySlug/dashboard" element={<RoleGuard roles={['admin', 'superadmin']}><FitnessAdminRoute><AppLayout /></FitnessAdminRoute></RoleGuard>}>
@@ -958,6 +982,8 @@ export default function App() {
                   <Route path="pagos/mercadopago/result" element={<EstudianteMercadoPagoResultPage />} />
                   <Route path="certificaciones" element={<EstudianteCertificacionesPage />} />
                   <Route path="academico" element={<EstudianteAcademicoPage />} />
+                  <Route path="justificaciones" element={<EstudianteJustificacionesPage />} />
+                  <Route path="aula" element={<EstudianteAulaPage />} />
                   <Route path="mensajes" element={<MessagesPage />} />
                   <Route path="documentos" element={<GuardedRoute moduleCode="documents"><StudentDocumentsPage /></GuardedRoute>} />
                   <Route path="biblioteca" element={<EstudianteLibraryPage />} />
@@ -991,6 +1017,9 @@ export default function App() {
                 <Route path="familia/:companySlug" element={<RoleGuard roles={['guardian']}><AppLayout /></RoleGuard>}>
                   <Route index element={<FamiliaHomePage />} />
                   <Route path="alumno/:studentId" element={<FamiliaChildPage />} />
+                  <Route path="alumno/:studentId/justificaciones" element={<FamiliaJustificacionesPage />} />
+                  <Route path="alumno/:studentId/aula" element={<FamiliaAulaPage />} />
+                  <Route path="alumno/:studentId/convivencia" element={<FamiliaConvivenciaPage />} />
                   <Route path="alumno/:studentId/calendario" element={<EducativaCalendarPage mode="family" title="Calendario del alumno" />} />
                   <Route path="alumno/:studentId/trayectoria" element={<EducativaTrajectoryPage mode="family" />} />
                   <Route path="pagos" element={<FamiliaPaymentsPage />} />
@@ -1006,6 +1035,7 @@ export default function App() {
                   <Route path="commissions" element={<PermissionedRoute code="commissions"><EducativaCommissionsPage /></PermissionedRoute>} />
                   <Route path="commissions/:commissionId/academico" element={<PermissionAnyRoute codes={['commissions', 'teachers']}><EducativaCommissionAcademicPage /></PermissionAnyRoute>} />
                   <Route path="familias" element={<PermissionAnyRoute codes={['students', 'records']}><EducativaFamiliesPage /></PermissionAnyRoute>} />
+                  <Route path="invitaciones" element={<PermissionAnyRoute codes={['students', 'admin-management']}><EducativaInvitationsPage /></PermissionAnyRoute>} />
                   <Route path="commissions/:commissionId/classes" element={<PermissionedRoute code="commissions"><EducativaCommissionClassesPage /></PermissionedRoute>} />
                   <Route path="commissions/:commissionId/enrollments" element={<PermissionedRoute code="commissions"><EducativaEnrollmentsPage /></PermissionedRoute>} />
                   <Route path="commissions/:commissionId/enrollments/:enrollmentId" element={<PermissionedRoute code="commissions"><EducativaEnrollmentDetailPage /></PermissionedRoute>} />
@@ -1014,13 +1044,27 @@ export default function App() {
                   <Route path="academic/exceptions" element={<PermissionAnyRoute codes={['students', 'institution-settings', 'commissions']}><EducativaAcademicExceptionsPage /></PermissionAnyRoute>} />
                   <Route path="asistencias" element={<PermissionedRoute code="attendance"><EducativaAsistenciasPage /></PermissionedRoute>} />
                   <Route path="alumnos" element={<PermissionedRoute code="students"><AlumnosPage /></PermissionedRoute>} />
+                  <Route path="alumnos/:studentId/expediente" element={<PermissionAnyRoute codes={['students', 'records']}><EducativaExpedientePage /></PermissionAnyRoute>} />
                   <Route path="records" element={<PermissionedRoute code="records"><RecordsPage /></PermissionedRoute>} />
                   <Route path="docentes" element={<PermissionedRoute code="teachers"><DocentesPage /></PermissionedRoute>} />
                   <Route path="classes" element={<PermissionedRoute code="commissions"><EducativaClasesPage /></PermissionedRoute>} />
                   <Route path="config-pagos" element={<PermissionedRoute code="institution-settings"><ConfigPagosPage /></PermissionedRoute>} />
                   <Route path="config-cuotas" element={<PermissionedRoute code="institution-settings"><ConfigCuotasPage /></PermissionedRoute>} />
+                  <Route path="config-finanzas" element={<PermissionedRoute code="institution-settings"><ConfigFinanzasPage /></PermissionedRoute>} />
+                  <Route path="config-video" element={<PermissionedRoute code="institution-settings"><ConfigVideoPage /></PermissionedRoute>} />
+                  <Route path="video/:roomId" element={<PermissionedRoute code="commissions"><EducativaVideoRoomPage /></PermissionedRoute>} />
+                  <Route path="videollamadas" element={<PermissionedRoute code="commissions"><VideollamadasPage /></PermissionedRoute>} />
                   <Route path="access" element={<GuardedRoute moduleCode="access"><PermissionedRoute code="institution-settings"><AccessSettingsPage /></PermissionedRoute></GuardedRoute>} />
                   <Route path="graduados" element={<PermissionedRoute code="graduates"><GraduadosPage /></PermissionedRoute>} />
+                  <Route path="boletines" element={<PermissionAnyRoute codes={['commissions', 'teachers', 'institution-settings']}><EducativaBoletinesPage /></PermissionAnyRoute>} />
+                  <Route path="promociones-academicas" element={<PermissionAnyRoute codes={['commissions', 'students', 'institution-settings']}><EducativaPromocionesAcademicasPage /></PermissionAnyRoute>} />
+                  <Route path="reinscripciones" element={<PermissionAnyRoute codes={['commissions', 'students', 'institution-settings']}><EducativaReinscripcionesPage /></PermissionAnyRoute>} />
+                  <Route path="comprobantes" element={<PermissionAnyRoute codes={['cuotas', 'institution-settings']}><EducativaComprobantesPage /></PermissionAnyRoute>} />
+                  <Route path="recordatorios" element={<PermissionAnyRoute codes={['cuotas', 'institution-settings']}><EducativaRecordatoriosPage /></PermissionAnyRoute>} />
+                  <Route path="justificaciones" element={<PermissionAnyRoute codes={['attendance', 'students']}><EducativaJustificacionesPage /></PermissionAnyRoute>} />
+                  <Route path="aula" element={<PermissionAnyRoute codes={['commissions', 'teachers', 'institution-settings']}><EducativaAulaPage /></PermissionAnyRoute>} />
+                  <Route path="convivencia" element={<PermissionAnyRoute codes={['coexistence', 'students', 'institution-settings']}><EducativaConvivenciaPage /></PermissionAnyRoute>} />
+                  <Route path="requisitos-documentales" element={<PermissionAnyRoute codes={['students', 'institution-settings', 'records']}><EducativaRequisitosPage /></PermissionAnyRoute>} />
                   <Route path="promociones" element={<PermissionedRoute code="promotions"><PromocionesPage /></PermissionedRoute>} />
                   <Route path="certificaciones" element={<PermissionedRoute code="certifications"><EducativaCertificacionesPage /></PermissionedRoute>} />
                   <Route path="pagos" element={<PermissionedRoute code="cuotas"><PagosPage /></PermissionedRoute>} />

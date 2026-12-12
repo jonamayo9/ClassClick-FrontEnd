@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge'
 import { Spinner } from '@/components/ui/spinner'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Pagination } from '@/components/ui/pagination'
+import { DatePicker } from '@/components/ui/date-picker'
 import { ConfirmModal } from '@/components/ui/confirm-modal'
 import { FieldLabel, shortDate } from '../components/finance-ui'
 import { NatatoriosPageHeader } from '../components/page-header'
@@ -289,7 +290,7 @@ export function NatatoriosAttendancePage() {
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
           <div>
             <FieldLabel>Fecha</FieldLabel>
-            <Input type="date" value={date} onChange={(event) => { setDate(event.target.value); setRosterPage(1) }} />
+            <DatePicker value={date} onChange={(value) => { setDate(value); setRosterPage(1) }} />
           </div>
           <div>
             <FieldLabel>Actividad</FieldLabel>
@@ -480,11 +481,11 @@ export function NatatoriosAttendancePage() {
           </div>
           <div className="lg:w-44">
             <FieldLabel>Desde</FieldLabel>
-            <Input type="date" value={historyFrom} onChange={(event) => { setHistoryFrom(event.target.value); setHistoryPage(1) }} />
+            <DatePicker value={historyFrom} onChange={(value) => { setHistoryFrom(value); setHistoryPage(1) }} />
           </div>
           <div className="lg:w-44">
             <FieldLabel>Hasta</FieldLabel>
-            <Input type="date" value={historyTo} onChange={(event) => { setHistoryTo(event.target.value); setHistoryPage(1) }} />
+            <DatePicker value={historyTo} onChange={(value) => { setHistoryTo(value); setHistoryPage(1) }} />
           </div>
         </div>
       </Card>

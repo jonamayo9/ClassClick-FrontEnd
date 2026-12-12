@@ -152,12 +152,12 @@ export function NatatoriosKpiCard({
   }
 
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-4">
-      <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-full', tones[tone])}>
+    <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:gap-3 sm:p-4">
+      <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full sm:h-10 sm:w-10', tones[tone])}>
         {icon}
       </div>
-      <div className="min-w-0">
-        <p className="text-xl font-bold leading-tight text-slate-900 tabular-nums dark:text-white sm:text-2xl">
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[15px] font-bold leading-tight text-slate-900 tabular-nums dark:text-white sm:text-lg lg:text-2xl">
           {value}
         </p>
         <p className="text-[11px] font-medium leading-tight text-slate-500 dark:text-slate-400 sm:text-xs">
@@ -217,18 +217,35 @@ export function SectionTabs<T extends string>({
   onChange: (value: T) => void
   tabs: { value: T; label: string; count?: number }[]
 }) {
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  // Mantiene visible la pestaña activa cuando se navega desde la barra inferior
+  // o un enlace profundo en pantallas angostas.
+  useEffect(() => {
+    const active = containerRef.current?.querySelector<HTMLElement>('[data-active="true"]')
+    active?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
+  }, [value])
+
   return (
-    <div className="flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-slate-900/60">
+    <div
+      ref={containerRef}
+      role="tablist"
+      className="scrollbar-hide flex gap-1 overflow-x-auto overscroll-x-contain rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-slate-900/60"
+    >
       {tabs.map((tab) => (
         <button
           key={tab.value}
           type="button"
+          role="tab"
+          aria-selected={value === tab.value}
+          data-active={value === tab.value}
           onClick={() => onChange(tab.value)}
           className={cn(
-            'whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition',
+            'shrink-0 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3478FF]/50 focus-visible:ring-offset-1 dark:focus-visible:ring-offset-slate-900',
             value === tab.value
               ? 'bg-white text-[#3478FF] shadow-sm dark:bg-slate-800 dark:text-[#3B9EFF]'
-              : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200',
+              : 'text-slate-500 hover:bg-white/60 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200',
           )}
         >
           {tab.label}

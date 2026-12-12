@@ -8,6 +8,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { SelectField } from '@/components/ui/select-field'
 import { Modal } from '@/components/ui/modal'
 import { Pagination } from '@/components/ui/pagination'
+import { DatePicker } from '@/components/ui/date-picker'
 import { useToast } from '@/components/ui/toast'
 import { ExportMenu } from '@/components/export-menu'
 
@@ -221,11 +222,11 @@ function HistoryView({ slug, courses }: { slug: string; courses: StaffCourse[] }
           <div className="mt-2 grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-3 sm:grid-cols-3 lg:grid-cols-5 dark:border-slate-700 dark:bg-slate-900">
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Desde</label>
-              <Input type="date" value={from} onChange={(e) => { setFrom(e.target.value); resetPage() }} />
+              <DatePicker value={from} onChange={(value) => { setFrom(value); resetPage() }} />
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Hasta</label>
-              <Input type="date" value={to} onChange={(e) => { setTo(e.target.value); resetPage() }} />
+              <DatePicker value={to} onChange={(value) => { setTo(value); resetPage() }} />
             </div>
             <SelectField value={role} onValueChange={(v) => { setRole(v); resetPage() }} placeholder="Rol" aria-label="Rol"
               options={[
@@ -512,9 +513,9 @@ function ReportView({ slug, courses }: { slug: string; courses: StaffCourse[] })
 
         {preset === 'custom' ? (
           <div className="flex flex-wrap items-center gap-2">
-            <Input type="date" value={customFrom} onChange={(e) => setCustomFrom(e.target.value)} className="w-auto" />
+            <div className="w-40"><DatePicker value={customFrom} onChange={setCustomFrom} /></div>
             <span className="text-xs text-slate-400">a</span>
-            <Input type="date" value={customTo} onChange={(e) => setCustomTo(e.target.value)} className="w-auto" />
+            <div className="w-40"><DatePicker value={customTo} onChange={setCustomTo} /></div>
           </div>
         ) : (
           <span className="min-w-[150px] text-sm font-bold capitalize text-slate-900 dark:text-white">{periodLabel}</span>

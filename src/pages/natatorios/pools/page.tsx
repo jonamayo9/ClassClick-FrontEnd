@@ -29,7 +29,7 @@ import {
   Search,
   Waves,
 } from 'lucide-react'
-import type { NatatoriosPaged, NatatoriosPool, NatatoriosSpace, NatatoriosSpaceKind } from '@/types/natatorios'
+import type { NatatoriosPaged, NatatoriosPool, NatatoriosSiteOption, NatatoriosSpace, NatatoriosSpaceKind } from '@/types/natatorios'
 
 interface PoolForm {
   name: string
@@ -40,6 +40,7 @@ interface PoolForm {
   depthMeters: string
   capacity: string
   notes: string
+  siteId: string
   isActive: boolean
 }
 
@@ -60,6 +61,7 @@ const EMPTY_POOL: PoolForm = {
   depthMeters: '',
   capacity: '',
   notes: '',
+  siteId: '',
   isActive: true,
 }
 
@@ -93,6 +95,7 @@ export function NatatoriosPoolsPage() {
 
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
+  const [siteFilter, setSiteFilter] = useState('')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
 
@@ -113,17 +116,26 @@ export function NatatoriosPoolsPage() {
   const [statusBusy, setStatusBusy] = useState(false)
 
   const poolsQuery = useQuery({
-    queryKey: ['natatorios-pools', slug, search, statusFilter, page, pageSize],
+    queryKey: ['natatorios-pools', slug, search, statusFilter, siteFilter, page, pageSize],
     queryFn: () => {
       const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) })
       if (search.trim()) params.set('search', search.trim())
       if (statusFilter) params.set('isActive', statusFilter)
+      if (siteFilter) params.set('siteId', siteFilter)
       return apiService.get<NatatoriosPaged<NatatoriosPool>>(`/api/admin/${slug}/natatorios/pools?${params}`)
     },
     enabled: !!slug,
     placeholderData: (previous) => previous,
     retry: false,
   })
+
+  const sitesQuery = useQuery({
+    queryKey: ['natatorios-sites', slug],
+    queryFn: () => apiService.get<NatatoriosSiteOption[]>(`/api/admin/${slug}/natatorios/pools/sites`),
+    enabled: !!slug,
+    retry: false,
+  })
+  const sites = sitesQuery.data ?? []
 
   const spacesQuery = useQuery({
     queryKey: ['natatorios-spaces', slug, spacesPool?.id],
@@ -138,7 +150,7 @@ export function NatatoriosPoolsPage() {
   const activeCount = summary?.poolsActive ?? pools.filter((pool) => pool.isActive).length
   const totalPools = summary?.poolsTotal ?? pools.length
 
-  const filtered = pools
+  const filtered = siteFilter ? pools.filter((pool) => pool.siteId === siteFilter) : pools
 
   function openCreatePool() {
     setEditingPool(null)
@@ -158,6 +170,7 @@ export function NatatoriosPoolsPage() {
       depthMeters: pool.depthMeters != null ? String(pool.depthMeters) : '',
       capacity: pool.capacity != null ? String(pool.capacity) : '',
       notes: pool.notes ?? '',
+      siteId: pool.siteId ?? '',
       isActive: pool.isActive,
     })
     setPoolError('')
@@ -190,6 +203,7 @@ export function NatatoriosPoolsPage() {
         capacity: capacity.value,
         notes: poolForm.notes.trim() || null,
         isActive: poolForm.isActive,
+        siteId: poolForm.siteId || null,
         sortOrder: editingPool?.sortOrder ?? 0,
       }
 
@@ -402,6 +416,14 @@ export function NatatoriosPoolsPage() {
             />
           </div>
           <div className="sm:w-44">
+            <Select value={siteFilter} onChange={(event) => { setSiteFilter(event.target.value); setPage(1) }}>
+              <option value="">Todas las sedes</option>
+              {sites.map((site) => (
+                <option key={site.id} value={site.id}>{site.name}</option>
+              ))}
+            </Select>
+          </div>
+          <div className="sm:w-44">
             <Select value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1) }}>
               <option value="">Todos los estados</option>
               <option value="true">Activas</option>
@@ -547,6 +569,16 @@ export function NatatoriosPoolsPage() {
         <div className="space-y-3 px-5 py-5 sm:px-6">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="block">
+              <div>
+                <span className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Sede</span>
+                <Select value={poolForm.siteId} onChange={(event) => setPoolForm((form) => ({ ...form, siteId: event.target.value }))}>
+                  <option value="">Sin sede asignada</option>
+                  {sites.map((site) => (
+                    <option key={site.id} value={site.id}>{site.name}</option>
+                  ))}
+                </Select>
+                <p className="mt-1 text-[11px] text-slate-500">Opcional. Las instituciones con una sola sede pueden dejarlo vac?o.</p>
+              </div>
               <span className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Nombre *</span>
               <Input value={poolForm.name} onChange={(event) => setPoolForm((form) => ({ ...form, name: event.target.value }))} placeholder="Pileta principal" />
             </label>

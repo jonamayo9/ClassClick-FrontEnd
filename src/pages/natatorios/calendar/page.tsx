@@ -11,6 +11,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Modal } from '@/components/ui/modal'
 import { ConfirmModal } from '@/components/ui/confirm-modal'
 import { Spinner } from '@/components/ui/spinner'
+import { DatePicker } from '@/components/ui/date-picker'
 import { NatatoriosPageHeader } from '../components/page-header'
 import { RemoteCombobox } from '@/components/ui/remote-combobox'
 import { remoteLookups, remoteLookupKey } from '../remote-lookups'
@@ -593,14 +594,13 @@ export function NatatoriosCalendarPage() {
       >
         <div className="space-y-3 px-5 py-5 sm:px-6">
           <div className="grid grid-cols-2 gap-3">
-            <label className="block">
+            <div className="block">
               <span className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Fecha *</span>
-              <Input
-                type="date"
+              <DatePicker
                 value={exceptionForm.date}
-                onChange={(event) => setExceptionForm((form) => ({ ...form, date: event.target.value }))}
+                onChange={(value) => setExceptionForm((form) => ({ ...form, date: value }))}
               />
-            </label>
+            </div>
             <label className="block">
               <span className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Tipo *</span>
               <Select

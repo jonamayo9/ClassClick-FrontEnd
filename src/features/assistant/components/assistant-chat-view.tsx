@@ -25,6 +25,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Modal } from '@/components/ui/modal'
 import { ClickMascot } from './click-mascot'
+import { PendingOperationForm } from './pending-operation-form'
 import { SupportRequestForm } from './support-request-form'
 import { whatsappLink } from '@/content/site'
 import type { AssistantConversationController } from '../use-assistant-conversation'
@@ -340,7 +341,7 @@ export function AssistantChatView({
     const node = scrollRef.current
     if (!node || !stickToBottomRef.current) return
     node.scrollTo({ top: node.scrollHeight, behavior: 'smooth' })
-  }, [chat.messages.length, chat.isSending, chat.isLoading, chat.suggestedActions.length, chat.requiresSupportConfirmation])
+  }, [chat.messages.length, chat.isSending, chat.isLoading, chat.suggestedActions.length, chat.requiresSupportConfirmation, chat.pendingOperation?.version])
 
   useEffect(() => {
     if (!chat.canSendMessages) return
@@ -464,6 +465,16 @@ export function AssistantChatView({
           {chat.messages.map((message) => (
             <MessageBubble key={message.id} message={message} />
           ))}
+
+          {chat.pendingOperation && (
+            <PendingOperationForm
+              operation={chat.pendingOperation}
+              busy={chat.isSending}
+              onSave={chat.updateOperation}
+              onConfirm={chat.confirmOperation}
+              onCancel={chat.cancelOperation}
+            />
+          )}
 
           {chat.isSending && <TypingBubble />}
 

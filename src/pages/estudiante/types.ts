@@ -103,6 +103,7 @@ export interface EstudianteObligation {
   cancelledAtUtc: string | null
   createdAtUtc: string
   moraAmount: number
+  incrementAmount?: number
   totalToPay: number
 }
 

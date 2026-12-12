@@ -5,6 +5,7 @@ import {
   AlertCircle,
   BookOpen,
   Bot,
+  Building2,
   CheckCircle2,
   ChevronRight,
   Cog,
@@ -43,7 +44,9 @@ import {
   getAssistantProviderCatalog,
   getAssistantSettings,
   getAssistantStatistics,
+  importAssistantKnowledgeSeed,
   listAssistantAdminConversations,
+  listAssistantCompanySettings,
   listAssistantAdminSupportRequests,
   listAssistantAudit,
   listAssistantKnowledge,
@@ -53,6 +56,7 @@ import {
   setAssistantProviderEnabled,
   testAssistantProviderConnection,
   updateAssistantKnowledge,
+  updateAssistantCompanySettings,
   updateAssistantProvider,
   updateAssistantSettings,
 } from '@/features/assistant/assistant-api'
@@ -72,6 +76,7 @@ import {
 import type {
   AssistantAdminConversationListItem,
   AssistantAdminSupportRequest,
+  AssistantCompanySettings,
   AssistantGlobalSettings,
   AssistantKnowledgeArticle,
   AssistantKnowledgeAudience,
@@ -81,6 +86,8 @@ import type {
   AssistantProviderCatalogItem,
   AssistantProviderConfiguration,
   AssistantProviderConnectionTestResult,
+  AssistantUsageBreakdown,
+  UpdateAssistantCompanySettingsRequest,
   UpdateAssistantGlobalSettingsRequest,
 } from '@/types/assistant'
 import { cn } from '@/lib/utils'
@@ -88,6 +95,7 @@ import { cn } from '@/lib/utils'
 type AdminTab =
   | 'overview'
   | 'settings'
+  | 'companies'
   | 'providers'
   | 'knowledge'
   | 'conversations'
@@ -98,6 +106,7 @@ type AdminTab =
 const TABS: { id: AdminTab; label: string; icon: React.ReactNode }[] = [
   { id: 'overview', label: 'Resumen', icon: <Activity className="h-3.5 w-3.5" /> },
   { id: 'settings', label: 'Configuración', icon: <Cog className="h-3.5 w-3.5" /> },
+  { id: 'companies', label: 'Instituciones', icon: <Building2 className="h-3.5 w-3.5" /> },
   { id: 'providers', label: 'Proveedores IA', icon: <Bot className="h-3.5 w-3.5" /> },
   { id: 'knowledge', label: 'Base de ayuda', icon: <BookOpen className="h-3.5 w-3.5" /> },
   { id: 'conversations', label: 'Conversaciones', icon: <MessageSquareText className="h-3.5 w-3.5" /> },
@@ -122,7 +131,7 @@ export function SuperAdminAssistantPage() {
                 <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/60 bg-[#F8FBFF] p-0.5 shadow-lg">
                   <ClickMascot variant="face" size={36} className="h-full w-full" />
                 </span>
-                <h1 className="text-xl font-black tracking-tight sm:text-2xl">Clicky · Asistente ClassClick</h1>
+                <h1 className="text-xl font-black tracking-tight sm:text-2xl">Clicky Â· Asistente ClassClick</h1>
               </div>
               <p className="mt-1.5 max-w-2xl text-sm text-slate-400">
                 Configuración global, proveedores de IA, base de conocimiento, conversaciones y trazabilidad.
@@ -153,6 +162,7 @@ export function SuperAdminAssistantPage() {
       {tab === 'overview' && <OverviewTab onTabChange={setTab} />}
       {tab === 'settings' && <SettingsTab />}
       {tab === 'providers' && <ProvidersTab />}
+      {tab === 'companies' && <CompaniesTab />}
       {tab === 'knowledge' && <KnowledgeTab />}
       {tab === 'conversations' && <ConversationsTab />}
       {tab === 'support' && <SupportTab />}
@@ -206,7 +216,7 @@ function OverviewTab({ onTabChange }: { onTabChange: (tab: AdminTab) => void }) 
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-bold">{item.title}</p>
                 <p className="truncate text-[10px] text-slate-400">
-                  {item.userEmail ?? 'Anónimo'} · {item.companyName ?? 'Sin institución'}
+                  {item.userEmail ?? 'Anónimo'} Â· {item.companyName ?? 'Sin institución'}
                 </p>
               </div>
               <Badge variant={CONVERSATION_STATUS_VARIANT[item.status]} className="shrink-0 text-[9px]">
@@ -306,7 +316,7 @@ function SettingsTab() {
       <Card className="space-y-5 p-5">
         <div>
           <h2 className="text-sm font-bold">Configuración global</h2>
-          <p className="text-xs text-slate-400">Aplica a todas las instituciones. El proveedor activo se elige en “Proveedores IA”.</p>
+          <p className="text-xs text-slate-400">Aplica a todas las instituciones. El proveedor activo se elige en “Proveedores IAâ€.</p>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
@@ -328,7 +338,7 @@ function SettingsTab() {
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Clicky · visibilidad por sección
+                Clicky Â· visibilidad por sección
               </h3>
               <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
                 Flags globales e independientes. Si una sección está apagada, Clicky no se monta ni inicia
@@ -433,7 +443,7 @@ function modelDisplay(providerId: string, modelId: string, catalog?: AssistantPr
 }
 
 function modelOptionLabel(model: AssistantModelCatalogItem) {
-  return model.displayName + ' — ' + model.description + (model.recommended ? ' · Recomendado' : '')
+  return model.displayName + ' — ' + model.description + (model.recommended ? ' Â· Recomendado' : '')
 }
 
 function ProvidersTab() {
@@ -884,8 +894,8 @@ function ProviderEditor({
               <p className="font-semibold">{testResult.message}</p>
               {testResult.success && (
                 <p className="mt-0.5 opacity-80">
-                  {testResult.providerDisplayName} · {testResult.modelDisplayName}
-                  {testResult.latencyMs != null ? ` · ${testResult.latencyMs} ms` : ''}
+                  {testResult.providerDisplayName} Â· {testResult.modelDisplayName}
+                  {testResult.latencyMs != null ? ` Â· ${testResult.latencyMs} ms` : ''}
                 </p>
               )}
             </div>
@@ -942,6 +952,190 @@ function ProviderEditor({
   )
 }
 
+function CompaniesTab() {
+  const toast = useToast()
+  const queryClient = useQueryClient()
+  const query = useQuery({
+    queryKey: ['assistant-companies'],
+    queryFn: listAssistantCompanySettings,
+  })
+  const [editing, setEditing] = useState<AssistantCompanySettings | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [form, setForm] = useState({
+    isAiEnabled: true,
+    monthlyBudget: '',
+    currency: 'USD',
+    userDailyMessageLimit: '',
+    companyDailyMessageLimit: '',
+    alertThresholdPercent: '80',
+    disabledTools: '',
+  })
+
+  function open(company: AssistantCompanySettings) {
+    setEditing(company)
+    setForm({
+      isAiEnabled: company.isAiEnabled ?? true,
+      monthlyBudget: company.monthlyBudget != null ? String(company.monthlyBudget) : '',
+      currency: company.currency ?? 'USD',
+      userDailyMessageLimit: company.userDailyMessageLimit != null ? String(company.userDailyMessageLimit) : '',
+      companyDailyMessageLimit: company.companyDailyMessageLimit != null ? String(company.companyDailyMessageLimit) : '',
+      alertThresholdPercent: company.alertThresholdPercent != null ? String(company.alertThresholdPercent) : '80',
+      disabledTools: Object.entries(company.enabledTools ?? {})
+        .filter(([, value]) => !value)
+        .map(([key]) => key)
+        .join('\n'),
+    })
+  }
+
+  async function save() {
+    if (!editing) return
+    setSaving(true)
+    try {
+      const numberOrNull = (value: string) => value.trim() === '' ? null : Number(value)
+      const disabledTools = form.disabledTools.split(/\r?\n/).map((value) => value.trim()).filter(Boolean)
+      const enabledTools = Object.fromEntries(disabledTools.map((key) => [key, false]))
+
+      await updateAssistantCompanySettings(editing.companyId, {
+        isAiEnabled: form.isAiEnabled,
+        monthlyBudget: numberOrNull(form.monthlyBudget),
+        currency: form.currency.trim() || null,
+        userDailyMessageLimit: numberOrNull(form.userDailyMessageLimit),
+        companyDailyMessageLimit: numberOrNull(form.companyDailyMessageLimit),
+        alertThresholdPercent: numberOrNull(form.alertThresholdPercent),
+        enabledTools,
+      })
+
+      toast('Configuración de la institución guardada.')
+      setEditing(null)
+      queryClient.invalidateQueries({ queryKey: ['assistant-companies'] })
+    } catch (error) {
+      toast(getApiError(error), 'error')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <h2 className="text-sm font-bold">Instituciones</h2>
+        <p className="text-xs text-slate-400">
+          IA, presupuesto, límites y herramientas por institución. Los campos vacíos heredan la configuración global.
+        </p>
+      </div>
+
+      {query.isLoading ? (
+        <LoadingBlock label="Cargando instituciones..." />
+      ) : query.isError ? (
+        <ErrorBlock message={getApiError(query.error)} onRetry={() => query.refetch()} />
+      ) : (
+        <Card className="overflow-x-auto p-0">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-400 dark:bg-slate-800/60">
+              <tr>
+                <th className="px-3 py-2">Institución</th>
+                <th className="px-3 py-2">IA</th>
+                <th className="px-3 py-2">Presupuesto</th>
+                <th className="px-3 py-2">Límites diarios</th>
+                <th className="px-3 py-2">Alerta</th>
+                <th className="px-3 py-2" />
+              </tr>
+            </thead>
+            <tbody>
+              {(query.data ?? []).map((company) => (
+                <tr key={company.companyId} className="border-t border-slate-100 dark:border-slate-800">
+                  <td className="px-3 py-2">
+                    <p className="font-semibold text-slate-700 dark:text-slate-200">{company.companyName}</p>
+                    <p className="text-[10px] text-slate-400">{company.companySlug}</p>
+                  </td>
+                  <td className="px-3 py-2">{company.isAiEnabled === false ? 'Deshabilitada' : 'Habilitada'}</td>
+                  <td className="px-3 py-2">
+                    {company.monthlyBudget != null
+                      ? formatMoney(company.monthlyBudget, company.currency ?? 'USD')
+                      : 'Global'}
+                  </td>
+                  <td className="px-3 py-2">
+                    {company.userDailyMessageLimit != null ? company.userDailyMessageLimit : 'Global'} /{' '}
+                    {company.companyDailyMessageLimit != null ? company.companyDailyMessageLimit : 'Global'}
+                  </td>
+                  <td className="px-3 py-2">
+                    {company.alertThresholdPercent != null ? String(company.alertThresholdPercent) + '%' : '80%'}
+                  </td>
+                  <td className="px-3 py-2 text-right">
+                    <Button size="sm" variant="outline" onClick={() => open(company)}>Editar</Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Card>
+      )}
+
+      <Modal
+        open={!!editing}
+        onClose={() => setEditing(null)}
+        title="Configuración de Clicky por institución"
+        description={editing ? editing.companyName : undefined}
+        className="dark !bg-cc-bg sm:max-w-2xl"
+        portal
+      >
+        {editing && (
+          <div className="space-y-3 bg-cc-bg p-4">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+              <div>
+                <p className="text-xs font-bold">IA habilitada para la institución</p>
+                <p className="text-[10px] text-slate-400">Si se deshabilita, Clicky sigue con respuestas determinísticas.</p>
+              </div>
+              <Switch
+                checked={form.isAiEnabled}
+                onCheckedChange={(value) => setForm((previous) => ({ ...previous, isAiEnabled: value }))}
+              />
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Presupuesto mensual (vacío = global)">
+                <Input inputMode="decimal" value={form.monthlyBudget} onChange={(event) => setForm((previous) => ({ ...previous, monthlyBudget: event.target.value }))} />
+              </Field>
+              <Field label="Moneda">
+                <Input maxLength={3} value={form.currency} onChange={(event) => setForm((previous) => ({ ...previous, currency: event.target.value }))} />
+              </Field>
+              <Field label="Límite diario por usuario">
+                <Input inputMode="numeric" value={form.userDailyMessageLimit} onChange={(event) => setForm((previous) => ({ ...previous, userDailyMessageLimit: event.target.value }))} />
+              </Field>
+              <Field label="Límite diario por institución">
+                <Input inputMode="numeric" value={form.companyDailyMessageLimit} onChange={(event) => setForm((previous) => ({ ...previous, companyDailyMessageLimit: event.target.value }))} />
+              </Field>
+              <Field label="Alerta de consumo (%)">
+                <Input inputMode="numeric" value={form.alertThresholdPercent} onChange={(event) => setForm((previous) => ({ ...previous, alertThresholdPercent: event.target.value }))} />
+              </Field>
+            </div>
+
+            <Field label="Herramientas deshabilitadas (una por línea)">
+              <Textarea
+                rows={4}
+                value={form.disabledTools}
+                placeholder={'operation.create_student\nread.admin.students_summary'}
+                onChange={(event) => setForm((previous) => ({ ...previous, disabledTools: event.target.value }))}
+              />
+            </Field>
+            <p className="text-[10px] text-slate-400">
+              Vacío = todas habilitadas. Las claves de operación usan el prefijo operation. (por ejemplo operation.create_student).
+            </p>
+
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setEditing(null)} disabled={saving}>Cancelar</Button>
+              <Button onClick={() => void save()} disabled={saving}>
+                {saving ? <Spinner className="h-3.5 w-3.5" /> : null}
+                Guardar
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+    </div>
+  )
+}
+
 function KnowledgeTab() {
   const toast = useToast()
   const queryClient = useQueryClient()
@@ -949,6 +1143,7 @@ function KnowledgeTab() {
   const [page, setPage] = useState(1)
   const [editor, setEditor] = useState<AssistantKnowledgeArticle | 'new' | null>(null)
   const [historyArticle, setHistoryArticle] = useState<AssistantKnowledgeArticle | null>(null)
+  const [publishing, setPublishing] = useState(false)
 
   const query = useQuery({
     queryKey: ['assistant-knowledge', filters, page],
@@ -972,6 +1167,21 @@ function KnowledgeTab() {
     onError: (error) => toast(getApiError(error), 'error'),
   })
 
+  async function handlePublish() {
+    setPublishing(true)
+    try {
+      const result = await importAssistantKnowledgeSeed({ confirm: true })
+      toast(
+        `Catálogo publicado: ${result.published} publicados, ${result.created} creados y ${result.updated} actualizados.`,
+      )
+      invalidate()
+    } catch (error) {
+      toast(getApiError(error), 'error')
+    } finally {
+      setPublishing(false)
+    }
+  }
+
   function updateFilter(key: keyof typeof filters, value: string) {
     setFilters((previous) => ({ ...previous, [key]: value }))
     setPage(1)
@@ -987,6 +1197,10 @@ function KnowledgeTab() {
         <Button size="sm" onClick={() => setEditor('new')}>
           <Plus className="h-3.5 w-3.5" />
           Nuevo artículo
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => void handlePublish()} disabled={publishing}>
+          {publishing ? <Spinner className="h-3.5 w-3.5" /> : <RefreshCw className="h-3.5 w-3.5" />}
+          Publicar catálogo
         </Button>
       </div>
 
@@ -1059,7 +1273,7 @@ function KnowledgeTab() {
                   </div>
                   <p className="mt-1 text-xs font-medium text-slate-600 dark:text-slate-300">{article.question}</p>
                   <p className="mt-1 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">{article.answer}</p>
-                  <p className="mt-1.5 text-[10px] text-slate-400">Prioridad {article.priority} · v{article.version} · {formatAssistantDate(article.updatedAtUtc)}</p>
+                  <p className="mt-1.5 text-[10px] text-slate-400">Prioridad {article.priority} Â· v{article.version} Â· {formatAssistantDate(article.updatedAtUtc)}</p>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-1.5">
                   <Button variant="outline" size="sm" onClick={() => setHistoryArticle(article)}>Historial</Button>
@@ -1283,7 +1497,7 @@ function KnowledgeHistory({ article, onClose }: { article: AssistantKnowledgeArt
   if (!article) return null
 
   return (
-    <Modal open onClose={onClose} title={`Historial · ${article.title}`} description="Versiones registradas del artículo.">
+    <Modal open onClose={onClose} title={`Historial Â· ${article.title}`} description="Versiones registradas del artículo.">
       <div className="space-y-2 p-5">
         {historyQuery.isLoading ? <LoadingBlock label="Cargando historial..." /> : historyQuery.isError ? (
           <ErrorBlock message={getApiError(historyQuery.error)} onRetry={() => historyQuery.refetch()} />
@@ -1449,7 +1663,7 @@ function ConversationDetailModal({ conversation, onClose }: { conversation: Assi
   if (!conversation) return null
 
   return (
-    <Modal open onClose={onClose} title={conversation.title} description={`${conversation.userEmail ?? 'Anónimo'} · ${conversation.companyName ?? 'Sin institución'}`} className="sm:max-w-3xl">
+    <Modal open onClose={onClose} title={conversation.title} description={`${conversation.userEmail ?? 'Anónimo'} Â· ${conversation.companyName ?? 'Sin institución'}`} className="sm:max-w-3xl">
       <div className="space-y-4 p-5">
         <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
           <InfoRow label="Estado" value={CONVERSATION_STATUS_LABEL[conversation.status]} />
@@ -1485,8 +1699,8 @@ function ConversationDetailModal({ conversation, onClose }: { conversation: Assi
                 <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-700 dark:text-slate-200">{message.content}</p>
                 {message.senderType === 'Assistant' && message.totalTokens != null && (
                   <p className="mt-1 text-[9px] text-slate-400">
-                    {message.providerId ?? '—'} / {message.modelId ?? '—'} · {message.totalTokens} tokens
-                    {message.estimatedCost != null ? ` · ${formatMoney(message.estimatedCost, message.currency ?? 'USD')}` : ''}
+                    {message.providerId ?? '—'} / {message.modelId ?? '—'} Â· {message.totalTokens} tokens
+                    {message.estimatedCost != null ? ` Â· ${formatMoney(message.estimatedCost, message.currency ?? 'USD')}` : ''}
                   </p>
                 )}
               </div>
@@ -1565,7 +1779,7 @@ function SupportTab() {
                   <p className="mt-1 text-sm font-semibold">{item.summary}</p>
                   {item.description && <p className="mt-1 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">{item.description}</p>}
                   <p className="mt-1.5 text-[10px] text-slate-400">
-                    {item.userFullName ?? item.userEmail ?? 'Usuario'} · {item.companyName ?? 'Sin empresa'} · {formatAssistantDate(item.createdAtUtc)}
+                    {item.userFullName ?? item.userEmail ?? 'Usuario'} Â· {item.companyName ?? 'Sin empresa'} Â· {formatAssistantDate(item.createdAtUtc)}
                   </p>
                 </div>
                 <Button size="sm" variant="outline" onClick={() => setSelected(item)}>Ver caso</Button>
@@ -1664,6 +1878,21 @@ function StatisticsTab() {
             <StatCard icon={<Sparkles className="h-4 w-4" />} label="Costo estimado" value={formatMoney(data.estimatedCost, data.currency)} tone="emerald" hint={`${formatNumber(data.totalTokens)} tokens`} />
           </div>
 
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <StatCard icon={<Bot className="h-4 w-4" />} label="Llamadas a IA" value={formatNumber(data.aiRequests)} tone="violet" hint={`${data.averageLatencyMs} ms promedio`} />
+            <StatCard icon={<Database className="h-4 w-4" />} label="Conocimiento directo" value={formatNumber(data.knowledgeDirectAnswers)} tone="emerald" hint="Sin llamada a IA" />
+            <StatCard icon={<LifeBuoy className="h-4 w-4" />} label="Fallbacks" value={formatNumber(data.fallbacks)} tone="amber" hint={`${data.providerErrors} errores de proveedor`} />
+            <StatCard icon={<Settings2 className="h-4 w-4" />} label="Operaciones" value={formatNumber(data.operationsConfirmed)} tone="blue" hint="Confirmadas y auditadas" />
+          </div>
+
+          <Card className="p-5">
+            <h3 className="text-sm font-bold">Consumo por origen y proveedor</h3>
+            <div className="mt-3 grid gap-4 lg:grid-cols-2">
+              <UsageBreakdownTable title="Por origen" rows={data.usageBySource} currency={data.currency} />
+              <UsageBreakdownTable title="Por proveedor" rows={data.usageByProvider} currency={data.currency} />
+            </div>
+          </Card>
+
           <div className="grid gap-4 lg:grid-cols-2">
             <Card className="p-5">
               <h3 className="text-sm font-bold">Conversaciones por estado</h3>
@@ -1702,6 +1931,33 @@ function StatisticsTab() {
   )
 }
 
+function UsageBreakdownTable({
+  title,
+  rows,
+  currency,
+}: {
+  title: string
+  rows: AssistantUsageBreakdown[]
+  currency: string
+}) {
+  return (
+    <div>
+      <h4 className="text-xs font-bold text-slate-500">{title}</h4>
+      <div className="mt-2 space-y-2">
+        {rows.length === 0 ? (
+          <p className="text-xs text-slate-400">Sin consumo en el período.</p>
+        ) : rows.map((row) => (
+          <div key={`${title}-${row.key}`} className="flex items-center justify-between gap-2 text-xs">
+            <span className="truncate text-slate-500">{row.key}</span>
+            <span className="shrink-0 font-semibold">
+              {formatNumber(row.requests)} · {formatNumber(row.tokens)} tok · {formatMoney(row.cost, currency)}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
 function AuditTab() {
   const [filters, setFilters] = useState({ eventType: 'all' })
   const [page, setPage] = useState(1)

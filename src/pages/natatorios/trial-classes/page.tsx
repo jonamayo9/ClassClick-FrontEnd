@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge'
 import { Spinner } from '@/components/ui/spinner'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Pagination } from '@/components/ui/pagination'
+import { DatePicker } from '@/components/ui/date-picker'
 import { Switch } from '@/components/ui/switch'
 import { NatatoriosPageHeader } from '../components/page-header'
 import { usePermission } from '@/hooks/usePermission'
@@ -520,7 +521,7 @@ export function NatatoriosTrialClassesPage() {
             </div>
             <div>
               <FieldLabel required>Fecha</FieldLabel>
-              <Input type="date" value={form.trialDate} onChange={(event) => setForm({ ...form, trialDate: event.target.value, scheduleId: '' })} />
+              <DatePicker value={form.trialDate} onChange={(value) => setForm({ ...form, trialDate: value, scheduleId: '' })} />
             </div>
             <div>
               <FieldLabel required>Horario</FieldLabel>
@@ -538,7 +539,7 @@ export function NatatoriosTrialClassesPage() {
             <div><FieldLabel>DNI</FieldLabel><Input value={form.dni} onChange={(event) => setForm({ ...form, dni: event.target.value })} /></div>
             <div><FieldLabel>Teléfono</FieldLabel><Input value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} /></div>
             <div><FieldLabel>Email</FieldLabel><Input value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></div>
-            <div><FieldLabel>Fecha de nacimiento</FieldLabel><Input type="date" value={form.dateOfBirth} onChange={(event) => setForm({ ...form, dateOfBirth: event.target.value })} /></div>
+            <div><FieldLabel>Fecha de nacimiento</FieldLabel><DatePicker value={form.dateOfBirth} onChange={(value) => setForm({ ...form, dateOfBirth: value })} variant="birthDate" /></div>
             <div><FieldLabel>Responsable</FieldLabel><Input value={form.responsibleName} onChange={(event) => setForm({ ...form, responsibleName: event.target.value })} /></div>
             <div><FieldLabel>Teléfono responsable</FieldLabel><Input value={form.responsiblePhone} onChange={(event) => setForm({ ...form, responsiblePhone: event.target.value })} /></div>
           </div>

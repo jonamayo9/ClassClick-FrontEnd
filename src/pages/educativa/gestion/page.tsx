@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useParams } from 'react-router-dom'
 import { apiService } from '@/lib/api'
@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import { EmptyState } from '@/components/ui/empty-state'
+import { DatePicker } from '@/components/ui/date-picker'
 
 type Tab = 'procedures' | 'certificates' | 'relationships' | 'authorizations'
 
@@ -319,7 +320,7 @@ export function EducativaManagementPage() {
             </div>
             <div className="mt-2 grid gap-2 md:grid-cols-[1fr_180px_auto]">
               <Input placeholder="Título" value={authorizationTitle} onChange={(e) => setAuthorizationTitle(e.target.value)} />
-              <Input type="date" value={authorizationDue} onChange={(e) => setAuthorizationDue(e.target.value)} />
+              <DatePicker value={authorizationDue} onChange={setAuthorizationDue} />
               <Button size="sm" variant="primary" disabled={!authorizationStudentId || !authorizationTitle} loading={createAuthorization.isPending} onClick={() => createAuthorization.mutate()}>Solicitar</Button>
             </div>
             <textarea

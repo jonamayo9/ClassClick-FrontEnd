@@ -12,7 +12,7 @@ import { ConfirmModal } from '@/components/ui/confirm-modal'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Spinner } from '@/components/ui/spinner'
 import { Pagination } from '@/components/ui/pagination'
-import { PagedResult, EducativaTraining, EducativaTrainingType, EducativaTrainingCategory } from '../types'
+import { PagedResult, EducativaTraining, EducativaTrainingType, EducativaTrainingCategory, EducativaTrainingCountryConfig } from '../types'
 
 const PAYMENT_MODE_LABEL: Record<string, string> = {
   single: 'Pago único',
@@ -27,6 +27,14 @@ const DURATION_UNIT_LABEL: Record<string, string> = {
   years: 'Años',
 }
 
+function formatDuration(value?: number | null, unit?: string | null): string {
+  if (!value || !unit) return 'Sin duración'
+  const singular: Record<string, string> = { days: 'día', weeks: 'semana', months: 'mes', years: 'año' }
+  const base = singular[unit] ?? unit
+  if (value === 1) return `1 ${base}`
+  return `${value} ${base === 'mes' ? 'meses' : `${base}s`}`
+}
+
 interface EconomyForm {
   requiresEnrollmentFee: boolean
   enrollmentFee: number
@@ -35,10 +43,22 @@ interface EconomyForm {
   installmentAmount: number
   installmentDueDayOfMonth: number | '' | null
   installmentFrequencyMonths: number | '' | null
+  billingStartMonth: number | '' | null
+  billingEndMonth: number | '' | null
   allowsFinancing: boolean
   financingMaxInstallments: number | null
   allowsDiscountedEnrollment: boolean
   allowedEnrollmentDiscountPercentages: number[]
+}
+
+interface TrainingLevel {
+  id: string
+  trainingId: string
+  name: string
+  sequence: number
+  durationValue?: number | null
+  durationUnit?: string | null
+  isActive: boolean
 }
 
 interface FormState {
@@ -53,7 +73,7 @@ interface FormState {
 
 const DEFAULT_ECONOMY: EconomyForm = {
   requiresEnrollmentFee: false, enrollmentFee: 0, paymentMode: '',
-  installmentCount: '', installmentAmount: 0, installmentDueDayOfMonth: '', installmentFrequencyMonths: '',
+  installmentCount: '', installmentAmount: 0, installmentDueDayOfMonth: '', installmentFrequencyMonths: '', billingStartMonth: '', billingEndMonth: '',
   allowsFinancing: false, financingMaxInstallments: null, allowsDiscountedEnrollment: false,
   allowedEnrollmentDiscountPercentages: [],
 }
@@ -103,6 +123,26 @@ export function EducativaFormacionesPage() {
 
   const [editing, setEditing] = useState<EducativaTraining | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
+  const [levelsTraining, setLevelsTraining] = useState<EducativaTraining | null>(null)
+  const [levelFormOpen, setLevelFormOpen] = useState(false)
+  const [levelEditing, setLevelEditing] = useState<TrainingLevel | null>(null)
+  const [levelName, setLevelName] = useState('')
+  const [levelSequence, setLevelSequence] = useState(1)
+  const [levelDuration, setLevelDuration] = useState<number | ''>('')
+  const [levelUnit, setLevelUnit] = useState('years')
+  const [levelSaving, setLevelSaving] = useState(false)
+  const [levelError, setLevelError] = useState('')
+  const [configTraining, setConfigTraining] = useState<EducativaTraining | null>(null)
+  const [configCycleId, setConfigCycleId] = useState('')
+  const [configLevelId, setConfigLevelId] = useState('')
+  const [configBaseId, setConfigBaseId] = useState('')
+  const [configEditing, setConfigEditing] = useState<EducativaTrainingCountryConfig | null>(null)
+  const [configFee, setConfigFee] = useState<number | ''>('')
+  const [configCount, setConfigCount] = useState<number | ''>('')
+  const [configAmount, setConfigAmount] = useState<number | ''>('')
+  const [configMode, setConfigMode] = useState('fixed_installments')
+  const [configSaving, setConfigSaving] = useState(false)
+  const [configError, setConfigError] = useState('')
   const [form, setForm] = useState<FormState>(EMPTY_FORM)
   const [deleting, setDeleting] = useState<EducativaTraining | null>(null)
   const [saving, setSaving] = useState(false)
@@ -144,6 +184,148 @@ export function EducativaFormacionesPage() {
 
   const invalidate = () => qc.invalidateQueries({ queryKey: ['educativa-trainings', slug] })
 
+  const levelsQuery = useQuery({
+    queryKey: ['educativa-training-levels', slug, levelsTraining?.id],
+    queryFn: () => apiService.get<TrainingLevel[]>(`/api/educativa/${slug}/trainings/${levelsTraining!.id}/levels`),
+    enabled: !!slug && !!levelsTraining,
+    retry: false,
+  })
+
+  function openLevels(t: EducativaTraining) {
+    setLevelsTraining(t)
+    setLevelFormOpen(false)
+    setLevelError('')
+  }
+
+  function openLevelForm(level?: TrainingLevel) {
+    setLevelEditing(level ?? null)
+    setLevelName(level?.name ?? '')
+    setLevelSequence(level?.sequence ?? (levelsQuery.data?.length ?? 0) + 1)
+    setLevelDuration(level?.durationValue ?? '')
+    setLevelUnit(level?.durationUnit ?? 'years')
+    setLevelError('')
+    setLevelFormOpen(true)
+  }
+
+  const cyclesQuery = useQuery({
+    queryKey: ['educativa-config-cycles', slug],
+    queryFn: () => apiService.get<Array<{ id: string; name: string; year: number }>>(`/api/educativa/${slug}/academic/cycles`),
+    enabled: !!slug && !!configTraining,
+    retry: false,
+  })
+  const configLevelsQuery = useQuery({
+    queryKey: ['educativa-config-levels', slug, configTraining?.id],
+    queryFn: () => apiService.get<Array<{ id: string; name: string; sequence: number }>>(`/api/educativa/${slug}/trainings/${configTraining!.id}/levels`),
+    enabled: !!slug && !!configTraining,
+    retry: false,
+  })
+
+  const trainingConfigs = configTraining?.countries ?? []
+  const baseConfigs = trainingConfigs.filter((c) => !c.academicCycleId)
+  const cycleConfigs = trainingConfigs.filter((c) => !!c.academicCycleId)
+
+  function openConfigs(t: EducativaTraining) {
+    setConfigTraining(t)
+    setConfigCycleId('')
+    setConfigBaseId(t.countries.find((c) => !c.academicCycleId)?.id ?? '')
+    setConfigEditing(null)
+    setConfigError('')
+  }
+
+  function loadConfig(config: EducativaTrainingCountryConfig) {
+    setConfigEditing(config)
+    setConfigFee(config.enrollmentFee)
+    setConfigCount(config.installmentCount ?? 1)
+    setConfigAmount(config.installmentAmount)
+    setConfigMode(config.paymentMode)
+    setConfigError('')
+  }
+
+  async function createCycleConfig() {
+    if (!configTraining || !configCycleId || !configBaseId) return
+    setConfigSaving(true)
+    setConfigError('')
+    try {
+      const created = await apiService.post<EducativaTrainingCountryConfig>(
+        `/api/educativa/${slug}/trainings/${configTraining.id}/country-configs/${configBaseId}/cycle`,
+        { academicCycleId: configCycleId })
+      await qc.invalidateQueries({ queryKey: ['educativa-trainings', slug] })
+      setConfigTraining((prev) => prev ? { ...prev, countries: [...prev.countries, created] } : prev)
+      loadConfig(created)
+    } catch (e) {
+      setConfigError(getApiError(e))
+    } finally {
+      setConfigSaving(false)
+    }
+  }
+
+  async function createLevelConfig() {
+    if (!configTraining || !configLevelId || !configBaseId) return
+    setConfigSaving(true)
+    setConfigError('')
+    try {
+      const created = await apiService.post<EducativaTrainingCountryConfig>(
+        `/api/educativa/${slug}/trainings/${configTraining.id}/country-configs/${configBaseId}/level`,
+        { trainingLevelId: configLevelId, academicCycleId: configCycleId || null })
+      await qc.invalidateQueries({ queryKey: ['educativa-trainings', slug] })
+      setConfigTraining((prev) => prev ? { ...prev, countries: [...prev.countries, created] } : prev)
+      loadConfig(created)
+    } catch (e) {
+      setConfigError(getApiError(e))
+    } finally {
+      setConfigSaving(false)
+    }
+  }
+
+  async function saveCycleConfig() {
+    if (!configTraining || !configEditing) return
+    setConfigSaving(true)
+    setConfigError('')
+    try {
+      const updated = await apiService.put<EducativaTrainingCountryConfig>(
+        `/api/educativa/${slug}/trainings/${configTraining.id}/country-configs/${configEditing.id}`,
+        {
+          requiresEnrollmentFee: configEditing.requiresEnrollmentFee,
+          enrollmentFee: configFee === '' ? 0 : Number(configFee),
+          paymentMode: configMode,
+          installmentCount: configMode === 'single' ? 1 : Number(configCount || 1),
+          installmentAmount: configAmount === '' ? 0 : Number(configAmount),
+          installmentDueDayOfMonth: configEditing.installmentDueDayOfMonth,
+          installmentFrequencyMonths: configEditing.installmentFrequencyMonths,
+          billingStartMonth: configEditing.billingStartMonth ?? null,
+          billingEndMonth: configEditing.billingEndMonth ?? null,
+          allowsFinancing: configEditing.allowsFinancing,
+          financingMaxInstallments: configEditing.financingMaxInstallments,
+          allowsDiscountedEnrollment: configEditing.allowsDiscountedEnrollment,
+          allowedEnrollmentDiscountPercentages: configEditing.allowedEnrollmentDiscounts,
+        })
+      await qc.invalidateQueries({ queryKey: ['educativa-trainings', slug] })
+      setConfigTraining((prev) => prev ? { ...prev, countries: prev.countries.map((c) => c.id === updated.id ? updated : c) } : prev)
+      loadConfig(updated)
+    } catch (e) {
+      setConfigError(getApiError(e))
+    } finally {
+      setConfigSaving(false)
+    }
+  }
+
+  async function saveLevel() {
+    if (!levelsTraining) return
+    setLevelSaving(true)
+    setLevelError('')
+    try {
+      const body = { name: levelName, sequence: Number(levelSequence), durationValue: levelDuration === '' ? null : Number(levelDuration), durationUnit: levelUnit, isActive: true }
+      if (levelEditing) await apiService.put(`/api/educativa/${slug}/trainings/${levelsTraining.id}/levels/${levelEditing.id}`, body)
+      else await apiService.post(`/api/educativa/${slug}/trainings/${levelsTraining.id}/levels`, body)
+      await qc.invalidateQueries({ queryKey: ['educativa-training-levels', slug, levelsTraining.id] })
+      setLevelFormOpen(false)
+    } catch (e) {
+      setLevelError(getApiError(e))
+    } finally {
+      setLevelSaving(false)
+    }
+  }
+
   function resetForm() {
     setForm(EMPTY_FORM)
     setDiscountInput('')
@@ -162,6 +344,8 @@ export function EducativaFormacionesPage() {
             installmentAmount: economy.installmentAmount,
             installmentDueDayOfMonth: economy.installmentDueDayOfMonth,
             installmentFrequencyMonths: economy.installmentFrequencyMonths,
+            billingStartMonth: economy.billingStartMonth ?? '',
+            billingEndMonth: economy.billingEndMonth ?? '',
             allowsFinancing: economy.allowsFinancing,
             financingMaxInstallments: economy.financingMaxInstallments,
             allowsDiscountedEnrollment: economy.allowsDiscountedEnrollment,
@@ -232,6 +416,8 @@ export function EducativaFormacionesPage() {
           installmentAmount: Number(econ.installmentAmount),
           installmentDueDayOfMonth: isSingle ? null : Number(econ.installmentDueDayOfMonth),
           installmentFrequencyMonths: isSingle ? null : (econ.paymentMode === 'monthly' ? 1 : Number(econ.installmentFrequencyMonths)),
+          billingStartMonth: isSingle || econ.billingStartMonth === '' ? null : Number(econ.billingStartMonth),
+          billingEndMonth: isSingle || econ.billingEndMonth === '' ? null : Number(econ.billingEndMonth),
           allowsFinancing: econ.allowsFinancing,
           financingMaxInstallments: econ.allowsFinancing ? Number(econ.financingMaxInstallments) || null : null,
           allowsDiscountedEnrollment: econ.requiresEnrollmentFee ? econ.allowsDiscountedEnrollment : false,
@@ -474,6 +660,8 @@ export function EducativaFormacionesPage() {
                       <td className="px-4 py-3">{t.isActive ? <Badge variant="success">Activa</Badge> : <Badge variant="default">Inactiva</Badge>}</td>
                       <td className="px-4 py-3">
                         <div className="flex justify-end gap-2">
+                          <Button variant="outline" size="sm" onClick={() => openConfigs(t)}>Config. anual</Button>
+                          <Button variant="outline" size="sm" onClick={() => openLevels(t)}>Niveles</Button>
                           <Button variant="outline" size="sm" onClick={() => openEdit(t)}>Editar</Button>
                           <Button variant={t.isActive ? 'danger' : 'outline'} size="sm" onClick={() => (t.isActive ? setDeleting(t) : toggle(t))}>
                             {t.isActive ? 'Desactivar' : 'Activar'}
@@ -645,6 +833,18 @@ export function EducativaFormacionesPage() {
                     <Input type="number" value={econ.installmentFrequencyMonths ?? ''} onChange={(e) => setForm({ ...form, economy: { ...econ, installmentFrequencyMonths: e.target.value === '' ? '' : Number(e.target.value) } })} />
                   </div>
                 )}
+                {!isSingle && (
+                  <>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400">Mes inicio facturación</label>
+                      <Input type="number" min={1} max={12} placeholder="Auto" value={econ.billingStartMonth ?? ''} onChange={(e) => setForm({ ...form, economy: { ...econ, billingStartMonth: e.target.value === '' ? '' : Number(e.target.value) } })} />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400">Mes fin facturación</label>
+                      <Input type="number" min={1} max={12} placeholder="Sin tope" value={econ.billingEndMonth ?? ''} onChange={(e) => setForm({ ...form, economy: { ...econ, billingEndMonth: e.target.value === '' ? '' : Number(e.target.value) } })} />
+                    </div>
+                  </>
+                )}
               </div>
 
               <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
@@ -730,6 +930,117 @@ export function EducativaFormacionesPage() {
                   ))}
                 </tbody>
               </table>
+            </div>
+          )}
+        </div>
+      </Modal>
+
+      <Modal open={!!levelsTraining} onClose={() => { setLevelsTraining(null); setLevelFormOpen(false) }} title={`Niveles · ${levelsTraining?.name ?? ''}`} className="sm:max-w-xl">
+        {levelFormOpen ? (
+          <div className="space-y-3">
+            {levelError && <p className="text-sm text-red-600">{levelError}</p>}
+            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">Nombre
+              <Input className="mt-1" value={levelName} onChange={(e) => setLevelName(e.target.value)} placeholder="1° Año" />
+            </label>
+            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">Orden
+              <Input className="mt-1" type="number" value={levelSequence} onChange={(e) => setLevelSequence(Number(e.target.value))} />
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">Duración
+                <Input className="mt-1" type="number" value={levelDuration} onChange={(e) => setLevelDuration(e.target.value === '' ? '' : Number(e.target.value))} />
+              </label>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">Unidad
+                <Select className="mt-1" value={levelUnit} onChange={(e) => setLevelUnit(e.target.value)}>
+                  <option value="days">Días</option><option value="weeks">Semanas</option><option value="months">Meses</option><option value="years">Años</option>
+                </Select>
+              </label>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setLevelFormOpen(false)}>Cancelar</Button>
+              <Button loading={levelSaving} onClick={saveLevel}>{levelEditing ? 'Guardar' : 'Agregar nivel'}</Button>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <Button size="sm" onClick={() => openLevelForm()}>+ Agregar nivel</Button>
+            {levelsQuery.isLoading ? <Spinner /> : (levelsQuery.data ?? []).length === 0 ? <EmptyState title="Sin niveles" description="Agregá el primer año o nivel." /> : (
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                {(levelsQuery.data ?? []).map((l) => (
+                  <div key={l.id} className="flex items-center justify-between gap-2 py-2">
+                    <div><p className="text-sm font-bold">{l.sequence}. {l.name}</p><p className="text-xs text-slate-500">{formatDuration(l.durationValue, l.durationUnit)} · {l.isActive ? 'Activo' : 'Inactivo'}</p></div>
+                    <Button variant="outline" size="sm" onClick={() => openLevelForm(l)}>Editar</Button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </Modal>
+
+      <Modal open={!!configTraining} onClose={() => setConfigTraining(null)} title={`Configuración por año · ${configTraining?.name ?? ''}`} className="sm:max-w-2xl">
+        <div className="space-y-4">
+          {configError && <p className="text-sm text-red-600">{configError}</p>}
+
+          <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+            <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Nueva configuración anual</p>
+            <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_1fr_1fr_auto_auto]">
+              <Select value={configBaseId} onChange={(e) => setConfigBaseId(e.target.value)}>
+                <option value="">Configuración base…</option>
+                {baseConfigs.map((c) => <option key={c.id} value={c.id}>{c.countryCode} · Base · {c.currency}</option>)}
+              </Select>
+              <Select value={configCycleId} onChange={(e) => setConfigCycleId(e.target.value)}>
+                <option value="">Ciclo/año…</option>
+                {(cyclesQuery.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.year} · {c.name}</option>)}
+              </Select>
+              <Select value={configLevelId} onChange={(e) => setConfigLevelId(e.target.value)}>
+                <option value="">Nivel…</option>
+                {(configLevelsQuery.data ?? []).map((l) => <option key={l.id} value={l.id}>{l.sequence}. {l.name}</option>)}
+              </Select>
+              <Button loading={configSaving} disabled={!configBaseId || !configCycleId} onClick={createCycleConfig}>Crear anual</Button>
+              <Button loading={configSaving} disabled={!configBaseId || !configLevelId} onClick={createLevelConfig}>Crear nivel</Button>
+            </div>
+          </div>
+
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Configuraciones existentes</p>
+            <div className="mt-2 divide-y divide-slate-100 dark:divide-slate-800">
+              {cycleConfigs.length === 0 && <p className="py-2 text-sm text-slate-500">Todavía no hay configuraciones anuales.</p>}
+              {cycleConfigs.map((c) => (
+                <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <div>
+                    <p className="text-sm font-bold">{c.academicCycleName ?? 'Año'} · {c.countryCode} · {c.currency}</p>
+                    <p className="text-xs text-slate-500">Matrícula {c.enrollmentFee} · {c.installmentCount ?? 1} cuotas de {c.installmentAmount}</p>
+                  </div>
+                  <Button variant="outline" size="sm" onClick={() => loadConfig(c)}>Editar</Button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {configEditing && (
+            <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+              <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Editar {configEditing.academicCycleName ?? 'configuración'}</p>
+              <div className="mt-2 grid gap-2 sm:grid-cols-4">
+                <label className="text-xs text-slate-500">Matrícula
+                  <Input className="mt-1" type="number" value={configFee} onChange={(e) => setConfigFee(e.target.value === '' ? '' : Number(e.target.value))} />
+                </label>
+                <label className="text-xs text-slate-500">Cuotas
+                  <Input className="mt-1" type="number" value={configCount} onChange={(e) => setConfigCount(e.target.value === '' ? '' : Number(e.target.value))} />
+                </label>
+                <label className="text-xs text-slate-500">Monto cuota
+                  <Input className="mt-1" type="number" value={configAmount} onChange={(e) => setConfigAmount(e.target.value === '' ? '' : Number(e.target.value))} />
+                </label>
+                <label className="text-xs text-slate-500">Modalidad
+                  <Select className="mt-1" value={configMode} onChange={(e) => setConfigMode(e.target.value)}>
+                    <option value="single">Pago único</option>
+                    <option value="monthly">Mensual</option>
+                    <option value="fixed_installments">Cuotas fijas</option>
+                  </Select>
+                </label>
+              </div>
+              <div className="mt-2 flex justify-end">
+                <Button loading={configSaving} onClick={saveCycleConfig}>Guardar configuración</Button>
+              </div>
             </div>
           )}
         </div>

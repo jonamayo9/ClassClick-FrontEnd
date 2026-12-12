@@ -25,6 +25,7 @@ interface GuardianLink {
   canViewPayments: boolean
   canPay: boolean
   canViewDocuments: boolean
+  canUploadDocuments: boolean
   canAuthorize: boolean
   isActive: boolean
   validUntilUtc?: string | null
@@ -106,7 +107,7 @@ export function EducativaFamiliesPage() {
   const [linkForm, setLinkForm] = useState({
     email: '', firstName: '', lastName: '', password: '', phone: '',
     relationshipType: 'Guardian', canViewAcademic: true, canViewAttendance: true,
-    canViewGrades: true, canViewPayments: true, canPay: false, canViewDocuments: true, canAuthorize: false,
+    canViewGrades: true, canViewPayments: true, canPay: false, canViewDocuments: true, canUploadDocuments: true, canAuthorize: false,
   })
   const [transferCommissionId, setTransferCommissionId] = useState('')
   const [transferEnrollmentId, setTransferEnrollmentId] = useState('')
@@ -191,7 +192,7 @@ export function EducativaFamiliesPage() {
       setLinkForm({
         email: '', firstName: '', lastName: '', password: '', phone: '',
         relationshipType: 'Guardian', canViewAcademic: true, canViewAttendance: true,
-        canViewGrades: true, canViewPayments: true, canPay: false, canViewDocuments: true, canAuthorize: false,
+        canViewGrades: true, canViewPayments: true, canPay: false, canViewDocuments: true, canUploadDocuments: true, canAuthorize: false,
       })
       await invalidateSelected()
     },
@@ -331,6 +332,7 @@ export function EducativaFamiliesPage() {
                     ['canViewPayments', 'Ver pagos'],
                     ['canPay', 'Pagar'],
                     ['canViewDocuments', 'Ver documentos'],
+                    ['canUploadDocuments', 'Cargar documentos'],
                     ['canAuthorize', 'Autorizar'],
                   ] as const).map(([key, label]) => (
                     <label key={key} className="flex items-center gap-2">
@@ -366,6 +368,8 @@ export function EducativaFamiliesPage() {
                         {link.canViewAttendance && <Badge variant="info">Asistencia</Badge>}
                         {link.canViewGrades && <Badge variant="info">Notas</Badge>}
                         {link.canViewPayments && <Badge variant="info">Pagos</Badge>}
+                        {link.canViewDocuments && <Badge variant="info">Documentos</Badge>}
+                        {link.canUploadDocuments && <Badge variant="info">Carga docs.</Badge>}
                         {link.canAuthorize && <Badge variant="violet">Autoriza</Badge>}
                       </div>
                     </div>

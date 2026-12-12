@@ -91,6 +91,7 @@ export function NatatoriosInstructorWorkspacePage() {
   const [assessmentItems, setAssessmentItems] = useState<{ criterionId?: string | null; criterionName: string; score: string; achieved: boolean; notes: string }[]>([])
   const [assessmentError, setAssessmentError] = useState('')
   const [savingAssessment, setSavingAssessment] = useState(false)
+  const [trialBusyId, setTrialBusyId] = useState('')
 
   const agendaQuery = useQuery({
     queryKey: ['natatorios-instructor-agenda', slug, date],
@@ -307,7 +308,7 @@ export function NatatoriosInstructorWorkspacePage() {
       await natatoriosApi.instructor.createAssessment(slug, {
         memberId: assessmentMemberId,
         activityId: assessmentOccurrence.activityId,
-        enrollmentId: rosterMembers.find((item) => item.memberId === assessmentMemberId)?.enrollmentId ?? null,
+        enrollmentId: assessmentRoster.find((item) => item.memberId === assessmentMemberId)?.enrollmentId ?? null,
         assessmentDate,
         generalResult: assessmentResult.trim() || null,
         recommendedLevelId: assessmentLevelId || null,
@@ -332,12 +333,15 @@ export function NatatoriosInstructorWorkspacePage() {
   }
 
   async function trialAttendance(booking: NatatoriosTrialBooking, attended: boolean) {
+    setTrialBusyId(booking.id)
     try {
       await natatoriosApi.instructor.trialAttendance(slug, booking.id, attended)
       toast(attended ? 'Asistencia registrada.' : 'Ausencia registrada.')
       await trialsQuery.refetch()
     } catch (error) {
       toast(getApiError(error) || 'No se pudo registrar la asistencia.', 'error')
+    } finally {
+      setTrialBusyId('')
     }
   }
 
@@ -481,8 +485,8 @@ export function NatatoriosInstructorWorkspacePage() {
                     <Badge variant={booking.status === 'Confirmed' ? 'success' : 'warning'}>{TRIAL_LABELS[booking.status]}</Badge>
                     {booking.status === 'Confirmed' && (
                       <>
-                        <Button variant="ghost" size="sm" onClick={() => trialAttendance(booking, true)}><CheckCircle2 className="h-4 w-4" /> Asistió</Button>
-                        <Button variant="ghost" size="sm" onClick={() => trialAttendance(booking, false)}><XCircle className="h-4 w-4" /> Ausente</Button>
+                        <Button variant="ghost" size="sm" loading={trialBusyId === booking.id} disabled={!!trialBusyId} onClick={() => trialAttendance(booking, true)}><CheckCircle2 className="h-4 w-4" /> Asistió</Button>
+                        <Button variant="ghost" size="sm" disabled={!!trialBusyId} onClick={() => trialAttendance(booking, false)}><XCircle className="h-4 w-4" /> Ausente</Button>
                       </>
                     )}
                   </div>
@@ -498,10 +502,16 @@ export function NatatoriosInstructorWorkspacePage() {
           {assessmentError && <FormError message={assessmentError} />}
           <div>
             <FieldLabel required>Socio</FieldLabel>
-            <Select value={assessmentMemberId} onChange={(event) => setAssessmentMemberId(event.target.value)}>
-              <option value="">Seleccionar socio</option>
-              {assessmentRoster.map((item) => <option key={item.enrollmentId} value={item.memberId}>{item.memberFullName} · DNI {item.memberDni}</option>)}
-            </Select>
+            {assessmentRosterQuery.isError ? (
+              <FormError message={getApiError(assessmentRosterQuery.error) || 'No se pudo cargar el roster de la clase.'} />
+            ) : assessmentRosterQuery.isLoading ? (
+              <div className="flex justify-center py-6"><Spinner /></div>
+            ) : (
+              <Select value={assessmentMemberId} onChange={(event) => setAssessmentMemberId(event.target.value)}>
+                <option value="">Seleccionar socio</option>
+                {assessmentRoster.map((item) => <option key={item.enrollmentId} value={item.memberId}>{item.memberFullName} · DNI {item.memberDni}</option>)}
+              </Select>
+            )}
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div><FieldLabel>Fecha</FieldLabel><Input type="date" value={assessmentDate} onChange={(event) => setAssessmentDate(event.target.value)} /></div>

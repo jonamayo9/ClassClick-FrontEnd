@@ -157,6 +157,7 @@ export const apiService = {
   get: <T = unknown>(url: string, config?: AxiosRequestConfig) =>
     api.get<T>(url, config).then((r) => r.data),
   post: <T = unknown>(url: string, body?: unknown) => api.post<T>(url, body).then((r) => r.data),
+  postBlob: (url: string, body?: unknown) => api.post(url, body, { responseType: 'blob' }).then((r) => r.data),
   put: <T = unknown>(url: string, body?: unknown) => api.put<T>(url, body).then((r) => r.data),
   patch: <T = unknown>(url: string, body?: unknown) => api.patch<T>(url, body).then((r) => r.data),
   del: <T = unknown>(url: string) => api.delete<T>(url).then((r) => r.data),
@@ -172,7 +173,9 @@ export function getApiError(err: unknown): string {
     if (typeof data.title === 'string' && data.title) return data.title
     if (typeof data.error === 'string' && data.error) return data.error
   }
-  if (import.meta.env.DEV) console.error('API Error:', err)
+  // No es un error real: hay pantallas que consultan `query.error` antes de que
+  // la consulta se dispare (por ejemplo, modales cerrados). Evitamos ruido en consola.
+  if (import.meta.env.DEV && err) console.error('API Error:', err)
   return 'Ocurrió un error inesperado.'
 }
 

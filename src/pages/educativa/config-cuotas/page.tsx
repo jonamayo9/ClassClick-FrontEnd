@@ -13,7 +13,7 @@ import { Modal } from '@/components/ui/modal'
 import { SelectField } from '@/components/ui/select-field'
 import { SearchableCombobox, MultiSelect } from '@/components/ui/combobox'
 import { Switch } from '@/components/ui/switch'
-import { TimePicker } from '@/components/ui/date-picker'
+import { DatePicker, TimePicker } from '@/components/ui/date-picker'
 import {
   fmtMoney,
   obligationKindLabel,
@@ -634,7 +634,7 @@ function CustomObligationModal({ slug, trainings, open, onClose, onCreated }: Cu
           </div>
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Fecha de vencimiento</label>
-            <Input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+            <DatePicker value={dueDate} onChange={setDueDate} />
           </div>
           <div className="sm:col-span-2">
             <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Formación</label>

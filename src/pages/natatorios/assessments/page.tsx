@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge'
 import { Spinner } from '@/components/ui/spinner'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Pagination } from '@/components/ui/pagination'
+import { DatePicker } from '@/components/ui/date-picker'
 import { NatatoriosPageHeader } from '../components/page-header'
 import { NatatoriosQueryError } from '../components/query-error'
 import { MemberRemoteCombobox } from '../components/member-combobox'
@@ -52,20 +53,22 @@ interface AssessmentForm {
   assessmentDate: string
   generalResult: string
   recommendedLevelId: string
+  observationsVisibleToMember: boolean
   notes: string
   items: { criterionId?: string | null; criterionName: string; score: string; achieved: boolean; notes: string }[]
 }
 
-const EMPTY_FORM: AssessmentForm = {
+const createEmptyForm = (): AssessmentForm => ({
   memberId: '',
   activityId: '',
   enrollmentId: '',
   assessmentDate: localTodayIso(),
   generalResult: '',
   recommendedLevelId: '',
+  observationsVisibleToMember: false,
   notes: '',
   items: [],
-}
+})
 
 export function NatatoriosAssessmentsPage() {
   const { companySlug } = useParams<{ companySlug: string }>()
@@ -90,7 +93,7 @@ export function NatatoriosAssessmentsPage() {
 
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<NatatoriosAssessment | null>(null)
-  const [form, setForm] = useState<AssessmentForm>(EMPTY_FORM)
+  const [form, setForm] = useState<AssessmentForm>(createEmptyForm)
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
   const [selectedMember, setSelectedMember] = useState<NatatoriosMemberLookup | null>(null)
@@ -220,7 +223,7 @@ export function NatatoriosAssessmentsPage() {
 
   function openCreate() {
     setEditing(null)
-    setForm(EMPTY_FORM)
+    setForm(createEmptyForm())
     setSelectedMember(null)
     setSelectedActivity(null)
     setFormError('')
@@ -242,6 +245,7 @@ export function NatatoriosAssessmentsPage() {
       assessmentDate: assessment.assessmentDate,
       generalResult: assessment.generalResult ?? '',
       recommendedLevelId: assessment.recommendedLevelId ?? '',
+      observationsVisibleToMember: assessment.observationsVisibleToMember ?? false,
       notes: assessment.notes ?? '',
       items: assessment.items.map((item) => ({
         criterionId: item.criterionId,
@@ -270,6 +274,7 @@ export function NatatoriosAssessmentsPage() {
         enrollmentId: form.enrollmentId || null,
         assessmentDate: form.assessmentDate,
         generalResult: form.generalResult.trim() || null,
+        observationsVisibleToMember: form.observationsVisibleToMember,
         recommendedLevelId: form.recommendedLevelId || null,
         notes: form.notes.trim() || null,
         submit,
@@ -473,10 +478,16 @@ export function NatatoriosAssessmentsPage() {
             </Button>
           </div>
           <div className="mt-4 space-y-2">
-            {modalCriteria.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-slate-200 py-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
-                No hay criterios configurados. Agregá el primero para que los profesores puedan evaluar con una escala común.
-              </p>
+            {criteriaModalQuery.isError ? (
+              <NatatoriosQueryError error={criteriaModalQuery.error} fallback="No se pudieron cargar los criterios." onRetry={() => void criteriaModalQuery.refetch()} />
+            ) : criteriaModalQuery.isLoading ? (
+              <div className="flex justify-center py-12"><Spinner /></div>
+            ) : modalCriteria.length === 0 ? (
+              <EmptyState
+                icon={<Settings2 className="h-10 w-10 text-slate-400" />}
+                title="Sin criterios configurados"
+                description="Agregá el primero para que los profesores puedan evaluar con una escala común."
+              />
             ) : (
               <div className="max-h-[420px] space-y-2 overflow-y-auto">
                 {modalCriteria.map((criterion: NatatoriosAssessmentCriterion) => (
@@ -491,114 +502,114 @@ export function NatatoriosAssessmentsPage() {
         </Card>
       ) : (
         <>
-      <Card className="p-4 sm:p-5">
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-          <div className="sm:col-span-2">
-            <FieldLabel>Buscar</FieldLabel>
-            <Input value={searchInput} onChange={(event) => setSearchInput(event.target.value)} placeholder="Socio, DNI o actividad..." />
+        <Card className="p-4 sm:p-5">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <div className="sm:col-span-2">
+              <FieldLabel>Buscar</FieldLabel>
+              <Input value={searchInput} onChange={(event) => setSearchInput(event.target.value)} placeholder="Socio, DNI o actividad..." />
+            </div>
+            <div>
+              <FieldLabel>Estado</FieldLabel>
+              <Select
+                value={listStatus}
+                disabled={activeTab === 'pending'}
+                onChange={(event) => { setStatusFilter(event.target.value); setPage(1) }}
+              >
+                <option value="">Todos</option>
+                {(Object.keys(STATUS_LABELS) as NatatoriosAssessmentStatus[]).map((status) => (
+                  <option key={status} value={status}>{STATUS_LABELS[status]}</option>
+                ))}
+              </Select>
+            </div>
           </div>
-          <div>
-            <FieldLabel>Estado</FieldLabel>
-            <Select
-              value={listStatus}
-              disabled={activeTab === 'pending'}
-              onChange={(event) => { setStatusFilter(event.target.value); setPage(1) }}
-            >
-              <option value="">Todos</option>
-              {(Object.keys(STATUS_LABELS) as NatatoriosAssessmentStatus[]).map((status) => (
-                <option key={status} value={status}>{STATUS_LABELS[status]}</option>
-              ))}
-            </Select>
-          </div>
-        </div>
-      </Card>
+        </Card>
 
-      <Card className="overflow-hidden p-0">
-        {listQuery.isError ? (
-          <NatatoriosQueryError error={listQuery.error} fallback="No se pudieron cargar las evaluaciones." onRetry={() => void listQuery.refetch()} />
-        ) : listQuery.isLoading ? (
-          <div className="flex justify-center py-16"><Spinner /></div>
-        ) : assessments.length === 0 ? (
-          <EmptyState
-            icon={<ClipboardCheck className="h-10 w-10 text-slate-400" />}
-            title={activeTab === 'pending' ? 'Sin aprobaciones pendientes' : 'Sin evaluaciones'}
-            description={
-              activeTab === 'pending'
-                ? 'No hay evaluaciones enviadas esperando aprobación administrativa.'
-                : 'Las evaluaciones de profesores aparecerán acá. Creá la primera para recomendar un cambio de nivel.'
-            }
-            action={canManage ? { label: 'Nueva evaluación', onClick: openCreate } : undefined}
-            actionClassName="bg-[#3478FF] hover:bg-[#2563EB]"
-          />
-        ) : (
-          <>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[980px] text-left text-sm">
-                <thead className="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wide text-slate-400 dark:border-slate-800">
-                  <tr>
-                    <th className="px-4 py-3">Socio</th>
-                    <th className="px-4 py-3">Actividad</th>
-                    <th className="px-4 py-3">Fecha</th>
-                    <th className="px-4 py-3">Nivel actual</th>
-                    <th className="px-4 py-3">Recomendado</th>
-                    <th className="px-4 py-3">Estado</th>
-                    <th className="px-4 py-3 text-right">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {assessments.map((assessment) => (
-                    <tr key={assessment.id}>
-                      <td className="px-4 py-3">
-                        <p className="font-semibold text-slate-800 dark:text-slate-100">{assessment.memberFullName}</p>
-                        <p className="text-[11px] text-slate-400">DNI {assessment.memberDni}</p>
-                      </td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{assessment.activityName}</td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{shortDate(assessment.assessmentDate)}</td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{assessment.currentLevelName || '-'}</td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{assessment.recommendedLevelName || '-'}</td>
-                      <td className="px-4 py-3"><Badge variant={STATUS_TONE[assessment.status]}>{STATUS_LABELS[assessment.status]}</Badge></td>
-                      <td className="px-4 py-3">
-                        <div className="flex flex-wrap justify-end gap-1">
-                          <Button variant="ghost" size="sm" onClick={() => setDetailTarget(assessment)}>Ver</Button>
-                          {canManage && assessment.status === 'Draft' && (
-                            <Button variant="ghost" size="sm" onClick={() => openEdit(assessment)}><Pencil className="h-4 w-4" /></Button>
-                          )}
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            title="Ver historial de evolución de niveles"
-                            onClick={() => { setHistoryPage(1); setHistoryTarget(assessment) }}
-                          >
-                            <TrendingUp className="h-4 w-4" /> Historial
-                          </Button>
-                          {canAuthorize && assessment.status === 'Submitted' && (
-                            <>
-                              <Button variant="ghost" size="sm" onClick={() => openApprove(assessment)}><CheckCircle2 className="h-4 w-4" /> Aprobar</Button>
-                              <Button variant="ghost" size="sm" onClick={() => { setRejectTarget(assessment); setRejectReason('') }}><XCircle className="h-4 w-4" /> Rechazar</Button>
-                            </>
-                          )}
-                        </div>
-                      </td>
+        <Card className="overflow-hidden p-0">
+          {listQuery.isError ? (
+            <NatatoriosQueryError error={listQuery.error} fallback="No se pudieron cargar las evaluaciones." onRetry={() => void listQuery.refetch()} />
+          ) : listQuery.isLoading ? (
+            <div className="flex justify-center py-16"><Spinner /></div>
+          ) : assessments.length === 0 ? (
+            <EmptyState
+              icon={<ClipboardCheck className="h-10 w-10 text-slate-400" />}
+              title={activeTab === 'pending' ? 'Sin aprobaciones pendientes' : 'Sin evaluaciones'}
+              description={
+                activeTab === 'pending'
+                  ? 'No hay evaluaciones enviadas esperando aprobación administrativa.'
+                  : 'Las evaluaciones de profesores aparecerán acá. Creá la primera para recomendar un cambio de nivel.'
+              }
+              action={canManage ? { label: 'Nueva evaluación', onClick: openCreate } : undefined}
+              actionClassName="bg-[#3478FF] hover:bg-[#2563EB]"
+            />
+          ) : (
+            <>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[980px] text-left text-sm">
+                  <thead className="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wide text-slate-400 dark:border-slate-800">
+                    <tr>
+                      <th className="px-4 py-3">Socio</th>
+                      <th className="px-4 py-3">Actividad</th>
+                      <th className="px-4 py-3">Fecha</th>
+                      <th className="px-4 py-3">Nivel actual</th>
+                      <th className="px-4 py-3">Recomendado</th>
+                      <th className="px-4 py-3">Estado</th>
+                      <th className="px-4 py-3 text-right">Acciones</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="px-4 py-3">
-              <Pagination
-                page={page}
-                pageSize={pageSize}
-                totalCount={listQuery.data?.totalCount ?? 0}
-                onPageChange={setPage}
-                pageSizeOptions={[10, 20, 50, 100]}
-                onPageSizeChange={(size) => { setPageSize(size); setPage(1) }}
-                showPageNumbers
-                loading={listQuery.isFetching}
-              />
-            </div>
-          </>
-        )}
-      </Card>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {assessments.map((assessment) => (
+                      <tr key={assessment.id}>
+                        <td className="px-4 py-3">
+                          <p className="font-semibold text-slate-800 dark:text-slate-100">{assessment.memberFullName}</p>
+                          <p className="text-[11px] text-slate-400">DNI {assessment.memberDni}</p>
+                        </td>
+                        <td className="px-4 py-3 text-xs text-slate-500">{assessment.activityName}</td>
+                        <td className="px-4 py-3 text-xs text-slate-500">{shortDate(assessment.assessmentDate)}</td>
+                        <td className="px-4 py-3 text-xs text-slate-500">{assessment.currentLevelName || '-'}</td>
+                        <td className="px-4 py-3 text-xs text-slate-500">{assessment.recommendedLevelName || '-'}</td>
+                        <td className="px-4 py-3"><Badge variant={STATUS_TONE[assessment.status]}>{STATUS_LABELS[assessment.status]}</Badge></td>
+                        <td className="px-4 py-3">
+                          <div className="flex flex-wrap justify-end gap-1">
+                            <Button variant="ghost" size="sm" onClick={() => setDetailTarget(assessment)}>Ver</Button>
+                            {canManage && assessment.status === 'Draft' && (
+                              <Button variant="ghost" size="sm" onClick={() => openEdit(assessment)}><Pencil className="h-4 w-4" /></Button>
+                            )}
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              title="Ver historial de evolución de niveles"
+                              onClick={() => { setHistoryPage(1); setHistoryTarget(assessment) }}
+                            >
+                              <TrendingUp className="h-4 w-4" /> Historial
+                            </Button>
+                            {canAuthorize && assessment.status === 'Submitted' && (
+                              <>
+                                <Button variant="ghost" size="sm" onClick={() => openApprove(assessment)}><CheckCircle2 className="h-4 w-4" /> Aprobar</Button>
+                                <Button variant="ghost" size="sm" onClick={() => { setRejectTarget(assessment); setRejectReason('') }}><XCircle className="h-4 w-4" /> Rechazar</Button>
+                              </>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="px-4 py-3">
+                <Pagination
+                  page={page}
+                  pageSize={pageSize}
+                  totalCount={listQuery.data?.totalCount ?? 0}
+                  onPageChange={setPage}
+                  pageSizeOptions={[10, 20, 50, 100]}
+                  onPageSizeChange={(size) => { setPageSize(size); setPage(1) }}
+                  showPageNumbers
+                  loading={listQuery.isFetching}
+                />
+              </div>
+            </>
+          )}
+        </Card>
         </>
       )}
 
@@ -724,7 +735,7 @@ export function NatatoriosAssessmentsPage() {
             </div>
             <div>
               <FieldLabel>Fecha</FieldLabel>
-              <Input type="date" value={form.assessmentDate} onChange={(event) => setForm({ ...form, assessmentDate: event.target.value })} />
+              <DatePicker value={form.assessmentDate} onChange={(value) => setForm({ ...form, assessmentDate: value })} />
             </div>
             <div>
               <FieldLabel>Nivel recomendado</FieldLabel>
@@ -754,6 +765,16 @@ export function NatatoriosAssessmentsPage() {
           <div>
             <FieldLabel>Observaciones</FieldLabel>
             <Textarea rows={3} value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} />
+            <label className="mt-2 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+              <input
+                type="checkbox"
+                className="h-4 w-4 rounded border-slate-300"
+                checked={form.observationsVisibleToMember}
+                onChange={(event) => setForm({ ...form, observationsVisibleToMember: event.target.checked })}
+              />
+              Visible para el socio o responsable
+            </label>
+            <p className="mt-1 text-[11px] text-slate-500">Por defecto las observaciones son internas.</p>
           </div>
           <div>
             <div className="mb-2 flex items-center justify-between">
@@ -854,7 +875,7 @@ export function NatatoriosAssessmentsPage() {
           </div>
           <div>
             <FieldLabel>Fecha efectiva</FieldLabel>
-            <Input type="date" value={approveDate} onChange={(event) => setApproveDate(event.target.value)} />
+            <DatePicker value={approveDate} onChange={setApproveDate} />
           </div>
           <div>
             <FieldLabel>Horario compatible</FieldLabel>

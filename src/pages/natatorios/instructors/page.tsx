@@ -14,6 +14,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Spinner } from '@/components/ui/spinner'
 import { Badge } from '@/components/ui/badge'
 import { Pagination } from '@/components/ui/pagination'
+import { DatePicker } from '@/components/ui/date-picker'
 import { NatatoriosPageHeader } from '../components/page-header'
 import { NatatoriosQueryError } from '../components/query-error'
 import { useNatatoriosSummary } from '@/hooks/useNatatoriosSummary'
@@ -667,17 +668,16 @@ export function NatatoriosInstructorsPage() {
             </div>
           )}
 
-          <label className="block">
+          <div className="block">
             <span className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Fecha de la ausencia *</span>
-            <Input
-              type="date"
+            <DatePicker
               value={absenceForm.date}
-              onChange={(event) => setAbsenceForm((current) => ({ ...current, date: event.target.value }))}
+              onChange={(value) => setAbsenceForm((current) => ({ ...current, date: value }))}
             />
             <span className="mt-1 block text-[11px] text-slate-400">
               Debe ser una fecha que coincida con el día del horario.
             </span>
-          </label>
+          </div>
 
           <label className="block">
             <span className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Profesor de reemplazo</span>

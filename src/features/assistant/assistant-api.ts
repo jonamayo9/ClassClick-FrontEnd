@@ -16,8 +16,13 @@ import type {
   AssistantGlobalSettings,
   AssistantKnowledgeArticle,
   AssistantKnowledgeRequest,
+  AssistantKnowledgeSeedResult,
   AssistantKnowledgeVersion,
+  AssistantCompanySettings,
+  AssistantOperationConfirmation,
+  AssistantOperationPatchResponse,
   AssistantPagedResult,
+  AssistantPendingOperation,
   AssistantProviderCatalog,
   AssistantProviderConfiguration,
   AssistantProviderConnectionTestResult,
@@ -30,6 +35,7 @@ import type {
   CreateAssistantConversationResponse,
   CreateAssistantProviderConfigurationRequest,
   TestAssistantProviderConnectionRequest,
+  UpdateAssistantCompanySettingsRequest,
   UpdateAssistantGlobalSettingsRequest,
   UpdateAssistantProviderConfigurationRequest,
 } from '@/types/assistant'
@@ -163,8 +169,42 @@ export async function closeAssistantCompanyConversation(
   ).then((r) => r.data)
 }
 
-export async function createAssistantSupportRequest(
+export async function updateAssistantOperation(
   companySlug: string,
+  conversationId: string,
+  operationId: string,
+  request: { fields: Record<string, string>; version?: number },
+) {
+  return api.patch<AssistantOperationPatchResponse>(
+    `${companyBase(companySlug)}/conversations/${conversationId}/operations/${operationId}`,
+    request,
+  ).then((r) => r.data)
+}
+
+export async function confirmAssistantOperation(
+  companySlug: string,
+  conversationId: string,
+  operationId: string,
+  request: { fields: Record<string, string>; password?: string | null; confirmed: boolean; version?: number },
+) {
+  return api.post<AssistantOperationConfirmation>(
+    `${companyBase(companySlug)}/conversations/${conversationId}/operations/${operationId}/confirm`,
+    request,
+  ).then((r) => r.data)
+}
+
+export async function cancelAssistantOperation(
+  companySlug: string,
+  conversationId: string,
+  operationId: string,
+) {
+  return api.post<AssistantPendingOperation>(
+    `${companyBase(companySlug)}/conversations/${conversationId}/operations/${operationId}/cancel`,
+    {},
+  ).then((r) => r.data)
+}
+
+export async function createAssistantSupportRequest(  companySlug: string,
   conversationId: string,
   request: AssistantCreateSupportRequest,
 ) {
@@ -198,6 +238,20 @@ export async function getAssistantSettings() {
 
 export async function updateAssistantSettings(request: UpdateAssistantGlobalSettingsRequest) {
   return api.put<AssistantGlobalSettings>('/api/assistant/admin/settings', request).then((r) => r.data)
+}
+
+export async function listAssistantCompanySettings() {
+  return api.get<AssistantCompanySettings[]>('/api/assistant/admin/companies').then((r) => r.data)
+}
+
+export async function updateAssistantCompanySettings(
+  companyId: string,
+  request: UpdateAssistantCompanySettingsRequest,
+) {
+  return api.put<AssistantCompanySettings>(
+    `/api/assistant/admin/companies/${companyId}`,
+    request,
+  ).then((r) => r.data)
 }
 
 export async function listAssistantProviders() {
@@ -348,6 +402,18 @@ export async function setAssistantKnowledgeActive(id: string, active: boolean) {
     `/api/assistant/admin/knowledge/${id}/active`,
     undefined,
     { params: { active } },
+  ).then((r) => r.data)
+}
+
+export async function importAssistantKnowledgeSeed(request: {
+  verticalFilter?: string | null
+  confirm: boolean
+  publishDrafts?: boolean
+  archiveMissing?: boolean
+}) {
+  return api.post<AssistantKnowledgeSeedResult>(
+    '/api/assistant/admin/knowledge/seed',
+    request,
   ).then((r) => r.data)
 }
 

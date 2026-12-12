@@ -14,11 +14,12 @@ import { Badge } from '@/components/ui/badge'
 import { Spinner } from '@/components/ui/spinner'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Pagination } from '@/components/ui/pagination'
+import { DatePicker } from '@/components/ui/date-picker'
 import { Switch } from '@/components/ui/switch'
 import { NatatoriosPageHeader } from '../components/page-header'
 import { usePermission } from '@/hooks/usePermission'
 import { FieldLabel, FormError, shortDate } from '../components/finance-ui'
-import { localTodayIso, scheduleTimeLabel } from '../lib'
+import { localTodayIso, scheduleTimeLabel, freeSwimReservationStatusLabel } from '../lib'
 import { RemoteCombobox } from '@/components/ui/remote-combobox'
 import { MemberRemoteCombobox } from '../components/member-combobox'
 import { remoteLookups, remoteLookupKey } from '../remote-lookups'
@@ -33,13 +34,7 @@ import { CalendarDays, CheckCircle2, Plus, Settings2, Waves, XCircle } from 'luc
 
 type Tab = 'availability' | 'reservations' | 'settings'
 
-const STATUS_LABELS: Record<NatatoriosFreeSwimReservationStatus, string> = {
-  Pending: 'Pendiente',
-  Confirmed: 'Confirmada',
-  CheckedIn: 'Ingresó',
-  Cancelled: 'Cancelada',
-  NoShow: 'Ausente',
-}
+const STATUS_LABELS = freeSwimReservationStatusLabel
 
 const STATUS_TONE: Record<NatatoriosFreeSwimReservationStatus, 'warning' | 'success' | 'info' | 'danger' | 'default'> = {
   Pending: 'warning',
@@ -309,7 +304,7 @@ export function NatatoriosFreeSwimPage() {
         <>
           <Card className="p-4 sm:p-5">
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-              <div><FieldLabel>Fecha</FieldLabel><Input type="date" value={date} onChange={(event) => setDate(event.target.value)} /></div>
+              <div><FieldLabel>Fecha</FieldLabel><DatePicker value={date} onChange={setDate} /></div>
               <div>
                 <FieldLabel>Actividad</FieldLabel>
                 <RemoteCombobox
@@ -488,7 +483,7 @@ export function NatatoriosFreeSwimPage() {
               {recurring && (
                 <div className="mt-3">
                   <FieldLabel>Fecha de fin (opcional)</FieldLabel>
-                  <Input type="date" min={slotTarget?.date} value={recurringEndDate} onChange={(event) => setRecurringEndDate(event.target.value)} />
+                  <DatePicker min={slotTarget?.date} value={recurringEndDate} onChange={setRecurringEndDate} />
                 </div>
               )}
             </div>

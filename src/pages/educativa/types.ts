@@ -8,6 +8,10 @@ export interface EducativaCommission {
   trainingId: string
   trainingName: string
   trainingCountryConfigId: string
+  trainingLevelId?: string | null
+  trainingLevelName?: string | null
+  academicCycleId?: string | null
+  academicCycleName?: string | null
   countryCode: string
   currency: string
   siteId?: string | null
@@ -66,6 +70,8 @@ export interface EducativaTrainingCategory {
 export interface EducativaTrainingCountryConfig {
   id: string
   trainingId: string
+  academicCycleId?: string | null
+  academicCycleName?: string | null
   countryCode: string
   currency: string
   requiresEnrollmentFee: boolean
@@ -74,6 +80,8 @@ export interface EducativaTrainingCountryConfig {
   installmentAmount: number
   installmentDueDayOfMonth: number | null
   installmentFrequencyMonths: number | null
+  billingStartMonth?: number | null
+  billingEndMonth?: number | null
   paymentMode: string
   allowsFinancing: boolean
   financingMaxInstallments: number | null
@@ -302,6 +310,9 @@ export interface EducativaObligationRow {
   totalToPay: number
   paidAtUtc: string | null
   snapshotPaymentMode?: string | null
+  snapshotInstallmentCount?: number | null
+  snapshotScheduleStartDateUtc?: string | null
+  snapshotInstallmentFrequencyMonths?: number | null
   periodLabel?: string | null
   /** Pago aprobado que saldó la obligación (para acceder al recibo real). */
   paymentId?: string | null

@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ToastProvider, useToast } from '@/components/ui/toast'
 import { apiService, getApiError } from '@/lib/api'
@@ -34,6 +34,7 @@ interface StudentForm {
 function AlumnosInner() {
   const { companySlug } = useParams<{ companySlug: string }>()
   const slug = companySlug ?? ''
+  const navigate = useNavigate()
   const toast = useToast()
   const qc = useQueryClient()
 
@@ -76,6 +77,14 @@ function AlumnosInner() {
     queryKey: ['educativa-commissions', slug],
     queryFn: () => apiService.get<EducativaCommission[]>(`/api/educativa/${slug}/commissions`),
     enabled: !!slug,
+    retry: false,
+  })
+
+  const docStatusQ = useQuery({
+    queryKey: ['educativa-doc-status', slug, enrollTarget?.userId, enrollCommissionId],
+    queryFn: () => apiService.get<{ missing: number; pending: number; rejected: number; expired: number; items: Array<{ documentTypeName: string; isRequired: boolean; status: string }> }>(
+      `/api/educativa/${slug}/document-requirements/status?studentUserId=${enrollTarget!.userId}&commissionId=${enrollCommissionId}`),
+    enabled: !!slug && !!enrollTarget && !!enrollCommissionId,
     retry: false,
   })
 
@@ -305,6 +314,7 @@ function AlumnosInner() {
                       </td>
                       <td className="px-3 py-3 text-right" onClick={(e) => e.stopPropagation()}>
                         <ActionMenu actions={[
+                          { label: 'Expediente', onClick: () => navigate(`/educativa/${slug}/alumnos/${s.userId}/expediente`) },
                           { label: 'Inscribir', onClick: () => { setEnrollTarget(s); setEnrollCommissionId('') } },
                           { label: 'Editar', onClick: () => openEdit(s) },
                           { label: s.isActive ? 'Desactivar' : 'Activar', onClick: () => setToggleTarget(s) },
@@ -355,6 +365,13 @@ function AlumnosInner() {
               ))}
             </Select>
           </Field>
+          {docStatusQ.data && (docStatusQ.data.missing + docStatusQ.data.pending + docStatusQ.data.rejected + docStatusQ.data.expired > 0) && (
+            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+              <p className="font-bold">Requisitos documentales incompletos (informativo)</p>
+              <p className="mt-1">Faltantes: {docStatusQ.data.missing} · Pendientes: {docStatusQ.data.pending} · Rechazados: {docStatusQ.data.rejected} · Vencidos: {docStatusQ.data.expired}</p>
+              <p className="mt-1">La inscripción no se bloquea automáticamente; la decisión de bloqueo requiere aprobación funcional.</p>
+            </div>
+          )}
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="outline" onClick={() => setEnrollTarget(null)}>Cancelar</Button>
             <Button loading={enrolling} className="bg-blue-600 text-white hover:bg-blue-700" onClick={enroll} disabled={!enrollCommissionId}>Inscribir</Button>

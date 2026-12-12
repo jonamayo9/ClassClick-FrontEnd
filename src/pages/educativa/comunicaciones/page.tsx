@@ -9,6 +9,9 @@ import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import { EmptyState } from '@/components/ui/empty-state'
+import { DatePicker } from '@/components/ui/date-picker'
+import { Modal } from '@/components/ui/modal'
+import { Pagination } from '@/components/ui/pagination'
 
 type Tab = 'communications' | 'messages' | 'settings'
 
@@ -25,6 +28,22 @@ interface Communication {
   createdAtUtc: string
   recipientCount: number
   readCount: number
+  recipientsTotal?: number
+  unreadCount?: number
+}
+interface CommunicationRecipient {
+  userId: string
+  name: string
+  role: string
+  notifiedAtUtc?: string | null
+  readAtUtc?: string | null
+  isRead: boolean
+}
+interface RecipientPage {
+  total: number
+  page: number
+  pageSize: number
+  items: CommunicationRecipient[]
 }
 interface Thread {
   id: string
@@ -60,6 +79,28 @@ const statusBadge = (status: string) => {
   return <Badge variant="info">{status}</Badge>
 }
 
+const roleLabel: Record<string, string> = {
+  Student: 'Alumno',
+  Teacher: 'Docente',
+  Guardian: 'Responsable',
+  Admin: 'Administrador',
+  Delegate: 'Delegado',
+  SuperAdmin: 'SuperAdmin',
+}
+
+const fmtDateTime = (value?: string | null) => {
+  if (!value) return '—'
+  const parsed = new Date(value)
+  return Number.isNaN(parsed.getTime()) ? '—' : parsed.toLocaleString('es-AR')
+}
+
+const readProgress = (c: Communication) => {
+  const total = c.recipientsTotal ?? c.recipientCount ?? 0
+  const read = Math.min(c.readCount ?? 0, total)
+  const percent = total > 0 ? Math.round((read / total) * 100) : 0
+  return { total, read, percent, unread: Math.max(total - read, c.unreadCount ?? 0) }
+}
+
 export function EducativaCommunicationsPage() {
   const { companySlug } = useParams<{ companySlug: string }>()
   const slug = companySlug ?? ''
@@ -80,11 +121,19 @@ export function EducativaCommunicationsPage() {
   const [threadBody, setThreadBody] = useState('')
   const [activeThread, setActiveThread] = useState<string | null>(null)
   const [messageBody, setMessageBody] = useState('')
+  const [recipientsFor, setRecipientsFor] = useState<Communication | null>(null)
+  const [recipientsPage, setRecipientsPage] = useState(1)
 
   const communicationsQuery = useQuery({
     queryKey: ['edu-communications', slug],
     queryFn: () => apiService.get<{ items: Communication[] }>(`/api/educativa/${slug}/communications?page=1&pageSize=20`),
     enabled: !!slug && tab === 'communications',
+  })
+  const recipientsQuery = useQuery({
+    queryKey: ['edu-communication-recipients', slug, recipientsFor?.id, recipientsPage],
+    queryFn: () => apiService.get<RecipientPage>(
+      `/api/educativa/${slug}/communications/${recipientsFor?.id}/recipients?page=${recipientsPage}&pageSize=10`),
+    enabled: !!slug && !!recipientsFor,
   })
   const threadsQuery = useQuery({
     queryKey: ['edu-threads', slug],
@@ -217,7 +266,7 @@ export function EducativaCommunicationsPage() {
                 <option value="Admin">Administradores</option>
               </Select>
               <Input placeholder="ID destino (si aplica)" value={targetId} onChange={(e) => setTargetId(e.target.value)} />
-              <Input type="date" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} />
+              <DatePicker value={scheduledAt} onChange={setScheduledAt} />
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => setAttachment(e.target.files?.[0] ?? null)} className="text-xs text-slate-500" />
@@ -231,23 +280,58 @@ export function EducativaCommunicationsPage() {
             <div className="border-b border-slate-200 p-4 dark:border-slate-800"><h2 className="font-black text-slate-900 dark:text-white">Comunicados</h2></div>
             {communicationsQuery.isLoading ? <div className="flex justify-center p-8"><Spinner /></div> : (communicationsQuery.data?.items ?? []).length === 0 ? <EmptyState icon="📣" title="Sin comunicados" description="Creá el primero." /> : (
               <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                {(communicationsQuery.data?.items ?? []).map((c) => (
-                  <div key={c.id} className="p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <p className="font-bold text-slate-800 dark:text-slate-100">{c.title}</p>
-                        <p className="text-xs text-slate-500">{c.priority} · {c.recipientCount} destinatarios · {c.readCount} lecturas</p>
+                {(communicationsQuery.data?.items ?? []).map((c) => {
+                  const progress = readProgress(c)
+                  return (
+                    <div key={c.id} className="min-w-0 p-4">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="break-words font-bold text-slate-800 dark:text-slate-100">{c.title}</p>
+                          <p className="mt-0.5 break-words text-xs text-slate-500">
+                            {c.priority} · {progress.total} destinatario{progress.total === 1 ? '' : 's'}
+                            {progress.unread > 0 ? ` · ${progress.unread} sin leer` : ''}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {statusBadge(c.status)}
+                          <Button size="sm" variant="outline" onClick={() => { setRecipientsFor(c); setRecipientsPage(1) }}>
+                            Destinatarios
+                          </Button>
+                          {c.status === 'Draft' && <Button size="sm" variant="primary" onClick={() => publishCommunication.mutate(c.id)}>Publicar</Button>}
+                          {c.status === 'Scheduled' && <Button size="sm" variant="primary" onClick={() => publishCommunication.mutate(c.id)}>Publicar ahora</Button>}
+                          {c.status !== 'Cancelled' && <Button size="sm" variant="danger" onClick={() => cancelCommunication.mutate(c.id)}>Cancelar</Button>}
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        {statusBadge(c.status)}
-                        {c.status === 'Draft' && <Button size="sm" variant="primary" onClick={() => publishCommunication.mutate(c.id)}>Publicar</Button>}
-                        {c.status === 'Scheduled' && <Button size="sm" variant="primary" onClick={() => publishCommunication.mutate(c.id)}>Publicar ahora</Button>}
-                        {c.status !== 'Cancelled' && <Button size="sm" variant="danger" onClick={() => cancelCommunication.mutate(c.id)}>Cancelar</Button>}
+                      <p className="mt-2 line-clamp-2 break-words text-sm text-slate-600 dark:text-slate-300">{c.body}</p>
+
+                      <div className="mt-3 min-w-0">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Progreso de lectura</span>
+                          <Badge variant={progress.total > 0 && progress.read === progress.total ? 'success' : progress.read > 0 ? 'info' : 'default'}>
+                            {progress.read}/{progress.total} leídos
+                          </Badge>
+                        </div>
+                        {progress.total > 0 ? (
+                          <div
+                            className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+                            role="progressbar"
+                            aria-label={`Lecturas de ${c.title}`}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={progress.percent}
+                          >
+                            <div
+                              className={`h-full rounded-full transition-all ${progress.read === progress.total ? 'bg-emerald-500' : 'bg-blue-500'}`}
+                              style={{ width: `${progress.percent}%` }}
+                            />
+                          </div>
+                        ) : (
+                          <p className="mt-1 text-xs text-slate-400">Sin destinatarios asignados.</p>
+                        )}
                       </div>
                     </div>
-                    <p className="mt-2 line-clamp-2 text-sm text-slate-600 dark:text-slate-300">{c.body}</p>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
             )}
           </Card>
@@ -357,6 +441,58 @@ export function EducativaCommunicationsPage() {
           </Card>
         </div>
       )}
+
+      <Modal
+        open={!!recipientsFor}
+        onClose={() => setRecipientsFor(null)}
+        title={recipientsFor ? `Destinatarios · ${recipientsFor.title}` : 'Destinatarios'}
+      >
+        <div className="space-y-3 px-4 pb-4 sm:px-5 sm:pb-5">
+          {recipientsQuery.isLoading ? (
+            <div className="flex justify-center py-8"><Spinner /></div>
+          ) : recipientsQuery.isError ? (
+            <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-600 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+              <p>No se pudo cargar el detalle de destinatarios.</p>
+              <Button size="sm" variant="outline" className="mt-2" onClick={() => recipientsQuery.refetch()}>Reintentar</Button>
+            </div>
+          ) : (recipientsQuery.data?.items ?? []).length === 0 ? (
+            <EmptyState icon="👥" title="Sin destinatarios" description="Este comunicado todavía no tiene destinatarios." />
+          ) : (
+            <>
+              <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-700">
+                {(recipientsQuery.data?.items ?? []).map((r) => (
+                  <div key={r.userId} className="min-w-0 p-3">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="break-words text-sm font-bold text-slate-800 dark:text-slate-100">{r.name || 'Sin nombre'}</p>
+                        <p className="text-xs text-slate-500">{roleLabel[r.role] ?? r.role ?? '—'}</p>
+                      </div>
+                      <Badge variant={r.isRead ? 'success' : 'warning'}>{r.isRead ? 'Leído' : 'Sin leer'}</Badge>
+                    </div>
+                    <dl className="mt-2 grid gap-1 text-xs text-slate-500 sm:grid-cols-2">
+                      <div className="min-w-0">
+                        <dt className="font-semibold text-slate-400">Notificado</dt>
+                        <dd className="break-words">{fmtDateTime(r.notifiedAtUtc)}</dd>
+                      </div>
+                      <div className="min-w-0">
+                        <dt className="font-semibold text-slate-400">Lectura</dt>
+                        <dd className="break-words">{r.isRead ? fmtDateTime(r.readAtUtc) : 'Sin leer'}</dd>
+                      </div>
+                    </dl>
+                  </div>
+                ))}
+              </div>
+              <Pagination
+                page={recipientsQuery.data?.page ?? recipientsPage}
+                pageSize={recipientsQuery.data?.pageSize ?? 10}
+                totalCount={recipientsQuery.data?.total ?? 0}
+                onPageChange={setRecipientsPage}
+                loading={recipientsQuery.isFetching}
+              />
+            </>
+          )}
+        </div>
+      </Modal>
     </div>
   )
 }

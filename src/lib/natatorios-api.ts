@@ -75,7 +75,7 @@ function qs(params: Record<string, string | number | boolean | null | undefined>
 
 export const natatoriosApi = {
   members: {
-    list: (slug: string, params: { search?: string; status?: string; page?: number; pageSize?: number }) =>
+    list: (slug: string, params: { search?: string; status?: string; siteId?: string; page?: number; pageSize?: number }) =>
       apiService.get<NatatoriosMemberList>(`${base(slug, 'members')}${qs(params)}`),
     lookup: (
       slug: string,
@@ -577,8 +577,20 @@ export const natatoriosApi = {
   portal: {
     me: (slug: string) =>
       apiService.get<import('@/types/natatorios').NatatoriosPortalProfile>(`/api/natatorios/${slug}/portal/me`),
+    plan: (slug: string, memberId: string) =>
+      apiService.get<import('@/types/natatorios-portal').NatatoriosPortalPlan>(`/api/natatorios/${slug}/portal/members/${memberId}/plan`),
+    levels: (slug: string, memberId: string) =>
+      apiService.get<import('@/types/natatorios-portal').NatatoriosPortalLevels>(`/api/natatorios/${slug}/portal/members/${memberId}/levels`),
+    grid: (slug: string, dayOfWeek?: string, siteId?: string) =>
+      apiService.get<import('@/types/natatorios-portal').NatatoriosPortalGridItem[]>(`/api/natatorios/${slug}/portal/schedules${qs({ dayOfWeek, siteId })}`),
+    reservations: (slug: string, memberId: string) =>
+      apiService.get<import('@/types/natatorios-portal').NatatoriosPortalReservation[]>(`/api/natatorios/${slug}/portal/members/${memberId}/free-swim/reservations`),
     dashboard: (slug: string, memberId: string) =>
       apiService.get<import('@/types/natatorios').NatatoriosPortalDashboard>(`/api/natatorios/${slug}/portal/members/${memberId}/dashboard`),
+    chargeDetail: (slug: string, memberId: string, chargeId: string) =>
+      apiService.get<import('@/types/natatorios-portal').NatatoriosPortalChargeDetail>(`/api/natatorios/${slug}/portal/members/${memberId}/charges/${chargeId}`),
+    paymentDetail: (slug: string, memberId: string, paymentId: string) =>
+      apiService.get<import('@/types/natatorios-portal').NatatoriosPortalPaymentDetail>(`/api/natatorios/${slug}/portal/members/${memberId}/payments/${paymentId}`),
     charges: (slug: string, memberId: string, params: { page?: number; pageSize?: number } = {}) =>
       apiService.get<import('@/types/natatorios').NatatoriosPortalChargePage>(`/api/natatorios/${slug}/portal/members/${memberId}/charges${qs(params)}`),
     payments: (slug: string, memberId: string, params: { page?: number; pageSize?: number } = {}) =>

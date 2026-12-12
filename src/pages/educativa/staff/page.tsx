@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiService, getApiError } from '@/lib/api'
@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 import { EmptyState } from '@/components/ui/empty-state'
+import { DatePicker } from '@/components/ui/date-picker'
 
 interface Staff {
   id: string
@@ -207,8 +208,8 @@ export function EducativaStaffPage() {
             <option value="Training">Capacitación</option>
             <option value="Other">Otra</option>
           </select>
-          <Input type="date" value={absenceForm.startDate} onChange={(e) => setAbsenceForm({ ...absenceForm, startDate: e.target.value })} />
-          <Input type="date" value={absenceForm.endDate} onChange={(e) => setAbsenceForm({ ...absenceForm, endDate: e.target.value })} />
+          <DatePicker value={absenceForm.startDate} onChange={(value) => setAbsenceForm({ ...absenceForm, startDate: value })} />
+          <DatePicker value={absenceForm.endDate} onChange={(value) => setAbsenceForm({ ...absenceForm, endDate: value })} />
           <Button
             loading={createAbsence.isPending}
             disabled={!absenceForm.staffProfileId || !absenceForm.startDate || !absenceForm.endDate}

@@ -44,18 +44,21 @@ function PickerSurface({
   trigger,
   title,
   children,
+  presentation = 'popover',
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   trigger: React.ReactNode
   title: string
   children: React.ReactNode
+  presentation?: 'popover' | 'dialog'
 }) {
   const mobile = useIsMobile()
   const panelRef = useRef<HTMLDivElement>(null)
-  useDialogBehavior(mobile && open, () => onOpenChange(false), panelRef)
+  const asDialog = mobile || presentation === 'dialog'
+  useDialogBehavior(asDialog && open, () => onOpenChange(false), panelRef)
 
-  if (mobile) {
+  if (asDialog) {
     return (
       <>
         <div onClick={() => onOpenChange(true)}>{trigger}</div>
@@ -63,21 +66,33 @@ function PickerSurface({
           <>
             <div className="fixed inset-0 z-[130] bg-black/40 backdrop-blur-sm" onClick={() => onOpenChange(false)} aria-hidden="true" />
             <div
-              ref={panelRef}
-              role="dialog"
-              aria-modal="true"
-              aria-label={title}
-              tabIndex={-1}
-              className="fixed inset-x-2 bottom-2 z-[131] max-h-[85vh] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-slate-900 shadow-2xl supports-[height:100dvh]:max-h-[85dvh] dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+              className={cn(
+                'fixed z-[131]',
+                mobile
+                  ? 'inset-x-2 bottom-2'
+                  : 'pointer-events-none inset-0 flex items-center justify-center p-4',
+              )}
             >
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-base font-bold">{title}</h2>
-                <button type="button" onClick={() => onOpenChange(false)}
-                  className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar">
-                  <X className="h-4 w-4" />
-                </button>
+              <div
+                ref={panelRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label={title}
+                tabIndex={-1}
+                className={cn(
+                  'pointer-events-auto max-h-[85vh] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 shadow-2xl supports-[height:100dvh]:max-h-[85dvh] dark:border-slate-700 dark:bg-slate-900 dark:text-white',
+                  mobile ? 'w-full pb-[max(1rem,env(safe-area-inset-bottom))]' : 'w-full max-w-sm',
+                )}
+              >
+                <div className="mb-3 flex items-center justify-between">
+                  <h2 className="text-base font-bold">{title}</h2>
+                  <button type="button" onClick={() => onOpenChange(false)}
+                    className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar">
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+                {children}
               </div>
-              {children}
             </div>
           </>
         )}
@@ -101,12 +116,12 @@ function PickerSurface({
 }
 
 const calendarClassNames = {
-  root: 'w-full',
+  root: 'relative w-full',
   months: 'flex justify-center',
   month: 'w-full',
   month_caption: 'mb-3 flex h-9 items-center justify-center px-10',
   caption_label: 'text-sm font-bold capitalize',
-  nav: 'absolute inset-x-4 top-[4.2rem] flex justify-between sm:top-4',
+  nav: 'absolute inset-x-4 top-4 flex justify-between',
   button_previous: 'inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800',
   button_next: 'inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800',
   month_grid: 'w-full border-collapse',
@@ -164,6 +179,10 @@ interface DatePickerProps {
   variant?: 'default' | 'birthDate'
   /** Mes "yyyy-MM" al que abrir el calendario cuando value está vacío (útil para alinear con otra fecha). */
   defaultMonth?: string
+  /** Patrón date-fns para el texto del disparador. Por defecto, fecha larga en español. */
+  displayFormat?: string
+  /** Presentación del calendario: popover junto al campo o diálogo centrado (útil dentro de modales). */
+  presentation?: 'popover' | 'dialog'
 }
 
 const monthsShort = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
@@ -207,7 +226,7 @@ function CustomSelect({ value, options, onChange }: {
   )
 }
 
-export function DatePicker({ value, onChange, placeholder = 'Seleccionar fecha', min, max, disabled, className, title = 'Elegir fecha', yearRange, variant = 'default', defaultMonth: defaultMonthProp }: DatePickerProps) {
+export function DatePicker({ value, onChange, placeholder = 'Seleccionar fecha', min, max, disabled, className, title = 'Elegir fecha', yearRange, variant = 'default', defaultMonth: defaultMonthProp, displayFormat, presentation = 'popover' }: DatePickerProps) {
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<Date | undefined>(() => parseDate(value))
   const [viewMode, setViewMode] = useState<'days' | 'monthYear'>('days')
@@ -233,7 +252,9 @@ export function DatePicker({ value, onChange, placeholder = 'Seleccionar fecha',
   useEffect(() => { if (viewMode === 'monthYear' && yearScrollRef.current) yearScrollRef.current.scrollTop = ((pickerMonth.getFullYear() - yrFrom) / (yrTo - yrFrom)) * yearScrollRef.current.scrollHeight }, [viewMode, pickerMonth, yrFrom, yrTo])
 
   const selected = parseDate(value)
-  const label = selected ? format(selected, "EEEE d 'de' MMMM 'de' yyyy", { locale: es }) : placeholder
+  const label = selected
+    ? format(selected, displayFormat ?? "EEEE d 'de' MMMM 'de' yyyy", { locale: es })
+    : placeholder
 
   const years = useMemo(() => {
     const arr: number[] = []
@@ -254,12 +275,12 @@ export function DatePicker({ value, onChange, placeholder = 'Seleccionar fecha',
   const trigger = (
     <button type="button" disabled={disabled} className={cn('flex min-h-11 w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-left text-sm outline-none transition hover:border-slate-300 focus:ring-2 focus:ring-blue-500 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-slate-600', className)}>
       <CalendarDays className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
-      <span className={cn('min-w-0 flex-1 truncate capitalize', selected ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500')}>{label}</span>
+      <span className={cn('min-w-0 flex-1 truncate first-letter:uppercase', selected ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500')}>{label}</span>
     </button>
   )
 
   return (
-    <PickerSurface open={open} onOpenChange={(next) => { setOpen(next); if (!next) setViewMode('days') }} trigger={trigger} title={viewMode === 'monthYear' ? 'Elegir mes y año' : title}>
+    <PickerSurface open={open} onOpenChange={(next) => { setOpen(next); if (!next) setViewMode('days') }} trigger={trigger} title={viewMode === 'monthYear' ? 'Elegir mes y año' : title} presentation={presentation}>
       {viewMode === 'monthYear' && yearRange ? (
         <div className="space-y-4">
           {/* Month grid */}
@@ -348,7 +369,7 @@ export function DatePicker({ value, onChange, placeholder = 'Seleccionar fecha',
               } : {}),
             }}
           />
-          {draft && <p className="mt-2 text-center text-xs font-medium capitalize text-slate-500 dark:text-slate-400">{format(draft, "EEEE d 'de' MMMM 'de' yyyy", { locale: es })}</p>}
+          {draft && <p className="mt-2 text-center text-xs font-medium first-letter:uppercase text-slate-500 dark:text-slate-400">{format(draft, "EEEE d 'de' MMMM 'de' yyyy", { locale: es })}</p>}
           <CalendarFooter
             onToday={() => setDraft(new Date())}
             onClear={() => setDraft(undefined)}

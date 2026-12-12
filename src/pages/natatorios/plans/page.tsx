@@ -38,6 +38,8 @@ interface PlanForm {
   availableFrom: string
   availableTo: string
   maxActiveContractsPerMember: string
+  unlimitedClasses: boolean
+  monthlyClassLimit: string
   activityIds: string[]
 }
 
@@ -53,6 +55,8 @@ const EMPTY_FORM: PlanForm = {
   availableFrom: '',
   availableTo: '',
   maxActiveContractsPerMember: '',
+  unlimitedClasses: true,
+  monthlyClassLimit: '',
   activityIds: [],
 }
 
@@ -137,6 +141,8 @@ export function NatatoriosPlansPage() {
       availableFrom: plan.availableFrom ?? '',
       availableTo: plan.availableTo ?? '',
       maxActiveContractsPerMember: plan.maxActiveContractsPerMember ? String(plan.maxActiveContractsPerMember) : '',
+      unlimitedClasses: plan.unlimitedClasses ?? true,
+      monthlyClassLimit: plan.monthlyClassLimit != null ? String(plan.monthlyClassLimit) : '',
       activityIds: plan.activities.map((activity) => activity.activityId),
     })
     setFormError('')
@@ -157,6 +163,13 @@ export function NatatoriosPlansPage() {
       setFormError('El precio mensual debe ser un número mayor o igual a cero.')
       return
     }
+    if (!form.unlimitedClasses) {
+      const limit = Number(form.monthlyClassLimit)
+      if (!Number.isFinite(limit) || limit < 1) {
+        setFormError('Indicá el límite mensual de clases o marcá "Ilimitadas".')
+        return
+      }
+    }
 
     const payload: CreateNatatoriosPlanRequest = {
       name: form.name.trim(),
@@ -170,6 +183,8 @@ export function NatatoriosPlansPage() {
       availableFrom: form.availableFrom || null,
       availableTo: form.availableTo || null,
       maxActiveContractsPerMember: form.maxActiveContractsPerMember ? Number(form.maxActiveContractsPerMember) : null,
+      unlimitedClasses: form.unlimitedClasses,
+      monthlyClassLimit: form.unlimitedClasses ? null : Number(form.monthlyClassLimit) || null,
       activityIds: form.activityIds,
     }
 
@@ -351,6 +366,30 @@ export function NatatoriosPlansPage() {
             <div><FieldLabel>Moneda</FieldLabel><Input value={form.currency} maxLength={3} onChange={(e) => setForm({ ...form, currency: e.target.value })} /></div>
             <div><FieldLabel>Disponible desde</FieldLabel><DatePicker value={form.availableFrom} onChange={(value) => setForm({ ...form, availableFrom: value })} /></div>
             <div><FieldLabel>Disponible hasta</FieldLabel><DatePicker value={form.availableTo} onChange={(value) => setForm({ ...form, availableTo: value })} /></div>
+            <div>
+              <FieldLabel>Clases por mes</FieldLabel>
+              <label className="flex h-10 items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 rounded border-slate-300"
+                  checked={form.unlimitedClasses}
+                  onChange={(event) => setForm({ ...form, unlimitedClasses: event.target.checked })}
+                />
+                Ilimitadas
+              </label>
+            </div>
+            <div>
+              <FieldLabel>Límite mensual</FieldLabel>
+              <Input
+                type="number"
+                min={1}
+                value={form.monthlyClassLimit}
+                disabled={form.unlimitedClasses}
+                placeholder="Ej.: 12"
+                onChange={(event) => setForm({ ...form, monthlyClassLimit: event.target.value })}
+              />
+              {!form.unlimitedClasses && <p className="mt-1 text-[11px] text-slate-500">Obligatorio para planes limitados.</p>}
+            </div>
             <div><FieldLabel>Máx. contrataciones activas por socio</FieldLabel><Input type="number" min="1" value={form.maxActiveContractsPerMember} onChange={(e) => setForm({ ...form, maxActiveContractsPerMember: e.target.value })} placeholder="Sin límite" /></div>
           </div>
           <div>

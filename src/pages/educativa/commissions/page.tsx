@@ -37,6 +37,8 @@ interface ScheduleWire {
 interface CommissionForm {
   trainingId: string
   trainingCountryConfigId: string
+  trainingLevelId?: string | null
+  academicCycleId?: string | null
   siteId?: string | null
   name: string
   startDate: string
@@ -145,7 +147,7 @@ function CommissionsInner() {
   const [editing, setEditing] = useState<EducativaCommission | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [form, setForm] = useState<CommissionForm>({
-    trainingId: '', trainingCountryConfigId: '', siteId: null, name: '', startDate: '', endDate: '',
+    trainingId: '', trainingCountryConfigId: '', trainingLevelId: null, academicCycleId: null, siteId: null, name: '', startDate: '', endDate: '',
     capacity: null, docenteUserId: null, compensation: null,
     schedules: [{ dayOfWeek: '', startTime: '', endTime: '' }],
   })
@@ -186,15 +188,25 @@ function CommissionsInner() {
   })
   const countries = useMemo(() => trainingDetailQuery.data?.countries ?? [], [trainingDetailQuery.data?.countries])
 
+  const commissionLevelsQuery = useQuery({
+    queryKey: ['educativa-commission-levels', slug, form.trainingId],
+    queryFn: () => apiService.get<Array<{ id: string; name: string; sequence: number }>>(`/api/educativa/${slug}/trainings/${form.trainingId}/levels`),
+    enabled: !!slug && !!form.trainingId,
+    retry: false,
+  })
+  const commissionCyclesQuery = useQuery({
+    queryKey: ['educativa-commission-cycles', slug],
+    queryFn: () => apiService.get<Array<{ id: string; name: string; year: number }>>(`/api/educativa/${slug}/academic/cycles`),
+    enabled: !!slug && modalOpen,
+    retry: false,
+  })
   // Argentina se resuelve automáticamente: al elegir la formación, se toma la config AR.
   useEffect(() => {
     if (editing || !countries.length) return
     if (form.trainingCountryConfigId) return
-    const ar = countries.find((c) => c.countryCode === 'AR')
+    const ar = countries.find((c) => c.countryCode === 'AR' && !c.academicCycleId) ?? countries.find((c) => c.countryCode === 'AR')
     if (ar) setForm((prev) => ({ ...prev, trainingCountryConfigId: ar.id }))
   }, [countries, editing, form.trainingCountryConfigId])
-
-  const arConfig = countries.find((c) => c.countryCode === 'AR')
 
   const params = new URLSearchParams({ page: String(page), pageSize: '15' })
   if (search) params.set('search', search)
@@ -219,7 +231,7 @@ function CommissionsInner() {
   const openCreate = () => {
     setEditing(null)
     setForm({
-      trainingId: '', trainingCountryConfigId: '', siteId: sites.length === 1 ? sites[0].id : null,
+      trainingId: '', trainingCountryConfigId: '', trainingLevelId: null, academicCycleId: null, siteId: sites.length === 1 ? sites[0].id : null,
       name: '', startDate: '', endDate: '',
       capacity: null, docenteUserId: null, compensation: null, schedules: emptySchedules(),
     })
@@ -237,7 +249,7 @@ function CommissionsInner() {
       }))
       : emptySchedules()
     setForm({
-      trainingId: c.trainingId, trainingCountryConfigId: c.trainingCountryConfigId, siteId: c.siteId ?? null, name: c.name,
+      trainingId: c.trainingId, trainingCountryConfigId: c.trainingCountryConfigId, trainingLevelId: c.trainingLevelId ?? null, academicCycleId: c.academicCycleId ?? null, siteId: c.siteId ?? null, name: c.name,
       startDate: c.startDate, endDate: c.endDate, capacity: c.capacity,
       docenteUserId: c.docenteUserId ?? null,
       compensation: c.compensation?.compensationType ? { compensationType: c.compensation.compensationType, value: c.compensation.value ?? 0 } : null,
@@ -446,7 +458,7 @@ function CommissionsInner() {
                     <tr key={c.id} className="bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800/50">
                       <td className="px-4 py-3">
                         <p className="font-semibold text-slate-800 dark:text-slate-200">{c.name}</p>
-                        <p className="text-xs text-slate-400">{c.currency} · {c.countryCode}</p>
+                        <p className="text-xs text-slate-400">{c.currency} · {c.countryCode}{c.trainingLevelName ? ` · ${c.trainingLevelName}` : ''}{c.academicCycleName ? ` · ${c.academicCycleName}` : ''}</p>
                       </td>
                       <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{c.trainingName}</td>
                       <td className="px-4 py-3 text-slate-500">{c.docenteName || '—'}</td>
@@ -520,22 +532,50 @@ function CommissionsInner() {
               <Select className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                 value={form.trainingId}
                 disabled={!!editing}
-                onChange={(e) => setForm({ ...form, trainingId: e.target.value, trainingCountryConfigId: '' })}>
+                onChange={(e) => setForm({ ...form, trainingId: e.target.value, trainingCountryConfigId: '', trainingLevelId: null })}>
                 <option value="">Seleccionar…</option>
                 {trainings.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
               </Select>
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400">Configuración económica</label>
-              {arConfig ? (
-                <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300">
-                  Argentina (ARS) · matrícula {arConfig.enrollmentFee} · {arConfig.installmentCount ?? 1} {arConfig.paymentMode === 'single' ? 'pago único' : 'cuotas'} de {arConfig.installmentAmount}
-                </p>
+              {countries.length ? (
+                <Select className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                  value={form.trainingCountryConfigId}
+                  onChange={(e) => setForm({ ...form, trainingCountryConfigId: e.target.value })}>
+                  <option value="">Seleccionar…</option>
+                  {countries.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.countryCode} · {c.academicCycleName ?? 'Base'} · {c.currency} · matrícula {c.enrollmentFee} · {c.installmentCount ?? 1} cuotas de {c.installmentAmount}
+                    </option>
+                  ))}
+                </Select>
               ) : (
                 <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
                   Sin configuración económica. Configurala en la formación.
                 </p>
               )}
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400">Nivel / año</label>
+              <Select className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                value={form.trainingLevelId ?? ''}
+                disabled={!form.trainingId}
+                onChange={(e) => setForm({ ...form, trainingLevelId: e.target.value || null })}>
+                <option value="">Sin nivel</option>
+                {(commissionLevelsQuery.data ?? []).map((l) => <option key={l.id} value={l.id}>{l.sequence}. {l.name}</option>)}
+              </Select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400">Ciclo lectivo</label>
+              <Select className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                value={form.academicCycleId ?? ''}
+                onChange={(e) => setForm({ ...form, academicCycleId: e.target.value || null })}>
+                <option value="">Sin ciclo</option>
+                {(commissionCyclesQuery.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.year} · {c.name}</option>)}
+              </Select>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">

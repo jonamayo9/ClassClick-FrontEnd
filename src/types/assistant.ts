@@ -80,6 +80,7 @@ export interface AssistantExecutionContext {
 export interface CreateAssistantConversationRequest {
   origin?: AssistantConversationOrigin
   title?: string | null
+  verticalHint?: string | null
 }
 
 export interface CreateAssistantConversationResponse {
@@ -145,6 +146,7 @@ export interface AssistantConversationDetail {
   canClose: boolean
   canCreateSupportRequest: boolean
   messages: AssistantPagedResult<AssistantMessage>
+  pendingOperation?: AssistantPendingOperation | null
 }
 
 export interface AssistantAddMessageRequest {
@@ -168,6 +170,46 @@ export interface AssistantAddMessageResponse {
   userMessage: AssistantMessage
   assistantMessage: AssistantMessage
   suggestedActions: AssistantSuggestedAction[]
+  pendingOperation?: AssistantPendingOperation | null
+}
+
+export interface AssistantOperationField {
+  key: string
+  label: string
+  type: 'text' | 'email' | 'password' | 'select' | string
+  required: boolean
+  secure: boolean
+  value?: string | null
+  hint?: string | null
+  options?: string[] | null
+}
+
+export interface AssistantPendingOperation {
+  id: string
+  tool: string
+  title: string
+  status: 'collecting' | 'review' | 'confirmed' | 'cancelled' | 'expired' | string
+  version: number
+  expiresAtUtc: string
+  requiresPassword: boolean
+  canExecute?: boolean
+  fields: AssistantOperationField[]
+  message?: string | null
+}
+
+export interface AssistantOperationPatchResponse {
+  operation: AssistantPendingOperation
+  errors: Record<string, string>
+}
+
+export interface AssistantOperationConfirmation {
+  success: boolean
+  message: string
+  errorCode?: string | null
+  studentId?: string | null
+  memberNumber?: string | null
+  operationId: string
+  auditId: string
 }
 
 export interface AssistantConversationCounts {
@@ -422,6 +464,18 @@ export interface AssistantKnowledgeVersion {
   createdByUserId?: string | null
 }
 
+export interface AssistantKnowledgeSeedResult {
+  dryRun: boolean
+  total: number
+  verified: number
+  drafts: number
+  created: number
+  updated: number
+  unchanged: number
+  archived: number
+  published: number
+}
+
 export interface AssistantStatistics {
   fromUtc: string
   toUtc: string
@@ -440,6 +494,47 @@ export interface AssistantStatistics {
   totalTokens: number
   estimatedCost: number
   currency: string
+  aiRequests: number
+  knowledgeDirectAnswers: number
+  fallbacks: number
+  providerErrors: number
+  operationsConfirmed: number
+  averageLatencyMs: number
+  usageBySource: AssistantUsageBreakdown[]
+  usageByProvider: AssistantUsageBreakdown[]
+}
+
+export interface AssistantUsageBreakdown {
+  key: string
+  requests: number
+  tokens: number
+  cost: number
+}
+
+export interface AssistantCompanySettings {
+  companyId: string
+  companyName: string
+  companySlug: string
+  isAiEnabled?: boolean | null
+  monthlyBudget?: number | null
+  currency?: string | null
+  userDailyMessageLimit?: number | null
+  companyDailyMessageLimit?: number | null
+  enabledTools: Record<string, boolean>
+  alertThresholdPercent?: number | null
+  lastAlertSentAtUtc?: string | null
+  updatedAtUtc?: string | null
+  version: number
+}
+
+export interface UpdateAssistantCompanySettingsRequest {
+  isAiEnabled?: boolean | null
+  monthlyBudget?: number | null
+  currency?: string | null
+  userDailyMessageLimit?: number | null
+  companyDailyMessageLimit?: number | null
+  enabledTools?: Record<string, boolean> | null
+  alertThresholdPercent?: number | null
 }
 
 export interface AssistantAuditEvent {

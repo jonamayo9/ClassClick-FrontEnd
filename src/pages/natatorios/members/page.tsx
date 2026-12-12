@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { getApiError } from '@/lib/api'
+import { apiService, getApiError } from '@/lib/api'
 import { natatoriosApi } from '@/lib/natatorios-api'
 import { useToast } from '@/components/ui/toast'
 import { Card } from '@/components/ui/card'
@@ -55,6 +55,7 @@ interface MemberForm {
   emergencyContactName: string
   emergencyContactPhone: string
   emergencyContactRelationship: string
+  siteId: string
 }
 
 const EMPTY_FORM: MemberForm = {
@@ -70,6 +71,7 @@ const EMPTY_FORM: MemberForm = {
   status: 'Active',
   administrativeNotes: '',
   joinedOn: new Date().toISOString().slice(0, 10),
+  siteId: '',
   emergencyContactName: '',
   emergencyContactPhone: '',
   emergencyContactRelationship: '',
@@ -83,6 +85,7 @@ export function NatatoriosMembersPage() {
 
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
+  const [siteFilter, setSiteFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [page, setPage] = useState(1)
   const pageSize = 20
@@ -104,12 +107,21 @@ export function NatatoriosMembersPage() {
     return () => window.clearTimeout(timer)
   }, [searchInput])
 
+  const sitesQuery = useQuery({
+    queryKey: ['natatorios-sites', slug],
+    queryFn: () => apiService.get<{ id: string; name: string }[]>(`/api/admin/${slug}/natatorios/members/sites`),
+    enabled: !!slug,
+    retry: false,
+  })
+  const sites = sitesQuery.data ?? []
+
   const query = useQuery({
-    queryKey: ['natatorios-members', slug, search, statusFilter, page],
+    queryKey: ['natatorios-members', slug, search, statusFilter, siteFilter, page],
     queryFn: () =>
       natatoriosApi.members.list(slug, {
         search: search || undefined,
         status: statusFilter || undefined,
+        siteId: siteFilter || undefined,
         page,
         pageSize,
       }),
@@ -146,6 +158,7 @@ export function NatatoriosMembersPage() {
       status: member.status,
       administrativeNotes: member.administrativeNotes ?? '',
       joinedOn: member.joinedOn,
+    siteId: member.siteId ?? '',
       emergencyContactName: member.emergencyContactName ?? '',
       emergencyContactPhone: member.emergencyContactPhone ?? '',
       emergencyContactRelationship: member.emergencyContactRelationship ?? '',
@@ -186,6 +199,7 @@ export function NatatoriosMembersPage() {
       status: editing ? editing.status : form.status,
       administrativeNotes: form.administrativeNotes.trim() || null,
       joinedOn: form.joinedOn || null,
+    siteId: form.siteId || null,
       emergencyContactName: form.emergencyContactName.trim() || null,
       emergencyContactPhone: form.emergencyContactPhone.trim() || null,
       emergencyContactRelationship: form.emergencyContactRelationship.trim() || null,
@@ -539,7 +553,14 @@ export function NatatoriosMembersPage() {
             <h3 className="mb-3 text-sm font-bold text-slate-800 dark:text-slate-100">Contacto de emergencia</h3>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
-                <FieldLabel>Nombre</FieldLabel>
+                <FieldLabel>Sede</FieldLabel>
+          <Select value={form.siteId} onChange={(e) => setForm({ ...form, siteId: e.target.value })}>
+            <option value="">Sin sede asignada</option>
+            {sites.map((site) => (
+              <option key={site.id} value={site.id}>{site.name}</option>
+            ))}
+          </Select>
+          <FieldLabel>Nombre</FieldLabel>
                 <Input value={form.emergencyContactName} onChange={(e) => setForm({ ...form, emergencyContactName: e.target.value })} />
               </div>
               <div>

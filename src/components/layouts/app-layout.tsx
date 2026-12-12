@@ -14,12 +14,15 @@ import {
   ClipboardList,
   FileCheck2,
   History,
+  House,
   Layers,
   LifeBuoy,
+  QrCode,
   Receipt,
   RotateCcw,
   ScanLine,
   Settings2,
+  UserRound,
   Users,
   UsersRound,
   Wallet,
@@ -288,12 +291,16 @@ export function AppLayout() {
         { name: 'Alumnos', key: 'e-students', items: [
           { label: 'Alumnos', path: `/educativa/${activeCompanySlug}/alumnos`, icon: '👥', permission: 'students' },
           { label: 'Familias', path: `/educativa/${activeCompanySlug}/familias`, icon: '👨‍👩‍👧', permissionAny: ['students', 'records'] },
+          { label: 'Invitaciones', path: `/educativa/${activeCompanySlug}/invitaciones`, icon: '✉️', permissionAny: ['students', 'admin-management'] },
           { label: 'Legajos', path: `/educativa/${activeCompanySlug}/records`, icon: '📄', permission: 'records' },
         ] },
         { name: 'Académico', key: 'e-academic', items: [
           { label: 'Formaciones', path: `/educativa/${activeCompanySlug}/formaciones`, icon: '📚', permission: 'trainings' },
           { label: 'Comisiones', path: `/educativa/${activeCompanySlug}/commissions`, icon: '🎓', permission: 'commissions' },
           { label: 'Académico integral', path: `/educativa/${activeCompanySlug}/academic`, icon: '🧭', permissionAny: ['institution-settings', 'commissions', 'teachers'] },
+          { label: 'Boletines', path: `/educativa/${activeCompanySlug}/boletines`, icon: '📄', permissionAny: ['commissions', 'teachers', 'institution-settings'] },
+          { label: 'Promover alumnos', path: `/educativa/${activeCompanySlug}/promociones-academicas`, icon: '🎓', permissionAny: ['commissions', 'students', 'institution-settings'] },
+          { label: 'Reinscribir alumnos', path: `/educativa/${activeCompanySlug}/reinscripciones`, icon: '🔁', permissionAny: ['commissions', 'students', 'institution-settings'] },
           { label: 'Biblioteca', path: `/educativa/${activeCompanySlug}/biblioteca`, icon: '📚', permissionAny: ['commissions', 'institution-settings', 'teachers', 'students'] },
           { label: 'Tareas y entregas', path: `/educativa/${activeCompanySlug}/tareas`, icon: '📝', permissionAny: ['commissions', 'institution-settings', 'teachers'] },
           { label: 'Calendario', path: `/educativa/${activeCompanySlug}/calendario`, icon: '🗓️', permissionAny: ['dashboard', 'commissions', 'institution-settings', 'teachers'] },
@@ -301,6 +308,10 @@ export function AppLayout() {
           { label: 'Docentes', path: `/educativa/${activeCompanySlug}/docentes`, icon: '👨‍🏫', permission: 'teachers' },
           { label: 'Clases', path: `/educativa/${activeCompanySlug}/classes`, icon: '📅', permission: 'commissions' },
           { label: 'Asistencia', path: `/educativa/${activeCompanySlug}/asistencias`, icon: '✅', permission: 'attendance' },
+          { label: 'Justificaciones', path: `/educativa/${activeCompanySlug}/justificaciones`, icon: '📝', permissionAny: ['attendance', 'students'] },
+          { label: 'Aula virtual', path: `/educativa/${activeCompanySlug}/aula`, icon: '🎥', permissionAny: ['commissions', 'teachers', 'institution-settings'] },
+          { label: 'Convivencia', path: `/educativa/${activeCompanySlug}/convivencia`, icon: '🤝', permissionAny: ['coexistence', 'students', 'institution-settings'] },
+          { label: 'Requisitos documentales', path: `/educativa/${activeCompanySlug}/requisitos-documentales`, icon: '📑', permissionAny: ['students', 'institution-settings', 'records'] },
           { label: 'Certificaciones', path: `/educativa/${activeCompanySlug}/certificaciones`, icon: '🎖️', permission: 'certifications' },
           { label: 'Graduados', path: `/educativa/${activeCompanySlug}/graduados`, icon: '🎓', permission: 'graduates' },
           { label: 'Promociones', path: `/educativa/${activeCompanySlug}/promociones`, icon: '🎁', permission: 'promotions' },
@@ -310,6 +321,11 @@ export function AppLayout() {
           { label: 'Finanzas integrales', path: `/educativa/${activeCompanySlug}/finanzas`, icon: '🏦', permission: 'cuotas' },
           { label: 'Config. pagos', path: `/educativa/${activeCompanySlug}/config-pagos`, icon: '⚙️', permission: 'institution-settings' },
           { label: 'Config. cuotas', path: `/educativa/${activeCompanySlug}/config-cuotas`, icon: '📋', permission: 'institution-settings' },
+          { label: 'Config. finanzas', path: `/educativa/${activeCompanySlug}/config-finanzas`, icon: '⚙', permission: 'institution-settings' },
+          { label: 'Config. video', path: `/educativa/${activeCompanySlug}/config-video`, icon: '🎥', permission: 'institution-settings' },
+          { label: 'Videollamadas', path: `/educativa/${activeCompanySlug}/videollamadas`, icon: '🎥', permission: 'commissions' },
+          { label: 'Comprobantes', path: `/educativa/${activeCompanySlug}/comprobantes`, icon: '🧾', permissionAny: ['cuotas', 'institution-settings'] },
+          { label: 'Recordatorios', path: `/educativa/${activeCompanySlug}/recordatorios`, icon: '🔔', permissionAny: ['cuotas', 'institution-settings'] },
         ] },
         { name: 'Extras', key: 'e-extras', items: [
           { label: 'Tienda', path: `/educativa/${activeCompanySlug}/clothing`, icon: '🧥', module: 'clothing' },
@@ -503,7 +519,19 @@ export function AppLayout() {
 
   const natatoriosItems: NavItem[] = visibleNatatoriosGroups.flatMap((group) => group.items)
   const natatoriosAvailableItems = natatoriosItems.filter((item) => !item.comingSoon)
-  const natatoriosBottomItems = natatoriosAvailableItems.slice(0, 5)
+  const natatoriosPortalBottomItems: NavItem[] = activeCompanySlug && isNatatoriosPortalRoute
+    ? [
+        { label: 'Inicio', path: `/natatorios/${activeCompanySlug}/student?tab=home`, icon: <House size={18} /> },
+        { label: 'Horarios', path: `/natatorios/${activeCompanySlug}/student?tab=schedules`, icon: <CalendarDays size={18} /> },
+        { label: 'Carnet', path: `/natatorios/${activeCompanySlug}/student?tab=credential`, icon: <QrCode size={18} /> },
+        { label: 'Cuotas', path: `/natatorios/${activeCompanySlug}/student?tab=charges`, icon: <Receipt size={18} /> },
+        { label: 'Perfil', path: `/natatorios/${activeCompanySlug}/student?tab=profile`, icon: <UserRound size={18} /> },
+      ]
+    : []
+
+  const natatoriosBottomItems = isNatatoriosPortalRoute
+    ? natatoriosPortalBottomItems
+    : natatoriosAvailableItems.slice(0, 5)
 
   const docenteNav: NavItem[] = isDocente
     ? [
@@ -528,6 +556,8 @@ export function AppLayout() {
         { label: 'Inicio', path: '/estudiante', icon: '🏠' },
         { label: 'Mis formaciones', path: '/estudiante/formaciones', icon: '🎓' },
         { label: 'Académico', path: '/estudiante/academico', icon: '📚' },
+        { label: 'Justificaciones', path: '/estudiante/justificaciones', icon: '📝' },
+        { label: 'Aula virtual', path: '/estudiante/aula', icon: '🎥' },
         { label: 'Biblioteca', path: '/estudiante/biblioteca', icon: '📖' },
         { label: 'Tareas', path: '/estudiante/tareas', icon: '📝' },
         { label: 'Calendario', path: '/estudiante/calendario', icon: '🗓️' },
@@ -607,7 +637,7 @@ export function AppLayout() {
 
   const educativaHasMore = educativaItems.length > educativaBottomItems.length
   const fitnessHasMore = fitnessItems.length > fitnessBottomItems.length
-  const natatoriosHasMore = natatoriosAvailableItems.length > natatoriosBottomItems.length
+  const natatoriosHasMore = !isNatatoriosPortalRoute && natatoriosAvailableItems.length > natatoriosBottomItems.length
 
   // Hijas del Group activo (acceso heredado): aparecen como Company con parentCompanyId == group.
   const groupChildren = navMode === 'group' && activeCompany
@@ -1098,7 +1128,7 @@ export function AppLayout() {
         <nav className="fixed bottom-0 left-0 right-0 z-40 flex items-center border-t border-slate-200 bg-white/95 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/95 lg:hidden"
           style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
           {natatoriosBottomItems.map((item) => {
-            const active = isItemActive(item.path)
+            const active = (() => { const [itemPath, itemQuery] = item.path.split('?'); if (!itemQuery) return isItemActive(item.path); const current = new URLSearchParams(location.search).get('tab') ?? 'home'; return location.pathname === itemPath && current === new URLSearchParams(itemQuery).get('tab'); })()
             return (
               <Link key={`${item.path}-${item.label}`} to={item.path}
                 aria-current={active ? 'page' : undefined}

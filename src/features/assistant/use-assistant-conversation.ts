@@ -2,14 +2,17 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   addAssistantCompanyMessage,
   addAssistantPublicMessage,
+  cancelAssistantOperation,
   closeAssistantCompanyConversation,
   closeAssistantPublicConversation,
+  confirmAssistantOperation,
   createAssistantCompanyConversation,
   createAssistantPublicConversation,
   createAssistantSupportRequest,
   getAssistantCompanyConversation,
   getAssistantPublicConversation,
   resolveAssistantCompanyConversation,
+  updateAssistantOperation,
 } from './assistant-api'
 import { getApiError } from '@/lib/api'
 import type {
@@ -17,6 +20,7 @@ import type {
   AssistantConversationStatus,
   AssistantCreateSupportRequest,
   AssistantMessage,
+  AssistantPendingOperation,
   AssistantSupportRequest,
   AssistantSuggestedAction,
 } from '@/types/assistant'
@@ -74,6 +78,7 @@ interface UseAssistantConversationOptions {
   resetKey?: string
   moduleKey?: string | null
   routePath?: string | null
+  verticalHint?: string | null
   onConversationCreated?: (conversationId: string) => void
 }
 
@@ -83,6 +88,7 @@ export interface AssistantConversationController {
   messages: AssistantMessage[]
   status: AssistantConversationStatus | null
   supportRequest: AssistantSupportRequest | null
+  pendingOperation: AssistantPendingOperation | null
   suggestedActions: AssistantSuggestedAction[]
   requiresSupportConfirmation: boolean
   canSendMessages: boolean
@@ -91,6 +97,9 @@ export interface AssistantConversationController {
   isCreatingSupportRequest: boolean
   error: string | null
   sendMessage: (content: string) => Promise<boolean>
+  updateOperation: (fields: Record<string, string>) => Promise<Record<string, string>>
+  confirmOperation: (fields: Record<string, string>, password?: string) => Promise<boolean>
+  cancelOperation: () => Promise<void>
   createSupportCase: (payload: Omit<AssistantCreateSupportRequest, 'confirmed'>) => Promise<boolean>
   resolveConversation: () => Promise<void>
   closeConversation: () => Promise<void>
@@ -116,6 +125,7 @@ export function useAssistantConversation({
   resetKey,
   moduleKey,
   routePath,
+  verticalHint,
   onConversationCreated,
 }: UseAssistantConversationOptions): AssistantConversationController {
   const [conversationId, setConversationId] = useState<string | null>(initialConversationId ?? null)
@@ -124,6 +134,7 @@ export function useAssistantConversation({
   const [messages, setMessages] = useState<AssistantMessage[]>([])
   const [status, setStatus] = useState<AssistantConversationStatus | null>(null)
   const [supportRequest, setSupportRequest] = useState<AssistantSupportRequest | null>(null)
+  const [pendingOperation, setPendingOperation] = useState<AssistantPendingOperation | null>(null)
   const [suggestedActions, setSuggestedActions] = useState<AssistantSuggestedAction[]>([])
   const [requiresSupportConfirmation, setRequiresSupportConfirmation] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
@@ -152,6 +163,7 @@ export function useAssistantConversation({
     setMessages([])
     setStatus(null)
     setSupportRequest(null)
+    setPendingOperation(null)
     setSuggestedActions([])
     setRequiresSupportConfirmation(false)
     setError(null)
@@ -193,6 +205,7 @@ export function useAssistantConversation({
             }
           : null,
       )
+      setPendingOperation(data.pendingOperation ?? null)
     } catch (err) {
       if (generation !== requestGenerationRef.current) return
       const status = apiStatus(err)
@@ -283,7 +296,7 @@ export function useAssistantConversation({
     try {
       if (!currentConversationId) {
         const created = mode === 'public'
-          ? await createAssistantPublicConversation()
+          ? await createAssistantPublicConversation({ verticalHint: verticalHint ?? null })
           : await createAssistantCompanyConversation(companySlug!)
         currentConversationId = created.id
         setConversationId(created.id)
@@ -324,6 +337,7 @@ export function useAssistantConversation({
       setStatus(response.status)
       setSuggestedActions(response.suggestedActions ?? [])
       setRequiresSupportConfirmation(response.requiresSupportConfirmation)
+      setPendingOperation(response.pendingOperation ?? null)
       if (response.supportRequestId) {
         setSupportRequest((previous) => previous ?? {
           id: response.supportRequestId!,
@@ -344,7 +358,99 @@ export function useAssistantConversation({
     } finally {
       setIsSending(false)
     }
-  }, [companySlug, isSending, mode, moduleKey, onConversationCreated, routePath])
+  }, [companySlug, isSending, mode, moduleKey, onConversationCreated, routePath, verticalHint])
+
+  const updateOperation = useCallback(async (fields: Record<string, string>) => {
+    if (mode !== 'company' || !companySlug || !conversationIdRef.current || !pendingOperation) {
+      return {}
+    }
+
+    try {
+      const result = await updateAssistantOperation(
+        companySlug,
+        conversationIdRef.current,
+        pendingOperation.id,
+        { fields, version: pendingOperation.version },
+      )
+      setPendingOperation(result.operation)
+      return result.errors ?? {}
+    } catch (err) {
+      setError(getApiError(err))
+      return {}
+    }
+  }, [companySlug, mode, pendingOperation])
+
+  const confirmOperation = useCallback(async (
+    fields: Record<string, string>,
+    password?: string,
+  ) => {
+    if (mode !== 'company' || !companySlug || !conversationIdRef.current || !pendingOperation) {
+      return false
+    }
+
+    setIsSending(true)
+    setError(null)
+
+    try {
+      const result = await confirmAssistantOperation(
+        companySlug,
+        conversationIdRef.current,
+        pendingOperation.id,
+        {
+          fields,
+          password: password ?? null,
+          confirmed: true,
+          version: pendingOperation.version,
+        },
+      )
+
+      if (!result.success) {
+        setError(result.message)
+        return false
+      }
+
+      setPendingOperation(null)
+      const message: AssistantMessage = {
+        id: `operation-${result.operationId}`,
+        senderType: 'Assistant',
+        content: result.message,
+        status: 'Processed',
+        createdAtUtc: new Date().toISOString(),
+      }
+      setMessages((previous) => sortMessages([...previous, message]))
+      return true
+    } catch (err) {
+      setError(getApiError(err))
+      return false
+    } finally {
+      setIsSending(false)
+    }
+  }, [companySlug, mode, pendingOperation])
+
+  const cancelOperation = useCallback(async () => {
+    if (mode !== 'company' || !companySlug || !conversationIdRef.current || !pendingOperation) {
+      return
+    }
+
+    try {
+      await cancelAssistantOperation(
+        companySlug,
+        conversationIdRef.current,
+        pendingOperation.id,
+      )
+      setPendingOperation(null)
+      const message: AssistantMessage = {
+        id: `operation-cancel-${pendingOperation.id}`,
+        senderType: 'Assistant',
+        content: 'Cancelé el borrador. No se ejecutó nada.',
+        status: 'Processed',
+        createdAtUtc: new Date().toISOString(),
+      }
+      setMessages((previous) => sortMessages([...previous, message]))
+    } catch (err) {
+      setError(getApiError(err))
+    }
+  }, [companySlug, mode, pendingOperation])
 
   const createSupportCase = useCallback(async (
     payload: Omit<AssistantCreateSupportRequest, 'confirmed'>,
@@ -443,6 +549,7 @@ export function useAssistantConversation({
     messages,
     status,
     supportRequest,
+    pendingOperation,
     suggestedActions,
     requiresSupportConfirmation,
     canSendMessages,
@@ -451,6 +558,9 @@ export function useAssistantConversation({
     isCreatingSupportRequest,
     error,
     sendMessage,
+    updateOperation,
+    confirmOperation,
+    cancelOperation,
     createSupportCase,
     resolveConversation,
     closeConversation,

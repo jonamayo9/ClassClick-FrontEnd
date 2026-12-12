@@ -10,6 +10,9 @@ import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import { EmptyState } from '@/components/ui/empty-state'
+import { DatePicker } from '@/components/ui/date-picker'
+import { ConfirmModal } from '@/components/ui/confirm-modal'
+import { usePermission } from '@/hooks/usePermission'
 
 interface Assignment {
   id: string
@@ -17,6 +20,7 @@ interface Assignment {
   status: string
   dueDateUtc?: string | null
   maxScore?: number | null
+  maxResubmissions?: number | null
   commissionId: string
   commissionName: string
   subjectName?: string | null
@@ -57,6 +61,8 @@ export function EducativaAssignmentsPage({ basePath }: { basePath?: string }) {
   const slug = companySlug ?? authSlug
   const root = basePath ?? `/api/educativa/${slug}/assignments`
   const qc = useQueryClient()
+  const canReopen = usePermission('assignments-reopen')
+  const [reopenTarget, setReopenTarget] = useState<Submission | null>(null)
   const [page, setPage] = useState(1)
   const [commissionId, setCommissionId] = useState('')
   const [title, setTitle] = useState('')
@@ -64,9 +70,13 @@ export function EducativaAssignmentsPage({ basePath }: { basePath?: string }) {
   const [dueDate, setDueDate] = useState('')
   const [maxScore, setMaxScore] = useState('10')
   const [allowLate, setAllowLate] = useState(true)
+  const [maxResubmissions, setMaxResubmissions] = useState('')
+  const [resubmissionDeadline, setResubmissionDeadline] = useState('')
+  const [correctionDeadline, setCorrectionDeadline] = useState('')
   const [detailId, setDetailId] = useState<string | null>(null)
   const [scores, setScores] = useState<Record<string, string>>({})
   const [feedback, setFeedback] = useState<Record<string, string>>({})
+  const [versions, setVersions] = useState<Record<string, Array<{ id: string; version: number; fileName?: string | null; submittedAtUtc: string; isLate: boolean; score?: number | null; feedback?: string | null }>>>({})
   const [publishGrade, setPublishGrade] = useState<Record<string, boolean>>({})
   const [message, setMessage] = useState<string | null>(null)
 
@@ -100,6 +110,9 @@ export function EducativaAssignmentsPage({ basePath }: { basePath?: string }) {
         dueDateUtc: dueDate ? `${dueDate}T23:59:59Z` : null,
         maxScore: maxScore ? Number(maxScore) : null,
         allowLateSubmission: allowLate,
+        maxResubmissions: maxResubmissions === '' ? null : Number(maxResubmissions),
+        resubmissionDeadlineUtc: resubmissionDeadline ? `${resubmissionDeadline}T23:59:59Z` : null,
+        correctionDeadlineUtc: correctionDeadline ? `${correctionDeadline}T23:59:59Z` : null,
       })
     },
     onSuccess: async () => {
@@ -128,6 +141,26 @@ export function EducativaAssignmentsPage({ basePath }: { basePath?: string }) {
     onError: (err) => setMessage(err instanceof Error ? err.message : 'No se pudo corregir la entrega.'),
   })
 
+  async function loadVersions(submissionId: string) {
+    try {
+      const rows = await apiService.get<Array<{ id: string; version: number; fileName?: string | null; submittedAtUtc: string; isLate: boolean; score?: number | null; feedback?: string | null }>>(`${root}/submissions/${submissionId}/versions`)
+      setVersions((prev) => ({ ...prev, [submissionId]: rows }))
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : 'No se pudo cargar el historial.')
+    }
+  }
+
+  const reopen = useMutation({
+    mutationFn: (id: string) => apiService.post(`${root}/submissions/${id}/reopen`, {}),
+    onSuccess: async () => {
+      setReopenTarget(null)
+      setMessage('Entrega reabierta para nueva corrección. Volvió al estado Enviada.')
+      await qc.invalidateQueries({ queryKey: ['assignment-detail', slug, detailId] })
+      await invalidate()
+    },
+    onError: (err) => setMessage(err instanceof Error ? err.message : 'No se pudo reabrir la entrega.'),
+  })
+
   const total = assignmentsQuery.data?.total ?? 0
   const items = assignmentsQuery.data?.items ?? []
 
@@ -147,8 +180,11 @@ export function EducativaAssignmentsPage({ basePath }: { basePath?: string }) {
             {(commissionsQuery.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.trainingName ? `${c.trainingName} · ` : ''}{c.name}</option>)}
           </Select>
           <Input placeholder="Título" value={title} onChange={(e) => setTitle(e.target.value)} />
-          <Input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+          <DatePicker value={dueDate} onChange={setDueDate} />
           <Input type="number" placeholder="Nota máxima" value={maxScore} onChange={(e) => setMaxScore(e.target.value)} />
+          <Input type="number" min={0} placeholder="Reentregas" value={maxResubmissions} onChange={(e) => setMaxResubmissions(e.target.value)} />
+          <DatePicker value={resubmissionDeadline} onChange={setResubmissionDeadline} />
+          <DatePicker value={correctionDeadline} onChange={setCorrectionDeadline} />
         </div>
         <div className="mt-2 grid gap-2 md:grid-cols-[1fr_auto_auto]">
           <Input placeholder="Consigna" value={instructions} onChange={(e) => setInstructions(e.target.value)} />
@@ -224,6 +260,22 @@ export function EducativaAssignmentsPage({ basePath }: { basePath?: string }) {
                         </div>
                       )}
                       {s.score != null && <p className="mt-1 text-xs font-semibold text-slate-600 dark:text-slate-300">Nota: {s.score}{s.feedback ? ` · ${s.feedback}` : ''}</p>}
+                      {(s.status === 'Reviewed' || s.status === 'Returned') && canReopen && (
+                        <div className="mt-2">
+                          <Button size="sm" variant="outline" onClick={() => setReopenTarget(s)}>Reabrir entrega</Button>
+                        </div>
+                      )}
+                      <div className="mt-2">
+                        <Button size="sm" variant="outline" onClick={() => loadVersions(s.id)}>Historial de versiones</Button>
+                        {versions[s.id] && (
+                          <div className="mt-1 space-y-1 text-xs text-slate-600 dark:text-slate-300">
+                            {versions[s.id].map((v) => (
+                              <p key={v.id}>v{v.version} · {v.fileName ?? 'archivo'} · {new Date(v.submittedAtUtc).toLocaleString('es-AR')}{v.isLate ? ' · fuera de término' : ''}{v.score != null ? ` · nota ${v.score}` : ''}{v.feedback ? ` · ${v.feedback}` : ''}</p>
+                            ))}
+                            {versions[s.id].length === 0 && <p>Sin versiones registradas.</p>}
+                          </div>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -232,6 +284,19 @@ export function EducativaAssignmentsPage({ basePath }: { basePath?: string }) {
           )}
         </Card>
       </div>
+
+      <ConfirmModal
+        open={!!reopenTarget}
+        onClose={() => setReopenTarget(null)}
+        title="Reabrir entrega"
+        message={reopenTarget
+          ? `Se reabrirá la entrega de ${reopenTarget.studentName}. Se borran la nota, la devolución y la revisión para que vuelva a corregirse.`
+          : ''}
+        confirmText="Reabrir"
+        variant="primary"
+        loading={reopen.isPending}
+        onConfirm={() => reopenTarget && reopen.mutate(reopenTarget.id)}
+      />
     </div>
   )
 }

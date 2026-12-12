@@ -7,14 +7,15 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
+import { DatePicker } from '@/components/ui/date-picker'
 import { Spinner } from '@/components/ui/spinner'
 import { EmptyState } from '@/components/ui/empty-state'
-import { fmtDate, type EducativaCommission } from '../types'
+import { fmtDate, type EducativaCommission, type EducativaTraining, type PagedResult } from '../types'
 
 type Tab = 'subjects' | 'plans' | 'cycles' | 'calendar' | 'rooms' | 'planning' | 'grades' | 'exams' | 'reports' | 'alerts'
 
 interface Subject { id: string; name: string; code?: string | null; description?: string | null; isActive: boolean; planCount: number; commissionCount: number }
-interface Plan { id: string; trainingName?: string | null; name: string; levelName?: string | null; version: number; status: string; subjectCount: number; effectiveFrom?: string | null; effectiveTo?: string | null }
+interface Plan { id: string; trainingId?: string | null; trainingName?: string | null; trainingLevelId?: string | null; trainingLevelName?: string | null; name: string; levelName?: string | null; version: number; status: string; subjectCount: number; effectiveFrom?: string | null; effectiveTo?: string | null }
 interface PlanSubject { id: string; academicSubjectId: string; academicSubjectName: string; weeklyHours?: number | null; passingScore: number; minimumAttendancePercent: number; prerequisites: Prerequisite[] }
 interface Prerequisite { id: string; requiredStudyPlanSubjectId?: string | null; requiredSubjectName?: string | null; type: string; scope: string; minimumValue?: number | null; description?: string | null }
 interface Cycle { id: string; name: string; year: number; startDate: string; endDate: string; status: string; periods: Period[] }
@@ -51,6 +52,8 @@ export function EducativaAcademicPage() {
   const [subjectCode, setSubjectCode] = useState('')
   const [planName, setPlanName] = useState('')
   const [planLevel, setPlanLevel] = useState('')
+  const [planTrainingId, setPlanTrainingId] = useState('')
+  const [planTrainingLevelId, setPlanTrainingLevelId] = useState('')
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null)
   const [planSubjectId, setPlanSubjectId] = useState('')
   const [prereqSubjectId, setPrereqSubjectId] = useState('')
@@ -108,6 +111,9 @@ export function EducativaAcademicPage() {
 
   const subjectsQuery = useQuery({ queryKey: ['academic-subjects', slug], queryFn: () => apiService.get<Subject[]>(`/api/educativa/${slug}/academic/subjects?includeInactive=true`), enabled: !!slug })
   const plansQuery = useQuery({ queryKey: ['academic-plans', slug], queryFn: () => apiService.get<Plan[]>(`/api/educativa/${slug}/academic/study-plans?includeArchived=true`), enabled: !!slug })
+  const trainingsQuery = useQuery({ queryKey: ['academic-plan-trainings', slug], queryFn: () => apiService.get<PagedResult<EducativaTraining>>(`/api/educativa/${slug}/trainings?pageSize=200`), enabled: !!slug && tab === 'plans' })
+  const planLevelsQuery = useQuery({ queryKey: ['academic-plan-levels', slug, planTrainingId], queryFn: () => apiService.get<Array<{ id: string; name: string; sequence: number }>>(`/api/educativa/${slug}/trainings/${planTrainingId}/levels`), enabled: !!slug && !!planTrainingId })
+  const planTrainings = trainingsQuery.data?.items ?? []
   const planDetailQuery = useQuery({
     queryKey: ['academic-plan-detail', slug, selectedPlan?.id],
     queryFn: () => apiService.get<{ subjects: PlanSubject[] }>(`/api/educativa/${slug}/academic/study-plans/${selectedPlan!.id}`),
@@ -184,8 +190,13 @@ export function EducativaAcademicPage() {
     onSuccess: async () => { setSubjectName(''); setSubjectCode(''); await invalidate(['academic-subjects']) },
   })
   const createPlan = useMutation({
-    mutationFn: () => apiService.post(`/api/educativa/${slug}/academic/study-plans`, { name: planName, levelName: planLevel || null }),
-    onSuccess: async () => { setPlanName(''); setPlanLevel(''); await invalidate(['academic-plans']) },
+    mutationFn: () => apiService.post(`/api/educativa/${slug}/academic/study-plans`, {
+      name: planName,
+      levelName: planLevelsQuery.data?.find((l) => l.id === planTrainingLevelId)?.name ?? (planLevel || null),
+      trainingId: planTrainingId || null,
+      trainingLevelId: planTrainingLevelId || null,
+    }),
+    onSuccess: async () => { setPlanName(''); setPlanLevel(''); setPlanTrainingLevelId(''); await invalidate(['academic-plans']) },
   })
   const addPlanSubject = useMutation({
     mutationFn: () => apiService.post(`/api/educativa/${slug}/academic/study-plans/${selectedPlan!.id}/subjects`, { academicSubjectId: planSubjectId }),
@@ -355,9 +366,16 @@ export function EducativaAcademicPage() {
         <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr]">
           <Card className="overflow-hidden">
             <div className="border-b border-slate-200 p-4 dark:border-slate-800">
-              <div className="grid gap-2 sm:grid-cols-[1fr_140px_auto]">
+              <div className="grid gap-2 sm:grid-cols-[1fr_1fr_150px_auto]">
                 <Input placeholder="Nombre del plan" value={planName} onChange={(e) => setPlanName(e.target.value)} />
-                <Input placeholder="Nivel" value={planLevel} onChange={(e) => setPlanLevel(e.target.value)} />
+                <Select value={planTrainingId} onChange={(e) => { setPlanTrainingId(e.target.value); setPlanTrainingLevelId('') }}>
+                  <option value="">Sin formación</option>
+                  {planTrainings.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                </Select>
+                <Select value={planTrainingLevelId} onChange={(e) => setPlanTrainingLevelId(e.target.value)} disabled={!planTrainingId}>
+                  <option value="">Sin nivel</option>
+                  {(planLevelsQuery.data ?? []).map((l) => <option key={l.id} value={l.id}>{l.sequence}. {l.name}</option>)}
+                </Select>
                 <Button variant="primary" disabled={!planName.trim()} loading={createPlan.isPending} onClick={() => createPlan.mutate()}>Crear</Button>
               </div>
             </div>
@@ -366,7 +384,7 @@ export function EducativaAcademicPage() {
                 <button key={p.id} onClick={() => setSelectedPlan(p)} className={`flex w-full items-center justify-between gap-2 px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 ${selectedPlan?.id === p.id ? 'bg-violet-50 dark:bg-violet-950/30' : ''}`}>
                   <div>
                     <p className="font-bold text-slate-800 dark:text-slate-100">{p.name} <span className="text-xs text-slate-400">v{p.version}</span></p>
-                    <p className="text-xs text-slate-500">{p.subjectCount} materias{p.levelName ? ` · ${p.levelName}` : ''}</p>
+                    <p className="text-xs text-slate-500">{p.subjectCount} materias{p.trainingName ? ` · ${p.trainingName}` : ''}{p.trainingLevelName ? ` · ${p.trainingLevelName}` : p.levelName ? ` · ${p.levelName}` : ''}</p>
                   </div>
                   {statusBadge(p.status)}
                 </button>
@@ -432,8 +450,8 @@ export function EducativaAcademicPage() {
                 <Input placeholder="Año" type="number" value={cycleYear} onChange={(e) => setCycleYear(e.target.value)} />
               </div>
               <div className="grid gap-2 sm:grid-cols-2">
-                <Input type="date" value={cycleStart} onChange={(e) => setCycleStart(e.target.value)} />
-                <Input type="date" value={cycleEnd} onChange={(e) => setCycleEnd(e.target.value)} />
+                <DatePicker value={cycleStart} onChange={setCycleStart} />
+                <DatePicker value={cycleEnd} onChange={setCycleEnd} />
               </div>
               <Button variant="primary" size="sm" disabled={!cycleName || !cycleStart || !cycleEnd} loading={createCycle.isPending} onClick={() => createCycle.mutate()}>Crear ciclo</Button>
             </div>
@@ -468,8 +486,8 @@ export function EducativaAcademicPage() {
                     <option value="Annual">Anual</option>
                     <option value="Custom">Personalizado</option>
                   </Select>
-                  <Input type="date" value={periodStart} onChange={(e) => setPeriodStart(e.target.value)} />
-                  <Input type="date" value={periodEnd} onChange={(e) => setPeriodEnd(e.target.value)} />
+                  <DatePicker value={periodStart} onChange={setPeriodStart} />
+                  <DatePicker value={periodEnd} onChange={setPeriodEnd} />
                   <Button size="sm" variant="primary" disabled={!periodName || !periodStart || !periodEnd || selectedCycle.status === 'Closed'} loading={createPeriod.isPending} onClick={() => createPeriod.mutate()}>Agregar período</Button>
                 </div>
                 <div className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -502,8 +520,8 @@ export function EducativaAcademicPage() {
                 <option value="Exception">Excepción</option>
               </Select>
               <Input placeholder="Nombre" value={calendarName} onChange={(e) => setCalendarName(e.target.value)} />
-              <Input type="date" value={calendarStart} onChange={(e) => setCalendarStart(e.target.value)} />
-              <Input type="date" value={calendarEnd} onChange={(e) => setCalendarEnd(e.target.value)} />
+              <DatePicker value={calendarStart} onChange={setCalendarStart} />
+              <DatePicker value={calendarEnd} onChange={setCalendarEnd} />
               <Select value={calendarSite} onChange={(e) => setCalendarSite(e.target.value)}>
                 <option value="">Toda la institución</option>
                 {sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -604,7 +622,7 @@ export function EducativaAcademicPage() {
             <Card className="overflow-hidden">
               <div className="border-b border-slate-200 p-4 dark:border-slate-800"><h3 className="font-black text-slate-900 dark:text-white">Temas dictados</h3></div>
               <div className="grid gap-2 border-b border-slate-200 p-4 dark:border-slate-800 sm:grid-cols-[1fr_1fr_90px_auto]">
-                <Input type="date" value={topicDate} onChange={(e) => setTopicDate(e.target.value)} />
+                <DatePicker value={topicDate} onChange={setTopicDate} />
                 <Input placeholder="Tema dictado" value={topicName} onChange={(e) => setTopicName(e.target.value)} />
                 <Input type="number" placeholder="Avance %" value={topicProgress} onChange={(e) => setTopicProgress(e.target.value)} />
                 <Button size="sm" variant="primary" disabled={!commissionSubjectId || !topicName} loading={createTopic.isPending} onClick={() => createTopic.mutate()}>Registrar</Button>
@@ -715,7 +733,7 @@ export function EducativaAcademicPage() {
             <div className="space-y-2 border-b border-slate-200 p-4 dark:border-slate-800">
               <Input placeholder="Nombre de la mesa" value={boardName} onChange={(e) => setBoardName(e.target.value)} />
               <div className="grid gap-2 sm:grid-cols-4">
-                <Input type="date" value={boardDate} onChange={(e) => setBoardDate(e.target.value)} />
+                <DatePicker value={boardDate} onChange={setBoardDate} />
                 <Input type="time" value={boardStart} onChange={(e) => setBoardStart(e.target.value)} />
                 <Input type="time" value={boardEnd} onChange={(e) => setBoardEnd(e.target.value)} />
                 <Select value={boardSite} onChange={(e) => setBoardSite(e.target.value)}>

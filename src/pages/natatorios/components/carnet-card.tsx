@@ -5,7 +5,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { imgUrl } from '@/lib/media'
 import { cn } from '@/lib/utils'
 import type { NatatoriosCarnet } from '@/types/natatorios'
-import { CreditCard, Nfc, UserCheck, UserX } from 'lucide-react'
+import { CreditCard, Nfc, QrCode, UserCheck, UserX } from 'lucide-react'
 
 interface NatatoriosCarnetCardProps {
   carnet?: NatatoriosCarnet | null
@@ -57,7 +57,7 @@ export function NatatoriosCarnetCard({ carnet, loading, error, className, compac
 
   return (
     <div data-testid="natatorios-carnet" className={cn('mx-auto w-full max-w-sm overflow-hidden rounded-[28px] bg-white shadow-[0_20px_60px_rgba(15,23,42,0.16)] ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700', className)}>
-      <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-700 px-6 pb-14 pt-6 text-white">
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#0B2340] via-[#0F3055] to-[#123A63] px-6 pb-14 pt-6 text-white">
         <div className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-white/5 blur-3xl" />
         <div className="relative flex items-center gap-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 shadow-md">
@@ -72,10 +72,10 @@ export function NatatoriosCarnetCard({ carnet, loading, error, className, compac
         </div>
       </div>
 
-      <div className="-mt-10 flex justify-center">
-        <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border-[3px] border-white bg-white shadow-lg dark:border-slate-900 dark:bg-slate-900">
+      <div className="relative z-10 -mt-10 flex justify-center">
+        <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-slate-200 shadow-lg dark:border-slate-900 dark:bg-slate-700">
           {photo ? <img src={photo} alt="" className="h-full w-full object-cover" /> : (
-            <span className="text-2xl font-bold text-slate-400">{initials(carnet.fullName)}</span>
+            <span className="text-lg font-bold text-slate-600 dark:text-slate-100">{initials(carnet.fullName)}</span>
           )}
         </div>
       </div>
@@ -114,6 +114,14 @@ export function NatatoriosCarnetCard({ carnet, loading, error, className, compac
               El equipo registra el ingreso desde Control de acceso.
             </p>
           </div>
+        ) : carnet.attendanceMethod === 'Qr' ? (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-center dark:border-amber-900/50 dark:bg-amber-950/30">
+            <QrCode className="mx-auto h-8 w-8 text-amber-600 dark:text-amber-300" />
+            <p className="mt-2 text-sm font-bold text-amber-900 dark:text-amber-200">QR sin credencial activa</p>
+            <p className="mt-1 text-xs leading-relaxed text-amber-800/80 dark:text-amber-300/80">
+              {carnet.methodMessage ?? 'Volvé a guardar el método QR para generar una credencial.'}
+            </p>
+          </div>
         ) : (
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center dark:border-slate-700 dark:bg-slate-800/50">
             <UserX className="mx-auto h-8 w-8 text-slate-500" />
@@ -124,7 +132,7 @@ export function NatatoriosCarnetCard({ carnet, loading, error, className, compac
           </div>
         )}
 
-        {carnet.methodMessage && (
+        {carnet.methodMessage && !(carnet.attendanceMethod === 'Qr' && carnet.qrToken) && (
           <p className="text-center text-[11px] leading-relaxed text-slate-500">{carnet.methodMessage}</p>
         )}
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+﻿import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useParams } from 'react-router-dom'
 import { apiService } from '@/lib/api'
@@ -9,6 +9,8 @@ import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import { EmptyState } from '@/components/ui/empty-state'
+import { DatePicker } from '@/components/ui/date-picker'
+import { Modal } from '@/components/ui/modal'
 import {
   fmtDate, paymentMethodLabel,
   EducativaFinancialPage, EducativaObligationRow, EducativaPaymentRow,
@@ -154,10 +156,23 @@ export function EducativaFinancePage() {
   const [moraWaiveAmount, setMoraWaiveAmount] = useState('')
   const [moraReason, setMoraReason] = useState('')
 
+  const [dueObligation, setDueObligation] = useState<EducativaObligationRow | null>(null)
+  const [dueTemplateId, setDueTemplateId] = useState('')
+  const [dueFinalAmount, setDueFinalAmount] = useState('')
+  const [dueReason, setDueReason] = useState('')
+  const [dueNewDate, setDueNewDate] = useState('')
+  const [dueError, setDueError] = useState<string | null>(null)
+
   const [refundPaymentId, setRefundPaymentId] = useState('')
   const [refundAmount, setRefundAmount] = useState('')
   const [refundType, setRefundType] = useState('Partial')
   const [refundReason, setRefundReason] = useState('')
+  const [refundTarget, setRefundTarget] = useState<Refund | null>(null)
+  const [refundCredit, setRefundCredit] = useState('')
+  const [refundCash, setRefundCash] = useState('')
+  const [refundMethod, setRefundMethod] = useState('Cash')
+  const [refundNotes, setRefundNotes] = useState('')
+  const [refundError, setRefundError] = useState<string | null>(null)
 
   const [creditStudentId, setCreditStudentId] = useState('')
   const [creditAmount, setCreditAmount] = useState('')
@@ -276,9 +291,29 @@ export function EducativaFinancePage() {
     mutationFn: () => apiService.post(`/api/educativa/${slug}/financial/refunds`, { enrollmentPaymentId: refundPaymentId, amount: Number(refundAmount), type: refundType, reason: refundReason }),
     onSuccess: async () => { setRefundAmount(''); setRefundReason(''); await invalidate(['finance-refunds']) },
   })
+
+  const refundCreditValue = Number(refundCredit || 0)
+  const refundCashValue = Number(refundCash || 0)
+  const refundSum = Math.round((refundCreditValue + refundCashValue) * 100) / 100
+  const refundRemaining = refundTarget ? Math.round((refundTarget.amount - refundSum) * 100) / 100 : 0
+  const refundAmountsValid = !!refundTarget &&
+    Number.isFinite(refundCreditValue) && Number.isFinite(refundCashValue) &&
+    refundCreditValue >= 0 && refundCashValue >= 0 &&
+    refundSum > 0 && Math.abs(refundRemaining) <= 0.01
   const processRefund = useMutation({
-    mutationFn: (id: string) => apiService.post(`/api/educativa/${slug}/financial/refunds/${id}/process`, { refundMethod: 'Cash', createCredit: true, notes: 'Procesado por administración' }),
-    onSuccess: () => invalidate(['finance-refunds', 'finance-report']),
+    mutationFn: (payload: { refund: Refund; credit: number; cash: number }) => apiService.post(`/api/educativa/${slug}/financial/refunds/${payload.refund.id}/process`, {
+      refundMethod: payload.cash > 0 ? refundMethod : null,
+      creditAmount: payload.credit,
+      cashAmount: payload.cash,
+      notes: refundNotes || 'Procesado por administración',
+    }),
+    onSuccess: async () => {
+      setRefundTarget(null)
+      setRefundNotes('')
+      setRefundError(null)
+      await invalidate(['finance-refunds', 'finance-report', 'finance-credits'])
+    },
+    onError: (err) => setRefundError(err instanceof Error ? err.message : 'No se pudo procesar la devolución.'),
   })
   const rejectRefund = useMutation({
     mutationFn: (id: string) => apiService.post(`/api/educativa/${slug}/financial/refunds/${id}/reject`, { reason: window.prompt('Motivo del rechazo') ?? 'Rechazado' }),
@@ -294,6 +329,63 @@ export function EducativaFinancePage() {
     onSuccess: async () => { setCreditAmount(''); setCreditReason(''); if (creditStudentId) loadCredit.mutate(creditStudentId); await invalidate(['finance-report']) },
   })
 
+  const dueDatesQuery = useQuery({
+    queryKey: ['obligation-due-dates', slug, dueObligation?.id],
+    queryFn: () => apiService.get<{
+      dueDates: Array<{ id: string; order: number; monthOffset: number; dueDateUtc: string; incrementType: string; incrementValue: number; baseAmount: number; incrementAmount: number; totalAmount: number; isActive: boolean }>
+      payable: { amount: number; baseAmount: number; incrementAmount: number; order: number; dueDateUtc?: string | null; requiresAdminReview: boolean }
+    }>(`/api/educativa/${slug}/finance-settings/obligations/${dueObligation!.id}/due-dates`),
+    enabled: !!slug && !!dueObligation,
+  })
+  const dueTemplatesQuery = useQuery({
+    queryKey: ['due-date-templates', slug],
+    queryFn: () => apiService.get<Array<{ id: string; name: string; isActive: boolean; items: unknown[] }>>(`/api/educativa/${slug}/finance-settings/due-date-templates`),
+    enabled: !!slug && !!dueObligation,
+  })
+  const dueReviewsQuery = useQuery({
+    queryKey: ['obligation-admin-reviews', slug, dueObligation?.id],
+    queryFn: () => apiService.get<Array<{ id: string; previousAmount: number; finalAmount: number; reason: string; createdAtUtc: string; newDueDateUtc?: string | null }>>(`/api/educativa/${slug}/finance-settings/obligations/${dueObligation!.id}/admin-reviews`),
+    enabled: !!slug && !!dueObligation,
+  })
+  const benefitApplicationsQuery = useQuery({
+    queryKey: ['obligation-benefits', slug, dueObligation?.id],
+    queryFn: () => apiService.get<Array<{ id: string; benefitName: string; type: string; percentage?: number | null; amount: number; originalAmount: number; resultingAmount: number; appliedAtUtc: string }>>(`/api/educativa/${slug}/financial/obligations/${dueObligation!.id}/benefits`),
+    enabled: !!slug && !!dueObligation,
+  })
+  const applyBenefits = useMutation({
+    mutationFn: () => apiService.post(`/api/educativa/${slug}/financial/obligations/${dueObligation!.id}/benefits/recalculate`, {}),
+    onSuccess: async () => {
+      setDueError(null)
+      await benefitApplicationsQuery.refetch()
+      await dueDatesQuery.refetch()
+      await invalidate(['finance-pending-obligations', 'finance-report'])
+    },
+    onError: (err) => setDueError(err instanceof Error ? err.message : 'No se pudieron aplicar los beneficios.'),
+  })
+
+  const applyDueTemplate = useMutation({
+    mutationFn: () => apiService.post(`/api/educativa/${slug}/finance-settings/obligations/${dueObligation!.id}/due-dates/apply-template?templateId=${dueTemplateId}`, {}),
+    onSuccess: async () => {
+      setDueError(null)
+      await dueDatesQuery.refetch()
+    },
+    onError: (err) => setDueError(err instanceof Error ? err.message : 'No se pudo aplicar la plantilla.'),
+  })
+  const resolveDue = useMutation({
+    mutationFn: () => apiService.post(`/api/educativa/${slug}/finance-settings/obligations/${dueObligation!.id}/admin-review`, {
+      finalAmount: Number(dueFinalAmount),
+      reason: dueReason,
+      newDueDateUtc: dueNewDate ? `${dueNewDate}T23:59:59Z` : null,
+    }),
+    onSuccess: async () => {
+      setDueError(null)
+      await dueDatesQuery.refetch()
+      await dueReviewsQuery.refetch()
+      await invalidate(['finance-pending-obligations', 'finance-report'])
+    },
+    onError: (err) => setDueError(err instanceof Error ? err.message : 'No se pudo resolver la cuota.'),
+  })
+
   const pendingObligations = obligationsQuery.data?.items ?? []
   const selectedTotal = Object.values(selectedObligations).reduce((a, b) => a + b, 0)
   const report = reportQuery.data
@@ -301,6 +393,22 @@ export function EducativaFinancePage() {
   const openProof = async (operationId: string, proofId: string) => {
     const res = await apiService.get<{ url: string }>(`/api/educativa/${slug}/financial/operations/${operationId}/proofs/${proofId}/view`)
     window.open(res.url, '_blank', 'noopener,noreferrer')
+  }
+
+  const openProcessRefund = (refund: Refund) => {
+    setRefundTarget(refund)
+    setRefundCredit(String(refund.amount))
+    setRefundCash('0')
+    setRefundMethod('Cash')
+    setRefundNotes('')
+    setRefundError(null)
+  }
+
+  const updateRefundCredit = (value: string) => {
+    setRefundCredit(value)
+    if (!refundTarget) return
+    const parsed = Number(value)
+    if (Number.isFinite(parsed)) setRefundCash(String(Math.round((refundTarget.amount - parsed) * 100) / 100))
   }
   const tabs = useMemo(() => [
     ['operations', 'Operaciones'], ['generation', 'Generación'], ['benefits', 'Becas y descuentos'],
@@ -349,28 +457,44 @@ export function EducativaFinancePage() {
                   const selected = o.id in selectedObligations
                   const value = selectedObligations[o.id] ?? o.totalToPay
                   return (
-                    <div key={o.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                      <input type="checkbox" checked={selected} onChange={(e) => setSelectedObligations((prev) => {
+                    <div key={o.id} className="flex flex-wrap items-center gap-2 px-4 py-3 sm:gap-3">
+                      <input className="shrink-0" type="checkbox" checked={selected} onChange={(e) => setSelectedObligations((prev) => {
                         const next = { ...prev }
                         if (e.target.checked) next[o.id] = o.totalToPay
                         else delete next[o.id]
                         return next
                       })} />
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-0 flex-1 basis-[180px]">
                         <p className="font-bold text-slate-800 dark:text-slate-100">{o.studentName}</p>
                         <p className="text-xs text-slate-500">{o.description} · {o.trainingName} · vence {fmtDate(o.dueDateUtc)}</p>
+                        <p className="mt-0.5 text-[11px] text-slate-400">
+                          {o.periodLabel ? `Período ${o.periodLabel} · ` : ''}
+                          {o.snapshotPaymentMode === 'single'
+                            ? 'Pago único'
+                            : o.snapshotInstallmentCount
+                              ? `${o.snapshotInstallmentCount} cuotas`
+                              : 'En cuotas'}
+                        </p>
                       </div>
-                      <div className="text-right text-xs text-slate-500">
+                      <div className="ml-auto whitespace-nowrap text-right text-xs text-slate-500">
                         <p>Total {money(o.totalToPay, o.currency)}</p>
                         {o.moraAmount > 0 && <p className="text-rose-500">Mora {money(o.moraAmount, o.currency)}</p>}
                       </div>
                       <Input
-                        className="max-w-[120px]"
+                        className="w-[110px] shrink-0"
                         type="number"
                         disabled={!selected}
                         value={value}
                         onChange={(e) => setSelectedObligations((prev) => ({ ...prev, [o.id]: Number(e.target.value) }))}
                       />
+                      <Button size="sm" variant="outline" className="shrink-0" onClick={() => {
+                        setDueObligation(o)
+                        setDueFinalAmount(String(o.totalToPay))
+                        setDueReason('')
+                        setDueNewDate('')
+                        setDueTemplateId('')
+                        setDueError(null)
+                      }}>Vencimientos</Button>
                     </div>
                   )
                 })}
@@ -423,7 +547,7 @@ export function EducativaFinancePage() {
         <div className="space-y-5">
           <Card className="p-4">
             <div className="grid gap-2 md:grid-cols-[180px_auto_auto]">
-              <Input type="date" value={generationAsOf} onChange={(e) => setGenerationAsOf(e.target.value)} />
+              <DatePicker value={generationAsOf} onChange={setGenerationAsOf} />
               <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
                 <input type="checkbox" checked={includeHistorical} onChange={(e) => setIncludeHistorical(e.target.checked)} />
                 Completar períodos históricos impagos
@@ -595,7 +719,7 @@ export function EducativaFinancePage() {
                   </div>
                   <div className="flex items-center gap-2">
                     {statusBadge(r.status)}
-                    {r.status === 'Requested' && <Button size="sm" variant="primary" onClick={() => processRefund.mutate(r.id)}>Procesar</Button>}
+                    {r.status === 'Requested' && <Button size="sm" variant="primary" onClick={() => openProcessRefund(r)}>Procesar</Button>}
                     {r.status === 'Requested' && <Button size="sm" variant="danger" onClick={() => rejectRefund.mutate(r.id)}>Rechazar</Button>}
                   </div>
                 </div>
@@ -670,6 +794,176 @@ export function EducativaFinancePage() {
           ))}
         </div>
       )}
+      <Modal open={!!dueObligation} onClose={() => setDueObligation(null)} title={`Vencimientos — ${dueObligation?.studentName ?? ''}`} className="sm:max-w-2xl">
+        <div className="space-y-4 px-5 py-4 text-sm sm:px-6">
+          {dueError && <div className="rounded-lg bg-rose-50 p-2 text-xs text-rose-700 dark:bg-rose-950/40 dark:text-rose-200">{dueError}</div>}
+          <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
+            <p className="font-bold">Snapshot económico aplicado</p>
+            <p className="text-xs text-slate-500">Valores congelados al momento de la inscripción. El frontend no recalcula reglas.</p>
+            <dl className="mt-2 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+              <div><dt className="text-slate-500">Modalidad</dt><dd className="font-semibold">{dueObligation?.snapshotPaymentMode === 'single' ? 'Pago único' : dueObligation?.snapshotPaymentMode === 'installments' ? 'En cuotas' : '—'}</dd></div>
+              <div><dt className="text-slate-500">Cuotas</dt><dd className="font-semibold">{dueObligation?.snapshotInstallmentCount ?? '—'}</dd></div>
+              <div><dt className="text-slate-500">Inicio cronograma</dt><dd className="font-semibold">{dueObligation?.snapshotScheduleStartDateUtc ? fmtDate(dueObligation.snapshotScheduleStartDateUtc) : '—'}</dd></div>
+              <div><dt className="text-slate-500">Frecuencia</dt><dd className="font-semibold">{dueObligation?.snapshotInstallmentFrequencyMonths ? `${dueObligation.snapshotInstallmentFrequencyMonths} mes(es)` : '—'}</dd></div>
+            </dl>
+          </div>
+          <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
+            <p className="font-bold">Vencimientos calculados</p>
+            <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">{dueObligation?.description}</p>
+            <p className="text-xs text-slate-500">Capital e incrementos del snapshot histórico. La configuración actual no modifica cuotas existentes.</p>
+            {dueDatesQuery.isLoading ? <Spinner /> : (
+              <div className="mt-2 overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="text-slate-500"><tr><th className="py-1">#</th><th>Vence</th><th>Tipo</th><th>Incremento</th><th>Capital</th><th>Total</th><th>Activo</th></tr></thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {(dueDatesQuery.data?.dueDates ?? []).map((d) => (
+                      <tr key={d.id} className={d.isActive ? '' : 'opacity-50'}>
+                        <td className="py-1">{d.order}</td>
+                        <td>{fmtDate(d.dueDateUtc)}</td>
+                        <td>{d.incrementType}</td>
+                        <td>{money(d.incrementAmount, dueObligation?.currency)}</td>
+                        <td>{money(d.baseAmount, dueObligation?.currency)}</td>
+                        <td className="font-semibold">{money(d.totalAmount, dueObligation?.currency)}</td>
+                        <td>{d.isActive ? 'Sí' : 'No'}</td>
+                      </tr>
+                    ))}
+                    {(dueDatesQuery.data?.dueDates ?? []).length === 0 && <tr><td colSpan={7} className="py-2 text-slate-500">Sin vencimientos configurados; se usa el vencimiento histórico.</td></tr>}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {dueDatesQuery.data?.payable && (
+              <p className="mt-2 text-xs">
+                Exigible hoy: <strong>{money(dueDatesQuery.data.payable.amount, dueObligation?.currency)}</strong>
+                {dueDatesQuery.data.payable.requiresAdminReview && <span className="ml-2 font-bold text-rose-600">Vencida — Requiere revisión administrativa</span>}
+              </p>
+            )}
+          </div>
+
+          <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
+            <p className="font-bold">Aplicar plantilla</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Select value={dueTemplateId} onChange={(e) => setDueTemplateId(e.target.value)}>
+                <option value="">Seleccionar plantilla</option>
+                {(dueTemplatesQuery.data ?? []).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+              </Select>
+              <Button size="sm" loading={applyDueTemplate.isPending} disabled={!dueTemplateId} onClick={() => applyDueTemplate.mutate()}>Aplicar</Button>
+            </div>
+            <p className="mt-1 text-xs text-slate-500">Sólo se aplica si la cuota no tiene pagos aprobados.</p>
+          </div>
+
+          <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
+            <p className="font-bold">Resolución administrativa</p>
+            <div className="mt-2 grid gap-2 md:grid-cols-[140px_1fr_150px_auto]">
+              <Input type="number" min={0} placeholder="Importe final" value={dueFinalAmount} onChange={(e) => setDueFinalAmount(e.target.value)} />
+              <Input placeholder="Motivo obligatorio" value={dueReason} onChange={(e) => setDueReason(e.target.value)} />
+              <DatePicker value={dueNewDate} onChange={setDueNewDate} />
+              <Button size="sm" variant="primary" loading={resolveDue.isPending} disabled={!dueReason.trim() || !dueFinalAmount} onClick={() => resolveDue.mutate()}>Resolver</Button>
+            </div>
+            <p className="mt-1 text-xs text-slate-500">Un vencimiento excepcional rehabilita el pago online. Resolver no marca la cuota como pagada.</p>
+          </div>
+
+          <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-bold">Beneficios aplicados</p>
+              <Button size="sm" variant="outline" loading={applyBenefits.isPending} onClick={() => applyBenefits.mutate()}>Aplicar beneficios</Button>
+            </div>
+            <p className="mt-1 text-xs text-slate-500">El cálculo lo resuelve el backend con las reglas vigentes; acá sólo se muestran los importes resultantes.</p>
+            {benefitApplicationsQuery.isLoading ? <div className="mt-2 flex justify-center"><Spinner /></div> : (benefitApplicationsQuery.data ?? []).length === 0 ? <p className="mt-2 text-xs text-slate-500">Sin beneficios aplicados.</p> : (
+              <div className="mt-2 divide-y divide-slate-100 text-xs dark:divide-slate-800">
+                {(benefitApplicationsQuery.data ?? []).map((b) => (
+                  <div key={b.id} className="flex flex-wrap items-center justify-between gap-2 py-1">
+                    <span className="font-semibold">{b.benefitName}{b.type === 'Percentage' && b.percentage != null ? ` (${b.percentage}%)` : ''}</span>
+                    <span className="text-slate-500">{money(b.originalAmount, dueObligation?.currency)} → <strong>{money(b.resultingAmount, dueObligation?.currency)}</strong> · desc. {money(b.amount, dueObligation?.currency)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
+            <p className="font-bold">Historial de ajustes</p>
+            {(dueReviewsQuery.data ?? []).length === 0 ? <p className="text-xs text-slate-500">Sin resoluciones previas.</p> : (
+              <div className="mt-2 divide-y divide-slate-100 text-xs dark:divide-slate-800">
+                {(dueReviewsQuery.data ?? []).map((r) => (
+                  <div key={r.id} className="py-1">
+                    <p>{fmtDate(r.createdAtUtc)} · {money(r.previousAmount, dueObligation?.currency)} → <strong>{money(r.finalAmount, dueObligation?.currency)}</strong></p>
+                    <p className="text-slate-500">{r.reason}{r.newDueDateUtc ? ` · nuevo vencimiento ${fmtDate(r.newDueDateUtc)}` : ''}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </Modal>
+
+      <Modal
+        open={!!refundTarget}
+        onClose={() => setRefundTarget(null)}
+        title="Procesar devolución"
+        description={refundTarget ? `${refundTarget.studentName} · ${refundTarget.reason}` : undefined}
+        className="sm:max-w-xl"
+        footer={(
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button size="sm" variant="outline" disabled={processRefund.isPending} onClick={() => setRefundTarget(null)}>Cancelar</Button>
+            <Button
+              size="sm"
+              variant="primary"
+              loading={processRefund.isPending}
+              disabled={!refundAmountsValid}
+              onClick={() => refundTarget && processRefund.mutate({ refund: refundTarget, credit: refundCreditValue, cash: refundCashValue })}
+            >
+              Confirmar devolución
+            </Button>
+          </div>
+        )}
+      >
+        <div className="space-y-4 px-5 py-4 text-sm sm:px-6">
+          {refundError && <div className="rounded-lg bg-rose-50 p-2 text-xs text-rose-700 dark:bg-rose-950/40 dark:text-rose-200">{refundError}</div>}
+          <div className="rounded-lg bg-slate-50 p-3 text-xs dark:bg-slate-800/60">
+            <p className="text-slate-500">Importe total a devolver</p>
+            <p className="text-xl font-black text-slate-900 dark:text-white">{money(refundTarget?.amount ?? 0, refundTarget?.currency)}</p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">Saldo a favor (crédito)
+              <Input className="mt-1" type="number" min={0} step="0.01" value={refundCredit} onChange={(e) => updateRefundCredit(e.target.value)} />
+            </label>
+            <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">Efectivo / medio de pago
+              <Input className="mt-1" type="number" min={0} step="0.01" value={refundCash} onChange={(e) => setRefundCash(e.target.value)} />
+            </label>
+            <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">Medio de la parte en efectivo
+              <Select className="mt-1" value={refundMethod} onChange={(e) => setRefundMethod(e.target.value)} disabled={refundCashValue <= 0}>
+                <option value="Cash">Efectivo</option>
+                <option value="Transfer">Transferencia</option>
+                <option value="DebitCard">Débito</option>
+                <option value="CreditCard">Crédito</option>
+                <option value="MercadoPago">Mercado Pago</option>
+              </Select>
+            </label>
+            <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">Notas
+              <Input className="mt-1" value={refundNotes} onChange={(e) => setRefundNotes(e.target.value)} placeholder="Referencia o detalle" />
+            </label>
+          </div>
+          <div className={`rounded-lg border p-3 text-xs ${refundAmountsValid ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-900/40 dark:bg-emerald-950/20' : 'border-amber-200 bg-amber-50 dark:border-amber-900/40 dark:bg-amber-950/20'}`}>
+            <p className="font-bold text-slate-700 dark:text-slate-200">Resumen de la devolución</p>
+            <div className="mt-1 flex flex-wrap justify-between gap-2">
+              <span>Saldo a favor: <strong>{money(refundCreditValue, refundTarget?.currency)}</strong></span>
+              <span>Efectivo: <strong>{money(refundCashValue, refundTarget?.currency)}</strong></span>
+            </div>
+            <div className="mt-1 flex flex-wrap justify-between gap-2">
+              <span>Total asignado: <strong>{money(refundSum, refundTarget?.currency)}</strong></span>
+              <span className={refundAmountsValid ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}>
+                {refundAmountsValid
+                  ? 'Coincide con el total a devolver.'
+                  : refundRemaining > 0
+                    ? `Falta asignar ${money(refundRemaining, refundTarget?.currency)}.`
+                    : `Excede el total en ${money(Math.abs(refundRemaining), refundTarget?.currency)}.`}
+              </span>
+            </div>
+            <p className="mt-1 text-slate-500">La suma de ambos importes debe coincidir con el total para poder confirmar.</p>
+          </div>
+        </div>
+      </Modal>
     </div>
   )
 }

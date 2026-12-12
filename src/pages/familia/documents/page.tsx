@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 import { EmptyState } from '@/components/ui/empty-state'
 
-interface Child { studentUserId: string; fullName: string; canViewDocuments: boolean }
+interface Child { studentUserId: string; fullName: string; canViewDocuments: boolean; canUploadDocuments: boolean }
 interface DocumentRow {
   assignmentId: string
   fileId?: string | null
@@ -107,7 +107,7 @@ export function FamiliaDocumentsPage() {
                           </div>
                           {badge(doc.status)}
                         </div>
-                        {(doc.status === 'Pending' || doc.status === 'Rejected' || doc.status === 'Vencido') && (
+                        {(doc.status === 'Pending' || doc.status === 'Rejected' || doc.status === 'Vencido') && child.canUploadDocuments && (
                           <div className="mt-2 flex flex-wrap items-center gap-2">
                             <input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => setFiles((prev) => ({ ...prev, [doc.assignmentId]: e.target.files?.[0] ?? null }))} className="text-xs text-slate-500" />
                             <Input type="date" value={expirations[doc.assignmentId] ?? ''} onChange={(e) => setExpirations((prev) => ({ ...prev, [doc.assignmentId]: e.target.value }))} className="max-w-[150px]" />

@@ -11,6 +11,7 @@ import { Modal } from '@/components/ui/modal'
 import { Select } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import { Pagination } from '@/components/ui/pagination'
+import { DatePicker } from '@/components/ui/date-picker'
 import { apiService, getApiError } from '@/lib/api'
 import { config } from '@/lib/config'
 import { useAuth } from '@/stores/auth'
@@ -701,8 +702,8 @@ function LogsTab({ slug }: { slug: string }) {
     <div className="space-y-4">
       <Card className="space-y-3 p-4">
         <div className="grid gap-3 sm:grid-cols-3">
-          <Input type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
-          <Input type="date" value={to} onChange={(event) => setTo(event.target.value)} />
+          <DatePicker value={from} onChange={setFrom} />
+          <DatePicker value={to} onChange={setTo} />
           <Select value={decision} onChange={(event) => setDecision(event.target.value)}>
             <option value="">Todos los resultados</option>
             <option value="Granted">Autorizados</option>
@@ -1117,7 +1118,7 @@ function CredentialsTab({ slug }: { slug: string }) {
             <option value="MobileHce">Credencial móvil Android HCE</option>
           </Select>
           <Input value={form.label} onChange={(event) => setForm({ ...form, label: event.target.value })} placeholder="Etiqueta opcional" />
-          <Input type="date" value={form.validUntil} onChange={(event) => setForm({ ...form, validUntil: event.target.value })} />
+          <DatePicker value={form.validUntil} onChange={(value) => setForm({ ...form, validUntil: value })} />
           <p className="text-xs text-slate-400">Las credenciales NFC seguras requieren un lector autenticado. La PWA de recepción solo acepta credenciales QR de respaldo.</p>
           <div className="flex justify-end"><Button variant="primary" onClick={() => issue.mutate()} loading={issue.isPending}>Emitir</Button></div>
         </div>

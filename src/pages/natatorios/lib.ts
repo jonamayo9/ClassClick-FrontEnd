@@ -2,6 +2,7 @@ import { apiService } from '@/lib/api'
 import type {
   NatatoriosCalendarExceptionType,
   NatatoriosPaged,
+  NatatoriosFreeSwimReservationStatus,
   NatatoriosInstructorAbsenceStatus,
   NatatoriosOccurrenceStatus,
   NatatoriosSpaceKind,
@@ -49,6 +50,18 @@ export function dayLabel(day?: string | null) {
   return DAY_LABELS[day] ?? day
 }
 
+/**
+ * Localiza nombres de días en inglés dentro de textos compuestos que llegan
+ * del backend (por ejemplo "Tuesday 18:30-19:30") sin alterar el contrato.
+ */
+export function localizeDayNames(value?: string | null) {
+  if (!value) return ''
+  return value.replace(
+    /\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/g,
+    (match) => DAY_LABELS[match] ?? match,
+  )
+}
+
 export const SPACE_KIND_LABELS: Record<NatatoriosSpaceKind, string> = {
   Lane: 'Carril',
   Sector: 'Sector',
@@ -66,6 +79,14 @@ export const ABSENCE_STATUS_LABELS: Record<NatatoriosInstructorAbsenceStatus, st
   PendingReplacement: 'Sin reemplazo',
   Replaced: 'Con reemplazo',
   Cancelled: 'Clase cancelada',
+}
+
+export const freeSwimReservationStatusLabel: Record<NatatoriosFreeSwimReservationStatus, string> = {
+  Pending: 'Pendiente',
+  Confirmed: 'Confirmada',
+  CheckedIn: 'Ingresó',
+  Cancelled: 'Cancelada',
+  NoShow: 'Ausente',
 }
 
 export const OCCURRENCE_STATUS_LABELS: Record<NatatoriosOccurrenceStatus, string> = {

@@ -14,6 +14,7 @@ import { Modal } from '@/components/ui/modal'
 import { Spinner } from '@/components/ui/spinner'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Pagination } from '@/components/ui/pagination'
+import { DatePicker } from '@/components/ui/date-picker'
 import { ConfirmModal } from '@/components/ui/confirm-modal'
 import { NatatoriosPageHeader } from '../components/page-header'
 import { NatatoriosQueryError } from '../components/query-error'
@@ -212,11 +213,11 @@ export function NatatoriosRecoveriesPage() {
           </div>
           <div>
             <FieldLabel>Desde</FieldLabel>
-            <Input type="date" value={from} onChange={(event) => { setFrom(event.target.value); setPage(1) }} />
+            <DatePicker value={from} onChange={(value) => { setFrom(value); setPage(1) }} />
           </div>
           <div>
             <FieldLabel>Hasta</FieldLabel>
-            <Input type="date" value={to} onChange={(event) => { setTo(event.target.value); setPage(1) }} />
+            <DatePicker value={to} onChange={(value) => { setTo(value); setPage(1) }} />
           </div>
         </div>
       </Card>
@@ -342,7 +343,7 @@ export function NatatoriosRecoveriesPage() {
           </div>
           <div>
             <FieldLabel>Fecha de la clase original *</FieldLabel>
-            <Input type="date" value={originalDate} onChange={(event) => setOriginalDate(event.target.value)} />
+            <DatePicker value={originalDate} onChange={setOriginalDate} />
           </div>
           <div>
             <FieldLabel>Motivo *</FieldLabel>
@@ -360,7 +361,7 @@ export function NatatoriosRecoveriesPage() {
           {approveError && <FormError message={approveError} />}
           <div>
             <FieldLabel>Fecha de recuperación *</FieldLabel>
-            <Input type="date" value={recoveryDate} onChange={(event) => setRecoveryDate(event.target.value)} />
+            <DatePicker value={recoveryDate} onChange={setRecoveryDate} />
           </div>
           <div>
             <FieldLabel>Horario *</FieldLabel>

@@ -183,8 +183,14 @@ function EnrollmentPaymentsCard({ slug, enrollment }: { slug: string; enrollment
             <div key={o.id} className="flex flex-col gap-2 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{o.description}</p>
-                <p className="text-xs text-slate-400">Vence {fmtDate(o.dueDateUtc)} · {fmtMoney(o.amount, o.currency)}</p>
-                {o.status === 'Pending' && o.moraAmount > 0 && <p className="text-[11px] text-red-500">Mora {fmtMoney(o.moraAmount, o.currency)} · Total {fmtMoney(o.totalToPay, o.currency)}</p>}
+                <p className="text-xs text-slate-400">Vence {fmtDate(o.dueDateUtc)} · {fmtMoney(o.totalToPay ?? o.amount, o.currency)}</p>
+                {o.status === 'Pending' && (o.moraAmount > 0 || (o.incrementAmount ?? 0) > 0) && (
+                  <p className="text-[11px] text-red-500">
+                    {(o.incrementAmount ?? 0) > 0 && <>Incremento {fmtMoney(o.incrementAmount ?? 0, o.currency)} · </>}
+                    {o.moraAmount > 0 && <>Mora {fmtMoney(o.moraAmount, o.currency)} · </>}
+                    Total {fmtMoney(o.totalToPay, o.currency)}
+                  </p>
+                )}
                 <div className="mt-1">{obligationBadge(o.status)}</div>
               </div>
               {(o.status === 'Pending' || o.status === 'Overdue') && enrollment.status === 'Active' && (

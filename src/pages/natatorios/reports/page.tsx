@@ -16,6 +16,7 @@ import { Select } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Pagination } from '@/components/ui/pagination'
+import { DatePicker } from '@/components/ui/date-picker'
 import { NatatoriosPageHeader } from '../components/page-header'
 import { NatatoriosQueryError } from '../components/query-error'
 import {
@@ -480,22 +481,22 @@ export function NatatoriosReportsPage() {
 
           {report.period && (
             <>
-              <label className="flex flex-col gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
-                Desde
-                <Input type="date" value={from} onChange={(event) => { setFrom(event.target.value); setPage(1) }} />
-              </label>
-              <label className="flex flex-col gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
-                Hasta
-                <Input type="date" value={to} onChange={(event) => { setTo(event.target.value); setPage(1) }} />
-              </label>
+              <div className="flex flex-col gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+                <span>Desde</span>
+                <DatePicker value={from} onChange={(value) => { setFrom(value); setPage(1) }} />
+              </div>
+              <div className="flex flex-col gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+                <span>Hasta</span>
+                <DatePicker value={to} onChange={(value) => { setTo(value); setPage(1) }} />
+              </div>
             </>
           )}
 
           {report.singleDate && (
-            <label className="flex flex-col gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
-              Fecha
-              <Input type="date" value={date} onChange={(event) => { setDate(event.target.value); setPage(1) }} />
-            </label>
+            <div className="flex flex-col gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span>Fecha</span>
+              <DatePicker value={date} onChange={(value) => { setDate(value); setPage(1) }} />
+            </div>
           )}
 
           {report.overdueOnly && (

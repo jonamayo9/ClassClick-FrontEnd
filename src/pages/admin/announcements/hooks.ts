@@ -85,10 +85,17 @@ export function useAnnouncementsSummary() {
 }
 
 export function useCourses() {
+  // /courses es un endpoint de Deportiva. En Educativa/Fitness/Natatorios no
+  // existe: pedirlo devuelve 403 y el modal de novedades no lo necesita.
+  const activeCompanySlug = useAuth((state) => state.activeCompanySlug)
+  const companies = useAuth((state) => state.companies)
+  const company = (companies ?? []).find((c) => (c.slug ?? c.companySlug) === activeCompanySlug)
+  const isDeportiva = company?.vertical === 'Deportiva'
+
   return useQuery({
-    queryKey: ['admin-announcements', 'courses', slug()],
-    queryFn: () => apiService.get<CourseOption[]>(`/api/admin/${slug()}/courses`),
-    enabled: !!slug(),
+    queryKey: ['admin-announcements', 'courses', activeCompanySlug],
+    queryFn: () => apiService.get<CourseOption[]>(`/api/admin/${activeCompanySlug}/courses`),
+    enabled: !!activeCompanySlug && isDeportiva,
     select: (data) => (Array.isArray(data) ? data : []),
   })
 }

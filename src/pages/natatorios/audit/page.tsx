@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Spinner } from '@/components/ui/spinner'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Pagination } from '@/components/ui/pagination'
+import { DatePicker } from '@/components/ui/date-picker'
 import { NatatoriosPageHeader } from '../components/page-header'
 import { NatatoriosQueryError } from '../components/query-error'
 import { FieldLabel, dateTime } from '../components/finance-ui'
@@ -161,11 +162,11 @@ export function NatatoriosAuditPage() {
           </div>
           <div>
             <FieldLabel>Desde</FieldLabel>
-            <Input type="date" value={from} onChange={(event) => { setFrom(event.target.value); setPage(1) }} />
+            <DatePicker value={from} onChange={(value) => { setFrom(value); setPage(1) }} />
           </div>
           <div>
             <FieldLabel>Hasta</FieldLabel>
-            <Input type="date" value={to} onChange={(event) => { setTo(event.target.value); setPage(1) }} />
+            <DatePicker value={to} onChange={(value) => { setTo(value); setPage(1) }} />
           </div>
         </div>
         <div className="mt-3 flex justify-end">

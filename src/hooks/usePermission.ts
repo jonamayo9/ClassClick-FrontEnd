@@ -18,6 +18,11 @@ export const EDUCATIVE_PERMISSIONS: { code: string; label: string; description: 
   { code: 'institution-settings', label: 'Configuración de la institución', description: 'Permite administrar los datos, configuración económica y página pública de la institución.' },
   { code: 'admin-management', label: 'Gestión de administradores', description: 'Permite administrar usuarios y permisos de la institución.' },
   { code: 'billing', label: 'Plan y facturación', description: 'Permite consultar el plan y la facturación de la institución.' },
+  { code: 'finance-settlement', label: 'Liquidación financiera', description: 'Permite aplicar plantillas de vencimientos y resolver obligaciones después del último vencimiento.' },
+  { code: 'document-exceptions', label: 'Excepciones documentales', description: 'Permite autorizar y revocar excepciones a requisitos documentales.' },
+  { code: 'refunds', label: 'Devoluciones', description: 'Permite procesar devoluciones totales o mixtas.' },
+  { code: 'coexistence-visibility', label: 'Visibilidad de convivencia', description: 'Permite cambiar la visibilidad de incidentes de convivencia hacia las familias.' },
+  { code: 'assignments-reopen', label: 'Reapertura de entregas', description: 'Permite reabrir entregas de tareas para que el alumno vuelva a entregar.' },
 ]
 
 export const EDUCATIVE_PERMISSION_LABELS: Record<string, string> = Object.fromEntries(

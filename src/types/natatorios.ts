@@ -16,6 +16,8 @@ export interface NatatoriosPool {
   schedulesCount: number
   createdAtUtc: string
   updatedAtUtc: string
+  siteId?: string | null
+  siteName?: string | null
 }
 
 export interface NatatoriosSpace {
@@ -337,6 +339,8 @@ export interface NatatoriosMember {
   activeEnrollmentsCount: number
   createdAtUtc: string
   updatedAtUtc: string
+  siteId?: string | null
+  siteName?: string | null
 }
 
 export interface NatatoriosPaged<T> {
@@ -407,6 +411,7 @@ export interface CreateNatatoriosMemberRequest {
   emergencyContactName?: string | null
   emergencyContactPhone?: string | null
   emergencyContactRelationship?: string | null
+  siteId?: string | null
 }
 
 export interface NatatoriosFamilyGroupSummary {
@@ -567,6 +572,8 @@ export interface NatatoriosPlan {
   allowsMultipleActivities: boolean
   requiresActiveEnrollment: boolean
   isFamilyDiscountEligible: boolean
+  unlimitedClasses: boolean
+  monthlyClassLimit?: number | null
   availableFrom?: string | null
   availableTo?: string | null
   maxActiveContractsPerMember?: number | null
@@ -585,6 +592,8 @@ export interface CreateNatatoriosPlanRequest {
   allowsMultipleActivities: boolean
   requiresActiveEnrollment: boolean
   isFamilyDiscountEligible: boolean
+  unlimitedClasses: boolean
+  monthlyClassLimit?: number | null
   availableFrom?: string | null
   availableTo?: string | null
   maxActiveContractsPerMember?: number | null
@@ -1147,6 +1156,7 @@ export interface NatatoriosAssessment {
   createdAtUtc: string
   updatedAtUtc: string
   items: NatatoriosAssessmentItem[]
+  observationsVisibleToMember: boolean
 }
 
 export interface NatatoriosMemberLevelHistory {
@@ -1439,6 +1449,10 @@ export interface NatatoriosPortalAttendance {
   status: NatatoriosAttendanceStatus
   activityName: string
   scheduleLabel?: string | null
+  scheduleId?: string | null
+  instructorName?: string | null
+  poolName?: string | null
+  siteName?: string | null
   notes?: string | null
   justification?: string | null
 }
@@ -1751,3 +1765,9 @@ export interface NatatoriosReportRecoveryRow {
   expiresAtUtc?: string | null
 }
 
+
+export interface NatatoriosSiteOption {
+  id: string
+  name: string
+  code?: string | null
+}

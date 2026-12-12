@@ -46,8 +46,11 @@ const PRESET_CSS: Record<string, PublicThemeColors> = {
   dark: { primary: '#1e293b', secondary: '#475569', accent: '#94a3b8', bg: '#0f172a', text: '#f1f5f9' },
 }
 
-function PublicPageInner() {
-  const toast = useToast()
+// Referencia estable: el default de `data` no debe crear un array nuevo en cada
+// render, o el efecto de selección de cursos entra en un bucle de setState.
+const EMPTY_COURSES: any[] = []
+
+function PublicPageInner() {  const toast = useToast()
   const { activeCompanySlug, companies } = useAuth()
   const slug = activeCompanySlug ?? ''
 
@@ -119,11 +122,14 @@ function PublicPageInner() {
   const [uploadingCover, setUploadingCover] = useState<Record<string, boolean>>({})
 
   // Courses
-  const { data: allCourses = [] } = useQuery({
+  const { data: coursesData } = useQuery({
     queryKey: ['admin-courses', slug],
     queryFn: () => apiService.get<any[]>(`/api/admin/${slug}/courses`),
     enabled: !!slug,
   })
+  // El endpoint puede responder 403 (vertical sin cursos) o una forma inesperada:
+  // normalizamos a una lista estable para no romper filtros ni el efecto de abajo.
+  const allCourses = Array.isArray(coursesData) ? coursesData : EMPTY_COURSES
   const [selectedCourseIds, setSelectedCourseIds] = useState<string[]>([])
   const visibleCourses = allCourses.filter((c: any) => c.isActive && selectedCourseIds.includes(c.id))
 
@@ -317,7 +323,11 @@ function PublicPageInner() {
 
   useEffect(() => {
     const visible = allCourses.filter((c: any) => c.isPubliclyVisible).map((c: any) => c.id)
-    setSelectedCourseIds(visible)
+    // Solo actualizamos si cambió el conjunto: evita renders en cadena cuando el
+    // endpoint de cursos falla y no hay datos reales.
+    setSelectedCourseIds((prev) =>
+      prev.length === visible.length && prev.every((id, index) => id === visible[index]) ? prev : visible,
+    )
   }, [allCourses])
 
   async function handleSave() {
