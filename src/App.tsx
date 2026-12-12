@@ -16,7 +16,6 @@ import { ModuleGuard } from '@/components/module-guard'
 import { PermissionGuard } from '@/components/permission-guard'
 import { useAnyPermission } from '@/hooks/usePermission'
 import { ClothingSlugBinder } from '@/lib/clothing-context'
-import { RootLayout } from '@/components/layouts/root-layout'
 import { PlaceholderPage } from '@/pages/admin/_placeholder'
 
 function lazyDefault(loader: () => Promise<{ default: ComponentType<any> }>) {
@@ -25,6 +24,13 @@ function lazyDefault(loader: () => Promise<{ default: ComponentType<any> }>) {
 
 function lazyNamed(loader: () => Promise<Record<string, any>>, name: string) {
   return lazy(() => loader().then((module) => ({ default: module[name] as ComponentType<any> })))
+}
+
+function DemoRedirect() {
+  useEffect(() => {
+    window.location.replace(`/demo/index.html${window.location.hash || ''}`)
+  }, [])
+  return null
 }
 
 const AppLayout = lazyNamed(() => import('@/components/layouts/app-layout'), 'AppLayout')
@@ -291,7 +297,6 @@ function AuthGate() {
 function RoleRedirect() {
   const { token, user } = useAuth()
   if (!token || !user) return <Navigate to="/login" replace />
-  // Resolución única de la ruta de inicio (Group / Child Deportiva / Child Educativa / Individual).
   return <Navigate to={resolveHomePath()} replace />
 }
 
@@ -659,6 +664,8 @@ export default function App() {
             <PublicClickyHost />
               <Routes>
                 <Route path="/" element={<LandingRoute />} />
+                <Route path="demo" element={<DemoRedirect />} />
+                <Route path="demo/*" element={<DemoRedirect />} />
                 <Route path="educativa" element={<EducativaLandingPage />} />
                 <Route path="deportiva" element={<DeportivaLandingPage />} />
                 <Route path="fitness" element={<PublicLandingOrAppRoute publicPage={<FitnessLandingPage />} authenticatedPage={<FitnessComingSoonRoute />} />} />
@@ -670,12 +677,10 @@ export default function App() {
                 <Route path="comparar" element={<CompareSolutionsPage />} />
                 <Route path="contacto" element={<ContactPage />} />
 
-                <Route element={<RootLayout />}>
-                  <Route path="home" element={<RoleRedirect />} />
-                  <Route path="prueba-gratis" element={<TrialSignupPage />} />
-                  <Route path="privacidad" element={<PrivacyPage />} />
-                  <Route path="terminos" element={<TermsPage />} />
-                </Route>
+                <Route path="prueba-gratis" element={<TrialSignupPage />} />
+                <Route path="home" element={<RoleRedirect />} />
+                <Route path="privacidad" element={<PrivacyPage />} />
+                <Route path="terminos" element={<TermsPage />} />
 
                 <Route path="login" element={<RouteSuspense><LoginPage /></RouteSuspense>} />
                 <Route path="registro/educativa/:companySlug" element={<RouteSuspense><EducativaPublicRegistrationPage /></RouteSuspense>} />

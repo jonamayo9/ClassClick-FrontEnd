@@ -113,11 +113,42 @@ page.on('console', (message) => {
   if (message.type() === 'error') diagnostics.push(`console: ${message.text()}`)
 })
 
+// El prerender guarda el DOM ya renderizado por el cliente, por lo que dos
+// nodos de texto adyacentes en React se serializan como uno solo. Al hidratar,
+// React compara nodo por nodo y falla con el error #418. Detectamos esos casos
+// mientras el árbol todavía es el del cliente para no publicar HTML roto.
+async function findAdjacentTextNodes() {
+  return page.evaluate(() => {
+    const root = document.getElementById('root')
+    if (!root) return []
+    const out = []
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+    while (walker.nextNode()) {
+      const node = walker.currentNode
+      const next = node.nextSibling
+      if (!next || next.nodeType !== 3) continue
+      const left = (node.nodeValue || '').trim()
+      const right = (next.nodeValue || '').trim()
+      if (!left && !right) continue
+      const parent = node.parentElement
+      out.push({
+        tag: parent?.tagName ?? '',
+        text: (parent?.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 80),
+      })
+    }
+    return out
+  })
+}
+
+const textNodeWarnings = []
+
 async function renderRoute(path) {
   diagnostics = []
   await page.goto(`${baseUrl}${path}?prerender=1`, { waitUntil: 'networkidle', timeout: 45000 })
   await page.waitForSelector('h1', { timeout: 15000 })
   await page.waitForTimeout(250)
+  const adjacent = await findAdjacentTextNodes()
+  if (adjacent.length > 0) textNodeWarnings.push({ path, adjacent })
   const rawHtml = await page.evaluate(() => `<!doctype html>\n${document.documentElement.outerHTML}`)
   // Vite inyecta modulepreloads con la URL absoluta del servidor de prerender.
   // Se convierten a rutas relativas para que funcionen en el dominio real.
@@ -156,6 +187,16 @@ try {
   console.log('[prerender] OK /404')
 } catch (error) {
   console.warn(`[prerender] No se pudo generar 404.html: ${String(error)}`)
+}
+
+if (textNodeWarnings.length > 0) {
+  console.warn('[prerender] AVISO: nodos de texto adyacentes que fallarán al hidratar (error #418 de React).')
+  for (const warning of textNodeWarnings) {
+    console.warn(`[prerender] ${warning.path}`)
+    for (const item of warning.adjacent.slice(0, 10)) {
+      console.warn(`  <${item.tag.toLowerCase()}> ${item.text}`)
+    }
+  }
 }
 
 const today = new Date().toISOString().slice(0, 10)
