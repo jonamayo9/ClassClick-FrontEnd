@@ -158,7 +158,11 @@ const currentPath = normalizePath(window.location.pathname)
 const canHydrate = container.hasChildNodes() && !hasStoredSession && prerenderedRoute === currentPath
 
 if (canHydrate) {
-  hydrateRoot(container, app)
+  hydrateRoot(container, app, {
+    onRecoverableError(error, info) {
+      console.error('[hydration]', error instanceof Error ? error.message : String(error), info?.componentStack ?? '')
+    },
+  })
 } else {
   createRoot(container).render(app)
 }

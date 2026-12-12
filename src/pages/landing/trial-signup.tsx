@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Seo } from '@/components/seo'
 import { organizationJsonLd, webPageJsonLd } from '@/lib/seo-jsonld'
+import { CommercialLayout } from '@/components/commercial/shell'
 
 const WHATSAPP_NUMBER = '5491140733436'
 const trialEndpoint = import.meta.env.VITE_TRIAL_SIGNUP_ENDPOINT as string | undefined
@@ -108,8 +109,9 @@ export function TrialSignupPage() {
   }
 
   return (
-    <section className="bg-slate-100 px-4 py-10 text-slate-950 dark:bg-slate-950 dark:text-white sm:px-6 sm:py-16">
-      <Seo
+    <CommercialLayout>
+      <section className="c-section text-slate-950">
+        <Seo
         title="Prueba gratis de 7 días"
         description="Solicitá una prueba guiada de ClassClick y te acompañamos en la configuración inicial de tu institución. Sin tarjeta para pedir la prueba."
         path="/prueba-gratis"
@@ -201,7 +203,8 @@ export function TrialSignupPage() {
           <p className="mt-3 text-center text-xs text-slate-500 dark:text-slate-400">No necesitás ingresar una tarjeta para solicitar la prueba.</p>
         </form>
       </div>
-    </section>
+      </section>
+    </CommercialLayout>
   )
 }
 

@@ -1,6 +1,10 @@
-# Documentos legales estáticos
-/privacidad /privacidad.html 200
-/terminos /terminos.html 200
+# Documentos legales prerenderizados con el diseño comercial vigente
+/privacidad /privacidad/index.html 200
+/terminos /terminos/index.html 200
+
+# Demo interactiva: aplicación estática aislada, sin backend.
+/demo /demo/index.html 200
+/demo/* /demo/index.html 200
 
 # Redirecciones permanentes de URLs anteriores o equivalentes
 /educacion /educativa 301
