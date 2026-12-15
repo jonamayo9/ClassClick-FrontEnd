@@ -39,7 +39,7 @@ function ModulesContent() {
     mutationFn: () => apiService.post<{ id: string }>('/api/superadmin/bulk-jobs/modules', {
       companyIds: selectedCompanies,
       modules: selectedModules,
-      idempotencyKey: `modules:${selectedCompanies.join(',')}:${Date.now()}`,
+      idempotencyKey: `mod:${selectedCompanies.length}:${Date.now()}:${Math.random().toString(36).slice(2, 10)}`,
     }),
     onSuccess: (job) => {
       setActiveJobId(job.id)

@@ -139,7 +139,8 @@ export function StudentsTab({ companies }: { companies: Company[] }) {
     mutationFn: (items: { userId: string; companyId: string }[]) =>
       apiService.post<{ id: string }>('/api/superadmin/bulk-jobs/students/delete', {
         items,
-        idempotencyKey: `delete:${items.map((item) => `${item.userId}:${item.companyId}`).join(',')}:${Date.now()}`,
+        // Clave corta (< 128 chars): incluir todos los IDs supera el límite de la columna.
+        idempotencyKey: `del:${items[0]?.companyId ?? 'x'}:${items.length}:${Date.now()}:${Math.random().toString(36).slice(2, 10)}`,
       }),
     onSuccess: (job) => {
       setDeleteStudent(null)
@@ -416,7 +417,7 @@ export function StudentsTab({ companies }: { companies: Company[] }) {
         open={bulkDeleteOpen}
         onClose={() => { if (!deleteJobMutation.isPending) setBulkDeleteOpen(false) }}
         title="Eliminar alumnos seleccionados"
-        message={`¿Eliminar definitivamente ${selectedStudents.length} alumno${selectedStudents.length === 1 ? '' : 's'} de ${companies.find((c) => c.id === bulkDeleteCompanyId)?.name ?? 'la empresa seleccionada'}? Se borrarán sus cuotas, pagos, documentos, fotos y datos asociados. Esta acción no se puede deshacer.`}
+        message={`¿Eliminar definitivamente ${selectedStudents.length} alumno${selectedStudents.length === 1 ? '' : 's'} de ${companies.find((c) => c.id === bulkDeleteCompanyId)?.name ?? 'la empresa seleccionada'}? Se borrarán sus cuotas, pagos, documentos, fotos y datos asociados en una única transacción (todo o nada). Esta acción no se puede deshacer.`}
         confirmText={`Eliminar ${selectedStudents.length}`}
         variant="danger"
         loading={deleteJobMutation.isPending}

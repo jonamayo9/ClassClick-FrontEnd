@@ -421,12 +421,15 @@ test.describe('SuperAdmin correcciones producción', () => {
     await expect(page.getByRole('button', { name: 'Eliminar seleccionados (2)' })).toBeVisible()
     await page.getByRole('button', { name: 'Eliminar seleccionados (2)' }).click()
     await expect(page.getByRole('alertdialog')).toContainText('¿Eliminar definitivamente 2 alumnos')
+    await expect(page.getByRole('alertdialog')).toContainText('única transacción')
     const jobResponse = page.waitForResponse((res) => res.url().endsWith('/api/superadmin/bulk-jobs/students/delete'))
     await page.getByRole('alertdialog').getByRole('button', { name: 'Eliminar 2' }).click()
     await jobResponse
     const request = state.requests.find((r) => r.path === '/api/superadmin/bulk-jobs/students/delete')
     expect(request).toBeDefined()
-    const items = (request!.body as { items: Array<{ userId: string; companyId: string }> }).items
+    const body = request!.body as { items: Array<{ userId: string; companyId: string }>; idempotencyKey?: string }
+    expect(body.idempotencyKey?.length ?? 999).toBeLessThanOrEqual(128)
+    const items = body.items
     expect(items).toHaveLength(2)
     expect(items).toEqual(expect.arrayContaining([
       { userId: 'student-1', companyId: 'company-demo' },
