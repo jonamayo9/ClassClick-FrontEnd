@@ -33,6 +33,10 @@ interface MockState {
   requests: Array<{ method: string; path: string; body: unknown }>
   cancelled: boolean
   deleteJobStatus: 'Pending' | 'Processing' | 'Completed' | 'Failed'
+  deleteJobStage: string
+  deleteJobDetail: string
+  deleteJobStageProcessed: number
+  deleteJobStageTotal: number
 }
 
 function initialState(): MockState {
@@ -152,6 +156,10 @@ function initialState(): MockState {
     requests: [],
     cancelled: false,
     deleteJobStatus: 'Completed',
+    deleteJobStage: 'completed',
+    deleteJobDetail: 'Eliminación finalizada: 2 alumnos procesados.',
+    deleteJobStageProcessed: 1,
+    deleteJobStageTotal: 1,
   }
 }
 
@@ -221,12 +229,30 @@ async function mockApi(page: Page, state: MockState) {
     }
     if (path === '/api/superadmin/bulk-jobs/job-delete-1' && method === 'GET') {
       if (state.deleteJobStatus === 'Completed') {
-        return json({ id: 'job-delete-1', type: 'student_bulk_delete', status: 'Completed', total: 2, processed: 2, succeeded: 2, failed: 0 })
+        return json({
+          id: 'job-delete-1', type: 'student_bulk_delete', status: 'Completed', total: 2, processed: 2, succeeded: 2, failed: 0,
+          stage: 'completed', detail: state.deleteJobDetail, stageProcessed: 1, stageTotal: 1,
+        })
       }
       if (state.deleteJobStatus === 'Failed') {
-        return json({ id: 'job-delete-1', type: 'student_bulk_delete', status: 'Failed', total: 2, processed: 2, succeeded: 0, failed: 2, lastError: 'Error de prueba' })
+        return json({
+          id: 'job-delete-1', type: 'student_bulk_delete', status: 'Failed', total: 2, processed: 2, succeeded: 0, failed: 2,
+          stage: 'failed', detail: 'La eliminación falló y se revirtió completamente.', stageProcessed: 1, stageTotal: 1,
+          lastError: 'Error de prueba',
+        })
       }
-      return json({ id: 'job-delete-1', type: 'student_bulk_delete', status: state.deleteJobStatus, total: 2, processed: 0, succeeded: 0, failed: 0 })
+      const isFilesStage = state.deleteJobStage === 'files'
+      return json({
+        id: 'job-delete-1', type: 'student_bulk_delete', status: state.deleteJobStatus,
+        total: 2,
+        processed: isFilesStage ? 2 : 0,
+        succeeded: isFilesStage ? 2 : 0,
+        failed: 0,
+        stage: state.deleteJobStage,
+        detail: state.deleteJobDetail,
+        stageProcessed: state.deleteJobStageProcessed,
+        stageTotal: state.deleteJobStageTotal,
+      })
     }
     if (path === '/api/superadmin/companies/options') return json(companies)
     if (path === '/api/superadmin/companies/paged') {
@@ -328,9 +354,15 @@ async function mockApi(page: Page, state: MockState) {
     }
     if (path === '/api/superadmin/audit') return json({ items: [], total: 0, page: 1, pageSize: 40 })
     if (path === '/api/superadmin/infrastructure') {
+      const now = new Date().toISOString()
       return json({
         api: 'ok', database: 'ok', serverResources: 'no_disponible', connectedMercadoPagoAccounts: 0,
-        webhookEventsLast24h: 0, failedWebhookEventsLast24h: 0, auditEventsLast24h: 0, checkedAtUtc: new Date().toISOString(),
+        webhookEventsLast24h: 0, failedWebhookEventsLast24h: 0, auditEventsLast24h: 0,
+        storageConfigured: true, storageProvider: 'azure',
+        schedulerRunning: false, schedulerLastCycleAtUtc: now, schedulerLastSuccessAtUtc: now,
+        schedulerLastAlertRunAtUtc: now, schedulerCycles: 5, schedulerSent: 12, schedulerLastError: null,
+        jobsPending: 0, jobsProcessing: 1, jobsFailedLast24h: 0, lastJobFinishedAtUtc: null,
+        checkedAtUtc: now,
       })
     }
     if (path === '/api/superadmin/monitoring/companies') return json([])
@@ -450,6 +482,10 @@ test.describe('SuperAdmin correcciones producción', () => {
   test('alumnos: paginado 20/50/100/200 y job persistente al refrescar', async ({ page }) => {
     const state = initialState()
     state.deleteJobStatus = 'Processing'
+    state.deleteJobStage = 'database'
+    state.deleteJobDetail = 'Eliminando registros de 2 alumnos en una única transacción...'
+    state.deleteJobStageProcessed = 0
+    state.deleteJobStageTotal = 1
     await seedSuperAdmin(page)
     await mockApi(page, state)
     await page.setViewportSize({ width: 1366, height: 900 })
@@ -475,9 +511,22 @@ test.describe('SuperAdmin correcciones producción', () => {
 
     await page.reload()
     await expect(page.getByText('Eliminación masiva de alumnos: Procesando')).toBeVisible()
+    await expect(page.getByText('Eliminando registros de 2 alumnos en una única transacción...')).toBeVisible()
+    await expect(page.getByText('Transacción única en curso; los alumnos se actualizarán al confirmar la base de datos.')).toBeVisible()
+
+    state.deleteJobStage = 'files'
+    state.deleteJobStageProcessed = 1
+    state.deleteJobStageTotal = 3
+    state.deleteJobDetail = 'Datos eliminados. Limpiando 3 archivos en Azure Blob Storage...'
+    await expect(page.getByText('Archivos: 1/3 (33%)')).toBeVisible({ timeout: 8_000 })
+
     state.deleteJobStatus = 'Completed'
+    state.deleteJobDetail = 'Eliminación finalizada: 2 alumnos procesados.'
+    state.deleteJobStageProcessed = 1
+    state.deleteJobStageTotal = 1
     state.students = []
     await expect(page.getByText('Eliminación masiva de alumnos: Completado')).toBeVisible({ timeout: 10_000 })
+    await expect(page.getByText('Eliminación finalizada: 2 alumnos procesados.')).toBeVisible()
     await expect(page.getByText('Sin alumnos registrados.')).toBeVisible()
   })
 
@@ -527,6 +576,20 @@ test.describe('SuperAdmin correcciones producción', () => {
     const downloadResponse = page.waitForResponse((res) => res.url().endsWith('/api/superadmin/storage/documents/file-1/download'))
     await row.getByRole('button', { name: 'Descargar' }).click()
     await downloadResponse
+  })
+
+  test('dashboard muestra estado real de storage y jobs', async ({ page }) => {
+    const state = initialState()
+    await seedSuperAdmin(page)
+    await mockApi(page, state)
+    await page.setViewportSize({ width: 1366, height: 900 })
+    await page.goto('/superadmin')
+
+    await expect(page.getByText('Almacenamiento Azure Blob')).toBeVisible()
+    await expect(page.getByText('Configurado en el backend (verificación de presencia de configuración)')).toBeVisible()
+    await expect(page.getByText(/Jobs: 0 pendientes · 1 en curso · 0 fallidos \(24 h\)/)).toBeVisible()
+    await expect(page.getByText('Sin endpoint de estado de storage')).toHaveCount(0)
+    await expect(page.getByText('Sin fuente de estado de jobs')).toHaveCount(0)
   })
 
   test('mobile sin desbordes horizontales en pantallas corregidas', async ({ page }) => {

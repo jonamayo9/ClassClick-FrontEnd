@@ -104,6 +104,19 @@ interface InfrastructureStatus {
   webhookEventsLast24h: number
   failedWebhookEventsLast24h: number
   auditEventsLast24h: number
+  storageConfigured?: boolean
+  storageProvider?: string
+  schedulerRunning?: boolean
+  schedulerLastCycleAtUtc?: string | null
+  schedulerLastSuccessAtUtc?: string | null
+  schedulerLastAlertRunAtUtc?: string | null
+  schedulerCycles?: number
+  schedulerSent?: number
+  schedulerLastError?: string | null
+  jobsPending?: number
+  jobsProcessing?: number
+  jobsFailedLast24h?: number
+  lastJobFinishedAtUtc?: string | null
   checkedAtUtc: string
 }
 
@@ -597,9 +610,24 @@ export function SuperAdminDashboard() {
   const invoiceDebtCount = (Number(overview.pendingBillingInvoices) || 0) + (Number(overview.overdueBillingInvoices) || 0)
 
   const infraOk = infrastructure && !infraError
+  const storageConfigured = infraOk ? Boolean(infrastructure.storageConfigured) : false
+  const storageTitle = !infraOk
+    ? 'Almacenamiento de archivos'
+    : infrastructure.storageProvider === 'azure'
+      ? 'Almacenamiento Azure Blob'
+      : infrastructure.storageProvider === 'supabase'
+        ? 'Almacenamiento Supabase'
+        : 'Almacenamiento de archivos'
+  const schedulerLastError = infraOk ? infrastructure.schedulerLastError : null
+  const schedulerCycles = infraOk ? Number(infrastructure.schedulerCycles) || 0 : 0
+  const schedulerHasRuns = schedulerCycles > 0 || Boolean(infrastructure?.schedulerLastSuccessAtUtc)
+  const schedulerOperational = infraOk && !schedulerLastError && schedulerHasRuns
+  const jobsPending = infraOk ? Number(infrastructure.jobsPending) || 0 : 0
+  const jobsProcessing = infraOk ? Number(infrastructure.jobsProcessing) || 0 : 0
+  const jobsFailedLast24h = infraOk ? Number(infrastructure.jobsFailedLast24h) || 0 : 0
   const serviceStatus = !infraOk
     ? { label: 'No disponible', variant: 'neutral' }
-    : infrastructure.failedWebhookEventsLast24h > 0
+    : infrastructure.failedWebhookEventsLast24h > 0 || !storageConfigured || Boolean(schedulerLastError)
       ? { label: 'Operativo con alertas', variant: 'warning' }
       : { label: 'Operativo', variant: 'success' }
 
@@ -683,17 +711,35 @@ export function SuperAdminDashboard() {
               </div>
               <div className="sa-service-row">
                 <div className="sa-list-main">
-                  <strong>Almacenamiento Azure Blob</strong>
-                  <span>Sin endpoint de estado de storage</span>
+                  <strong>{storageTitle}</strong>
+                  <span>
+                    {storageConfigured
+                      ? 'Configurado en el backend (verificación de presencia de configuración)'
+                      : 'Sin configuración de storage en el backend'}
+                  </span>
                 </div>
-                <Badge variant="neutral">No disponible</Badge>
+                <Badge variant={storageConfigured ? 'success' : 'warning'}>
+                  {storageConfigured ? 'Configurado' : 'Sin configurar'}
+                </Badge>
               </div>
               <div className="sa-service-row">
                 <div className="sa-list-main">
                   <strong>Procesos automáticos (jobs)</strong>
-                  <span>Sin fuente de estado de jobs</span>
+                  <span>
+                    {schedulerLastError
+                      ? `Scheduler con error: ${schedulerLastError}`
+                      : infrastructure.schedulerLastSuccessAtUtc
+                        ? `Último ciclo exitoso: ${fmtDateTime(infrastructure.schedulerLastSuccessAtUtc)} · ${fmtNum(schedulerCycles)} ciclo(s)`
+                        : schedulerCycles > 0
+                          ? `${fmtNum(schedulerCycles)} ciclo(s), sin éxito registrado`
+                          : 'Scheduler sin ejecuciones registradas'}{' '}
+                    · Jobs: {fmtNum(jobsPending)} pendientes · {fmtNum(jobsProcessing)} en curso · {fmtNum(jobsFailedLast24h)} fallidos (24 h)
+                    {infrastructure.lastJobFinishedAtUtc ? ` · último job: ${fmtDateTime(infrastructure.lastJobFinishedAtUtc)}` : ''}
+                  </span>
                 </div>
-                <Badge variant="neutral">No disponible</Badge>
+                <Badge variant={schedulerLastError ? 'danger' : schedulerOperational ? 'success' : 'neutral'}>
+                  {schedulerLastError ? 'Con error' : schedulerOperational ? 'Operativo' : 'Sin ejecuciones'}
+                </Badge>
               </div>
               <div className="sa-service-row">
                 <div className="sa-list-main">

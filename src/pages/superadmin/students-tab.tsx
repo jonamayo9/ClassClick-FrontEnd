@@ -162,7 +162,18 @@ export function StudentsTab({ companies }: { companies: Company[] }) {
   const { data: activeJob, isError: activeJobIsError } = useQuery({
     queryKey: ['superadmin-bulk-job', activeJobId],
     queryFn: () => apiService.get<{
-      id: string; type?: string; status: string; total: number; processed: number; succeeded: number; failed: number; lastError?: string | null
+      id: string
+      type?: string
+      status: string
+      total: number
+      processed: number
+      succeeded: number
+      failed: number
+      lastError?: string | null
+      stage?: string | null
+      detail?: string | null
+      stageProcessed?: number
+      stageTotal?: number
     }>(`/api/superadmin/bulk-jobs/${activeJobId}`),
     enabled: !!activeJobId,
     retry: false,
@@ -302,6 +313,10 @@ export function StudentsTab({ companies }: { companies: Company[] }) {
           succeeded={activeJob.succeeded}
           failed={activeJob.failed}
           lastError={activeJob.lastError}
+          stage={activeJob.stage}
+          detail={activeJob.detail}
+          stageProcessed={activeJob.stageProcessed}
+          stageTotal={activeJob.stageTotal}
         />
       )}
 

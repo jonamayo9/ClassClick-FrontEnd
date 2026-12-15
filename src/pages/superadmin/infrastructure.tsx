@@ -12,6 +12,18 @@ interface InfrastructureStatus {
   webhookEventsLast24h: number
   failedWebhookEventsLast24h: number
   auditEventsLast24h: number
+  storageConfigured?: boolean
+  storageProvider?: string
+  schedulerRunning?: boolean
+  schedulerLastCycleAtUtc?: string | null
+  schedulerLastSuccessAtUtc?: string | null
+  schedulerCycles?: number
+  schedulerSent?: number
+  schedulerLastError?: string | null
+  jobsPending?: number
+  jobsProcessing?: number
+  jobsFailedLast24h?: number
+  lastJobFinishedAtUtc?: string | null
   checkedAtUtc: string
 }
 
@@ -72,6 +84,51 @@ export default function SuperAdminInfrastructurePage() {
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Recursos del servidor</p>
           <span className={`mt-2 inline-block rounded-full px-2.5 py-1 text-xs font-bold ${statusBadge(data.serverResources)}`}>No disponible</span>
           <p className="mt-2 text-[11px] text-slate-500">No hay una fuente autorizada de métricas del host; no se muestran estimaciones.</p>
+        </Card>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card className="p-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Almacenamiento</p>
+          <span
+            className={`mt-2 inline-block rounded-full px-2.5 py-1 text-xs font-bold ${
+              data.storageConfigured
+                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+                : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'
+            }`}
+          >
+            {data.storageConfigured ? 'Configurado' : 'Sin configurar'}
+          </span>
+          <p className="mt-2 text-[11px] text-slate-500">
+            {data.storageProvider === 'azure'
+              ? 'Azure Blob Storage'
+              : data.storageProvider === 'supabase'
+                ? 'Supabase Storage'
+                : 'Sin proveedor configurado'}
+            {' · '}verificación de presencia de configuración, no de conectividad.
+          </p>
+        </Card>
+        <Card className="p-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Procesos automáticos (jobs)</p>
+          <span
+            className={`mt-2 inline-block rounded-full px-2.5 py-1 text-xs font-bold ${
+              data.schedulerLastError
+                ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'
+                : data.schedulerCycles
+                  ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+                  : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+            }`}
+          >
+            {data.schedulerLastError ? 'Con error' : data.schedulerCycles ? 'Operativo' : 'Sin ejecuciones'}
+          </span>
+          <p className="mt-2 text-[11px] text-slate-500">
+            Ciclos: {data.schedulerCycles ?? 0} · Último éxito:{' '}
+            {data.schedulerLastSuccessAtUtc ? new Date(data.schedulerLastSuccessAtUtc).toLocaleString('es-AR') : 'sin registro'}
+            {data.schedulerLastError ? ` · Error: ${data.schedulerLastError}` : ''}
+          </p>
+          <p className="mt-1 text-[11px] text-slate-500">
+            Jobs masivos: {data.jobsPending ?? 0} pendientes · {data.jobsProcessing ?? 0} en curso · {data.jobsFailedLast24h ?? 0} fallidos (24 h)
+          </p>
         </Card>
       </div>
 
