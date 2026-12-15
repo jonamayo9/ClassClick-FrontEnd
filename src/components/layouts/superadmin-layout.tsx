@@ -7,6 +7,7 @@ import {
   Building2,
   CreditCard,
   FileText,
+  HardDrive,
   Layers,
   LayoutDashboard,
   LayoutGrid,
@@ -86,6 +87,7 @@ const NAV_GROUPS: NavGroup[] = [
       { id: 'assistant', label: 'Clicky', path: '/superadmin/assistant', icon: Bot },
       { id: 'audit', label: 'Auditoría', path: '/superadmin/audit', icon: ScrollText },
       { id: 'infrastructure', label: 'Infraestructura', path: '/superadmin/infrastructure', icon: Server },
+      { id: 'storageDocuments', label: 'Documentos en Azure', path: '/superadmin/storage/documents', icon: HardDrive },
     ],
   },
   {

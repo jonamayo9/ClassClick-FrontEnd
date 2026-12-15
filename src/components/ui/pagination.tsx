@@ -37,11 +37,11 @@ export function Pagination({
 
   if (!pageSizeOptions && !showPageNumbers) {
     return (
-      <div className="flex items-center justify-between gap-3 pt-2">
-        <p className="text-xs text-slate-500 dark:text-slate-400">
-          Mostrando {start}–{end} de {totalCount}
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <p className="min-w-0 text-xs text-slate-500 dark:text-slate-400">
+          Mostrando {start}—{end} de {totalCount}
         </p>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <Button
             variant="outline"
             size="sm"

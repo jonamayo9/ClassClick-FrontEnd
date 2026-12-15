@@ -35,6 +35,7 @@ function AdminsInner() {
   const [pwNew, setPwNew] = useState('')
   const [pwConfirm, setPwConfirm] = useState('')
   const [toggleTarget, setToggleTarget] = useState<Admin | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<Admin | null>(null)
   const [companyFilter, setCompanyFilter] = useState('')
 
   const adminsQuery = useQuery({
@@ -54,10 +55,13 @@ function AdminsInner() {
     queryFn: () => apiService.get<Company[]>('/api/superadmin/companies/options'),
   })
 
-  const admins = adminsQuery.data ?? []
-  const superAdmins = superAdminsQuery.data ?? []
-  const students = studentsQuery.data ?? []
-  const companies = companiesQuery.data ?? []
+  // La API devuelve arreglos; normalizamos para que una respuesta inesperada
+  // nunca rompa el render ni deje la pantalla en blanco.
+  const asList = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : [])
+  const admins = asList<Admin>(adminsQuery.data)
+  const superAdmins = asList<Admin>(superAdminsQuery.data)
+  const students = asList<Admin>(studentsQuery.data)
+  const companies = asList<Company>(companiesQuery.data)
 
   const filteredAdmins = !companyFilter
     ? admins
@@ -130,6 +134,17 @@ function AdminsInner() {
     onSuccess: () => { setPwModal(null); setPwNew(''); setPwConfirm(''); toast('Contraseña actualizada.') },
     onError: (err) => toast(getApiError(err), 'error'),
   })
+  const deleteMutation = useMutation({
+    mutationFn: (adminId: string) => apiService.del(`/api/superadmin/admins/${adminId}`),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['superadmin-admins'] })
+      qc.invalidateQueries({ queryKey: ['natatorios-general-admin-pending'] })
+      qc.invalidateQueries({ queryKey: ['superadmin-superadmins'] })
+      setDeleteTarget(null)
+      toast('Administrador eliminado.')
+    },
+    onError: (err) => toast(getApiError(err) || 'No se pudo eliminar el administrador.', 'error'),
+  })
 
   function resetForm() {
     setForm({ firstName: '', lastName: '', email: '', password: '', isActive: true, isSuperAdmin: false })
@@ -178,6 +193,16 @@ function AdminsInner() {
           <Button variant="outline" size="sm" onClick={() => openEdit(a)}>Editar</Button>
           <Button variant="outline" size="sm" onClick={() => setPwModal(a)}>{a.isSuperAdmin ? 'Contraseña' : 'Pass'}</Button>
           <Button variant="outline" size="sm" onClick={() => setToggleTarget(a)}>{a.isActive ? 'Desactivar' : 'Activar'}</Button>
+          {!a.isSuperAdmin && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setDeleteTarget(a)}
+              className="border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/30"
+            >
+              Eliminar
+            </Button>
+          )}
         </div>
       ),
     },
@@ -190,6 +215,21 @@ function AdminsInner() {
           <h1 className="text-xl font-black sm:text-2xl">Administradores</h1>
         </div>
         <Card><TableSkeleton rows={6} /></Card>
+      </div>
+    )
+  }
+
+  if (adminsQuery.isError) {
+    return (
+      <div className="space-y-5 pb-8">
+        <div className="rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 p-5 text-white sm:p-6">
+          <h1 className="text-xl font-black sm:text-2xl">Administradores</h1>
+        </div>
+        <Card className="space-y-3 p-6">
+          <p className="text-sm font-semibold text-red-600 dark:text-red-400">No se pudieron cargar los administradores.</p>
+          <p className="break-words text-xs text-slate-500">{getApiError(adminsQuery.error)}</p>
+          <Button variant="outline" size="sm" onClick={() => void adminsQuery.refetch()}>Reintentar</Button>
+        </Card>
       </div>
     )
   }
@@ -267,6 +307,16 @@ function AdminsInner() {
                   <Button variant="outline" size="sm" onClick={() => openEdit(a)}>Editar</Button>
                   <Button variant="outline" size="sm" onClick={() => setPwModal(a)}>{a.isSuperAdmin ? 'Contraseña' : 'Pass'}</Button>
                   <Button variant="outline" size="sm" onClick={() => setToggleTarget(a)}>{a.isActive ? 'Desactivar' : 'Activar'}</Button>
+                  {!a.isSuperAdmin && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setDeleteTarget(a)}
+                      className="border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/30"
+                    >
+                      Eliminar
+                    </Button>
+                  )}
                 </div>
               </div>
             )}
@@ -341,6 +391,15 @@ function AdminsInner() {
         confirmText={toggleTarget?.isActive ? 'Desactivar' : 'Activar'} variant="danger"
         loading={toggleMutation.isPending}
         onConfirm={() => { if (toggleTarget) toggleMutation.mutate({ id: toggleTarget.id, isActive: !toggleTarget.isActive }) }} />
+
+      <ConfirmModal open={!!deleteTarget} onClose={() => { if (!deleteMutation.isPending) setDeleteTarget(null) }}
+        title="Eliminar administrador"
+        message={deleteTarget
+          ? `¿Eliminar definitivamente a ${deleteTarget.firstName} ${deleteTarget.lastName} (${deleteTarget.email})? Se borrarán su cuenta, sus accesos y los datos asociados. Esta acción no se puede deshacer.`
+          : ''}
+        confirmText="Eliminar administrador" variant="danger"
+        loading={deleteMutation.isPending}
+        onConfirm={() => { if (deleteTarget) deleteMutation.mutate(deleteTarget.id) }} />
     </div>
   )
 }

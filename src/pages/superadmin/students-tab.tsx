@@ -35,6 +35,8 @@ export function StudentsTab({ companies }: { companies: Company[] }) {
   const [activeJobId, setActiveJobId] = useState<string | null>(null)
   const [deleteStudent, setDeleteStudent] = useState<Admin | null>(null)
   const [deleteCompanyId, setDeleteCompanyId] = useState('')
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false)
 
   const PAGE_SIZE = 20
   const { data: studentsPage, isLoading } = useQuery({
@@ -50,6 +52,20 @@ export function StudentsTab({ companies }: { companies: Company[] }) {
 
   const allStudents = studentsPage?.items ?? []
   const filtered = allStudents
+  const selectedStudents = allStudents.filter((student) => selectedIds.has(student.id))
+  const allPageSelected = allStudents.length > 0 && allStudents.every((student) => selectedIds.has(student.id))
+  const bulkDeleteCompanyId = companyFilter || (
+    selectedStudents.length > 0 && selectedStudents.every((student) => (student.companies?.length ?? 0) === 1)
+      ? (() => {
+          const ids = new Set(selectedStudents.map((student) => student.companies![0].companyId))
+          return ids.size === 1 ? [...ids][0] : ''
+        })()
+      : ''
+  )
+
+  useEffect(() => {
+    setSelectedIds(new Set())
+  }, [companyFilter, statusFilter, search, page])
 
   const updateMutation = useMutation({
     mutationFn: () => apiService.put(`/api/superadmin/admins/${editStudent!.id}`, { firstName: editForm.firstName, lastName: editForm.lastName, email: editForm.email, isActive: editStudent!.isActive }),
@@ -119,20 +135,55 @@ export function StudentsTab({ companies }: { companies: Company[] }) {
     return () => window.clearTimeout(timeout)
   }, [activeJob, activeJobId, qc])
 
-  const deleteMutation = useMutation({
-    mutationFn: () => apiService.del(`/api/superadmin/students/${deleteStudent!.id}/companies/${deleteCompanyId}`),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['superadmin-students'] })
+  const deleteJobMutation = useMutation({
+    mutationFn: (items: { userId: string; companyId: string }[]) =>
+      apiService.post<{ id: string }>('/api/superadmin/bulk-jobs/students/delete', {
+        items,
+        idempotencyKey: `delete:${items.map((item) => `${item.userId}:${item.companyId}`).join(',')}:${Date.now()}`,
+      }),
+    onSuccess: (job) => {
       setDeleteStudent(null)
       setDeleteCompanyId('')
-      toast('Alumno eliminado.')
+      setBulkDeleteOpen(false)
+      setSelectedIds(new Set())
+      if (job?.id) {
+        setActiveJobId(job.id)
+        toast('Eliminación iniciada. Podés seguir el progreso acá mismo.')
+      }
     },
-    onError: (err) => toast(getApiError(err) || 'No se pudo eliminar el alumno.', 'error'),
+    onError: (err) => toast(getApiError(err) || 'No se pudo iniciar la eliminación del alumno.', 'error'),
   })
 
   function openDelete(student: Admin) {
     setDeleteStudent(student)
     setDeleteCompanyId(student.companies?.[0]?.companyId ?? '')
+  }
+
+  function toggleSelected(id: string) {
+    setSelectedIds((current) => {
+      const next = new Set(current)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  function toggleAllPage() {
+    setSelectedIds((current) => {
+      const next = new Set(current)
+      if (allPageSelected) allStudents.forEach((student) => next.delete(student.id))
+      else allStudents.forEach((student) => next.add(student.id))
+      return next
+    })
+  }
+
+  function requestBulkDelete() {
+    if (selectedStudents.length === 0) return
+    if (!bulkDeleteCompanyId) {
+      toast('Seleccioná una empresa en el filtro para indicar en qué institución eliminar los alumnos.', 'error')
+      return
+    }
+    setBulkDeleteOpen(true)
   }
 
   if (isLoading) return <Card><TableSkeleton rows={6} /></Card>
@@ -185,24 +236,65 @@ export function StudentsTab({ companies }: { companies: Company[] }) {
             Exportar CSV
           </Button>
           {companyFilter && (
-            <div className="flex gap-1">
+            <div className="flex flex-wrap gap-1">
               <Button size="sm" variant="outline" onClick={() => { setMassCompanyId(companyFilter); setMassAction('activate') }} className="text-emerald-600">Activar todos</Button>
               <Button size="sm" variant="outline" onClick={() => { setMassCompanyId(companyFilter); setMassAction('deactivate') }} className="text-red-500">Desactivar todos</Button>
             </div>
           )}
         </div>
       </div>
+
+      {allStudents.length > 0 && (
+        <div className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-700 dark:bg-slate-800/40 sm:flex-row sm:items-center sm:justify-between">
+          <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+            <input
+              type="checkbox"
+              checked={allPageSelected}
+              onChange={toggleAllPage}
+              className="h-4 w-4 shrink-0 rounded border-slate-300 accent-slate-800 dark:border-slate-600"
+            />
+            Seleccionar todos los de esta página
+            {selectedStudents.length > 0 && (
+              <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-700 dark:text-slate-200">
+                {selectedStudents.length} seleccionado{selectedStudents.length === 1 ? '' : 's'}
+              </span>
+            )}
+          </label>
+          {selectedStudents.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              {!bulkDeleteCompanyId && (
+                <span className="text-[11px] text-amber-700 dark:text-amber-300">
+                  Elegí una empresa en el filtro para eliminar en lote.
+                </span>
+              )}
+              <Button size="sm" variant="outline" onClick={requestBulkDelete} className="border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/30">
+                Eliminar seleccionados ({selectedStudents.length})
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
+
       {filtered.length === 0 ? (
         <p className="py-8 text-center text-sm text-slate-400">{companyFilter || search ? 'Sin alumnos para los filtros seleccionados.' : 'Sin alumnos registrados.'}</p>
       ) : (
         <div className="space-y-2">
           {filtered.map((s) => (
-            <div key={s.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold">{s.firstName} {s.lastName}</p>
-                <p className="text-xs text-slate-400">{s.email}{s.companies && s.companies.length > 0 ? ` · ${s.companies.map((c) => c.companyName).join(', ')}` : ''}</p>
+            <div key={s.id} className="flex min-w-0 flex-col gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-700 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 flex-1 items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={selectedIds.has(s.id)}
+                  onChange={() => toggleSelected(s.id)}
+                  aria-label={`Seleccionar a ${s.firstName} ${s.lastName}`}
+                  className="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 accent-slate-800 dark:border-slate-600"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="break-words text-sm font-semibold">{s.firstName} {s.lastName}</p>
+                  <p className="break-words text-xs text-slate-400">{s.email}{s.companies && s.companies.length > 0 ? ` · ${s.companies.map((c) => c.companyName).join(', ')}` : ''}</p>
+                </div>
               </div>
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0 sm:justify-end">
                 <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${s.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
                   {s.isActive ? 'Activo' : 'Inactivo'}
                 </span>
@@ -278,9 +370,9 @@ export function StudentsTab({ companies }: { companies: Company[] }) {
       {deleteStudent && (
         <Modal
           open={true}
-          onClose={() => { if (!deleteMutation.isPending) setDeleteStudent(null) }}
+          onClose={() => { if (!deleteJobMutation.isPending) setDeleteStudent(null) }}
           title="Eliminar alumno"
-          description="Se eliminará definitivamente al alumno junto con sus cuotas, pagos, documentos, fotos de perfil y datos asociados."
+          description="La eliminación se procesa en segundo plano. Se borrarán definitivamente la cuenta/membresía, cuotas, pagos, documentos, foto de perfil y datos asociados."
           className="sm:max-w-lg"
         >
           <div className="space-y-4 px-5 py-4 sm:px-6">
@@ -301,13 +393,16 @@ export function StudentsTab({ companies }: { companies: Company[] }) {
                 </Select>
               </div>
             )}
-            <div className="flex justify-end gap-3">
-              <Button variant="outline" onClick={() => setDeleteStudent(null)} disabled={deleteMutation.isPending}>Cancelar</Button>
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button variant="outline" onClick={() => setDeleteStudent(null)} disabled={deleteJobMutation.isPending}>Cancelar</Button>
               <Button
                 variant="danger"
-                loading={deleteMutation.isPending}
+                loading={deleteJobMutation.isPending}
                 disabled={!deleteCompanyId}
-                onClick={() => deleteMutation.mutate()}
+                onClick={() => {
+                  if (!deleteStudent || !deleteCompanyId) return
+                  deleteJobMutation.mutate([{ userId: deleteStudent.id, companyId: deleteCompanyId }])
+                }}
                 className="bg-red-600 text-white hover:bg-red-700"
               >
                 Eliminar
@@ -316,6 +411,27 @@ export function StudentsTab({ companies }: { companies: Company[] }) {
           </div>
         </Modal>
       )}
+
+      <ConfirmModal
+        open={bulkDeleteOpen}
+        onClose={() => { if (!deleteJobMutation.isPending) setBulkDeleteOpen(false) }}
+        title="Eliminar alumnos seleccionados"
+        message={`¿Eliminar definitivamente ${selectedStudents.length} alumno${selectedStudents.length === 1 ? '' : 's'} de ${companies.find((c) => c.id === bulkDeleteCompanyId)?.name ?? 'la empresa seleccionada'}? Se borrarán sus cuotas, pagos, documentos, fotos y datos asociados. Esta acción no se puede deshacer.`}
+        confirmText={`Eliminar ${selectedStudents.length}`}
+        variant="danger"
+        loading={deleteJobMutation.isPending}
+        onConfirm={() => {
+          if (!bulkDeleteCompanyId) return
+          const items = selectedStudents
+            .filter((student) => student.companies?.some((company) => company.companyId === bulkDeleteCompanyId))
+            .map((student) => ({ userId: student.id, companyId: bulkDeleteCompanyId }))
+          if (items.length === 0) {
+            toast('No hay alumnos seleccionados en la empresa indicada.', 'error')
+            return
+          }
+          deleteJobMutation.mutate(items)
+        }}
+      />
 
       <ConfirmModal open={!!massAction} onClose={() => setMassAction(null)}
         title={massAction === 'activate' ? 'Activar alumnos' : 'Desactivar alumnos'}

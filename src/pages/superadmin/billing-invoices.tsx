@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
 import {
   AlertTriangle,
+  Ban,
   Building2,
   CheckCircle2,
   Clock,
@@ -152,6 +153,8 @@ function BillingInvoicesInner() {
   const [markPaidForm, setMarkPaidForm] = useState({ paymentMethod: 'Transfer', reference: '', notes: '' })
   const [deleteTarget, setDeleteTarget] = useState<SuperAdminBillingInvoice | null>(null)
   const [deleteReason, setDeleteReason] = useState('')
+  const [cancelTarget, setCancelTarget] = useState<SuperAdminBillingInvoice | null>(null)
+  const [cancelReason, setCancelReason] = useState('')
   const [showSpecific, setShowSpecific] = useState(false)
   const nowDate = new Date()
   const [specificForm, setSpecificForm] = useState({
@@ -277,6 +280,23 @@ function BillingInvoicesInner() {
     onError: (err) => toast(getApiError(err), 'error'),
   })
 
+  const cancelMutation = useMutation({
+    mutationFn: () => {
+      const reason = cancelReason.trim()
+      return apiService.post<SuperAdminBillingInvoice>(`/api/superadmin/billing/invoices/${cancelTarget!.id}/cancel`, {
+        reason: reason || null,
+      })
+    },
+    onSuccess: (updated) => {
+      toast('Factura cancelada. El período queda excluido de futuras generaciones.')
+      setCancelTarget(null)
+      setCancelReason('')
+      setDetailTarget((current) => (current && current.id === updated.id ? updated : current))
+      invalidateAll()
+    },
+    onError: (err) => toast(getApiError(err), 'error'),
+  })
+
   const adjustMutation = useMutation({
     mutationFn: () =>
       apiService.post<SuperAdminBillingInvoice>(`/api/superadmin/billing/invoices/${adjustTarget!.id}/adjust`, {
@@ -303,6 +323,18 @@ function BillingInvoicesInner() {
   function startMarkPaid(inv: SuperAdminBillingInvoice) {
     setMarkPaidForm({ paymentMethod: 'Transfer', reference: '', notes: '' })
     setMarkPaidTarget(inv)
+  }
+
+  // Cancelar / dar de baja una factura no requiere comprobante adjunto:
+  // solo queda bloqueado si ya está pagada o cancelada.
+  function canCancel(inv: SuperAdminBillingInvoice): boolean {
+    const status = normalizeInvoiceStatus(inv.status)
+    return status !== InvoiceStatus.Paid && status !== InvoiceStatus.Cancelled
+  }
+
+  function startCancel(inv: SuperAdminBillingInvoice) {
+    setCancelReason('')
+    setCancelTarget(inv)
   }
 
   function startReview(inv: { id: string }) {
@@ -671,6 +703,17 @@ function BillingInvoicesInner() {
                           Marcar como pagada
                         </Button>
                       )}
+                      {canCancel(inv) && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => startCancel(inv)}
+                          className="min-h-9 border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-300 dark:hover:bg-amber-950/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                        >
+                          <Ban className="h-3.5 w-3.5" aria-hidden="true" />
+                          Cancelar
+                        </Button>
+                      )}
                       <Button
                         variant="outline"
                         size="sm"
@@ -743,6 +786,17 @@ function BillingInvoicesInner() {
                               className="min-h-8 whitespace-nowrap bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
                             >
                               Marcar como pagada
+                            </Button>
+                          )}
+                          {canCancel(inv) && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => startCancel(inv)}
+                              className="min-h-8 whitespace-nowrap border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-300 dark:hover:bg-amber-950/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                            >
+                              <Ban className="h-3.5 w-3.5" aria-hidden="true" />
+                              Cancelar
                             </Button>
                           )}
                           <Button
@@ -984,6 +1038,17 @@ function BillingInvoicesInner() {
                   Editar importe
                 </Button>
               )}
+              {canCancel(detailTarget) && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => startCancel(detailTarget)}
+                  className="min-h-9 border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-300 dark:hover:bg-amber-950/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                >
+                  <Ban className="h-3.5 w-3.5" aria-hidden="true" />
+                  Cancelar factura
+                </Button>
+              )}
               <Button
                 size="sm"
                 onClick={() => downloadPdf(detailTarget)}
@@ -1211,6 +1276,46 @@ function BillingInvoicesInner() {
                 className="bg-slate-800 text-white hover:bg-slate-700"
               >
                 Guardar cambio
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {/* Modal Confirmar cancelación de factura */}
+      {cancelTarget && (
+        <Modal open onClose={() => { if (!cancelMutation.isPending) setCancelTarget(null) }} title="¿Cancelar esta factura?" className="sm:max-w-md">
+          <div className="space-y-4 px-5 py-4 sm:px-6">
+            <div className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 dark:border-amber-700/50 dark:bg-amber-950/20">
+              <Ban className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              <p className="text-sm text-slate-700 dark:text-slate-300">
+                Estás por cancelar la factura{' '}
+                <span className="font-semibold text-slate-900 dark:text-white">{cancelTarget.period}</span> de{' '}
+                <span className="font-semibold text-slate-900 dark:text-white">{cancelTarget.companyName ?? 'la empresa'}</span>.
+                No hace falta que tenga un comprobante adjunto: la factura quedará cancelada, dejará de contar en deuda y el período quedará excluido de futuras generaciones.
+              </p>
+            </div>
+            <div>
+              <label htmlFor="cancel-reason" className="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">
+                Motivo de la cancelación (opcional)
+              </label>
+              <Input
+                id="cancel-reason"
+                value={cancelReason}
+                onChange={(e) => setCancelReason(e.target.value)}
+                maxLength={1000}
+                placeholder="Ej: acuerdo comercial, cargo duplicado..."
+              />
+            </div>
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button variant="outline" size="sm" onClick={() => { setCancelTarget(null); setCancelReason('') }} disabled={cancelMutation.isPending} className="min-h-9">Volver</Button>
+              <Button
+                size="sm"
+                loading={cancelMutation.isPending}
+                onClick={() => { if (cancelTarget) cancelMutation.mutate() }}
+                className="min-h-9 bg-amber-600 text-white hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+              >
+                {cancelMutation.isPending ? 'Cancelando...' : 'Confirmar cancelación'}
               </Button>
             </div>
           </div>

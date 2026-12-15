@@ -210,6 +210,7 @@ const SuperAdminPriceIncreasesPage = lazyDefault(() => import('@/pages/superadmi
 const SuperAdminAssistantPage = lazyNamed(() => import('@/pages/superadmin/assistant'), 'SuperAdminAssistantPage')
 const SuperAdminAuditPage = lazyDefault(() => import('@/pages/superadmin/audit'))
 const SuperAdminInfrastructurePage = lazyDefault(() => import('@/pages/superadmin/infrastructure'))
+const SuperAdminStorageDocumentsPage = lazyDefault(() => import('@/pages/superadmin/storage-documents'))
 const SuperAdminBillingExclusionsPage = lazyDefault(() => import('@/pages/superadmin/billing-exclusions'))
 const SuperAdminGroupsPage = lazyDefault(() => import('@/pages/superadmin/groups'))
 const SuperAdminModulesPage = lazyDefault(() => import('@/pages/superadmin/modules'))
@@ -1028,6 +1029,7 @@ export default function App() {
                   <Route path="price-increases" element={<SuperAdminPriceIncreasesPage />} />
                   <Route path="audit" element={<SuperAdminAuditPage />} />
                   <Route path="infrastructure" element={<SuperAdminInfrastructurePage />} />
+                  <Route path="storage/documents" element={<SuperAdminStorageDocumentsPage />} />
                   <Route path="monitoring" element={<SuperAdminMonitoringPage />} />
                   <Route path="students" element={<SuperAdminStudentsPage />} />
                   <Route path="groups" element={<SuperAdminGroupsPage />} />

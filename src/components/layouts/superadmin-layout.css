@@ -89,21 +89,19 @@
 .sa-root *::before,
 .sa-root *::after { box-sizing: border-box; }
 
-.sa-root h1,
-.sa-root h2,
-.sa-root h3,
-.sa-root h4,
-.sa-root p { margin: 0; }
+/* Reglas base dentro de @layer base: en CSS las reglas sin capa tienen prioridad
+   sobre las utilidades de Tailwind (que viven en @layer utilities), aunque tengan
+   menor especificidad. Así text-white, mt-*, p-*, etc. siguen ganando en el shell. */
+@layer base {
+  :where(.sa-root) :where(h1, h2, h3, h4, p) { margin: 0; }
 
-.sa-root button,
-.sa-root input,
-.sa-root select,
-.sa-root textarea { font: inherit; color: inherit; }
+  :where(.sa-root) :where(button, input, select, textarea) { font: inherit; color: inherit; }
 
-.sa-root button { cursor: pointer; }
+  :where(.sa-root) :where(button) { cursor: pointer; }
 
-.sa-root a { color: var(--sa-blue-strong); text-decoration: none; }
-.sa-root a:hover { text-decoration: underline; }
+  :where(.sa-root) :where(a) { color: var(--sa-blue-strong); text-decoration: none; }
+  :where(.sa-root) :where(a):hover { text-decoration: underline; }
+}
 
 .sa-root :focus-visible {
   outline: 3px solid color-mix(in srgb, var(--sa-focus) 55%, transparent);
@@ -112,6 +110,14 @@
 }
 
 .sa-root ::selection { background: color-mix(in srgb, var(--sa-blue) 30%, transparent); }
+
+/* Evita que tarjetas y columnas de grilla empujen el ancho en mobile.
+   En @layer base para no pisar utilidades explícitas min-w-*. */
+@layer base {
+  :where(.sa-root) :where(.sa-view-root > *, .sa-view-root .grid > *, .sa-view-root .flex > *) {
+    min-width: 0;
+  }
+}
 
 .sa-root .sa-skip-link {
   position: fixed; top: -60px; left: 12px; z-index: 200;

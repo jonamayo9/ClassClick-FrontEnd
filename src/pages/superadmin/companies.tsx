@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   AlertCircle,
@@ -29,7 +29,6 @@ import { CardsSkeleton } from '@/components/ui/skeleton'
 import { apiService, getApiError } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import type { CompanyStructureType, CompanyVertical } from '@/types/auth'
-import { NatatoriosGeneralAdminPanel } from './natatorios-general-admin'
 
 interface Company {
   id: string
@@ -208,17 +207,6 @@ function Field({
   )
 }
 
-function DetailRow({ label, value }: { label: string; value: string | null | undefined }) {
-  return (
-    <div className="flex items-start justify-between gap-3 border-b border-slate-100 py-2 last:border-0 dark:border-slate-800">
-      <dt className="shrink-0 text-xs text-slate-500 dark:text-slate-400">{label}</dt>
-      <dd className="min-w-0 break-words text-right text-xs font-medium text-slate-800 dark:text-slate-200">
-        {value ?? '-'}
-      </dd>
-    </div>
-  )
-}
-
 function statusBadgeVariant(c: Company): BadgeVariant {
   if (c.operationalStatus === 'Configuration') return 'warning'
   if (c.operationalStatus === 'Suspended' || !c.isActive) return 'default'
@@ -228,6 +216,7 @@ function statusBadgeVariant(c: Company): BadgeVariant {
 function CompaniesInner() {
   const toast = useToast()
   const qc = useQueryClient()
+  const navigate = useNavigate()
 
   const [page, setPage] = useState(1)
   const [searchInput, setSearchInput] = useState('')
@@ -290,7 +279,6 @@ function CompaniesInner() {
     MercadoPago: { enabled: false, autoCollection: false, onlinePayments: false },
     Cash: { enabled: false, autoCollection: false, onlinePayments: false },
   })
-  const [detailTarget, setDetailTarget] = useState<Company | null>(null)
   const [toggleTarget, setToggleTarget] = useState<Company | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<Company | null>(null)
 
@@ -542,8 +530,7 @@ function CompaniesInner() {
   }
 
   function openCompanyDetail(companyId: string) {
-    const company = companies.find((c) => c.id === companyId)
-    if (company) setDetailTarget(company)
+    navigate(`/superadmin/companies/${companyId}/detail`)
   }
   function hasChildren(id: string) {
     return childCountOf(id) > 0
@@ -741,7 +728,7 @@ function CompaniesInner() {
                 const type: CompanyStructureType = c.structureType ?? 'Individual'
                 const childrenCount = childCountOf(c.id)
                 return (
-                  <Card key={c.id} className="flex h-full flex-col gap-3 p-4 transition hover:border-slate-300 hover:shadow-md dark:hover:border-slate-600">
+                  <Card key={c.id} className="flex h-full min-w-0 max-w-full flex-col gap-3 p-4 transition hover:border-slate-300 hover:shadow-md dark:hover:border-slate-600">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex min-w-0 items-start gap-3">
                         <span
@@ -785,18 +772,9 @@ function CompaniesInner() {
                     </div>
 
                     <div className="mt-auto flex flex-wrap gap-1.5 border-t border-slate-100 pt-3 dark:border-slate-800">
-                      <Button type="button" variant="outline" size="sm" onClick={() => setDetailTarget(c)}>
+                      <Button type="button" variant="outline" size="sm" onClick={() => openCompanyDetail(c.id)}>
                         Ver detalle
                       </Button>
-                      <Link
-                        to={`/superadmin/companies/${c.id}/detail`}
-                        className={cn(
-                          'inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800',
-                          FOCUS_RING_CLASS,
-                        )}
-                      >
-                        Ficha completa
-                      </Link>
                       {type === 'Group' && (
                         <Button type="button" variant="outline" size="sm" onClick={() => openChildren(c)}>
                           Hijas ({childrenCount})
@@ -1373,54 +1351,6 @@ function CompaniesInner() {
                   </div>
                 </div>
               </>
-            )}
-          </div>
-        </Modal>
-      )}
-
-      {detailTarget && (
-        <Modal
-          open={true}
-          onClose={() => setDetailTarget(null)}
-          title={detailTarget.name}
-          description={detailTarget.slug}
-          className="sm:max-w-lg"
-        >
-          <div className="space-y-3 px-5 py-4 sm:px-6">
-            <div className="flex flex-wrap gap-1.5">
-              <Badge variant={statusBadgeVariant(detailTarget)}>{statusLabel(detailTarget)}</Badge>
-              <Badge variant={STRUCTURE_VARIANT[detailTarget.structureType ?? 'Individual']}>
-                {detailTarget.structureType ? STRUCTURE_LABEL[detailTarget.structureType] : 'Individual'}
-              </Badge>
-              {detailTarget.vertical && detailTarget.structureType !== 'Group' && (
-                <Badge variant="default">{VERTICAL_LABEL[detailTarget.vertical] ?? detailTarget.vertical}</Badge>
-              )}
-            </div>
-
-            <dl className="rounded-xl border border-slate-200 px-3 py-1 dark:border-slate-700">
-              <DetailRow label="Tipo" value={detailTarget.structureType ? STRUCTURE_LABEL[detailTarget.structureType] : 'Individual'} />
-              {detailTarget.structureType !== 'Group' && <DetailRow label="Vertical" value={detailTarget.vertical ? VERTICAL_LABEL[detailTarget.vertical] : '—'} />}
-              {detailTarget.structureType === 'Group' && <DetailRow label="Empresas hijas" value={String(childCountOf(detailTarget.id))} />}
-              {detailTarget.structureType === 'Child' && <DetailRow label="Grupo padre" value={detailTarget.parentCompanyName ?? '—'} />}
-              <DetailRow label="Slug" value={detailTarget.slug} />
-              <DetailRow label="Email" value={detailTarget.email} />
-              <DetailRow label="Teléfono" value={detailTarget.phone} />
-              <DetailRow label="WhatsApp" value={detailTarget.whatsapp} />
-              <DetailRow label="Descripción" value={detailTarget.description} />
-              <DetailRow label="Dirección" value={detailTarget.addressLine1} />
-              <DetailRow label="Ciudad" value={detailTarget.city} />
-              <DetailRow label="Provincia" value={detailTarget.stateOrProvince} />
-              <DetailRow label="País" value={detailTarget.country} />
-              <DetailRow label="CP" value={detailTarget.postalCode} />
-              <DetailRow label="Estado" value={detailTarget.isActive ? 'Activa' : 'Inactiva'} />
-            </dl>
-
-            {detailTarget.vertical === 'Natatorios' && detailTarget.structureType !== 'Group' && (
-              <div className="pt-1">
-                <NatatoriosGeneralAdminPanel
-                  companySlug={detailTarget.slug}
-                />
-              </div>
             )}
           </div>
         </Modal>
