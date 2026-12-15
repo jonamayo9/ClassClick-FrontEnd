@@ -16,6 +16,20 @@ interface Admin { id: string; email: string; firstName: string; lastName: string
 interface Company { id: string; name: string; slug?: string }
 interface StudentListResponse { items: Admin[]; total: number; page: number; pageSize: number }
 
+const PAGE_SIZE_OPTIONS = [20, 50, 100, 200] as const
+const ACTIVE_JOB_STORAGE_KEY = 'classclick.superadmin.students.activeJobId'
+const PAGE_SIZE_STORAGE_KEY = 'classclick.superadmin.students.pageSize'
+
+function readStoredPageSize(): number {
+  try {
+    const stored = Number(window.localStorage.getItem(PAGE_SIZE_STORAGE_KEY))
+    if ((PAGE_SIZE_OPTIONS as readonly number[]).includes(stored)) return stored
+  } catch {
+    // Sin almacenamiento disponible: usar valor por defecto.
+  }
+  return 20
+}
+
 export function StudentsTab({ companies }: { companies: Company[] }) {
   const toast = useToast()
   const qc = useQueryClient()
@@ -24,6 +38,7 @@ export function StudentsTab({ companies }: { companies: Company[] }) {
   const [statusFilter, setStatusFilter] = useState('')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(readStoredPageSize)
   const [editStudent, setEditStudent] = useState<Admin | null>(null)
   const [editForm, setEditForm] = useState({ firstName: '', lastName: '', email: '' })
   const [pwStudent, setPwStudent] = useState<Admin | null>(null)
@@ -32,23 +47,51 @@ export function StudentsTab({ companies }: { companies: Company[] }) {
   const [toggleTarget, setToggleTarget] = useState<Admin | null>(null)
   const [massCompanyId, setMassCompanyId] = useState('')
   const [massAction, setMassAction] = useState<'activate' | 'deactivate' | null>(null)
-  const [activeJobId, setActiveJobId] = useState<string | null>(null)
+  const [activeJobId, setActiveJobId] = useState<string | null>(() => {
+    try {
+      return window.localStorage.getItem(ACTIVE_JOB_STORAGE_KEY)
+    } catch {
+      return null
+    }
+  })
   const [deleteStudent, setDeleteStudent] = useState<Admin | null>(null)
   const [deleteCompanyId, setDeleteCompanyId] = useState('')
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false)
 
-  const PAGE_SIZE = 20
+  useEffect(() => {
+    try {
+      if (activeJobId) window.localStorage.setItem(ACTIVE_JOB_STORAGE_KEY, activeJobId)
+      else window.localStorage.removeItem(ACTIVE_JOB_STORAGE_KEY)
+    } catch {
+      // Sin persistencia local disponible.
+    }
+  }, [activeJobId])
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(PAGE_SIZE_STORAGE_KEY, String(pageSize))
+    } catch {
+      // Sin persistencia local disponible.
+    }
+  }, [pageSize])
+
   const { data: studentsPage, isLoading } = useQuery({
-    queryKey: ['superadmin-students', companyFilter, statusFilter, search, page],
+    queryKey: ['superadmin-students', companyFilter, statusFilter, search, page, pageSize],
     queryFn: () => {
-      const params = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) })
+      const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) })
       if (companyFilter) params.set('companyId', companyFilter)
       if (statusFilter) params.set('isActive', statusFilter)
       if (search.trim()) params.set('search', search.trim())
       return apiService.get<StudentListResponse>(`/api/superadmin/students?${params.toString()}`)
     },
   })
+
+  useEffect(() => {
+    if (!studentsPage) return
+    const maxPage = Math.max(1, Math.ceil(studentsPage.total / pageSize))
+    if (page > maxPage) setPage(maxPage)
+  }, [studentsPage, page, pageSize])
 
   const allStudents = studentsPage?.items ?? []
   const filtered = allStudents
@@ -65,7 +108,7 @@ export function StudentsTab({ companies }: { companies: Company[] }) {
 
   useEffect(() => {
     setSelectedIds(new Set())
-  }, [companyFilter, statusFilter, search, page])
+  }, [companyFilter, statusFilter, search, page, pageSize])
 
   const updateMutation = useMutation({
     mutationFn: () => apiService.put(`/api/superadmin/admins/${editStudent!.id}`, { firstName: editForm.firstName, lastName: editForm.lastName, email: editForm.email, isActive: editStudent!.isActive }),
@@ -92,7 +135,7 @@ export function StudentsTab({ companies }: { companies: Company[] }) {
       let currentPage = 1
       while (true) {
         const res = await apiService.get<StudentListResponse>(
-          `/api/superadmin/students?page=${currentPage}&pageSize=100&companyId=${encodeURIComponent(massCompanyId)}`
+          `/api/superadmin/students?page=${currentPage}&pageSize=200&companyId=${encodeURIComponent(massCompanyId)}`
         )
         ids.push(...res.items.map((s) => s.id))
         if (ids.length >= res.total || res.items.length === 0) break
@@ -116,12 +159,13 @@ export function StudentsTab({ companies }: { companies: Company[] }) {
     onError: () => toast('Error al iniciar la operación masiva.', 'error'),
   })
 
-  const { data: activeJob } = useQuery({
+  const { data: activeJob, isError: activeJobIsError } = useQuery({
     queryKey: ['superadmin-bulk-job', activeJobId],
     queryFn: () => apiService.get<{
-      id: string; status: string; total: number; processed: number; succeeded: number; failed: number; lastError?: string | null
+      id: string; type?: string; status: string; total: number; processed: number; succeeded: number; failed: number; lastError?: string | null
     }>(`/api/superadmin/bulk-jobs/${activeJobId}`),
     enabled: !!activeJobId,
+    retry: false,
     refetchInterval: (query) => {
       const status = query.state.data?.status
       return status && ['Completed', 'PartiallyFailed', 'Failed'].includes(status) ? false : 2000
@@ -129,9 +173,13 @@ export function StudentsTab({ companies }: { companies: Company[] }) {
   })
 
   useEffect(() => {
+    if (activeJobIsError) setActiveJobId(null)
+  }, [activeJobIsError])
+
+  useEffect(() => {
     if (!activeJob || !activeJobId || !['Completed', 'PartiallyFailed', 'Failed'].includes(activeJob.status)) return
     qc.invalidateQueries({ queryKey: ['superadmin-students'] })
-    const timeout = window.setTimeout(() => setActiveJobId(null), 4000)
+    const timeout = window.setTimeout(() => setActiveJobId(null), 5000)
     return () => window.clearTimeout(timeout)
   }, [activeJob, activeJobId, qc])
 
@@ -149,7 +197,7 @@ export function StudentsTab({ companies }: { companies: Company[] }) {
       setSelectedIds(new Set())
       if (job?.id) {
         setActiveJobId(job.id)
-        toast('Eliminación iniciada. Podés seguir el progreso acá mismo.')
+        toast('Eliminación iniciada en segundo plano. El proceso continúa aunque refresques la pantalla.')
       }
     },
     onError: (err) => toast(getApiError(err) || 'No se pudo iniciar la eliminación del alumno.', 'error'),
@@ -192,7 +240,7 @@ export function StudentsTab({ companies }: { companies: Company[] }) {
   return (
     <Card className="p-5 space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <h2 className="text-sm font-bold">Alumnos ({filtered.length})</h2>
+        <h2 className="text-sm font-bold">Alumnos ({studentsPage?.total ?? filtered.length})</h2>
         <div className="flex flex-wrap items-center gap-2">
           <Input
             value={search}
@@ -244,6 +292,18 @@ export function StudentsTab({ companies }: { companies: Company[] }) {
           )}
         </div>
       </div>
+
+      {activeJob && (
+        <JobProgressCard
+          title={activeJob.type === 'student_bulk_delete' ? 'Eliminación masiva de alumnos' : 'Actualización masiva de alumnos'}
+          status={activeJob.status}
+          total={activeJob.total}
+          processed={activeJob.processed}
+          succeeded={activeJob.succeeded}
+          failed={activeJob.failed}
+          lastError={activeJob.lastError}
+        />
+      )}
 
       {allStudents.length > 0 && (
         <div className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-700 dark:bg-slate-800/40 sm:flex-row sm:items-center sm:justify-between">
@@ -315,19 +375,20 @@ export function StudentsTab({ companies }: { companies: Company[] }) {
         </div>
       )}
 
-      {activeJob && (
-        <JobProgressCard
-          status={activeJob.status}
-          total={activeJob.total}
-          processed={activeJob.processed}
-          succeeded={activeJob.succeeded}
-          failed={activeJob.failed}
-          lastError={activeJob.lastError}
+      {studentsPage && (
+        <Pagination
+          page={page}
+          pageSize={pageSize}
+          totalCount={studentsPage.total}
+          onPageChange={setPage}
+          loading={isLoading}
+          showPageNumbers
+          pageSizeOptions={[...PAGE_SIZE_OPTIONS]}
+          onPageSizeChange={(nextPageSize) => {
+            setPageSize(nextPageSize)
+            setPage(1)
+          }}
         />
-      )}
-
-      {(studentsPage?.total ?? 0) > PAGE_SIZE && (
-        <Pagination page={page} pageSize={PAGE_SIZE} totalCount={studentsPage?.total ?? 0} onPageChange={setPage} loading={isLoading} />
       )}
 
       {editStudent && (

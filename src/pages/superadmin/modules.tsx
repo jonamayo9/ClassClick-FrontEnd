@@ -122,6 +122,18 @@ function ModulesContent() {
         </p>
       </div>
 
+      {activeJob && (
+        <JobProgressCard
+          title="Actualización masiva de módulos"
+          status={activeJob.status}
+          total={activeJob.total}
+          processed={activeJob.processed}
+          succeeded={activeJob.succeeded}
+          failed={activeJob.failed}
+          lastError={activeJob.lastError}
+        />
+      )}
+
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="space-y-3 p-4">
           <div className="flex items-center justify-between gap-2">
@@ -197,17 +209,6 @@ function ModulesContent() {
           </Button>
         </Card>
       </div>
-
-      {activeJob && (
-        <JobProgressCard
-          status={activeJob.status}
-          total={activeJob.total}
-          processed={activeJob.processed}
-          succeeded={activeJob.succeeded}
-          failed={activeJob.failed}
-          lastError={activeJob.lastError}
-        />
-      )}
 
       <BulkActionBar selectedCount={selectedCompanies.length} onClear={() => setSelectedCompanies([])}>
         <span className="text-xs text-slate-500">{selectedModuleCodes.length} cambio{selectedModuleCodes.length === 1 ? '' : 's'} de módulos</span>

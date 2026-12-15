@@ -120,7 +120,7 @@ export function Pagination({
         <div className="flex items-center justify-end gap-2 text-xs text-slate-500 dark:text-slate-400">
           <span>Por página</span>
           <div className="w-20">
-            <Select value={String(pageSize)} onChange={(e) => onPageSizeChange?.(Number(e.target.value))}>
+            <Select aria-label="Registros por página" value={String(pageSize)} onChange={(e) => onPageSizeChange?.(Number(e.target.value))}>
               {pageSizeOptions.map((n) => (
                 <option key={n} value={n}>{n}</option>
               ))}

@@ -32,6 +32,7 @@ interface MockState {
   storageFiles: Array<Record<string, unknown>>
   requests: Array<{ method: string; path: string; body: unknown }>
   cancelled: boolean
+  deleteJobStatus: 'Pending' | 'Processing' | 'Completed' | 'Failed'
 }
 
 function initialState(): MockState {
@@ -150,6 +151,7 @@ function initialState(): MockState {
     ],
     requests: [],
     cancelled: false,
+    deleteJobStatus: 'Completed',
   }
 }
 
@@ -208,7 +210,8 @@ async function mockApi(page: Page, state: MockState) {
       return json({})
     }
     if (path === '/api/superadmin/students' && method === 'GET') {
-      return json({ items: state.students, total: state.students.length, page: 1, pageSize: 20 })
+      const requestedPageSize = Number(url.searchParams.get('pageSize') ?? '20')
+      return json({ items: state.students, total: state.students.length, page: 1, pageSize: requestedPageSize })
     }
     if (path === '/api/superadmin/students/export') {
       return route.fulfill({ status: 200, contentType: 'text/csv', body: 'id\n1' })
@@ -217,7 +220,13 @@ async function mockApi(page: Page, state: MockState) {
       return json({ id: 'job-delete-1', status: 'Pending', total: 2, processed: 0, succeeded: 0, failed: 0 }, 202)
     }
     if (path === '/api/superadmin/bulk-jobs/job-delete-1' && method === 'GET') {
-      return json({ id: 'job-delete-1', status: 'Completed', total: 2, processed: 2, succeeded: 2, failed: 0 })
+      if (state.deleteJobStatus === 'Completed') {
+        return json({ id: 'job-delete-1', type: 'student_bulk_delete', status: 'Completed', total: 2, processed: 2, succeeded: 2, failed: 0 })
+      }
+      if (state.deleteJobStatus === 'Failed') {
+        return json({ id: 'job-delete-1', type: 'student_bulk_delete', status: 'Failed', total: 2, processed: 2, succeeded: 0, failed: 2, lastError: 'Error de prueba' })
+      }
+      return json({ id: 'job-delete-1', type: 'student_bulk_delete', status: state.deleteJobStatus, total: 2, processed: 0, succeeded: 0, failed: 0 })
     }
     if (path === '/api/superadmin/companies/options') return json(companies)
     if (path === '/api/superadmin/companies/paged') {
@@ -435,7 +444,41 @@ test.describe('SuperAdmin correcciones producción', () => {
       { userId: 'student-1', companyId: 'company-demo' },
       { userId: 'student-2', companyId: 'company-demo' },
     ]))
-    await expect(page.getByText(/Operación masiva: (Pendiente|Procesando|Completado)/)).toBeVisible()
+    await expect(page.getByText(/Eliminación masiva de alumnos: (Pendiente|Procesando|Completado)/)).toBeVisible()
+  })
+
+  test('alumnos: paginado 20/50/100/200 y job persistente al refrescar', async ({ page }) => {
+    const state = initialState()
+    state.deleteJobStatus = 'Processing'
+    await seedSuperAdmin(page)
+    await mockApi(page, state)
+    await page.setViewportSize({ width: 1366, height: 900 })
+    await page.goto('/superadmin/students')
+    await expect(page.getByText('Lucía Alumna').first()).toBeVisible()
+
+    const sizeRequest = page.waitForRequest((req) => req.url().includes('/api/superadmin/students?') && req.url().includes('pageSize=200'))
+    await page.getByLabel('Registros por página').click()
+    await page.getByRole('option', { name: '200', exact: true }).click()
+    await sizeRequest
+    await expect(page.getByText('Alumnos (2)')).toBeVisible()
+
+    await page.getByRole('checkbox', { name: 'Seleccionar todos los de esta página' }).check()
+    await page.getByRole('button', { name: 'Eliminar seleccionados (2)' }).click()
+    const jobResponse = page.waitForResponse((res) => res.url().endsWith('/api/superadmin/bulk-jobs/students/delete'))
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Eliminar 2' }).click()
+    await jobResponse
+    await expect(page.getByText('Eliminación masiva de alumnos: Procesando')).toBeVisible()
+    const progressBox = await page.getByText('Eliminación masiva de alumnos: Procesando').boundingBox()
+    const studentsHeading = await page.getByRole('heading', { name: /Alumnos \(/ }).boundingBox()
+    const firstStudentBox = await page.getByText('Lucía Alumna').first().boundingBox()
+    expect(progressBox && studentsHeading && firstStudentBox && progressBox.y > studentsHeading.y && progressBox.y < firstStudentBox.y).toBe(true)
+
+    await page.reload()
+    await expect(page.getByText('Eliminación masiva de alumnos: Procesando')).toBeVisible()
+    state.deleteJobStatus = 'Completed'
+    state.students = []
+    await expect(page.getByText('Eliminación masiva de alumnos: Completado')).toBeVisible({ timeout: 10_000 })
+    await expect(page.getByText('Sin alumnos registrados.')).toBeVisible()
   })
 
   test('detalle de empresa en español y edición de módulos', async ({ page }) => {
