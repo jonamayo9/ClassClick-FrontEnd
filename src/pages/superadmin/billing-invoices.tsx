@@ -1166,6 +1166,57 @@ function BillingInvoicesInner() {
         </Modal>
       )}
 
+      {/* Modal Editar importe + comentario */}
+      {adjustTarget && (
+        <Modal open onClose={() => setAdjustTarget(null)} title={`Editar cargo ${adjustTarget.period} — ${adjustTarget.companyName ?? ''}`} className="sm:max-w-md">
+          <div className="px-5 py-4 sm:px-6 space-y-4">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Nuevo importe total *</label>
+              <Input
+                type="number"
+                min={0}
+                step="0.01"
+                value={adjustForm.totalAmount}
+                onChange={(e) => setAdjustForm({ ...adjustForm, totalAmount: e.target.value })}
+              />
+              <p className="mt-1 text-xs text-slate-400">
+                Importe actual: {FMT.format(adjustTarget.totalAmount)}. La mora, si corresponde, se recalcula sobre el nuevo total.
+              </p>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Comentario para la empresa *</label>
+              <textarea
+                value={adjustForm.comment}
+                onChange={(e) => setAdjustForm({ ...adjustForm, comment: e.target.value })}
+                rows={3}
+                maxLength={1500}
+                placeholder="Ej: se corrigió el cargo porque faltaban usuarios adicionales del período."
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+              <p className="mt-1 text-xs text-slate-400">El comentario queda visible para la empresa en el detalle del cargo.</p>
+            </div>
+
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button variant="outline" size="sm" onClick={() => setAdjustTarget(null)} disabled={adjustMutation.isPending}>Cancelar</Button>
+              <Button
+                size="sm"
+                loading={adjustMutation.isPending}
+                disabled={
+                  adjustForm.totalAmount === '' ||
+                  Number(adjustForm.totalAmount) < 0 ||
+                  !adjustForm.comment.trim()
+                }
+                onClick={() => adjustMutation.mutate()}
+                className="bg-slate-800 text-white hover:bg-slate-700"
+              >
+                Guardar cambio
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
       {/* Modal Confirmar eliminación de factura */}
       {deleteTarget && (
         <Modal open onClose={() => setDeleteTarget(null)} title="¿Eliminar esta factura?" className="sm:max-w-md">
