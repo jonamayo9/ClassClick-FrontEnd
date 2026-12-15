@@ -15,6 +15,32 @@
   "screenshots": [],
   "prefer_related_applications": false,
   "edge_side_panel": {},
+  "shortcuts": [
+    {
+      "name": "SuperAdmin · Empresas",
+      "short_name": "Empresas",
+      "url": "/superadmin/companies",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "SuperAdmin · Cobros",
+      "short_name": "Cobros",
+      "url": "/superadmin/billing/invoices",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "SuperAdmin · Módulos",
+      "short_name": "Módulos",
+      "url": "/superadmin/modules",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "SuperAdmin · Auditoría",
+      "short_name": "Auditoría",
+      "url": "/superadmin/audit",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
   "icons": [
     {
       "src": "/icons/icon-192.png",

@@ -9,7 +9,8 @@ import { Modal } from '@/components/ui/modal'
 import { Badge } from '@/components/ui/badge'
 import { ConfirmModal } from '@/components/ui/confirm-modal'
 import { EmptyState } from '@/components/ui/empty-state'
-import { Spinner } from '@/components/ui/spinner'
+import { TableSkeleton } from '@/components/ui/skeleton'
+import { FilterBar } from '@/components/ui/filter-bar'
 import { apiService, getApiError } from '@/lib/api'
 import { NEWS_TYPE_LABEL, NEWS_TYPE_OPTIONS, NEWS_TYPE_VARIANT, normalizeNewsType } from '@/lib/news-type'
 
@@ -86,6 +87,9 @@ function NewsInner() {
 
   const [editor, setEditor] = useState<NewsItem | 'new' | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<NewsItem | null>(null)
+  const [search, setSearch] = useState('')
+  const [typeFilter, setTypeFilter] = useState('')
+  const [statusFilter, setStatusFilter] = useState('')
   const [form, setForm] = useState({
     title: '',
     message: '',
@@ -181,6 +185,16 @@ function NewsInner() {
 
   const canSave = form.title.trim() && form.message.trim() && !!form.type && form.publishedAtUtc && (!form.allCompanies ? form.companyIds.length > 0 : true)
 
+  const filteredNews = news.filter((item) => {
+    if (typeFilter && normalizeNewsType(item.type) !== typeFilter) return false
+    if (statusFilter && item.status !== statusFilter) return false
+    if (search.trim()) {
+      const term = search.trim().toLowerCase()
+      if (!`${item.title} ${item.message}`.toLowerCase().includes(term)) return false
+    }
+    return true
+  })
+
   return (
     <div className="space-y-5 pb-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -191,13 +205,43 @@ function NewsInner() {
         <Button size="sm" onClick={openCreate} className="bg-slate-800 text-white hover:bg-slate-700">+ Crear novedad</Button>
       </div>
 
+      <FilterBar
+        actions={(search || typeFilter || statusFilter) ? (
+          <Button variant="outline" size="sm" onClick={() => { setSearch(''); setTypeFilter(''); setStatusFilter('') }}>Limpiar filtros</Button>
+        ) : undefined}
+      >
+        <label className="min-w-[200px] flex-1 space-y-1 text-xs font-semibold text-slate-500">
+          Buscar
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Título o mensaje..." />
+        </label>
+        <label className="min-w-[140px] space-y-1 text-xs font-semibold text-slate-500">
+          Tipo
+          <Select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="w-full">
+            <option value="">Todos</option>
+            {NEWS_TYPE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          </Select>
+        </label>
+        <label className="min-w-[140px] space-y-1 text-xs font-semibold text-slate-500">
+          Estado
+          <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-full">
+            <option value="">Todos</option>
+            <option value="active">Activa</option>
+            <option value="future">Futura</option>
+            <option value="expired">Vencida</option>
+            <option value="inactive">Desactivada</option>
+          </Select>
+        </label>
+      </FilterBar>
+
       {isLoading ? (
-        <div className="flex items-center justify-center py-14"><Spinner className="h-8 w-8 text-slate-600" /></div>
+        <TableSkeleton rows={6} />
       ) : news.length === 0 ? (
         <Card className="p-6"><EmptyState title="Sin novedades" description="Creá una novedad para comunicarte con los administradores de las empresas." /></Card>
+      ) : filteredNews.length === 0 ? (
+        <Card className="p-6"><EmptyState title="Sin resultados" description="No hay novedades para los filtros seleccionados." /></Card>
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
-          {news.map((item) => (
+          {filteredNews.map((item) => (
             <Card key={item.id} className="p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">

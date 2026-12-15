@@ -261,7 +261,7 @@ function StudentsPageInner() {
     onError: (e: Error) => {
       const axiosError = e as AxiosError<{ message?: string }>
       const serverMsg = axiosError.response?.data?.message
-      toast(serverMsg || 'Error al eliminar. El alumno puede tener cursos, pagos o tutores asociados.', 'error')
+      toast(serverMsg || 'No se pudo eliminar el alumno.', 'error')
     },
   })
   const toggleMutation = useMutation({

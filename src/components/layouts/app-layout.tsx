@@ -107,17 +107,32 @@ const adminGroups: NavGroup[] = [
 const superadminNav: NavItem[] = [
   { label: 'Dashboard', path: '/superadmin', icon: '📊' },
   { label: 'Empresas', path: '/superadmin/companies', icon: '🏢' },
+  { label: 'Grupos', path: '/superadmin/groups', icon: '🏢' },
+  { label: 'Monitoreo', path: '/superadmin/monitoring', icon: '📊' },
+  { label: 'Alumnos', path: '/superadmin/students', icon: '🎓' },
+  { label: 'Módulos', path: '/superadmin/modules', icon: '🧩' },
   { label: 'Admins', path: '/superadmin/admins', icon: '👤' },
   { label: 'Asistente Clicky', path: '/superadmin/assistant', icon: '✨' },
   { label: 'Tipos doc.', path: '/superadmin/document-types', icon: '📄' },
   { label: 'Consumo y usuarios', path: '/superadmin/billing', icon: '💰' },
+  { label: 'Config. comercial', path: '/superadmin/billing/commercial', icon: '📋' },
   { label: 'Cobros de empresas', path: '/superadmin/billing/invoices', icon: '🧾' },
+  { label: 'Exclusiones', path: '/superadmin/billing/exclusions', icon: '🚫' },
   { label: 'Aumentos programados', path: '/superadmin/price-increases', icon: '📈' },
   { label: 'Novedades', path: '/superadmin/news', icon: '📢' },
   { label: 'Config. ClassClick', path: '/superadmin/billing/settings', icon: '⚙️' },
+  { label: 'Auditoría', path: '/superadmin/audit', icon: '📜' },
+  { label: 'Infraestructura', path: '/superadmin/infrastructure', icon: '🖥️' },
 ]
 
 // Accesos principales del SuperAdmin para la bottom nav mobile (el resto vive en el menú hamburguesa / "Más").
+const superadminSidebarGroups: { name: string; paths: string[] }[] = [
+  { name: 'Operación', paths: ['/superadmin', '/superadmin/monitoring', '/superadmin/companies', '/superadmin/groups', '/superadmin/students', '/superadmin/admins'] },
+  { name: 'Facturación', paths: ['/superadmin/billing', '/superadmin/billing/commercial', '/superadmin/billing/invoices', '/superadmin/billing/exclusions', '/superadmin/price-increases'] },
+  { name: 'Contenido', paths: ['/superadmin/assistant', '/superadmin/news', '/superadmin/document-types'] },
+  { name: 'Sistema', paths: ['/superadmin/modules', '/superadmin/billing/settings', '/superadmin/audit', '/superadmin/infrastructure'] },
+]
+
 const superadminBottomNav: NavItem[] = [
   { label: 'Dashboard', path: '/superadmin', icon: '📊' },
   { label: 'Empresas', path: '/superadmin/companies', icon: '🏢' },
@@ -195,6 +210,25 @@ export function AppLayout() {
   const [attendanceOpen, setAttendanceOpen] = useState(false)
   const [attendanceChoice, setAttendanceChoice] = useState(false)
   const [clickyBottomReserve, setClickyBottomReserve] = useState(0)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return typeof window !== 'undefined' && window.localStorage.getItem('classclick.sidebar.collapsed') === '1'
+    } catch {
+      return false
+    }
+  })
+
+  function toggleSidebar() {
+    setSidebarCollapsed((current) => {
+      const next = !current
+      try {
+        window.localStorage.setItem('classclick.sidebar.collapsed', next ? '1' : '0')
+      } catch {
+        // Sin persistencia disponible.
+      }
+      return next
+    })
+  }
   const clickyLayoutControls = useMemo(() => ({ setBottomReserve: setClickyBottomReserve }), [setClickyBottomReserve])
   const assistantReady = useAfterFirstPaint()
   const drawerRef = useRef<HTMLElement>(null)
@@ -213,8 +247,6 @@ export function AppLayout() {
     ) ?? null
   }, [companyList, activeCompanySlug])
 
-  const companyName = companyDisplayName(activeCompany ?? { name: activeCompanySlug ?? '' }) || activeCompanySlug || 'ClassClick'
-  const companyLogo = activeCompany?.logoUrl || activeCompany?.LogoUrl || ''
   const assistantUserName = (user?.name ?? user?.firstName ?? '').trim()
   const assistantUserId = (user?.id ?? user?.email ?? '').trim()
   const assistantVerticalHint = activeCompany?.vertical
@@ -241,6 +273,10 @@ export function AppLayout() {
   const isDocente = role === 'docente'
   const isDelegate = role === 'delegate'
   const isSuperAdmin = role === 'superadmin'
+  const companyName = isSuperAdmin
+    ? 'ClassClick'
+    : (companyDisplayName(activeCompany ?? { name: activeCompanySlug ?? '' }) || activeCompanySlug || 'ClassClick')
+  const companyLogo = isSuperAdmin ? '' : (activeCompany?.logoUrl || activeCompany?.LogoUrl || '')
 
   const isGroupContext = contextMode === 'group' || activeCompany?.structureType === 'Group'
   const isEducativaContext = isAdmin && !isGroupContext && activeCompany?.vertical === 'Educativa' && activeCompany?.structureType !== 'Group'
@@ -588,6 +624,16 @@ export function AppLayout() {
   const delegateItems = isDelegate ? delegateNav.filter((item) => moduleEnabled(item.module)) : []
   const delegateBottomItems = isDelegate ? delegateItems.filter((item) => item.path !== '/delegate/profile') : []
   const superadminItems = isSuperAdmin ? superadminNav : []
+  const superadminCrumb = navMode === 'superadmin'
+    ? (location.pathname.match(/^\/superadmin\/companies\/[^/]+\/detail/)
+        ? 'Empresas / Detalle'
+        : location.pathname === '/superadmin'
+          ? 'Dashboard'
+          : superadminItems
+              .filter((item) => item.path !== '/superadmin')
+              .sort((a, b) => b.path.length - a.path.length)
+              .find((item) => location.pathname === item.path || location.pathname.startsWith(`${item.path}/`))?.label ?? 'Panel')
+    : null
   const superadminBottomItems = isSuperAdmin ? superadminBottomNav : []
   const superadminMoreItems = isSuperAdmin ? superadminItems.filter((i) => !superadminBottomNav.some((b) => b.path === i.path)) : []
   const allItems = navMode === 'superadmin' ? superadminItems
@@ -609,7 +655,13 @@ export function AppLayout() {
 
   // Contenido del panel "Más": se adapta a la vertical/rol activo.
   const moreSections: NavGroup[] =
-    navMode === 'superadmin' ? (superadminMoreItems.length ? [{ name: 'Todas las opciones', key: 'sa-more', items: superadminMoreItems }] : [])
+    navMode === 'superadmin' ? superadminSidebarGroups
+      .map((group) => ({
+        name: group.name,
+        key: `sa-${group.name}`,
+        items: superadminMoreItems.filter((item) => group.paths.includes(item.path)),
+      }))
+      .filter((group) => group.items.length > 0)
     : navMode === 'educativa' ? visibleEducativaGroups
     : navMode === 'fitness' ? visibleFitnessGroups
     : navMode === 'natatorios' ? visibleNatatoriosGroups
@@ -782,7 +834,28 @@ export function AppLayout() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
-            {companyList.length > 1 ? (
+            {isSuperAdmin && (
+              <button
+                type="button"
+                onClick={toggleSidebar}
+                className="hidden h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 lg:flex"
+                aria-label={sidebarCollapsed ? 'Mostrar menú lateral' : 'Ocultar menú lateral'}
+                title={sidebarCollapsed ? 'Mostrar menú lateral' : 'Ocultar menú lateral'}
+              >
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={sidebarCollapsed ? 'M4 6h16M4 12h16M4 18h16' : 'M4 6h10M4 12h10M4 18h10M18 6l-4 6 4 6'} />
+                </svg>
+              </button>
+            )}
+            {isSuperAdmin ? (
+              <Link to="/superadmin" className="flex min-w-0 items-center gap-2.5 rounded-xl px-1 py-1">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-slate-900 to-blue-700 text-xs font-black text-white shadow-sm">CC</span>
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-black tracking-tight sm:text-base">ClassClick</span>
+                  <span className="block truncate text-[10px] font-semibold uppercase tracking-wider text-slate-400">Centro de control</span>
+                </span>
+              </Link>
+            ) : companyList.length > 1 ? (
               <div className="relative min-w-0">
                 <button onClick={() => setCompanyOpen(!companyOpen)}
                   className="flex items-center gap-2 rounded-xl px-1 py-1 transition hover:bg-slate-50 dark:hover:bg-slate-800">
@@ -815,6 +888,13 @@ export function AppLayout() {
                 <span className="truncate text-base font-black tracking-tight sm:text-lg">{companyName}</span>
               </Link>
             )}
+            {superadminCrumb && (
+              <div className="hidden items-center gap-1.5 border-l border-slate-200 pl-3 text-xs text-slate-400 dark:border-slate-700 md:flex">
+                <span>SuperAdmin</span>
+                <span aria-hidden="true">/</span>
+                <span className="max-w-[220px] truncate font-semibold text-slate-700 dark:text-slate-200">{superadminCrumb}</span>
+              </div>
+            )}
           </div>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             <NotificationsBell />
@@ -837,10 +917,29 @@ export function AppLayout() {
 
       <div className="flex flex-1 pb-[calc(env(safe-area-inset-bottom)+96px)] lg:pb-0">
         {/* Desktop sidebar */}
-        <aside className="hidden w-60 shrink-0 overflow-y-auto border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 lg:block">
+        <aside className={`hidden shrink-0 overflow-y-auto border-r border-slate-200 bg-white transition-all duration-200 dark:border-slate-800 dark:bg-slate-900 lg:block ${isSuperAdmin && sidebarCollapsed ? 'w-0 overflow-hidden border-r-0' : 'w-60'}`}>
           <nav className="flex flex-col gap-4 p-3 pb-8">
-            {navMode === 'superadmin' ? superadminItems.map((item) => navLink(item,
-              'flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition'))
+            {navMode === 'superadmin' ? (
+              <div className="flex flex-col gap-4">
+                <Link to="/superadmin" className="rounded-2xl bg-gradient-to-br from-slate-900 to-blue-950 px-4 py-3 text-white transition hover:opacity-95">
+                  <p className="text-sm font-black">Panel SuperAdmin</p>
+                  <p className="mt-0.5 text-[10px] text-slate-400">Control central ClassClick</p>
+                </Link>
+                {superadminSidebarGroups.map((group) => {
+                  const items = superadminItems.filter((item) => group.paths.includes(item.path))
+                  if (items.length === 0) return null
+                  return (
+                    <div key={group.name}>
+                      <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{group.name}</h3>
+                      <div className="flex flex-col gap-0.5">
+                        {items.map((item) => navLink(item,
+                          'flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition'))}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )
             : navMode === 'group' ? (
               <div className="flex flex-col gap-0.5">
                 {groupItems.map((item) => navLink(item,
@@ -1401,7 +1500,7 @@ export function AppLayout() {
                 </div>
               )
             })}
-            {companyList.length > 1 && (
+            {!isSuperAdmin && companyList.length > 1 && (
               <div className="border-t border-slate-200 pt-4 dark:border-slate-800">
                 <p className="mb-2 px-1 text-xs font-bold uppercase tracking-widest text-slate-400">Cambiar empresa</p>
                 <div className="grid grid-cols-1 gap-1">

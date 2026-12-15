@@ -1,0 +1,10 @@
+export type AdminTab =
+  | 'overview'
+  | 'settings'
+  | 'companies'
+  | 'providers'
+  | 'knowledge'
+  | 'conversations'
+  | 'support'
+  | 'statistics'
+  | 'audit'

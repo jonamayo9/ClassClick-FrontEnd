@@ -19,6 +19,31 @@ export function isFixedExtraChargeMode(value: unknown): boolean {
 export const InvoiceStatus = { Draft: 1, Issued: 2, Pending: 3, UnderReview: 4, Paid: 5, Overdue: 6, Cancelled: 7 } as const
 export type InvoiceStatusValue = (typeof InvoiceStatus)[keyof typeof InvoiceStatus]
 
+// El backend serializa enums como string (JsonStringEnumConverter), pero algunos
+// consumidores históricos envían/reciben números. Normalizamos ambos formatos a
+// su valor numérico para no perder acciones por comparar con Number("Pending") = NaN.
+export function normalizeInvoiceStatus(value: unknown): number | null {
+  const raw = String(value ?? '').trim()
+  if (!raw) return null
+  switch (raw) {
+    case '1':
+    case 'Draft': return InvoiceStatus.Draft
+    case '2':
+    case 'Issued': return InvoiceStatus.Issued
+    case '3':
+    case 'Pending': return InvoiceStatus.Pending
+    case '4':
+    case 'UnderReview': return InvoiceStatus.UnderReview
+    case '5':
+    case 'Paid': return InvoiceStatus.Paid
+    case '6':
+    case 'Overdue': return InvoiceStatus.Overdue
+    case '7':
+    case 'Cancelled': return InvoiceStatus.Cancelled
+    default: return null
+  }
+}
+
 // Traducción centralizada de estado. El backend serializa los enums como STRING
 // (JsonStringEnumConverter), por eso se aceptan número y string.
 const STATUS_LABELS: Record<string, string> = {

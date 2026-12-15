@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiService, getApiError } from '@/lib/api'
 import { useToast } from '@/components/ui/toast'
 import { Card } from '@/components/ui/card'
@@ -12,6 +12,7 @@ import { Switch } from '@/components/ui/switch'
 import { Spinner } from '@/components/ui/spinner'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Modal } from '@/components/ui/modal'
+import { ConfirmModal } from '@/components/ui/confirm-modal'
 import { Badge } from '@/components/ui/badge'
 import { Pagination } from '@/components/ui/pagination'
 import { DatePicker } from '@/components/ui/date-picker'
@@ -19,7 +20,7 @@ import { FitnessPageHeader } from '../components/page-header'
 import { FitnessKpiCard } from '../components/kpi-card'
 import { localDateLabel, todayIsoDate } from '@/lib/fitness'
 import type { FitnessMember, FitnessMemberList } from '@/types/fitness'
-import { Eye, Pencil, Plus, Power, RotateCcw, Search, UserCheck, UserRoundX, Users } from 'lucide-react'
+import { Eye, Pencil, Plus, Power, RotateCcw, Search, Trash2, UserCheck, UserRoundX, Users } from 'lucide-react'
 
 interface MemberForm {
   username: string
@@ -56,6 +57,7 @@ export function FitnessMembersPage() {
   const [searchParams] = useSearchParams()
   const slug = companySlug ?? ''
   const toast = useToast()
+  const qc = useQueryClient()
 
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
@@ -70,6 +72,8 @@ export function FitnessMembersPage() {
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
   const [togglingId, setTogglingId] = useState('')
+  const [deleteTarget, setDeleteTarget] = useState<FitnessMember | null>(null)
+  const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
     const timer = window.setTimeout(() => { setSearch(searchInput); setPage(1) }, 300)
@@ -200,6 +204,21 @@ export function FitnessMembersPage() {
     }
   }
 
+  async function deleteMember() {
+    if (!deleteTarget) return
+    setDeleting(true)
+    try {
+      await apiService.del(`/api/admin/${slug}/fitness/members/${deleteTarget.id}`)
+      toast('Socio eliminado.')
+      setDeleteTarget(null)
+      qc.invalidateQueries({ queryKey: ['fitness-members'] })
+    } catch (error) {
+      toast(getApiError(error) || 'No se pudo eliminar el socio.', 'error')
+    } finally {
+      setDeleting(false)
+    }
+  }
+
   const totalMembers = membersQuery.data?.totalMembers ?? 0
   const activeMembers = membersQuery.data?.activeMembers ?? 0
 
@@ -323,6 +342,9 @@ export function FitnessMembersPage() {
                         <Button variant="ghost" size="sm" loading={togglingId === member.id} onClick={() => toggle(member)} title={member.isActive ? 'Desactivar' : 'Activar'}>
                           <Power className="h-4 w-4" />
                         </Button>
+                        <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(member)} title="Eliminar socio" aria-label="Eliminar socio">
+                          <Trash2 className="h-4 w-4 text-rose-600" />
+                        </Button>
                       </div>
                     </td>
                   </tr>
@@ -362,6 +384,7 @@ export function FitnessMembersPage() {
                   </Link>
                   <Button variant="ghost" size="sm" onClick={() => openEdit(member)} aria-label="Editar socio"><Pencil className="h-4 w-4" /></Button>
                   <Button variant="ghost" size="sm" loading={togglingId === member.id} onClick={() => toggle(member)} aria-label={member.isActive ? 'Desactivar socio' : 'Activar socio'}><Power className="h-4 w-4" /></Button>
+                  <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(member)} aria-label="Eliminar socio"><Trash2 className="h-4 w-4 text-rose-600" /></Button>
                 </div>
               </div>
             ))}
@@ -493,6 +516,17 @@ export function FitnessMembersPage() {
           </div>
         </div>
       </Modal>
+
+      <ConfirmModal
+        open={!!deleteTarget}
+        onClose={() => { if (!deleting) setDeleteTarget(null) }}
+        title="Eliminar socio"
+        message={deleteTarget ? `¿Eliminar definitivamente a ${deleteTarget.fullName}? Se borrarán todas sus cuotas, pagos, documentos, fotos de perfil y datos asociados.` : ''}
+        confirmText="Eliminar"
+        variant="danger"
+        loading={deleting}
+        onConfirm={deleteMember}
+      />
     </div>
   )
 }

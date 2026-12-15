@@ -160,7 +160,7 @@ export function ClickWidget({
     companySlug,
     resetKey: mode === 'company' ? companySlug ?? '' : 'public',
     moduleKey: mode === 'company' ? screen.moduleKey : null,
-    routePath: mode === 'company' ? location.pathname : null,
+    routePath: `${location.pathname}${location.hash}`,
     verticalHint: mode === 'public' ? verticalHint ?? null : null,
   })
   const clearChatError = chat.clearError

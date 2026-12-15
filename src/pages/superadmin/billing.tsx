@@ -6,8 +6,9 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
+import { CardsSkeleton } from '@/components/ui/skeleton'
 import { Modal } from '@/components/ui/modal'
-import { apiService } from '@/lib/api'
+import { apiService, getApiError } from '@/lib/api'
 import { BillingPeriodDetail } from '@/components/billing/billing-period-detail'
 import { normalizeExtraChargeMode, type ExtraChargeModeKey } from './billing.types'
 
@@ -38,26 +39,28 @@ function BillingInner() {
     enabled: !!selectedCompanyId,
   })
 
-  const { data: settings } = useQuery({
-    queryKey: ['billing-settings', selectedCompanyId],
-    queryFn: () => apiService.get<BillingSettings>(`/api/superadmin/billing/${selectedCompanyId}`),
-    enabled: !!selectedCompanyId,
-  })
-
   const saveMutation = useMutation({
     mutationFn: (body: BillingSettings) => apiService.post('/api/superadmin/billing', body),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['billing-settings'] }); setShowSettings(false); toast('Configuración guardada.') },
     onError: () => toast('Error al guardar.', 'error'),
   })
 
-  function openSettings(c: Company) {
-    const s = settings || { companyId: c.id, basePrice: 0, includedUsers: 0, extraChargeMode: 'PerUser' as ExtraChargeModeKey, extraUserPrice: 0, extraFixedAmount: 0, billingDay: 1, dueDay: 10, notifyDaysBefore: 5 }
-    setForm({ ...s, extraChargeMode: normalizeExtraChargeMode(s.extraChargeMode) })
+  async function openSettings(c: Company) {
+    // Cargar la configuración de la empresa clickeada antes de abrir el modal.
+    // Evita reutilizar el estado de la empresa seleccionada previamente.
     setSelectedCompanyId(c.id)
-    setShowSettings(true)
+    try {
+      const s = await apiService.get<BillingSettings | null>(`/api/superadmin/billing/${c.id}`)
+      const fallback: BillingSettings = { companyId: c.id, basePrice: 0, includedUsers: 0, extraChargeMode: 'PerUser', extraUserPrice: 0, extraFixedAmount: 0, billingDay: 1, dueDay: 10, notifyDaysBefore: 5 }
+      const resolved = s ? { ...fallback, ...s } : fallback
+      setForm({ ...resolved, companyId: c.id, extraChargeMode: normalizeExtraChargeMode(resolved.extraChargeMode) })
+      setShowSettings(true)
+    } catch (err) {
+      toast(getApiError(err) || 'Error al cargar la configuración.', 'error')
+    }
   }
 
-  if (isLoading) return <div className="flex items-center justify-center py-24"><Spinner className="h-8 w-8 text-slate-600" /></div>
+  if (isLoading) return <div className="space-y-5 pb-8"><h1 className="text-xl font-black sm:text-2xl">Facturación</h1><CardsSkeleton count={6} /></div>
 
   return (
     <div className="space-y-5 pb-8">
@@ -153,11 +156,11 @@ function BillingInner() {
       {showSettings && (
         <Modal open={true} onClose={() => setShowSettings(false)} title="Configurar facturación" className="sm:max-w-md">
           <div className="px-5 py-4 sm:px-6 space-y-4">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div><label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Precio base</label><Input type="number" step="0.01" value={form.basePrice} onChange={(e) => setForm({ ...form, basePrice: Number(e.target.value) })} /></div>
               <div><label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Usuarios incluidos</label><Input type="number" value={form.includedUsers} onChange={(e) => setForm({ ...form, includedUsers: Number(e.target.value) })} /></div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Modo extra</label>
                 <Select value={form.extraChargeMode} onChange={(e) => setForm({ ...form, extraChargeMode: normalizeExtraChargeMode(e.target.value) })}>
@@ -167,7 +170,7 @@ function BillingInner() {
               </div>
               <div><label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Precio por extra</label><Input type="number" step="0.01" value={form.extraUserPrice} onChange={(e) => setForm({ ...form, extraUserPrice: Number(e.target.value) })} /></div>
             </div>
-            <div className="grid grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div><label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Monto fijo extra</label><Input type="number" step="0.01" value={form.extraFixedAmount} onChange={(e) => setForm({ ...form, extraFixedAmount: Number(e.target.value) })} /></div>
               <div><label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Día facturación</label><Input type="number" min={1} max={31} value={form.billingDay} onChange={(e) => setForm({ ...form, billingDay: Number(e.target.value) })} /></div>
               <div><label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Día de vencimiento</label><Input type="number" min={1} max={31} value={form.dueDay} onChange={(e) => setForm({ ...form, dueDay: Number(e.target.value) })} /></div>

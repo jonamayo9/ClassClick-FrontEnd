@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card } from '@/components/ui/card'
 import { Modal } from '@/components/ui/modal'
+import { ConfirmModal } from '@/components/ui/confirm-modal'
 import { Pagination } from '@/components/ui/pagination'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Spinner } from '@/components/ui/spinner'
@@ -55,6 +56,8 @@ function AlumnosInner() {
   const [enrolling, setEnrolling] = useState(false)
   const [toggleTarget, setToggleTarget] = useState<StudentRow | null>(null)
   const [toggling, setToggling] = useState(false)
+  const [deleteTarget, setDeleteTarget] = useState<StudentRow | null>(null)
+  const [deleting, setDeleting] = useState(false)
   const [detailStudent, setDetailStudent] = useState<StudentRow | null>(null)
 
   const params = new URLSearchParams({ page: String(page), pageSize: '20' })
@@ -183,6 +186,21 @@ function AlumnosInner() {
       toast(getApiError(err) || 'No se pudo actualizar el estado.', 'error')
     } finally {
       setToggling(false)
+    }
+  }
+
+  async function deleteStudent() {
+    if (!deleteTarget) return
+    setDeleting(true)
+    try {
+      await apiService.del(`/api/educativa/${slug}/students/${deleteTarget.userId}`)
+      toast(`${deleteTarget.fullName} fue eliminado.`)
+      setDeleteTarget(null)
+      invalidate()
+    } catch (err) {
+      toast(getApiError(err) || 'No se pudo eliminar el alumno.', 'error')
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -341,6 +359,7 @@ function AlumnosInner() {
                         { label: 'Inscribir', onClick: () => { setEnrollTarget(s); setEnrollCommissionId('') } },
                         { label: 'Editar', onClick: () => openEdit(s) },
                         { label: s.isActive ? 'Desactivar' : 'Activar', onClick: () => setToggleTarget(s) },
+                        { label: 'Eliminar', onClick: () => setDeleteTarget(s), danger: true },
                       ]} />
                     </div>
                   </div>
@@ -433,6 +452,17 @@ function AlumnosInner() {
           </div>
         </div>
       </Modal>
+
+      <ConfirmModal
+        open={!!deleteTarget}
+        onClose={() => { if (!deleting) setDeleteTarget(null) }}
+        title="Eliminar alumno"
+        message={deleteTarget ? `¿Eliminar definitivamente a ${deleteTarget.fullName}? Se borrarán todas sus cuotas, pagos, documentos, fotos y datos asociados.` : ''}
+        confirmText="Eliminar"
+        variant="danger"
+        loading={deleting}
+        onConfirm={deleteStudent}
+      />
 
       <StudentDetailModal
         open={!!detailStudent}

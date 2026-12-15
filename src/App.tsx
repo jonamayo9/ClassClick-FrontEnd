@@ -34,6 +34,7 @@ function DemoRedirect() {
 }
 
 const AppLayout = lazyNamed(() => import('@/components/layouts/app-layout'), 'AppLayout')
+const SuperAdminLayout = lazyNamed(() => import('@/components/layouts/superadmin-layout'), 'SuperAdminLayout')
 
 // Las páginas públicas se cargan solo al visitarlas. Mantenerlas fuera del
 // bundle principal evita que un usuario autenticado descargue todo el sitio
@@ -207,6 +208,15 @@ const SuperAdminDocumentTypesPage = lazyDefault(() => import('@/pages/superadmin
 const SuperAdminNewsPage = lazyDefault(() => import('@/pages/superadmin/news'))
 const SuperAdminPriceIncreasesPage = lazyDefault(() => import('@/pages/superadmin/price-increases'))
 const SuperAdminAssistantPage = lazyNamed(() => import('@/pages/superadmin/assistant'), 'SuperAdminAssistantPage')
+const SuperAdminAuditPage = lazyDefault(() => import('@/pages/superadmin/audit'))
+const SuperAdminInfrastructurePage = lazyDefault(() => import('@/pages/superadmin/infrastructure'))
+const SuperAdminBillingExclusionsPage = lazyDefault(() => import('@/pages/superadmin/billing-exclusions'))
+const SuperAdminGroupsPage = lazyDefault(() => import('@/pages/superadmin/groups'))
+const SuperAdminModulesPage = lazyDefault(() => import('@/pages/superadmin/modules'))
+const SuperAdminCompanyDetailPage = lazyDefault(() => import('@/pages/superadmin/company-detail'))
+const SuperAdminMonitoringPage = lazyDefault(() => import('@/pages/superadmin/monitoring'))
+const SuperAdminCommercialBillingPage = lazyDefault(() => import('@/pages/superadmin/billing-commercial'))
+const SuperAdminStudentsPage = lazyDefault(() => import('@/pages/superadmin/students'))
 const AssistantPage = lazyNamed(() => import('@/features/assistant/pages/assistant-page'), 'AssistantPage')
 const GroupAdminPage = lazyNamed(() => import('@/pages/group-admin/page'), 'GroupAdminPage')
 const EducativaCommissionsPage = lazyNamed(() => import('@/pages/educativa/commissions/page'), 'EducativaCommissionsPage')
@@ -1002,17 +1012,26 @@ export default function App() {
                   <Route path="tienda/pedido/:id" element={<GuardedRoute moduleCode="clothing"><ClothingSlugBinder><StudentClothingOrderDetail /></ClothingSlugBinder></GuardedRoute>} />
                 </Route>
 
-                <Route path="superadmin" element={<RoleGuard roles={['superadmin']}><AppLayout /></RoleGuard>}>
+                <Route path="superadmin" element={<RoleGuard roles={['superadmin']}><SuperAdminLayout /></RoleGuard>}>
                   <Route index element={<SuperAdminDashboard />} />
                   <Route path="companies" element={<SuperAdminCompaniesPage />} />
+                  <Route path="companies/:companyId/detail" element={<SuperAdminCompanyDetailPage />} />
                   <Route path="admins" element={<SuperAdminAdminsPage />} />
                   <Route path="assistant" element={<SuperAdminAssistantPage />} />
                   <Route path="billing" element={<SuperAdminBillingPage />} />
                   <Route path="billing/invoices" element={<SuperAdminBillingInvoicesPage />} />
+                  <Route path="billing/commercial" element={<SuperAdminCommercialBillingPage />} />
+                  <Route path="billing/exclusions" element={<SuperAdminBillingExclusionsPage />} />
                   <Route path="billing/settings" element={<SuperAdminBillingSettingsPage />} />
                   <Route path="document-types" element={<SuperAdminDocumentTypesPage />} />
                   <Route path="news" element={<SuperAdminNewsPage />} />
                   <Route path="price-increases" element={<SuperAdminPriceIncreasesPage />} />
+                  <Route path="audit" element={<SuperAdminAuditPage />} />
+                  <Route path="infrastructure" element={<SuperAdminInfrastructurePage />} />
+                  <Route path="monitoring" element={<SuperAdminMonitoringPage />} />
+                  <Route path="students" element={<SuperAdminStudentsPage />} />
+                  <Route path="groups" element={<SuperAdminGroupsPage />} />
+                  <Route path="modules" element={<SuperAdminModulesPage />} />
                 </Route>
 
                 <Route path="group-admin/:companySlug" element={<RoleGuard roles={['admin', 'superadmin']}><AppLayout /></RoleGuard>}>

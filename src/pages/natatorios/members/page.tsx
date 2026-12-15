@@ -34,6 +34,7 @@ import {
   Receipt,
   RotateCcw,
   Search,
+  Trash2,
   UserCheck,
   UserRoundX,
   Users,
@@ -98,6 +99,8 @@ export function NatatoriosMembersPage() {
   const [saving, setSaving] = useState(false)
   const [statusTarget, setStatusTarget] = useState<NatatoriosMember | null>(null)
   const [statusBusy, setStatusBusy] = useState(false)
+  const [deleteTarget, setDeleteTarget] = useState<NatatoriosMember | null>(null)
+  const [deleteBusy, setDeleteBusy] = useState(false)
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -244,6 +247,21 @@ export function NatatoriosMembersPage() {
       toast(getApiError(error) || 'No se pudo cambiar el estado.', 'error')
     } finally {
       setStatusBusy(false)
+    }
+  }
+
+  async function deleteMember() {
+    if (!deleteTarget) return
+    setDeleteBusy(true)
+    try {
+      await apiService.del(`/api/admin/${slug}/natatorios/members/${deleteTarget.id}`)
+      toast('Socio eliminado.')
+      setDeleteTarget(null)
+      await query.refetch()
+    } catch (error) {
+      toast(getApiError(error) || 'No se pudo eliminar el socio.', 'error')
+    } finally {
+      setDeleteBusy(false)
     }
   }
 
@@ -415,6 +433,9 @@ export function NatatoriosMembersPage() {
                         >
                           <Power className={`h-4 w-4 ${member.isActive ? 'text-emerald-600' : 'text-slate-400'}`} />
                         </Button>
+                        <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(member)} title="Eliminar socio" aria-label="Eliminar socio">
+                          <Trash2 className="h-4 w-4 text-rose-600" />
+                        </Button>
                       </div>
                     </td>
                   </tr>
@@ -456,6 +477,7 @@ export function NatatoriosMembersPage() {
                   </Link>
                   <Button variant="ghost" size="sm" onClick={() => openEdit(member)} aria-label="Editar socio"><Pencil className="h-4 w-4" /></Button>
                   <Button variant="ghost" size="sm" onClick={() => setStatusTarget(member)} aria-label={member.isActive ? 'Desactivar socio' : 'Activar socio'}><Power className="h-4 w-4" /></Button>
+                  <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(member)} aria-label="Eliminar socio"><Trash2 className="h-4 w-4 text-rose-600" /></Button>
                 </div>
               </div>
             ))}
@@ -622,6 +644,17 @@ export function NatatoriosMembersPage() {
         variant={statusTarget?.isActive ? 'danger' : 'primary'}
         loading={statusBusy}
         onConfirm={changeStatus}
+      />
+
+      <ConfirmModal
+        open={!!deleteTarget}
+        onClose={() => { if (!deleteBusy) setDeleteTarget(null) }}
+        title="Eliminar socio"
+        message={deleteTarget ? `¿Eliminar definitivamente a ${deleteTarget.fullName}? Se borrarán todas sus cuotas, pagos, documentos, fotos de perfil y datos asociados.` : ''}
+        confirmText="Eliminar"
+        variant="danger"
+        loading={deleteBusy}
+        onConfirm={deleteMember}
       />
     </div>
   )

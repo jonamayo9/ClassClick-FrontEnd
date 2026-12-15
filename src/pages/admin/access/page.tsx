@@ -6,6 +6,7 @@ import { ToastProvider, useToast } from '@/components/ui/toast'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { ConfirmModal } from '@/components/ui/confirm-modal'
 import { Input } from '@/components/ui/input'
 import { Modal } from '@/components/ui/modal'
 import { Select } from '@/components/ui/select'
@@ -16,7 +17,7 @@ import { apiService, getApiError } from '@/lib/api'
 import { config } from '@/lib/config'
 import { useAuth } from '@/stores/auth'
 
-type Tab = 'dashboard' | 'settings' | 'students' | 'logs' | 'devices' | 'credentials' | 'operators'
+type Tab = 'dashboard' | 'settings' | 'students' | 'logs' | 'devices' | 'installation' | 'credentials' | 'operators'
 
 interface AccessSettings {
   companyId: string
@@ -110,6 +111,8 @@ interface AccessDashboard {
 
 interface AccessDevice {
   id: string
+  companyId?: string
+  companyName?: string
   name: string
   location?: string | null
   mode: string
@@ -119,6 +122,31 @@ interface AccessDevice {
   firmwareVersion?: string | null
   isOnline: boolean
   createdAtUtc: string
+}
+
+interface AccessDistributionPlatform {
+  key: string
+  name: string
+  platform: string
+  version: string
+  available: boolean
+  downloadUrl?: string | null
+  sizeBytes?: number | null
+  sha256?: string | null
+  isSigned: boolean
+  unavailableReason?: string | null
+  requirements: string[]
+  installSteps: string[]
+  warnings: string[]
+}
+
+interface AccessDistribution {
+  companyId: string
+  companyName: string
+  anyAvailable: boolean
+  pairingNote: string
+  signingNote: string
+  platforms: AccessDistributionPlatform[]
 }
 
 interface AccessCredential {
@@ -166,6 +194,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'students', label: 'Alumnos y cupos' },
   { key: 'logs', label: 'Historial' },
   { key: 'devices', label: 'Dispositivos' },
+  { key: 'installation', label: 'Instalación' },
   { key: 'credentials', label: 'Credenciales' },
   { key: 'operators', label: 'Operadores' },
 ]
@@ -179,6 +208,18 @@ function useSlug() {
 function formatDate(value?: string | null) {
   if (!value) return '—'
   return new Date(value).toLocaleString('es-AR')
+}
+
+function formatBytes(value?: number | null) {
+  if (!value || value <= 0) return '—'
+  const units = ['B', 'KB', 'MB', 'GB']
+  let size = value
+  let unit = 0
+  while (size >= 1024 && unit < units.length - 1) {
+    size /= 1024
+    unit += 1
+  }
+  return `${size.toFixed(unit === 0 ? 0 : 1)} ${units[unit]}`
 }
 
 function decisionBadge(log: AccessLog) {
@@ -791,6 +832,7 @@ function DevicesTab({ slug }: { slug: string }) {
   const [secretDevice, setSecretDevice] = useState<{ name: string; key?: string; deviceId: string; pairingToken?: string } | null>(null)
   const [readingsDevice, setReadingsDevice] = useState<AccessDevice | null>(null)
   const [editDevice, setEditDevice] = useState<AccessDevice | null>(null)
+  const [revokeTarget, setRevokeTarget] = useState<AccessDevice | null>(null)
   const [form, setForm] = useState({ name: '', location: '', mode: 'Reception' })
   const [editForm, setEditForm] = useState({ name: '', location: '', mode: 'Reception' })
 
@@ -861,7 +903,12 @@ function DevicesTab({ slug }: { slug: string }) {
 
   const revoke = useMutation({
     mutationFn: (device: AccessDevice) => apiService.post(`/api/admin/${slug}/access/devices/${device.id}/revoke`, {}),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['access-devices', slug] }); toast('Dispositivo revocado.') },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['access-devices', slug] })
+      qc.invalidateQueries({ queryKey: ['access-dashboard', slug] })
+      setRevokeTarget(null)
+      toast('Dispositivo revocado. La acción quedó auditada.')
+    },
     onError: (error) => toast(error instanceof Error ? error.message : 'No se pudo revocar.', 'error'),
   })
 
@@ -871,25 +918,30 @@ function DevicesTab({ slug }: { slug: string }) {
       <Card className="p-0">
         {isLoading ? <div className="flex justify-center py-16"><Spinner className="h-8 w-8 text-slate-600" /></div> : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left text-xs">
+            <table className="w-full min-w-[820px] text-left text-xs">
               <thead className="border-b border-slate-200 text-slate-400 dark:border-slate-700">
-                <tr><th className="px-4 py-3">Nombre</th><th className="px-4 py-3">Ubicación</th><th className="px-4 py-3">Modo</th><th className="px-4 py-3">Estado</th><th className="px-4 py-3">Último heartbeat</th><th className="px-4 py-3"></th></tr>
+                <tr><th className="px-4 py-3">Dispositivo</th><th className="px-4 py-3">Modo</th><th className="px-4 py-3">Estado</th><th className="px-4 py-3">Última conexión</th><th className="px-4 py-3"></th></tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {devices.map((device) => (
                   <tr key={device.id}>
-                    <td className="px-4 py-3 font-semibold">{device.name}<div className="text-[11px] text-slate-400">{device.keyPrefix}</div></td>
-                    <td className="px-4 py-3">{device.location || '—'}</td>
+                    <td className="px-4 py-3">
+                      <div className="font-semibold">{device.name}</div>
+                      <div className="text-[11px] text-slate-400">{device.keyPrefix}</div>
+                      <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                        Institución: {device.companyName || '—'} · Sede: {device.location || 'Sin sede'}
+                      </div>
+                    </td>
                     <td className="px-4 py-3">{device.mode}</td>
                     <td className="px-4 py-3"><Badge variant={device.status === 'Active' ? (device.isOnline ? 'success' : 'warning') : 'danger'}>{device.status === 'Active' ? (device.isOnline ? 'Online' : 'Offline') : device.status}</Badge></td>
                     <td className="px-4 py-3">{formatDate(device.lastSeenAtUtc)}</td>
                     <td className="px-4 py-3 text-right">
-                      <div className="flex justify-end gap-1">
+                      <div className="ml-auto flex max-w-[300px] flex-wrap justify-end gap-1">
                         <Button size="sm" variant="outline" onClick={() => { setEditDevice(device); setEditForm({ name: device.name, location: device.location || '', mode: device.mode }) }}>Editar</Button>
                         <Button size="sm" variant="outline" onClick={() => setReadingsDevice(device)}>Lecturas</Button>
                         {device.status === 'Active' && <Button size="sm" variant="outline" onClick={() => pairing.mutate(device)} loading={pairing.isPending}>Vincular</Button>}
                         <Button size="sm" variant="outline" onClick={() => rotate.mutate(device)}>Rotar clave</Button>
-                        {device.status === 'Active' && <Button size="sm" variant="danger" onClick={() => revoke.mutate(device)}>Revocar</Button>}
+                        {device.status === 'Active' && <Button size="sm" variant="danger" onClick={() => setRevokeTarget(device)}>Revocar</Button>}
                       </div>
                     </td>
                   </tr>
@@ -978,6 +1030,130 @@ function DevicesTab({ slug }: { slug: string }) {
           )}
         </div>
       </Modal>
+
+      <ConfirmModal
+        open={!!revokeTarget}
+        onClose={() => setRevokeTarget(null)}
+        title="Revocar dispositivo"
+        message={revokeTarget
+          ? `Vas a revocar «${revokeTarget.name}» (${revokeTarget.location || 'sin sede'}). Dejará de autorizar accesos en el próximo heartbeat y la acción quedará registrada en la auditoría.`
+          : ''}
+        confirmText="Revocar dispositivo"
+        loading={revoke.isPending}
+        onConfirm={() => { if (revokeTarget) revoke.mutate(revokeTarget) }}
+      />
+    </div>
+  )
+}
+
+function InstallationTab({ slug, onOpenDevices }: { slug: string; onOpenDevices: () => void }) {
+  const { data, isLoading } = useQuery({
+    queryKey: ['access-distribution', slug],
+    queryFn: () => apiService.get<AccessDistribution>(`/api/admin/${slug}/access/distribution`),
+    enabled: !!slug,
+    staleTime: 5 * 60 * 1000,
+  })
+
+  if (isLoading) return <div className="flex justify-center py-16"><Spinner className="h-8 w-8 text-slate-600" /></div>
+  if (!data) return <Card><p className="text-sm text-slate-400">No se pudo cargar el catálogo de instaladores.</p></Card>
+
+  return (
+    <div className="space-y-5">
+      <Card className="space-y-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-base font-bold">Instalación de clientes Access</h2>
+            <p className="mt-1 text-xs text-slate-400">
+              Descargá el cliente correspondiente, instalalo y vinculalo a {data.companyName} desde la pestaña Dispositivos.
+            </p>
+          </div>
+          <Badge variant={data.anyAvailable ? 'success' : 'warning'}>
+            {data.anyAvailable ? 'Descargas publicadas' : 'Sin paquetes publicados'}
+          </Badge>
+        </div>
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-300">
+          <p className="font-semibold">Advertencia de firma</p>
+          <p className="mt-1">{data.signingNote}</p>
+        </div>
+        <div className="flex flex-col items-start gap-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-600 sm:flex-row sm:items-center dark:bg-slate-800 dark:text-slate-300">
+          <span className="flex-1">{data.pairingNote}</span>
+          <Button size="sm" variant="outline" onClick={onOpenDevices}>Ir a Dispositivos</Button>
+        </div>
+      </Card>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        {data.platforms.map((platform) => (
+          <Card key={platform.key} className="flex flex-col gap-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{platform.platform}</p>
+                <h3 className="text-base font-bold">{platform.name}</h3>
+                <p className="text-xs text-slate-400">Versión {platform.version}</p>
+              </div>
+              <div className="flex flex-col items-end gap-1">
+                <Badge variant={platform.available ? 'success' : 'warning'}>
+                  {platform.available ? 'Publicado' : 'Sin publicar'}
+                </Badge>
+                <Badge variant={platform.isSigned ? 'success' : 'danger'}>
+                  {platform.isSigned ? 'Firmado' : 'Sin firmar'}
+                </Badge>
+              </div>
+            </div>
+
+            {platform.available && platform.downloadUrl ? (
+              <div className="space-y-2">
+                <a
+                  href={platform.downloadUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
+                >
+                  Descargar {platform.platform}
+                </a>
+                <p className="text-xs text-slate-400">
+                  Tamaño: {formatBytes(platform.sizeBytes)}
+                  {platform.sha256 && <span className="ml-2 break-all font-mono">SHA-256: {platform.sha256}</span>}
+                </p>
+              </div>
+            ) : (
+              <div className="rounded-xl border border-dashed border-slate-300 p-3 text-xs text-slate-500 dark:border-slate-600 dark:text-slate-400">
+                <p className="font-semibold">Descarga no disponible</p>
+                <p className="mt-1">{platform.unavailableReason || 'El administrador del sistema todavía no publicó este paquete.'}</p>
+              </div>
+            )}
+
+            <div>
+              <h4 className="text-xs font-bold uppercase tracking-wide text-slate-400">Requisitos</h4>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-slate-600 dark:text-slate-300">
+                {platform.requirements.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-xs font-bold uppercase tracking-wide text-slate-400">Instalación y vinculación</h4>
+              <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs text-slate-600 dark:text-slate-300">
+                {platform.installSteps.map((item) => <li key={item}>{item}</li>)}
+              </ol>
+            </div>
+
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/30">
+              <h4 className="text-xs font-bold uppercase tracking-wide text-amber-700 dark:text-amber-300">Advertencias</h4>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-amber-800 dark:text-amber-300">
+                {platform.warnings.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            </div>
+          </Card>
+        ))}
+      </div>
+
+      {!data.anyAvailable && (
+        <Card>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            El catálogo está listo, pero los binarios todavía no fueron publicados. Un administrador del sistema debe publicar los
+            artefactos firmados y configurar las URLs en <code className="rounded bg-slate-100 px-1 py-0.5 text-[11px] dark:bg-slate-800">AccessDistribution</code>.
+          </p>
+        </Card>
+      )}
     </div>
   )
 }
@@ -1277,6 +1453,7 @@ function AccessAdminInner() {
       {tab === 'students' && <StudentsTab slug={slug} />}
       {tab === 'logs' && <LogsTab slug={slug} />}
       {tab === 'devices' && <DevicesTab slug={slug} />}
+      {tab === 'installation' && <InstallationTab slug={slug} onOpenDevices={() => setTab('devices')} />}
       {tab === 'credentials' && <CredentialsTab slug={slug} />}
       {tab === 'operators' && <OperatorsTab slug={slug} />}
     </div>
