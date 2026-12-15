@@ -312,7 +312,20 @@ async function mockApi(page: Page, state: MockState) {
     if (path === '/api/superadmin/billing/invoices/summary') {
       return json({ pendingProofs: 0, overdueInvoices: 0, paidThisMonth: 0, totalIssuedThisMonth: 45000 })
     }
-    if (path === '/api/superadmin/billing/invoices/attention') return json({ pendingProofs: [], overdueInvoices: [] })
+    if (path === '/api/superadmin/billing/invoices/attention') {
+      return json({
+        pendingProofs: [],
+        overdueInvoices: [{
+          invoiceId: 'invoice-overdue-1',
+          companyName: 'Empresa Demo',
+          period: '11/2026',
+          totalOriginal: 45000,
+          totalExpected: 45000,
+          dueDateUtc: new Date().toISOString(),
+          daysOverdue: 5,
+        }],
+      })
+    }
     if (path === '/api/superadmin/billing/invoices/invoice-1/cancel' && method === 'POST') {
       state.cancelled = true
       state.invoices = state.invoices.map((invoice) => invoice.id === 'invoice-1' ? { ...invoice, status: 'Cancelled' } : invoice)
@@ -342,14 +355,29 @@ async function mockApi(page: Page, state: MockState) {
       return route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from([137, 80, 78, 71]) })
     }
     if (path === '/api/superadmin/dashboard') {
+      const now = new Date().toISOString()
+      const invoice = {
+        invoiceId: 'invoice-1', companyId: 'company-demo', companyName: 'Empresa Demo', invoiceNumber: 'CC-0001',
+        periodYear: 2026, periodMonth: 12, totalAmount: 45000, currency: 'ARS', status: 'Pending',
+        dueDateUtc: now, issuedAtUtc: now,
+      }
       return json({
         totalCompanies: 2, activeCompanies: 2, groupCompanies: 1, childCompanies: 0, totalUsers: 14, activeUsers: 13,
         activeAdmins: 1, activeMemberships: 12, pendingBillingInvoices: 1, overdueBillingInvoices: 0, underReviewProofs: 0,
         billedCurrentMonth: 45000, billingExclusions: 0, auditEventsLast24h: 0, connectedMercadoPagoAccounts: 0,
-        generatedAtUtc: new Date().toISOString(), totalStudents: 10, activeStudents: 10, activeTeachers: 1, activeGuardians: 0,
-        outstandingBillingAmount: 45000, suspendedCompanies: 0, clickyEnabledCompanies: 0, clickyEstimatedCostCurrentMonth: 0,
+        generatedAtUtc: now, totalStudents: 10, activeStudents: 10, activeTeachers: 1, activeGuardians: 0,
+        outstandingBillingAmount: 45000, suspendedCompanies: 0, clickyEnabledCompanies: 1, clickyEstimatedCostCurrentMonth: 0.25,
         clickyMonthlyBudget: null, clickyCurrency: 'USD', failedWebhookEventsLast30d: 0, criticalAuditEventsLast30d: 0,
         pendingNatatoriosGeneralAdmin: 0,
+        dau: 3, wau: 7, mau: 12, sessionEventsLast24h: 5, sessionEventsLast7d: 20, sessionEventsLast30d: 60,
+        activeUsersByRole: { Admin: 1, Student: 10, Teacher: 2 },
+        clickyTokensCurrentMonth: 12000, clickyRequestsCurrentMonth: 4, clickyInputTokensCurrentMonth: 8000,
+        clickyOutputTokensCurrentMonth: 4000,
+        clickyUsageByProvider: [{ key: 'openai · gpt-4o-mini', requests: 4, tokens: 12000, cost: 0.25 }],
+        clickyUsageBySource: [{ key: 'admin_chat', requests: 4, tokens: 12000, cost: 0.25 }],
+        currentMonthInvoicesCount: 1, currentMonthInvoices: [invoice],
+        outstandingInvoicesCount: 1, outstandingInvoices: [invoice],
+        recentFailedWebhooks: [],
       })
     }
     if (path === '/api/superadmin/audit') return json({ items: [], total: 0, page: 1, pageSize: 40 })
@@ -363,6 +391,16 @@ async function mockApi(page: Page, state: MockState) {
         schedulerLastAlertRunAtUtc: now, schedulerCycles: 5, schedulerSent: 12, schedulerLastError: null,
         jobsPending: 0, jobsProcessing: 1, jobsFailedLast24h: 0, lastJobFinishedAtUtc: null,
         checkedAtUtc: now,
+      })
+    }
+    if (path === '/api/superadmin/infrastructure/storage-usage') {
+      return json({
+        provider: 'azure', available: true, error: null,
+        totalSizeBytes: 1610612736, totalBlobCount: 42, computedAtUtc: new Date().toISOString(),
+        containers: [
+          { container: 'student-files', sizeBytes: 1073741824, blobCount: 30 },
+          { container: 'profile-images', sizeBytes: 536870912, blobCount: 12 },
+        ],
       })
     }
     if (path === '/api/superadmin/monitoring/companies') return json([])
@@ -578,7 +616,7 @@ test.describe('SuperAdmin correcciones producción', () => {
     await downloadResponse
   })
 
-  test('dashboard muestra estado real de storage y jobs', async ({ page }) => {
+  test('dashboard muestra métricas reales, alertas comprensibles y modales de detalle', async ({ page }) => {
     const state = initialState()
     await seedSuperAdmin(page)
     await mockApi(page, state)
@@ -586,10 +624,40 @@ test.describe('SuperAdmin correcciones producción', () => {
     await page.goto('/superadmin')
 
     await expect(page.getByText('Almacenamiento Azure Blob')).toBeVisible()
-    await expect(page.getByText('Configurado en el backend (verificación de presencia de configuración)')).toBeVisible()
+    await expect(page.getByText(/Configurado · 1,5\s?GB usados en 42 archivo\(s\)/)).toBeVisible()
     await expect(page.getByText(/Jobs: 0 pendientes · 1 en curso · 0 fallidos \(24 h\)/)).toBeVisible()
     await expect(page.getByText('Sin endpoint de estado de storage')).toHaveCount(0)
     await expect(page.getByText('Sin fuente de estado de jobs')).toHaveCount(0)
+    await expect(page.getByText('Sin fuente de eventos de actividad de sesiones')).toHaveCount(0)
+    await expect(page.getByText('Costo real Clicky')).toHaveCount(0)
+    await expect(page.getByText('Se muestra cuando el proveedor exponga costos reales')).toHaveCount(0)
+
+    const storageKpi = page.getByRole('button', { name: /Almacenamiento usado: ver detalle/ })
+    await expect(storageKpi).toContainText(/1,5\s?GB/)
+    await storageKpi.click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog.getByText('Detalle por contenedor')).toBeVisible()
+    await expect(dialog.getByText('student-files')).toBeVisible()
+    await expect(dialog.getByText('1 GB')).toBeVisible()
+    await dialog.getByRole('button', { name: 'Cerrar' }).click()
+
+    await page.getByRole('button', { name: /Alertas activas: ver detalle/ }).click()
+    await expect(dialog.getByText('Factura comercial vencida')).toBeVisible()
+    await expect(dialog.getByText(/Empresa Demo · período 11\/2026/)).toBeVisible()
+    await dialog.getByRole('button', { name: 'Cerrar' }).click()
+
+    await page.getByRole('button', { name: /DAU · usuarios activos diarios: ver detalle/ }).click()
+    await expect(dialog.getByText(/Fuente real: tabla de tokens de sesión/)).toBeVisible()
+    await expect(dialog.getByText('5', { exact: true }).first()).toBeVisible()
+    await dialog.getByRole('button', { name: 'Cerrar' }).click()
+
+    await page.getByRole('button', { name: /Facturación mensual: ver detalle/ }).click()
+    await expect(dialog.getByText('CC-0001')).toBeVisible()
+    await dialog.getByRole('button', { name: 'Cerrar' }).click()
+
+    await page.getByRole('button', { name: /Tokens Clicky del mes: ver detalle/ }).click()
+    await expect(dialog.getByText('openai · gpt-4o-mini')).toBeVisible()
+    await dialog.getByRole('button', { name: 'Cerrar' }).click()
   })
 
   test('mobile sin desbordes horizontales en pantallas corregidas', async ({ page }) => {

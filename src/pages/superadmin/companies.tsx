@@ -912,19 +912,22 @@ function CompaniesInner() {
                 Administrador principal {form.vertical === 'Natatorios' ? 'Natatorios' : form.vertical === 'Educativa' ? 'Educativa' : 'Fitness'}
               </h3>
               <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                Recibirá explícitamente todos los permisos {form.vertical === 'Natatorios' ? 'Natatorios' : form.vertical === 'Educativa' ? 'Educativa' : 'Fitness'}. Podés ajustarlos luego desde Roles y Permisos.
+                Recibirá explícitamente todos los permisos {form.vertical === 'Natatorios' ? 'Natatorios' : form.vertical === 'Educativa' ? 'Educativa' : 'Fitness'} y será administrador general de la institución. Podés ajustar permisos luego desde Roles y Permisos.
+              </p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                Si el email ya pertenece a un usuario Admin existente, se vincula esa cuenta sin crear otra ni cambiar su contraseña. Para un usuario nuevo, completá nombre, apellido y contraseña.
               </p>
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Input
                   aria-label="Nombre del administrador principal"
-                  placeholder="Nombre"
+                  placeholder="Nombre (usuario nuevo)"
                   autoComplete="given-name"
                   value={form.principalAdminFirstName}
                   onChange={(e) => setForm({ ...form, principalAdminFirstName: e.target.value })}
                 />
                 <Input
                   aria-label="Apellido del administrador principal"
-                  placeholder="Apellido"
+                  placeholder="Apellido (usuario nuevo)"
                   autoComplete="family-name"
                   value={form.principalAdminLastName}
                   onChange={(e) => setForm({ ...form, principalAdminLastName: e.target.value })}
@@ -933,7 +936,7 @@ function CompaniesInner() {
                   aria-label="Email del administrador principal"
                   type="email"
                   autoComplete="email"
-                  placeholder="Email"
+                  placeholder="Email del administrador"
                   value={form.principalAdminEmail}
                   onChange={(e) => setForm({ ...form, principalAdminEmail: e.target.value })}
                 />
@@ -941,7 +944,7 @@ function CompaniesInner() {
                   aria-label="Contraseña del administrador principal"
                   type="password"
                   autoComplete="new-password"
-                  placeholder="Contraseña"
+                  placeholder="Contraseña (usuario nuevo)"
                   value={form.principalAdminPassword}
                   onChange={(e) => setForm({ ...form, principalAdminPassword: e.target.value })}
                 />

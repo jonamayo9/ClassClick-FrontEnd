@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
 import {
@@ -11,10 +11,10 @@ import {
   RefreshCw,
   ScrollText,
   Server,
-  UserCog,
   Users,
 } from 'lucide-react'
 import { apiService, getApiError } from '@/lib/api'
+import { Modal } from '@/components/ui/modal'
 import { useSuperAdminFilters, SUPERADMIN_VERTICALS } from '@/components/layouts/superadmin-filters'
 import { normalizeInvoiceStatus } from './billing.types'
 
@@ -48,6 +48,97 @@ interface DashboardOverview {
   failedWebhookEventsLast30d?: number
   criticalAuditEventsLast30d?: number
   pendingNatatoriosGeneralAdmin?: number
+  dau?: number
+  wau?: number
+  mau?: number
+  sessionEventsLast24h?: number
+  sessionEventsLast7d?: number
+  sessionEventsLast30d?: number
+  activeUsersByRole?: Record<string, number>
+  clickyTokensCurrentMonth?: number
+  clickyRequestsCurrentMonth?: number
+  clickyInputTokensCurrentMonth?: number
+  clickyOutputTokensCurrentMonth?: number
+  clickyUsageByProvider?: ClickyUsageBreakdownItem[]
+  clickyUsageBySource?: ClickyUsageBreakdownItem[]
+  currentMonthInvoicesCount?: number
+  currentMonthInvoices?: DashboardInvoiceItem[]
+  outstandingInvoicesCount?: number
+  outstandingInvoices?: DashboardInvoiceItem[]
+  recentFailedWebhooks?: FailedWebhookItem[]
+}
+
+interface ClickyUsageBreakdownItem {
+  key: string
+  requests: number
+  tokens: number
+  cost: number
+}
+
+interface DashboardInvoiceItem {
+  invoiceId: string
+  companyId: string
+  companyName: string
+  invoiceNumber: string
+  periodYear: number
+  periodMonth: number
+  totalAmount: number
+  currency: string
+  status: string
+  dueDateUtc: string
+  issuedAtUtc?: string | null
+}
+
+interface FailedWebhookItem {
+  id: string
+  providerEventId?: string | null
+  paymentId?: string | null
+  type?: string | null
+  action?: string | null
+  error?: string | null
+  receivedAtUtc: string
+}
+
+interface StorageContainerUsage {
+  container: string
+  sizeBytes: number
+  blobCount: number
+}
+
+interface StorageUsage {
+  provider: string
+  available: boolean
+  error?: string | null
+  totalSizeBytes: number
+  totalBlobCount: number
+  computedAtUtc: string
+  containers: StorageContainerUsage[]
+}
+
+type KpiDetailKey =
+  | 'companies'
+  | 'students'
+  | 'users'
+  | 'billing'
+  | 'debt'
+  | 'clicky'
+  | 'errors'
+  | 'alerts'
+  | 'dau'
+  | 'wau'
+  | 'mau'
+  | 'clickyTokens'
+  | 'storage'
+
+interface DashboardAlert {
+  id: string
+  category: string
+  title: string
+  detail: string
+  at?: string | null
+  severity: 'Alta' | 'Media'
+  actionLabel: string
+  action: () => void
 }
 
 interface AuditItem {
@@ -188,6 +279,25 @@ function fmtDate(value?: string | null) {
   return date.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' })
 }
 
+function fmtBytes(value?: number | null) {
+  const bytes = Number(value) || 0
+  if (bytes <= 0) return '0 B'
+  const units = ['B', 'KB', 'MB', 'GB', 'TB']
+  const index = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)))
+  const amount = bytes / 1024 ** index
+  return `${amount.toLocaleString('es-AR', { maximumFractionDigits: index === 0 ? 0 : 2 })} ${units[index]}`
+}
+
+function fmtPct(part: number, total: number) {
+  if (!total) return '0%'
+  return `${Math.round((Math.max(0, part) / total) * 100)}%`
+}
+
+function fmtPeriod(year?: number, month?: number) {
+  if (!year || !month) return '—'
+  return `${String(month).padStart(2, '0')}/${year}`
+}
+
 function fmtDateTime(value?: string | null) {
   if (!value) return '—'
   const date = new Date(value)
@@ -244,23 +354,108 @@ function Kpi({
   icon,
   tone = '',
   foot,
+  onClick,
 }: {
   label: string
   value: string
   icon: React.ReactNode
   tone?: string
   foot?: React.ReactNode
+  onClick?: () => void
 }) {
-  return (
-    <div className={`sa-kpi${tone ? ` sa-tone-${tone}` : ''}`}>
+  const content = (
+    <>
       <div className="sa-kpi-top">
         <span className="sa-kpi-label">{label}</span>
         <span className="sa-kpi-ico" aria-hidden="true">{icon}</span>
       </div>
       <div className="sa-kpi-value">{value}</div>
-      {foot ? <div className="sa-kpi-foot">{foot}</div> : null}
+      {(foot || onClick) ? (
+        <div className="sa-kpi-foot">
+          {foot}
+          {onClick ? <span className="sa-kpi-open">Ver detalle</span> : null}
+        </div>
+      ) : null}
+    </>
+  )
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        className={`sa-kpi sa-kpi-clickable${tone ? ` sa-tone-${tone}` : ''}`}
+        onClick={onClick}
+        aria-label={`${label}: ver detalle`}
+      >
+        {content}
+      </button>
+    )
+  }
+
+  return <div className={`sa-kpi${tone ? ` sa-tone-${tone}` : ''}`}>{content}</div>
+}
+
+function DetailGrid({ items }: { items: Array<{ label: string; value: string; hint?: string }> }) {
+  return (
+    <div className="grid gap-2.5 sm:grid-cols-2">
+      {items.map((item) => (
+        <div key={item.label} className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{item.label}</p>
+          <p className="mt-1 text-lg font-extrabold text-slate-900 dark:text-white">{item.value}</p>
+          {item.hint ? <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{item.hint}</p> : null}
+        </div>
+      ))}
     </div>
   )
+}
+
+function DetailNote({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-3 text-xs leading-relaxed text-slate-700 dark:border-blue-900/50 dark:bg-blue-950/20 dark:text-slate-300">
+      {children}
+    </div>
+  )
+}
+
+function DetailTable({
+  headers,
+  rows,
+  empty,
+}: {
+  headers: string[]
+  rows: React.ReactNode[][]
+  empty?: string
+}) {
+  if (rows.length === 0) {
+    return <p className="text-xs text-slate-500 dark:text-slate-400">{empty ?? 'Sin datos para mostrar.'}</p>
+  }
+
+  return (
+    <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+      <table className="w-full text-left text-xs">
+        <thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
+          <tr>
+            {headers.map((header) => (
+              <th key={header} className="whitespace-nowrap px-3 py-2 font-semibold">{header}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
+          {rows.map((row, idx) => (
+            <tr key={idx}>
+              {row.map((cell, cellIdx) => (
+                <td key={cellIdx} className="px-3 py-2 align-top text-slate-700 dark:text-slate-200">{cell}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">{children}</h3>
 }
 
 function Badge({ children, variant = 'neutral' }: { children: React.ReactNode; variant?: string }) {
@@ -270,6 +465,7 @@ function Badge({ children, variant = 'neutral' }: { children: React.ReactNode; v
 export function SuperAdminDashboard() {
   const navigate = useNavigate()
   const { filters, isActive: filtersActive, clearAll } = useSuperAdminFilters()
+  const [detailKpi, setDetailKpi] = useState<KpiDetailKey | null>(null)
 
   const {
     data: overview,
@@ -307,6 +503,18 @@ export function SuperAdminDashboard() {
     queryFn: () => apiService.get<InfrastructureStatus>('/api/superadmin/infrastructure'),
   })
 
+  const {
+    data: storageUsage,
+    isError: storageUsageError,
+    refetch: refetchStorageUsage,
+    isFetching: storageUsageFetching,
+  } = useQuery({
+    queryKey: ['superadmin-dashboard-storage-usage'],
+    queryFn: () => apiService.get<StorageUsage>('/api/superadmin/infrastructure/storage-usage'),
+    staleTime: 5 * 60 * 1000,
+    retry: 1,
+  })
+
   const { data: billingAttention } = useQuery({
     queryKey: ['superadmin-dashboard-attention'],
     queryFn: () => apiService.get<Attention>('/api/superadmin/billing/invoices/attention'),
@@ -315,7 +523,7 @@ export function SuperAdminDashboard() {
   const { data: natatoriosPending } = useQuery({
     queryKey: ['superadmin-dashboard-natatorios-pending'],
     queryFn: () => apiService.get<PendingNatatoriosResponse>(
-      '/api/superadmin/natatorios/general-admin/pending?page=1&pageSize=5',
+      '/api/superadmin/natatorios/general-admin/pending?page=1&pageSize=100',
     ),
   })
 
@@ -395,22 +603,15 @@ export function SuperAdminDashboard() {
   const topCompanies = activityRanking.slice(0, 3)
   const bottomCompanies = activityRanking.slice(-3).reverse()
 
-  const alerts = useMemo(() => {
-    const list: Array<{
-      id: string
-      title: string
-      detail: string
-      at?: string | null
-      severity: 'Alta' | 'Media'
-      actionLabel: string
-      action: () => void
-    }> = []
+  const alerts = useMemo<DashboardAlert[]>(() => {
+    const list: DashboardAlert[] = []
 
     for (const item of billingAttention?.overdueInvoices ?? []) {
       list.push({
         id: `overdue-${item.invoiceId}`,
+        category: 'Cobranzas',
         title: 'Factura comercial vencida',
-        detail: `${item.companyName} · período ${item.period} · ${fmtMoney(item.totalExpected || item.totalOriginal)}`,
+        detail: `${item.companyName} · período ${item.period} · ${fmtMoney(item.totalExpected || item.totalOriginal)}${item.daysOverdue ? ` · ${item.daysOverdue} día(s) de mora` : ''}`,
         at: item.dueDateUtc,
         severity: 'Alta',
         actionLabel: 'Ver cobros',
@@ -421,7 +622,8 @@ export function SuperAdminDashboard() {
     for (const item of billingAttention?.pendingProofs ?? []) {
       list.push({
         id: `proof-${item.invoiceId}`,
-        title: 'Comprobante en revisión',
+        category: 'Cobranzas',
+        title: 'Comprobante de pago en revisión',
         detail: `${item.companyName} · período ${item.period} · ${fmtMoney(item.totalExpected || item.totalOriginal)}`,
         at: item.submittedAtUtc,
         severity: 'Media',
@@ -430,13 +632,28 @@ export function SuperAdminDashboard() {
       })
     }
 
-    for (const item of natatoriosPending?.items ?? []) {
+    const natatoriosItems = natatoriosPending?.items ?? []
+    for (const item of natatoriosItems) {
       list.push({
         id: `nat-${item.companyId}`,
-        title: 'Natatorios sin administrador general',
-        detail: `${item.companyName} · ${fmtNum(item.adminCount)} admin(s)`,
+        category: 'Natatorios',
+        title: 'Institución Natatorios sin administrador general',
+        detail: `${item.companyName} · ${fmtNum(item.adminCount)} administrador(es) activo(s)`,
         severity: 'Media',
         actionLabel: 'Asignar',
+        action: () => navigate('/superadmin/companies'),
+      })
+    }
+
+    const natatoriosTotal = natatoriosPending?.totalCount ?? natatoriosItems.length
+    if (natatoriosTotal > natatoriosItems.length) {
+      list.push({
+        id: 'nat-pending-more',
+        category: 'Natatorios',
+        title: 'Más instituciones Natatorios sin administrador general',
+        detail: `${fmtNum(natatoriosTotal - natatoriosItems.length)} institución(es) adicionales requieren asignación`,
+        severity: 'Media',
+        actionLabel: 'Ver empresas',
         action: () => navigate('/superadmin/companies'),
       })
     }
@@ -444,27 +661,85 @@ export function SuperAdminDashboard() {
     if ((infrastructure?.failedWebhookEventsLast24h ?? 0) > 0) {
       list.push({
         id: 'webhooks-failed',
+        category: 'Infraestructura',
         title: 'Webhooks de Mercado Pago con errores',
-        detail: `${fmtNum(infrastructure!.failedWebhookEventsLast24h)} fallidos en las últimas 24 h`,
-        at: infrastructure?.checkedAtUtc,
+        detail: `${fmtNum(infrastructure!.failedWebhookEventsLast24h)} evento(s) fallidos en las últimas 24 h`,
+        at: overview?.recentFailedWebhooks?.[0]?.receivedAtUtc ?? infrastructure?.checkedAtUtc,
         severity: 'Alta',
         actionLabel: 'Ver infraestructura',
         action: () => navigate('/superadmin/infrastructure'),
       })
     }
 
-    return list.sort((a, b) => (a.severity === b.severity ? 0 : a.severity === 'Alta' ? -1 : 1))
-  }, [billingAttention, natatoriosPending, infrastructure, navigate])
+    if ((overview?.criticalAuditEventsLast30d ?? 0) > 0) {
+      const criticalEvents = (recentAudit?.items ?? []).filter((item) => item.severity === 'Critical')
+      list.push({
+        id: 'audit-critical',
+        category: 'Auditoría',
+        title: 'Eventos de auditoría crítica',
+        detail: `${fmtNum(Number(overview!.criticalAuditEventsLast30d) || 0)} evento(s) críticos registrados en los últimos 30 días`,
+        at: criticalEvents[0]?.createdAtUtc,
+        severity: 'Alta',
+        actionLabel: 'Ver auditoría',
+        action: () => navigate('/superadmin/audit'),
+      })
+    }
 
-  const alertTotal =
-    (billingAttention?.pendingProofs.length ?? 0) +
-    (billingAttention?.overdueInvoices.length ?? 0) +
-    (natatoriosPending?.totalCount ?? natatoriosPending?.items?.length ?? 0) +
-    ((infrastructure?.failedWebhookEventsLast24h ?? 0) > 0 ? 1 : 0)
-  const highAlertCount =
-    (billingAttention?.overdueInvoices.length ?? 0) +
-    (natatoriosPending?.totalCount ?? natatoriosPending?.items?.length ?? 0) +
-    ((infrastructure?.failedWebhookEventsLast24h ?? 0) > 0 ? 1 : 0)
+    if (infrastructure?.schedulerLastError) {
+      list.push({
+        id: 'scheduler-error',
+        category: 'Jobs',
+        title: 'Scheduler con error en el último ciclo',
+        detail: infrastructure.schedulerLastError,
+        at: infrastructure.schedulerLastCycleAtUtc,
+        severity: 'Alta',
+        actionLabel: 'Ver infraestructura',
+        action: () => navigate('/superadmin/infrastructure'),
+      })
+    }
+
+    if ((infrastructure?.jobsFailedLast24h ?? 0) > 0) {
+      list.push({
+        id: 'bulk-jobs-failed',
+        category: 'Jobs',
+        title: 'Jobs masivos fallidos',
+        detail: `${fmtNum(Number(infrastructure!.jobsFailedLast24h) || 0)} job(s) fallidos en las últimas 24 h`,
+        at: infrastructure?.lastJobFinishedAtUtc,
+        severity: 'Alta',
+        actionLabel: 'Ver empresas',
+        action: () => navigate('/superadmin/companies'),
+      })
+    }
+
+    if (infrastructure && infrastructure.storageConfigured === false) {
+      list.push({
+        id: 'storage-not-configured',
+        category: 'Infraestructura',
+        title: 'Almacenamiento sin configurar',
+        detail: 'El backend no tiene configurada la conexión de Azure Blob Storage.',
+        at: infrastructure.checkedAtUtc,
+        severity: 'Alta',
+        actionLabel: 'Ver infraestructura',
+        action: () => navigate('/superadmin/infrastructure'),
+      })
+    } else if (storageUsage && !storageUsage.available) {
+      list.push({
+        id: 'storage-unavailable',
+        category: 'Infraestructura',
+        title: 'No se pudo medir el almacenamiento',
+        detail: storageUsage.error || 'Falló la consulta de uso de Azure Blob Storage.',
+        at: storageUsage.computedAtUtc,
+        severity: 'Media',
+        actionLabel: 'Reintentar',
+        action: () => void refetchStorageUsage(),
+      })
+    }
+
+    return list.sort((a, b) => (a.severity === b.severity ? 0 : a.severity === 'Alta' ? -1 : 1))
+  }, [billingAttention, natatoriosPending, infrastructure, storageUsage, overview, recentAudit, navigate, refetchStorageUsage])
+
+  const alertTotal = alerts.length
+  const highAlertCount = alerts.filter((alert) => alert.severity === 'Alta').length
 
   const companyNameById = useMemo(() => {
     const map = new Map<string, string>()
@@ -610,7 +885,8 @@ export function SuperAdminDashboard() {
   const invoiceDebtCount = (Number(overview.pendingBillingInvoices) || 0) + (Number(overview.overdueBillingInvoices) || 0)
 
   const infraOk = infrastructure && !infraError
-  const storageConfigured = infraOk ? Boolean(infrastructure.storageConfigured) : false
+  const storageKnown = infraOk && typeof infrastructure.storageConfigured === 'boolean'
+  const storageConfigured = storageKnown ? Boolean(infrastructure.storageConfigured) : false
   const storageTitle = !infraOk
     ? 'Almacenamiento de archivos'
     : infrastructure.storageProvider === 'azure'
@@ -618,6 +894,21 @@ export function SuperAdminDashboard() {
       : infrastructure.storageProvider === 'supabase'
         ? 'Almacenamiento Supabase'
         : 'Almacenamiento de archivos'
+  const storageUsageAvailable = storageUsage?.available === true
+  const storageValue = storageUsageAvailable
+    ? fmtBytes(storageUsage!.totalSizeBytes)
+    : storageUsage && !storageUsage.available
+      ? 'Error'
+      : storageUsageError
+        ? 'No disponible'
+        : 'Calculando…'
+  const storageFoot = storageUsageAvailable
+    ? `${fmtNum(storageUsage!.totalBlobCount)} archivo(s) · ${fmtNum(storageUsage!.containers.length)} contenedor(es)`
+    : storageUsage && !storageUsage.available
+      ? storageUsage.error || 'No se pudo consultar Azure Blob Storage'
+      : storageUsageError
+        ? 'Error consultando almacenamiento'
+        : 'Consultando Azure Blob Storage…'
   const schedulerLastError = infraOk ? infrastructure.schedulerLastError : null
   const schedulerCycles = infraOk ? Number(infrastructure.schedulerCycles) || 0 : 0
   const schedulerHasRuns = schedulerCycles > 0 || Boolean(infrastructure?.schedulerLastSuccessAtUtc)
@@ -627,9 +918,406 @@ export function SuperAdminDashboard() {
   const jobsFailedLast24h = infraOk ? Number(infrastructure.jobsFailedLast24h) || 0 : 0
   const serviceStatus = !infraOk
     ? { label: 'No disponible', variant: 'neutral' }
-    : infrastructure.failedWebhookEventsLast24h > 0 || !storageConfigured || Boolean(schedulerLastError)
+    : infrastructure.failedWebhookEventsLast24h > 0 || (storageKnown && !storageConfigured) || Boolean(schedulerLastError)
       ? { label: 'Operativo con alertas', variant: 'warning' }
       : { label: 'Operativo', variant: 'success' }
+
+  const clickyTokens = Number(overview.clickyTokensCurrentMonth) || 0
+  const clickyRequests = Number(overview.clickyRequestsCurrentMonth) || 0
+  const clickyInputTokens = Number(overview.clickyInputTokensCurrentMonth) || 0
+  const clickyOutputTokens = Number(overview.clickyOutputTokensCurrentMonth) || 0
+  const dau = Number(overview.dau) || 0
+  const wau = Number(overview.wau) || 0
+  const mau = Number(overview.mau) || 0
+  const sessionEvents24h = Number(overview.sessionEventsLast24h) || 0
+  const sessionEvents7d = Number(overview.sessionEventsLast7d) || 0
+  const sessionEvents30d = Number(overview.sessionEventsLast30d) || 0
+  const roleBreakdown = Object.entries(overview.activeUsersByRole ?? {}).sort((a, b) => b[1] - a[1])
+  const globalVerticalCounts = SUPERADMIN_VERTICALS.map((vertical) => ({
+    vertical,
+    count: monitoredCompanies.filter((company) => (company.vertical?.trim() || 'Sin vertical') === vertical).length,
+  }))
+  const criticalAuditItems = (recentAudit?.items ?? []).filter((item) => item.severity === 'Critical').slice(0, 10)
+  const currentMonthInvoices = overview.currentMonthInvoices ?? []
+  const outstandingInvoices = overview.outstandingInvoices ?? []
+  const failedWebhooks = overview.recentFailedWebhooks ?? []
+
+  const sinceWindow = (hours: number) => {
+    if (!overview?.generatedAtUtc) return '—'
+    const date = new Date(overview.generatedAtUtc)
+    if (Number.isNaN(date.getTime())) return '—'
+    return fmtDateTime(new Date(date.getTime() - hours * 60 * 60 * 1000).toISOString())
+  }
+
+  const closeDetail = () => setDetailKpi(null)
+  const goFromDetail = (path: string) => {
+    closeDetail()
+    navigate(path)
+  }
+
+  const renderKpiDetail = (key: KpiDetailKey): React.ReactNode => {
+    if (key === 'companies') {
+      return (
+        <div className="space-y-4">
+          <DetailGrid items={[
+            { label: 'Empresas activas', value: fmtNum(activeCompanies), hint: `${fmtPct(activeCompanies, totalCompanies)} del total` },
+            { label: 'Empresas totales', value: fmtNum(totalCompanies) },
+            { label: 'No activas', value: fmtNum(nonActiveCompanies), hint: 'Inactivas o en configuración' },
+            { label: 'Suspendidas', value: fmtNum(suspendedCompanies) },
+            { label: 'Grupos empresariales', value: fmtNum(overview.groupCompanies) },
+            { label: 'Empresas hijas / dentro de grupos', value: fmtNum(overview.childCompanies) },
+          ]} />
+          <SectionTitle>Distribución global por vertical</SectionTitle>
+          <DetailTable
+            headers={['Vertical', 'Empresas']}
+            rows={globalVerticalCounts.map((item) => [item.vertical, fmtNum(item.count)])}
+          />
+          <DetailNote>
+            Fuente: <code>/api/superadmin/dashboard</code> y monitoreo de empresas. Una empresa se considera activa cuando está habilitada y su estado operativo es Active.
+          </DetailNote>
+        </div>
+      )
+    }
+
+    if (key === 'students') {
+      const inactiveStudents = Math.max(0, totalStudents - activeStudents)
+      return (
+        <div className="space-y-4">
+          <DetailGrid items={[
+            { label: 'Alumnos activos', value: fmtNum(activeStudents), hint: `${fmtPct(activeStudents, totalStudents)} del total` },
+            { label: 'Alumnos totales', value: fmtNum(totalStudents) },
+            { label: 'Alumnos inactivos', value: fmtNum(inactiveStudents) },
+            { label: 'Usuarios activos totales', value: fmtNum(overview.activeUsers) },
+          ]} />
+          <DetailNote>
+            Se cuentan usuarios con rol global Student que no son SuperAdmin. El estado activo/inactivo corresponde a la cuenta global del alumno.
+          </DetailNote>
+          <button type="button" className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800" onClick={() => goFromDetail('/superadmin/students')}>
+            Ir a Alumnos
+          </button>
+        </div>
+      )
+    }
+
+    if (key === 'users') {
+      return (
+        <div className="space-y-4">
+          <DetailGrid items={[
+            { label: 'Usuarios activos', value: fmtNum(overview.activeUsers), hint: `${fmtPct(overview.activeUsers, overview.totalUsers)} de ${fmtNum(overview.totalUsers)} registrados` },
+            { label: 'Membresías activas', value: fmtNum(overview.activeMemberships), hint: 'Vínculos activos usuario-empresa' },
+            { label: 'Administradores activos', value: fmtNum(overview.activeAdmins) },
+            { label: 'Docentes activos', value: fmtNum(overview.activeTeachers ?? 0), hint: 'Por membresía en empresas' },
+            { label: 'Responsables activos', value: fmtNum(overview.activeGuardians ?? 0), hint: 'Por membresía en empresas' },
+            { label: 'Usuarios inactivos', value: fmtNum(Math.max(0, overview.totalUsers - overview.activeUsers)) },
+          ]} />
+          <SectionTitle>Usuarios activos por rol global</SectionTitle>
+          <DetailTable
+            headers={['Rol global', 'Usuarios activos']}
+            rows={roleBreakdown.map(([role, count]) => [role || 'Sin rol', fmtNum(count)])}
+            empty="Sin usuarios activos agrupados."
+          />
+          <DetailNote>
+            “Usuarios activos” cuenta cuentas globales habilitadas. Docentes y responsables se informan por membresía activa en las instituciones.
+          </DetailNote>
+        </div>
+      )
+    }
+
+    if (key === 'billing') {
+      return (
+        <div className="space-y-4">
+          <DetailGrid items={[
+            { label: 'Facturado del período actual', value: fmtMoney(overview.billedCurrentMonth) },
+            { label: 'Facturas emitidas este mes', value: fmtNum(overview.currentMonthInvoicesCount ?? 0) },
+            { label: 'Facturas comerciales pendientes', value: fmtNum(overview.pendingBillingInvoices) },
+            { label: 'Facturas comerciales vencidas', value: fmtNum(overview.overdueBillingInvoices) },
+          ]} />
+          <SectionTitle>Facturas del mes</SectionTitle>
+          <DetailTable
+            headers={['Empresa', 'Factura', 'Período', 'Importe', 'Estado']}
+            rows={currentMonthInvoices.map((invoice) => [
+              invoice.companyName,
+              invoice.invoiceNumber,
+              fmtPeriod(invoice.periodYear, invoice.periodMonth),
+              fmtMoney(invoice.totalAmount),
+              invoice.status,
+            ])}
+            empty="No hay facturas emitidas en el mes actual."
+          />
+          {(overview.currentMonthInvoicesCount ?? 0) > currentMonthInvoices.length ? (
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Mostrando las últimas {fmtNum(currentMonthInvoices.length)} de {fmtNum(overview.currentMonthInvoicesCount ?? 0)} facturas del mes.
+            </p>
+          ) : null}
+          <DetailNote>Corresponde a la facturación comercial de ClassClick hacia las empresas. El total incluye las facturas emitidas en el mes calendario.</DetailNote>
+          <button type="button" className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800" onClick={() => goFromDetail('/superadmin/billing/invoices')}>
+            Ver facturación
+          </button>
+        </div>
+      )
+    }
+
+    if (key === 'debt') {
+      return (
+        <div className="space-y-4">
+          <DetailGrid items={[
+            { label: 'Deuda total de clientes', value: fmtMoney(outstandingDebt) },
+            { label: 'Facturas impagas', value: fmtNum(overview.outstandingInvoicesCount ?? 0), hint: 'Pendientes, emitidas o vencidas' },
+            { label: 'Cobros pendientes', value: fmtNum(overview.pendingBillingInvoices) },
+            { label: 'Cobros vencidos', value: fmtNum(overview.overdueBillingInvoices) },
+            { label: 'Comprobantes en revisión', value: fmtNum(overview.underReviewProofs) },
+            { label: 'Exclusiones de facturación', value: fmtNum(overview.billingExclusions) },
+          ]} />
+          <SectionTitle>Facturas impagas con mayor antigüedad</SectionTitle>
+          <DetailTable
+            headers={['Empresa', 'Factura', 'Período', 'Importe', 'Estado', 'Vencimiento']}
+            rows={outstandingInvoices.map((invoice) => [
+              invoice.companyName,
+              invoice.invoiceNumber,
+              fmtPeriod(invoice.periodYear, invoice.periodMonth),
+              fmtMoney(invoice.totalAmount),
+              invoice.status,
+              fmtDate(invoice.dueDateUtc),
+            ])}
+            empty="No hay facturas impagas."
+          />
+          {(overview.outstandingInvoicesCount ?? 0) > outstandingInvoices.length ? (
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Mostrando las {fmtNum(outstandingInvoices.length)} facturas impagas más antiguas de {fmtNum(overview.outstandingInvoicesCount ?? 0)}.
+            </p>
+          ) : null}
+          <DetailNote>La deuda suma facturas cuyo estado no es Paid ni Cancelled.</DetailNote>
+          <button type="button" className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800" onClick={() => goFromDetail('/superadmin/billing/invoices')}>
+            Ver cobros
+          </button>
+        </div>
+      )
+    }
+
+    if (key === 'clicky' || key === 'clickyTokens') {
+      const providerRows = (overview.clickyUsageByProvider ?? []).map((item) => [
+        item.key,
+        fmtNum(item.requests),
+        fmtNum(item.tokens),
+        fmtUsd(item.cost, clickyCurrency),
+      ])
+      const sourceRows = (overview.clickyUsageBySource ?? []).map((item) => [
+        item.key,
+        fmtNum(item.requests),
+        fmtNum(item.tokens),
+        fmtUsd(item.cost, clickyCurrency),
+      ])
+      return (
+        <div className="space-y-4">
+          <DetailGrid items={[
+            key === 'clicky'
+              ? { label: 'Costo estimado del mes', value: fmtUsd(clickyCost, clickyCurrency), hint: clickyBudget != null ? `Presupuesto: ${fmtUsd(clickyBudget, clickyCurrency)}` : 'Sin presupuesto definido' }
+              : { label: 'Tokens consumidos del mes', value: fmtNum(clickyTokens) },
+            { label: 'Solicitudes registradas', value: fmtNum(clickyRequests) },
+            { label: 'Tokens de entrada', value: fmtNum(clickyInputTokens) },
+            { label: 'Tokens de salida', value: fmtNum(clickyOutputTokens) },
+            { label: 'Empresas con Clicky habilitado', value: fmtNum(clickyEnabled) },
+            { label: 'Moneda', value: clickyCurrency },
+          ]} />
+          <SectionTitle>Consumo por proveedor / modelo</SectionTitle>
+          <DetailTable
+            headers={['Proveedor / modelo', 'Solicitudes', 'Tokens', 'Costo estimado']}
+            rows={providerRows}
+            empty="No hay consumo registrado de Clicky en el mes."
+          />
+          <SectionTitle>Consumo por origen</SectionTitle>
+          <DetailTable
+            headers={['Origen', 'Solicitudes', 'Tokens', 'Costo estimado']}
+            rows={sourceRows}
+            empty="No hay consumo registrado de Clicky en el mes."
+          />
+          <DetailNote>
+            El costo registrado se calcula con los tokens consumidos y las tarifas configuradas para cada proveedor/modelo en los registros de uso de Clicky. No incluye impuestos ni ajustes de facturación externos.
+          </DetailNote>
+        </div>
+      )
+    }
+
+    if (key === 'errors') {
+      return (
+        <div className="space-y-4">
+          <DetailGrid items={[
+            { label: 'Errores registrados (30 días)', value: fmtNum(errorsRegistered), hint: 'Webhooks fallidos + auditoría crítica' },
+            { label: 'Webhooks fallidos (30 días)', value: fmtNum(overview.failedWebhookEventsLast30d ?? 0) },
+            { label: 'Eventos de auditoría crítica (30 días)', value: fmtNum(overview.criticalAuditEventsLast30d ?? 0) },
+            { label: 'Webhooks fallidos (24 horas)', value: fmtNum(infrastructure?.failedWebhookEventsLast24h ?? 0) },
+          ]} />
+          <SectionTitle>Webhooks fallidos recientes</SectionTitle>
+          <DetailTable
+            headers={['Recibido', 'Tipo / acción', 'Error']}
+            rows={failedWebhooks.map((webhook) => [
+              fmtDateTime(webhook.receivedAtUtc),
+              `${webhook.type || webhook.action || 'Evento'}${webhook.paymentId ? ` · pago ${webhook.paymentId}` : ''}`,
+              webhook.error || 'Sin detalle',
+            ])}
+            empty="No hay webhooks fallidos registrados en los últimos 30 días."
+          />
+          <SectionTitle>Auditoría crítica reciente</SectionTitle>
+          <DetailTable
+            headers={['Fecha', 'Acción', 'Resumen']}
+            rows={criticalAuditItems.map((item) => [
+              fmtDateTime(item.createdAtUtc),
+              item.action,
+              item.summary,
+            ])}
+            empty="No hay eventos críticos en la auditoría reciente."
+          />
+          <button type="button" className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800" onClick={() => goFromDetail('/superadmin/audit')}>
+            Ver auditoría completa
+          </button>
+        </div>
+      )
+    }
+
+    if (key === 'alerts') {
+      return (
+        <div className="space-y-4">
+          <DetailGrid items={[
+            { label: 'Alertas activas', value: fmtNum(alertTotal) },
+            { label: 'Prioridad alta', value: fmtNum(highAlertCount) },
+          ]} />
+          {alerts.length === 0 ? (
+            <DetailNote>No hay alertas activas: no existen cobros vencidos, comprobantes pendientes, instituciones Natatorios sin administrador general ni errores operativos registrados.</DetailNote>
+          ) : (
+            <div className="space-y-2">
+              {alerts.map((alert) => (
+                <div key={alert.id} className="flex flex-col gap-2 rounded-xl border border-slate-200 p-3 sm:flex-row sm:items-start sm:justify-between dark:border-slate-700">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${alert.severity === 'Alta' ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'}`}>
+                        {alert.severity}
+                      </span>
+                      <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{alert.category}</span>
+                    </div>
+                    <p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">{alert.title}</p>
+                    <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">{alert.detail}{alert.at ? ` · ${fmtDateTime(alert.at)}` : ''}</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="shrink-0 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
+                    onClick={() => { closeDetail(); alert.action() }}
+                  >
+                    {alert.actionLabel}
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+          <DetailNote>Las alertas se calculan en vivo desde cobranzas, instituciones Natatorios, auditoría, infraestructura, jobs y almacenamiento.</DetailNote>
+        </div>
+      )
+    }
+
+    if (key === 'dau' || key === 'wau' || key === 'mau') {
+      const windows = {
+        dau: { title: 'Usuarios activos diarios (DAU)', value: dau, events: sessionEvents24h, hours: 24, label: 'últimas 24 horas' },
+        wau: { title: 'Usuarios activos semanales (WAU)', value: wau, events: sessionEvents7d, hours: 24 * 7, label: 'últimos 7 días' },
+        mau: { title: 'Usuarios activos mensuales (MAU)', value: mau, events: sessionEvents30d, hours: 24 * 30, label: 'últimos 30 días' },
+      }[key]
+      return (
+        <div className="space-y-4">
+          <DetailGrid items={[
+            { label: windows.title, value: fmtNum(windows.value), hint: `${fmtPct(windows.value, overview.activeUsers)} de ${fmtNum(overview.activeUsers)} usuarios activos` },
+            { label: 'Ventana de medición', value: windows.label, hint: `Desde ${sinceWindow(windows.hours)}` },
+            { label: 'Eventos de sesión', value: fmtNum(windows.events), hint: 'Logins y renovaciones de token' },
+            { label: 'Usuarios registrados', value: fmtNum(overview.totalUsers) },
+          ]} />
+          <SectionTitle>Comparativa de actividad</SectionTitle>
+          <DetailTable
+            headers={['Métrica', 'Usuarios', 'Eventos de sesión', 'Ventana']}
+            rows={[
+              ['DAU', fmtNum(dau), fmtNum(sessionEvents24h), '24 h'],
+              ['WAU', fmtNum(wau), fmtNum(sessionEvents7d), '7 días'],
+              ['MAU', fmtNum(mau), fmtNum(sessionEvents30d), '30 días'],
+            ]}
+          />
+          <DetailNote>
+            Fuente real: tabla de tokens de sesión (RefreshTokens). Cada inicio de sesión y cada renovación de token genera un evento; se cuentan usuarios distintos por ventana. La medición incluye la actividad desde ${sinceWindow(windows.hours)} hasta la última actualización del dashboard.
+          </DetailNote>
+        </div>
+      )
+    }
+
+    if (key === 'storage') {
+      return (
+        <div className="space-y-4">
+          {storageUsageAvailable ? (
+            <>
+              <DetailGrid items={[
+                { label: 'Peso total almacenado', value: fmtBytes(storageUsage!.totalSizeBytes) },
+                { label: 'Archivos (blobs)', value: fmtNum(storageUsage!.totalBlobCount) },
+                { label: 'Contenedores', value: fmtNum(storageUsage!.containers.length) },
+                { label: 'Última medición', value: fmtDateTime(storageUsage!.computedAtUtc), hint: `Proveedor: ${storageUsage!.provider === 'azure' ? 'Azure Blob Storage' : storageUsage!.provider}` },
+              ]} />
+              <SectionTitle>Detalle por contenedor</SectionTitle>
+              <DetailTable
+                headers={['Contenedor', 'Peso', 'Archivos', '% del total']}
+                rows={storageUsage!.containers.map((container) => [
+                  container.container,
+                  fmtBytes(container.sizeBytes),
+                  fmtNum(container.blobCount),
+                  fmtPct(container.sizeBytes, storageUsage!.totalSizeBytes),
+                ])}
+                empty="No hay contenedores con blobs."
+              />
+              <DetailNote>
+                Medición real obtenida listando los blobs y sus tamaños en Azure Blob Storage; el resultado se cachea 5 minutos para evitar recorridos repetidos.
+              </DetailNote>
+              <button
+                type="button"
+                className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
+                disabled={storageUsageFetching}
+                onClick={() => void refetchStorageUsage()}
+              >
+                {storageUsageFetching ? 'Actualizando…' : 'Actualizar medición'}
+              </button>
+            </>
+          ) : (
+            <div className="space-y-3">
+              <DetailNote>
+                {storageUsage && !storageUsage.available
+                  ? `No se pudo obtener el peso: ${storageUsage.error || 'Error consultando Azure Blob Storage.'}`
+                  : storageUsageError
+                    ? 'No se pudo consultar el endpoint de almacenamiento.'
+                    : 'Consultando el peso ocupado en Azure Blob Storage…'}
+              </DetailNote>
+              <button
+                type="button"
+                className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
+                disabled={storageUsageFetching}
+                onClick={() => void refetchStorageUsage()}
+              >
+                {storageUsageFetching ? 'Consultando…' : 'Reintentar'}
+              </button>
+            </div>
+          )}
+        </div>
+      )
+    }
+
+    return null
+  }
+
+  const detailTitles: Record<KpiDetailKey, { title: string; description: string }> = {
+    companies: { title: 'Empresas activas', description: 'Composición y estado de las empresas registradas' },
+    students: { title: 'Alumnos activos', description: 'Cuentas de alumnos activas e inactivas' },
+    users: { title: 'Usuarios activos', description: 'Cuentas globales, membresías y roles' },
+    billing: { title: 'Facturación mensual', description: 'Facturación comercial del período actual' },
+    debt: { title: 'Deuda de clientes', description: 'Facturas impagas y cobros pendientes' },
+    clicky: { title: 'Consumo Clicky', description: 'Costo estimado y tokens consumidos en el mes' },
+    errors: { title: 'Errores registrados', description: 'Webhooks fallidos y auditoría crítica de los últimos 30 días' },
+    alerts: { title: 'Alertas activas', description: 'Detalle comprensible de cada alerta operativa' },
+    dau: { title: 'DAU · usuarios activos diarios', description: 'Usuarios distintos con actividad de sesión en 24 h' },
+    wau: { title: 'WAU · usuarios activos semanales', description: 'Usuarios distintos con actividad de sesión en 7 días' },
+    mau: { title: 'MAU · usuarios activos mensuales', description: 'Usuarios distintos con actividad de sesión en 30 días' },
+    clickyTokens: { title: 'Tokens Clicky del mes', description: 'Tokens de entrada y salida procesados por Clicky' },
+    storage: { title: 'Almacenamiento usado', description: 'Peso real ocupado en Azure Blob Storage' },
+  }
 
   const maxBilling = Math.max(1, ...billingByPeriod.map((item) => item.total))
   const verticalTotal = Math.max(1, filteredCompanies.length)
@@ -713,13 +1401,15 @@ export function SuperAdminDashboard() {
                 <div className="sa-list-main">
                   <strong>{storageTitle}</strong>
                   <span>
-                    {storageConfigured
-                      ? 'Configurado en el backend (verificación de presencia de configuración)'
-                      : 'Sin configuración de storage en el backend'}
+                    {!storageKnown
+                      ? 'El backend no informó el estado de configuración de storage'
+                      : storageConfigured
+                        ? `Configurado${storageUsageAvailable ? ` · ${fmtBytes(storageUsage!.totalSizeBytes)} usados en ${fmtNum(storageUsage!.totalBlobCount)} archivo(s)` : ''}`
+                        : 'Sin configuración de storage en el backend'}
                   </span>
                 </div>
-                <Badge variant={storageConfigured ? 'success' : 'warning'}>
-                  {storageConfigured ? 'Configurado' : 'Sin configurar'}
+                <Badge variant={!storageKnown ? 'neutral' : storageConfigured ? 'success' : 'warning'}>
+                  {!storageKnown ? 'Sin datos' : storageConfigured ? 'Configurado' : 'Sin configurar'}
                 </Badge>
               </div>
               <div className="sa-service-row">
@@ -775,6 +1465,7 @@ export function SuperAdminDashboard() {
           icon={<Building2 size={15} />}
           tone="green"
           foot={<>{fmtNum(activeCompanies)} de {fmtNum(totalCompanies)} · {fmtNum(nonActiveCompanies)} no activas · {fmtNum(suspendedCompanies)} suspendidas</>}
+          onClick={() => setDetailKpi('companies')}
         />
         <Kpi
           label="Alumnos activos"
@@ -782,32 +1473,37 @@ export function SuperAdminDashboard() {
           icon={<Users size={15} />}
           tone="green"
           foot={<>{fmtNum(Math.max(0, totalStudents - activeStudents))} inactivos · {fmtNum(totalStudents)} totales</>}
+          onClick={() => setDetailKpi('students')}
         />
         <Kpi
           label="Usuarios activos"
           value={fmtNum(overview.activeUsers)}
           icon={<Users size={15} />}
           foot={<>{fmtNum(overview.activeMemberships)} membresías activas · {fmtNum(overview.totalUsers)} usuarios totales</>}
+          onClick={() => setDetailKpi('users')}
         />
         <Kpi
           label="Facturación mensual"
           value={fmtMoney(overview.billedCurrentMonth)}
           icon={<Receipt size={15} />}
-          foot="ClassClick → empresas · período actual"
+          foot={`${fmtNum(overview.currentMonthInvoicesCount ?? 0)} factura(s) del período actual`}
+          onClick={() => setDetailKpi('billing')}
         />
         <Kpi
           label="Deuda de clientes"
           value={fmtMoney(outstandingDebt)}
           icon={<CreditCard size={15} />}
           tone={outstandingDebt > 0 ? 'amber' : ''}
-          foot={<>{fmtNum(invoiceDebtCount)} cobro(s) pendientes o vencidos · {fmtNum(overview.billingExclusions)} exclusiones</>}
+          foot={<>{fmtNum(overview.outstandingInvoicesCount ?? invoiceDebtCount)} factura(s) impagas · {fmtNum(overview.billingExclusions)} exclusiones</>}
+          onClick={() => setDetailKpi('debt')}
         />
         <Kpi
           label="Consumo Clicky"
           value={fmtUsd(clickyCost, clickyCurrency)}
           icon={<ScrollText size={15} />}
           tone="violet"
-          foot={<>{fmtNum(clickyEnabled)} empresas habilitadas · costo real: no disponible</>}
+          foot={<>{fmtNum(clickyRequests)} solicitud(es) · {fmtNum(clickyTokens)} tokens · {fmtNum(clickyEnabled)} empresas</>}
+          onClick={() => setDetailKpi('clicky')}
         />
         <Kpi
           label="Errores registrados"
@@ -815,6 +1511,7 @@ export function SuperAdminDashboard() {
           icon={<AlertTriangle size={15} />}
           tone={errorsRegistered > 20 ? 'red' : ''}
           foot="Webhooks fallidos + auditoría crítica · últimos 30 días"
+          onClick={() => setDetailKpi('errors')}
         />
         <Kpi
           label="Alertas activas"
@@ -822,6 +1519,7 @@ export function SuperAdminDashboard() {
           icon={<Server size={15} />}
           tone={alertTotal > 0 ? 'amber' : 'green'}
           foot={<>{fmtNum(highAlertCount)} de prioridad alta</>}
+          onClick={() => setDetailKpi('alerts')}
         />
       </div>
 
@@ -903,27 +1601,40 @@ export function SuperAdminDashboard() {
       <div className="sa-kpi-grid">
         <Kpi
           label="DAU · usuarios activos diarios"
-          value="No disponible"
+          value={fmtNum(dau)}
           icon={<Users size={15} />}
-          foot="Sin fuente de eventos de actividad de sesiones"
+          foot={`${fmtNum(sessionEvents24h)} evento(s) de sesión · ${fmtPct(dau, overview.activeUsers)} de activos`}
+          onClick={() => setDetailKpi('dau')}
         />
         <Kpi
           label="WAU · usuarios activos semanales"
-          value="No disponible"
+          value={fmtNum(wau)}
           icon={<Users size={15} />}
-          foot="Sin fuente de eventos de actividad de sesiones"
+          foot={`${fmtNum(sessionEvents7d)} evento(s) de sesión · 7 días`}
+          onClick={() => setDetailKpi('wau')}
         />
         <Kpi
           label="MAU · usuarios activos mensuales"
-          value="No disponible"
+          value={fmtNum(mau)}
           icon={<Users size={15} />}
-          foot={`${fmtNum(overview.totalUsers)} usuarios registrados en el sistema`}
+          foot={`${fmtNum(sessionEvents30d)} evento(s) de sesión · ${fmtNum(overview.totalUsers)} registrados`}
+          onClick={() => setDetailKpi('mau')}
         />
         <Kpi
-          label="Costo real Clicky"
-          value="No disponible"
+          label="Tokens Clicky del mes"
+          value={fmtNum(clickyTokens)}
           icon={<ScrollText size={15} />}
-          foot="Se muestra cuando el proveedor exponga costos reales"
+          tone="violet"
+          foot={`${fmtNum(clickyRequests)} solicitud(es) · ${fmtNum(clickyEnabled)} empresas`}
+          onClick={() => setDetailKpi('clickyTokens')}
+        />
+        <Kpi
+          label="Almacenamiento usado"
+          value={storageValue}
+          icon={<Server size={15} />}
+          tone="cyan"
+          foot={storageFoot}
+          onClick={() => setDetailKpi('storage')}
         />
       </div>
 
@@ -986,28 +1697,35 @@ export function SuperAdminDashboard() {
           {alerts.length === 0 ? (
             <EmptyState title="Sin alertas activas" text="No hay cobros vencidos, comprobantes en revisión ni avisos operativos pendientes." />
           ) : (
-            <div className="sa-list-clean">
-              {alerts.slice(0, 6).map((alert) => (
-                <div className="sa-list-row" key={alert.id}>
-                  <div
-                    className="sa-list-ico"
-                    style={{
-                      background: alert.severity === 'Alta' ? 'var(--sa-red-soft)' : 'var(--sa-amber-soft)',
-                      color: alert.severity === 'Alta' ? 'var(--sa-red-text)' : 'var(--sa-amber-text)',
-                    }}
-                  >
-                    !
+            <>
+              <div className="sa-list-clean">
+                {alerts.slice(0, 6).map((alert) => (
+                  <div className="sa-list-row" key={alert.id}>
+                    <div
+                      className="sa-list-ico"
+                      style={{
+                        background: alert.severity === 'Alta' ? 'var(--sa-red-soft)' : 'var(--sa-amber-soft)',
+                        color: alert.severity === 'Alta' ? 'var(--sa-red-text)' : 'var(--sa-amber-text)',
+                      }}
+                    >
+                      !
+                    </div>
+                    <div className="sa-list-main">
+                      <strong>{alert.title}</strong>
+                      <span>{alert.detail}{alert.at ? ` · ${relativeTime(alert.at)}` : ''}</span>
+                    </div>
+                    <button type="button" className="sa-btn sa-btn-secondary sa-btn-sm" onClick={alert.action}>
+                      {alert.actionLabel}
+                    </button>
                   </div>
-                  <div className="sa-list-main">
-                    <strong>{alert.title}</strong>
-                    <span>{alert.detail}{alert.at ? ` · ${relativeTime(alert.at)}` : ''}</span>
-                  </div>
-                  <button type="button" className="sa-btn sa-btn-secondary sa-btn-sm" onClick={alert.action}>
-                    {alert.actionLabel}
-                  </button>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+              <div className="sa-mt-12">
+                <button type="button" className="sa-btn sa-btn-secondary sa-btn-sm" onClick={() => setDetailKpi('alerts')}>
+                  Ver detalle de las {fmtNum(alertTotal)} alerta(s)
+                </button>
+              </div>
+            </>
           )}
         </div>
       </div>
@@ -1123,6 +1841,19 @@ export function SuperAdminDashboard() {
           )}
         </div>
       </div>
+
+      <Modal
+        portal
+        open={detailKpi !== null}
+        onClose={closeDetail}
+        title={detailKpi ? detailTitles[detailKpi].title : ''}
+        description={detailKpi ? detailTitles[detailKpi].description : undefined}
+        className="sm:max-w-2xl"
+      >
+        <div className="space-y-4 px-5 py-4 text-sm sm:px-6">
+          {detailKpi ? renderKpiDetail(detailKpi) : null}
+        </div>
+      </Modal>
     </>
   )
 }
