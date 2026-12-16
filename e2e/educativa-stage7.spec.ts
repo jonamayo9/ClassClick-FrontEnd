@@ -241,8 +241,9 @@ test.describe('Educativa Stage 7 — portales', () => {
     test.skip(!email, 'Requiere E2E_SUPER_EMAIL/PASSWORD.')
     await login(page, email, env.E2E_SUPER_PASSWORD)
     await page.goto('/superadmin')
-    await expect(page.getByRole('heading', { name: /Panel SuperAdmin|Empresas/i }).first()).toBeVisible()
-    await expect(page.getByText(/Administradores|Empresas/i).first()).toBeVisible()
+    await expect(page.getByRole('heading', { name: /Dashboard general/i }).first()).toBeVisible()
+    await expect(page.getByRole('link', { name: /Empresas/i }).first()).toBeVisible()
+    await expect(page.getByRole('link', { name: /Usuarios y admins/i }).first()).toBeVisible()
   })
 
   test('administrador restringido por sede inicia sesión y ve su institución', async ({ page }) => {

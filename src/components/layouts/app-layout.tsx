@@ -376,6 +376,7 @@ export function AppLayout() {
           { label: 'Sedes', path: `/educativa/${activeCompanySlug}/sites`, icon: '🏫', permission: 'institution-settings' },
           { label: 'Personal', path: `/educativa/${activeCompanySlug}/staff`, icon: '🧑‍💼', permissionAny: ['teachers', 'admin-management'] },
           { label: 'Config. institucional', path: `/educativa/${activeCompanySlug}/institution-settings`, icon: '⚙️', permission: 'institution-settings' },
+          { label: 'Formularios dinámicos', path: `/educativa/${activeCompanySlug}/formularios`, icon: '📝', permission: 'institution-settings' },
           { label: 'Roles y Permisos', path: `/educativa/${activeCompanySlug}/permissions`, icon: '🔐', permission: 'admin-management' },
           { label: 'Auditoría', path: `/educativa/${activeCompanySlug}/audit`, icon: '🧾', permission: 'admin-management' },
           { label: 'Mi empresa', path: `/educativa/${activeCompanySlug}/company`, icon: '🏢', permission: 'institution-settings' },
@@ -582,6 +583,7 @@ export function AppLayout() {
         { label: 'Biblioteca', path: '/docente/biblioteca', icon: '📚' },
         { label: 'Tareas', path: '/docente/tareas', icon: '📝' },
         { label: 'Calendario', path: '/docente/calendario', icon: '🗓️' },
+        { label: 'Videollamadas', path: '/docente/video', icon: '🎥' },
         { label: 'Mensajes', path: '/docente/mensajes', icon: '💬' },
       ]
     : []
@@ -594,6 +596,7 @@ export function AppLayout() {
         { label: 'Académico', path: '/estudiante/academico', icon: '📚' },
         { label: 'Justificaciones', path: '/estudiante/justificaciones', icon: '📝' },
         { label: 'Aula virtual', path: '/estudiante/aula', icon: '🎥' },
+        { label: 'Videollamadas', path: '/estudiante/video', icon: '📹' },
         { label: 'Biblioteca', path: '/estudiante/biblioteca', icon: '📖' },
         { label: 'Tareas', path: '/estudiante/tareas', icon: '📝' },
         { label: 'Calendario', path: '/estudiante/calendario', icon: '🗓️' },

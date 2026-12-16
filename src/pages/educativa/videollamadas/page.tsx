@@ -29,12 +29,18 @@ function VideollamadasInner() {
     queryKey: ['video-rooms', slug],
     queryFn: () => apiService.get<VideoRoom[]>(`/api/educativa/${slug}/video/rooms`),
     enabled: !!slug,
+    retry: false,
   })
   const recordingsQuery = useQuery({
     queryKey: ['video-recordings', slug],
     queryFn: () => apiService.get<VideoRecording[]>(`/api/educativa/${slug}/video/recordings`),
     enabled: !!slug,
+    retry: false,
   })
+  // El módulo VIDEO puede estar no contratado/deshabilitado para la institución (402).
+  const videoDisabled = [roomsQuery.error, recordingsQuery.error].some(
+    (err) => (err as { response?: { status?: number } })?.response?.status === 402,
+  )
 
   async function createRoom() {
     if (!name.trim()) return
@@ -86,6 +92,16 @@ function VideollamadasInner() {
         <h1 className="text-2xl font-black text-slate-800 dark:text-white">Videollamadas</h1>
         <p className="text-sm text-slate-500">Salas propias de ClassClick y enlaces externos.</p>
       </div>
+
+      {videoDisabled && (
+        <Card className="p-4">
+          <h2 className="font-black">Video no habilitado</h2>
+          <p className="mt-1 text-sm text-slate-500">
+            El módulo de videollamadas no está contratado o está deshabilitado para esta institución.
+            Un administrador puede habilitarlo desde SuperAdmin → Configuración de video.
+          </p>
+        </Card>
+      )}
 
       <Card className="p-4">
         <h2 className="font-black">Nueva sala</h2>

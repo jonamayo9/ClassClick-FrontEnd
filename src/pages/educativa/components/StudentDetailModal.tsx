@@ -10,6 +10,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { Card } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
 import { CollectPaymentModal } from './CollectPaymentModal'
+import { StudentHealthSection } from './StudentHealthSection'
 import { cn } from '@/lib/utils'
 import {
   fmtMoney,
@@ -235,6 +236,16 @@ export function StudentDetailModal({ open, onClose, slug, userId, initialEnrollm
                   <Info label="Fecha de nacimiento" value={student.dateOfBirth ? `${fmtDate(student.dateOfBirth)}${student.age != null ? ` · ${student.age} años` : ''}` : ''} />
                   <Info label="País" value={student.country ?? ''} />
                   <Info label="Provincia" value={student.province ?? ''} />
+                </div>
+              </Card>
+            </section>
+
+            {/* Salud */}
+            <section>
+              <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">Salud</h2>
+              <Card>
+                <div className="p-4">
+                  <StudentHealthSection slug={slug} studentId={userId} />
                 </div>
               </Card>
             </section>

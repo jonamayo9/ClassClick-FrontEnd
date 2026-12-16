@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { apiService } from '@/lib/api'
+import { educativaFormsApi } from '@/lib/educativa-forms-api'
 import { useAuth } from '@/stores/auth'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -54,6 +55,19 @@ export function EstudianteHomePage() {
     retry: false,
   })
 
+  const formsQuery = useQuery({
+    queryKey: ['estudiante-formularios', slug],
+    queryFn: () => educativaFormsApi.student.list(slug),
+    enabled: !!slug,
+    retry: false,
+  })
+
+  const pendingForms = formsQuery.data?.filter((form) => {
+    const status = (form.status ?? '').toLowerCase()
+    const submitted = status === 'submitted' || status === 'respondido' || Boolean(form.submissionId)
+    return !submitted && (form.canSubmit ?? true)
+  }).length
+
   return (
     <div className="mx-auto max-w-5xl space-y-5 sm:space-y-6">
       <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-violet-600 via-purple-700 to-indigo-800 px-5 py-6 text-white shadow-lg sm:px-8 sm:py-8">
@@ -66,9 +80,10 @@ export function EstudianteHomePage() {
       </section>
 
       {dashboardQuery.data && (
-        <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <Link to="/estudiante/tareas"><Card className="p-4"><p className="text-xs font-semibold text-slate-500">Tareas pendientes</p><p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{dashboardQuery.data.summary.pendingAssignments}</p></Card></Link>
           <Link to="/estudiante/documentos"><Card className="p-4"><p className="text-xs font-semibold text-slate-500">Documentos pendientes</p><p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{dashboardQuery.data.summary.pendingDocuments}</p></Card></Link>
+          <Link to="/estudiante/formularios"><Card className="p-4"><p className="text-xs font-semibold text-slate-500">Formularios pendientes</p><p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{formsQuery.data ? pendingForms : '—'}</p></Card></Link>
           <Link to="/estudiante/mensajes"><Card className="p-4"><p className="text-xs font-semibold text-slate-500">Mensajes sin leer</p><p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{dashboardQuery.data.summary.unreadMessages}</p></Card></Link>
           <Link to="/estudiante/pagos"><Card className="p-4"><p className="text-xs font-semibold text-slate-500">Saldo pendiente</p><p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{fmtMoney(dashboardQuery.data.summary.pendingTotal, 'ARS')}</p></Card></Link>
         </section>

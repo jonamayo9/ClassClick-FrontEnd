@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { Room, RoomEvent, Track, VideoPresets, type RemoteParticipant } from 'livekit-client'
 import { apiService, getApiError } from '@/lib/api'
+import { useAuth } from '@/stores/auth'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -19,6 +20,75 @@ interface AuthorizeResponse { authorized: boolean; canPublish: boolean }
 interface ChatMessage { from: string; text: string; at: string }
 interface RemoteInfo { sid: string; identity: string; name: string; video?: Track; audio?: Track; raised?: boolean }
 
+type RoomStatus =
+  | 'connecting'
+  | 'connected'
+  | 'reconnecting'
+  | 'waiting'
+  | 'denied'
+  | 'removed'
+  | 'room_closed'
+  | 'module_disabled'
+  | 'unavailable'
+  | 'error'
+  | 'ended'
+
+interface ApiErrorInfo {
+  status: number | null
+  code: string | null
+  message: string
+}
+
+function getErrorInfo(err: unknown): ApiErrorInfo {
+  const candidate = err as { response?: { status?: number; data?: unknown }; status?: number; message?: string }
+  const status = typeof candidate?.response?.status === 'number'
+    ? candidate.response.status
+    : typeof candidate?.status === 'number'
+      ? candidate.status
+      : null
+  const data = candidate?.response?.data
+  const record = data && typeof data === 'object' ? data as Record<string, unknown> : null
+  const rawCode = record?.code ?? record?.error
+  const code = typeof rawCode === 'string' ? rawCode.toLowerCase() : null
+  const dataMessage = typeof record?.message === 'string'
+    ? record.message
+    : typeof record?.title === 'string'
+      ? record.title
+      : typeof data === 'string'
+        ? data
+        : null
+  const message = dataMessage || getApiError(err) || (err instanceof Error && err.message ? err.message : 'No se pudo ingresar a la sala.')
+  return { status, code, message }
+}
+
+const STATUS_LABEL: Record<RoomStatus, string> = {
+  connecting: 'Conectando',
+  connected: 'Conectada',
+  reconnecting: 'Reconectando',
+  waiting: 'Esperando autorización',
+  denied: 'Sin autorización',
+  removed: 'Acceso revocado',
+  room_closed: 'Sala cerrada',
+  module_disabled: 'Video no habilitado',
+  unavailable: 'Sin confirmación del servidor',
+  error: 'No se pudo ingresar',
+  ended: 'Finalizada',
+}
+
+const STATUS_DESCRIPTION: Record<RoomStatus, string> = {
+  connecting: 'Conectando con la sala...',
+  connected: 'Conectado.',
+  reconnecting: 'Reconectando con la sala...',
+  waiting: 'Esperando autorización del servidor: sin audio ni video.',
+  denied: 'No tenés autorización para ingresar a esta sala. Necesitás una invitación vigente de la institución.',
+  removed: 'Un docente o moderador finalizó tu participación en esta sala.',
+  room_closed: 'La sala está cerrada o la sesión finalizó.',
+  module_disabled: 'El servicio de video no está habilitado para esta institución.',
+  unavailable: 'Seguís en la sala sin audio ni video porque no pudimos confirmar la autorización con el servidor.',
+  error: 'No se pudo ingresar a la sala.',
+  ended: 'La sesión finalizó.',
+}
+
 function TrackView({ track, muted }: { track?: Track; muted?: boolean }) {
   const ref = useRef<HTMLVideoElement | null>(null)
   useEffect(() => {
@@ -31,12 +101,13 @@ function TrackView({ track, muted }: { track?: Track; muted?: boolean }) {
 
 export function EducativaVideoRoomPage() {
   const { companySlug, roomId } = useParams<{ companySlug: string; roomId: string }>()
-  const slug = companySlug ?? ''
+  const authSlug = useAuth((s) => s.activeCompanySlug) ?? ''
+  const slug = companySlug ?? authSlug
   const navigate = useNavigate()
   const roomRef = useRef<Room | null>(null)
   const micEnabledRef = useRef(true)
   const camEnabledRef = useRef(true)
-  const [status, setStatus] = useState<'connecting' | 'connected' | 'reconnecting' | 'waiting' | 'error' | 'ended'>('connecting')
+  const [status, setStatus] = useState<RoomStatus>('connecting')
   const [error, setError] = useState<string | null>(null)
   const [isModerator, setIsModerator] = useState(false)
   const [localVideo, setLocalVideo] = useState<Track | undefined>()
@@ -54,14 +125,50 @@ export function EducativaVideoRoomPage() {
     // Fase 2 ADR-001: el token de sala nace sin media (canSubscribe/canPublish/
     // canPublishData=false). Después de conectar hay que pedir la autorización; si el
     // backend está caído o rechaza, el participante queda conectado sin audio ni video.
-    async function authorizeSession(room: Room): Promise<boolean> {
-      try {
-        const result = await apiService.post<AuthorizeResponse>(
-          `/api/educativa/${slug}/video/rooms/${roomId}/authorize`, {})
-        return result.authorized === true
-      } catch {
-        return false
+    // La pantalla también se usa en los portales Docente y Alumno, donde la Company se
+    // resuelve desde la sesión activa en lugar del slug de la ruta.
+    function applyAccessError(err: unknown, scope: 'join' | 'authorize') {
+      const info = getErrorInfo(err)
+      if (info.status === 402) {
+        setStatus('module_disabled')
+        setError(info.message || STATUS_DESCRIPTION.module_disabled)
+        return
       }
+      if (info.status === 403) {
+        const removed = info.code === 'removed' || /removed|expulsad|revocad.*acceso|eliminad.*sala/i.test(info.message)
+        if (removed) {
+          setStatus('removed')
+          setError('Un docente o moderador finalizó tu participación en esta sala.')
+          return
+        }
+        setStatus('denied')
+        setError(scope === 'authorize'
+          ? 'No tenés autorización para recibir ni enviar audio y video en esta sala. Tu acceso puede haber sido revocado.'
+          : 'No tenés autorización para ingresar a esta sala. Necesitás una invitación vigente de la institución.')
+        return
+      }
+      if (info.status === 409) {
+        if (info.code === 'room_full') {
+          setStatus('error')
+          setError(info.message || 'La sala alcanzó el máximo de participantes.')
+        } else {
+          setStatus('room_closed')
+          setError('La sala está cerrada o la sesión finalizó.')
+        }
+        return
+      }
+      if (info.status === 404) {
+        setStatus('error')
+        setError(info.message || 'La sala no existe o no está disponible.')
+        return
+      }
+      if (scope === 'authorize') {
+        setStatus('unavailable')
+        setError(`No pudimos confirmar la autorización con el servidor (${info.message}). Seguís en la sala sin audio ni video.`)
+        return
+      }
+      setStatus('error')
+      setError(info.message || 'No se pudo ingresar a la sala.')
     }
 
     // La respuesta del backend se aplica en LiveKit; el cliente recibe el permiso por
@@ -82,14 +189,34 @@ export function EducativaVideoRoomPage() {
       setLocalVideo(room.localParticipant.getTrackPublication(Track.Source.Camera)?.track)
     }
 
-    function showUnauthorized() {
-      setStatus('waiting')
-      setError('Sin autorización del servidor: no se recibe ni se envía audio ni video. Volvé a intentar más tarde.')
+    async function authorizeAndPublish(room: Room) {
+      try {
+        const result = await apiService.post<AuthorizeResponse>(
+          `/api/educativa/${slug}/video/rooms/${roomId}/authorize`, {})
+        if (cancelled) return
+        if (result.authorized !== true) {
+          setStatus('waiting')
+          setError('Esperando autorización del servidor: sin audio ni video. Volvé a intentar más tarde.')
+          return
+        }
+        await publishLocalMedia(room)
+        if (cancelled) return
+        setError(null)
+        setStatus('connected')
+      } catch (err) {
+        if (!cancelled) applyAccessError(err, 'authorize')
+      }
     }
 
     async function connect() {
+      if (!slug || !roomId) {
+        setStatus('error')
+        setError('No se pudo determinar la institución o la sala de la clase virtual.')
+        return
+      }
       try {
         setStatus('connecting')
+        setError(null)
         const join = await apiService.post<JoinResponse>(`/api/educativa/${slug}/video/rooms/${roomId}/join-token`, {})
         if (cancelled) return
         setIsModerator(join.isModerator)
@@ -131,20 +258,7 @@ export function EducativaVideoRoomPage() {
           // Una reconexión vuelve a aplicar los permisos del token (sin media):
           // hay que reautorizar y republicar antes de restaurar la sesión.
           .on(RoomEvent.Reconnected, () => {
-            void (async () => {
-              try {
-                const allowed = await authorizeSession(room)
-                if (cancelled) return
-                if (!allowed) {
-                  showUnauthorized()
-                  return
-                }
-                await publishLocalMedia(room)
-                setStatus('connected')
-              } catch {
-                if (!cancelled) showUnauthorized()
-              }
-            })()
+            void authorizeAndPublish(room)
           })
           .on(RoomEvent.Disconnected, () => setStatus('ended'))
           .on(RoomEvent.DataReceived, (payload, participant) => {
@@ -163,24 +277,9 @@ export function EducativaVideoRoomPage() {
         if (cancelled) return
 
         // Sin autorización positiva no se publica ni se suscribe nada.
-        const allowed = await authorizeSession(room)
-        if (cancelled) return
-        if (!allowed) {
-          showUnauthorized()
-          return
-        }
-
-        await publishLocalMedia(room)
-        setStatus('connected')
+        await authorizeAndPublish(room)
       } catch (err) {
-        const message = getApiError(err) || (err instanceof Error ? err.message : 'No se pudo ingresar a la sala.')
-        if (message.includes('403') || message.toLowerCase().includes('autoriz')) {
-          setStatus('waiting')
-          setError('Sala de espera: esperá que un docente o administrador autorice tu ingreso.')
-        } else {
-          setStatus('error')
-          setError(message)
-        }
+        if (!cancelled) applyAccessError(err, 'join')
       }
     }
 
@@ -267,10 +366,25 @@ export function EducativaVideoRoomPage() {
 
       {status !== 'connected' && status !== 'reconnecting' ? (
         <Card className="p-6 text-center">
-          <Badge variant={status === 'waiting' ? 'warning' : status === 'ended' ? 'default' : 'danger'}>{status}</Badge>
+          <Badge
+            variant={
+              status === 'waiting' || status === 'module_disabled' || status === 'unavailable'
+                ? 'warning'
+                : status === 'ended' || status === 'room_closed'
+                  ? 'default'
+                  : status === 'connecting'
+                    ? 'info'
+                    : 'danger'
+            }
+          >
+            {STATUS_LABEL[status]}
+          </Badge>
           <p className="mt-3 text-sm text-slate-500">
-            {status === 'waiting' ? 'Esperando autorización del servidor: sin audio ni video.' : status === 'ended' ? 'La sesión finalizó.' : 'Conectando con la sala...'}
+            {STATUS_DESCRIPTION[status]}
           </p>
+          {status === 'waiting' && (
+            <p className="mt-1 text-xs text-slate-400">Esperá la habilitación del docente o de la institución.</p>
+          )}
           <Button className="mt-4" variant="outline" onClick={() => navigate(-1)}>Volver</Button>
         </Card>
       ) : (
