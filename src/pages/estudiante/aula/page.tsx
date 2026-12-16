@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiService, getApiError } from '@/lib/api'
 import { useAuth } from '@/stores/auth'
@@ -15,7 +16,13 @@ interface Content { id: string; kind: string; title: string; body?: string | nul
 interface Unit { id: string; title: string; description?: string | null; contents: Content[] }
 interface Question { id: string; text: string; points: number; options: Array<{ id: string; text: string }> }
 interface Quiz { id: string; title: string; description?: string | null; opensAtUtc?: string | null; closesAtUtc?: string | null; questions: Question[] }
-interface Session { id: string; title: string; startsAtUtc: string; endsAtUtc: string; joinUrl?: string | null; status: string }
+interface Session { id: string; title: string; startsAtUtc: string; endsAtUtc: string; joinUrl?: string | null; roomId?: string | null; status: string }
+
+function extractVideoRoomId(value?: string | null): string | null {
+  if (!value) return null
+  const match = value.match(/\/video\/([0-9a-f-]{36})/i)
+  return match?.[1] ?? null
+}
 interface Assignment { id: string; title: string; classroomUnitId?: string | null; dueDateUtc?: string | null; maxScore?: number | null; allowLateSubmission: boolean; mySubmission?: { id: string; status: string; score?: number | null; feedback?: string | null; submittedAtUtc: string } | null }
 interface Classroom { units: Unit[]; quizzes: Quiz[]; assignments: Assignment[]; sessions: Session[] }
 
@@ -157,12 +164,25 @@ function AulaEstudianteInner() {
             <h2 className="font-black">Clases virtuales</h2>
             {classroom?.sessions.length === 0 ? <EmptyState title="Sin clases" description="No hay clases programadas." /> : (
               <div className="mt-3 divide-y dark:divide-slate-800">
-                {classroom?.sessions.map((s) => (
-                  <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                    <div><p className="font-bold">{s.title}</p><p className="text-xs text-slate-500">{new Date(s.startsAtUtc).toLocaleString('es-AR')}</p></div>
-                    <div className="flex items-center gap-2"><Badge variant="info">{s.status}</Badge>{s.joinUrl && <a href={s.joinUrl} target="_blank" rel="noreferrer"><Button size="sm">Ingresar</Button></a>}</div>
-                  </div>
-                ))}
+                {classroom?.sessions.map((s) => {
+                  const sessionRoomId = s.roomId ?? extractVideoRoomId(s.joinUrl)
+                  const internalJoinPath = s.joinUrl && s.joinUrl.startsWith('/') ? s.joinUrl : null
+                  return (
+                    <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                      <div><p className="font-bold">{s.title}</p><p className="text-xs text-slate-500">{new Date(s.startsAtUtc).toLocaleString('es-AR')}</p></div>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="info">{s.status}</Badge>
+                        {sessionRoomId ? (
+                          <Link to={`/estudiante/video/${sessionRoomId}`}><Button size="sm">Ingresar</Button></Link>
+                        ) : internalJoinPath ? (
+                          <Link to={internalJoinPath}><Button size="sm">Ingresar</Button></Link>
+                        ) : s.joinUrl ? (
+                          <a href={s.joinUrl} target="_blank" rel="noreferrer"><Button size="sm">Ingresar</Button></a>
+                        ) : null}
+                      </div>
+                    </div>
+                  )
+                })}
               </div>
             )}
           </Card>

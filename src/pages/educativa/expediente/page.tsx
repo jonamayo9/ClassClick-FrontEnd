@@ -4,6 +4,7 @@ import { apiService } from '@/lib/api'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Spinner } from '@/components/ui/spinner'
+import { StudentHealthSection } from '../components/StudentHealthSection'
 
 interface Legajo {
   userId: string
@@ -105,6 +106,14 @@ export function EducativaExpedientePage() {
           )}
         </Card>
       </div>
+
+      <Card className="p-4">
+        <h2 className="font-black text-slate-800 dark:text-white">Salud</h2>
+        <p className="text-xs text-slate-500 dark:text-slate-400">Cobertura, contacto de emergencia y datos clínicos del alumno.</p>
+        <div className="mt-3">
+          <StudentHealthSection slug={slug} studentId={studentId ?? ''} />
+        </div>
+      </Card>
 
       <Card className="p-4">
         <h2 className="font-black text-slate-800 dark:text-white">Inscripciones</h2>

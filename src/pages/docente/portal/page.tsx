@@ -501,8 +501,9 @@ export function DocentePortalPage() {
       )}
 
       {tab === 'dashboard' && (
-        <Card className="p-4">
+        <Card className="flex flex-wrap gap-4 p-4">
           <Link to="/docente/asistencia" className="text-sm font-bold text-violet-600 hover:underline dark:text-violet-300">Ir a tomar asistencia →</Link>
+          <Link to="/docente/video" className="text-sm font-bold text-violet-600 hover:underline dark:text-violet-300">Ir a videollamadas →</Link>
         </Card>
       )}
     </div>

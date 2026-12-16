@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiService, getApiError } from '@/lib/api'
 import { Card } from '@/components/ui/card'
@@ -15,7 +15,13 @@ interface UnitContent { id: string; kind: string; title: string; body?: string |
 interface Unit { id: string; title: string; description?: string | null; sortOrder: number; isPublished: boolean; contents: UnitContent[] }
 interface Quiz { id: string; title: string; description?: string | null; status: string; closesAtUtc?: string | null; attemptLimit?: number | null; maxScore: number }
 interface Thread { id: string; title: string; body: string; isPinned: boolean; isClosed: boolean; createdAtUtc: string; posts: Array<{ id: string; body: string; authorUser?: { firstName: string; lastName: string } | null }> }
-interface Session { id: string; title: string; startsAtUtc: string; endsAtUtc: string; joinUrl?: string | null; status: string }
+interface Session { id: string; title: string; startsAtUtc: string; endsAtUtc: string; joinUrl?: string | null; roomId?: string | null; status: string }
+
+function extractVideoRoomId(value?: string | null): string | null {
+  if (!value) return null
+  const match = value.match(/\/video\/([0-9a-f-]{36})/i)
+  return match?.[1] ?? null
+}
 interface ChatMessage { id: string; sender: string; body: string; createdAtUtc: string }
 interface Assignment { id: string; title: string; classroomUnitId?: string | null; status: string; dueDateUtc?: string | null; maxScore?: number | null; submissionCount: number }
 interface Classroom { units: Unit[]; assignments: Assignment[]; quizzes: Quiz[]; threads: Thread[]; sessions: Session[] }
@@ -278,15 +284,25 @@ function AulaInner() {
               </div>
               {classroom?.sessions.length === 0 ? <EmptyState title="Sin clases" description="Programá una sesión con enlace externo." /> : (
                 <div className="mt-3 divide-y dark:divide-slate-800">
-                  {classroom?.sessions.map((s) => (
-                    <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                      <div><p className="font-bold">{s.title}</p><p className="text-xs text-slate-500">{new Date(s.startsAtUtc).toLocaleString('es-AR')} → {new Date(s.endsAtUtc).toLocaleTimeString('es-AR')}</p></div>
-                      <div className="flex items-center gap-2">
-                        <Badge variant="info">{s.status}</Badge>
-                        {s.joinUrl && <a href={s.joinUrl} target="_blank" rel="noreferrer"><Button size="sm" variant="outline">Ingresar</Button></a>}
+                  {classroom?.sessions.map((s) => {
+                    const sessionRoomId = s.roomId ?? extractVideoRoomId(s.joinUrl)
+                    const internalJoinPath = s.joinUrl && s.joinUrl.startsWith('/') ? s.joinUrl : null
+                    return (
+                      <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                        <div><p className="font-bold">{s.title}</p><p className="text-xs text-slate-500">{new Date(s.startsAtUtc).toLocaleString('es-AR')} → {new Date(s.endsAtUtc).toLocaleTimeString('es-AR')}</p></div>
+                        <div className="flex items-center gap-2">
+                          <Badge variant="info">{s.status}</Badge>
+                          {sessionRoomId ? (
+                            <Link to={`/educativa/${slug}/video/${sessionRoomId}`}><Button size="sm" variant="outline">Ingresar</Button></Link>
+                          ) : internalJoinPath ? (
+                            <Link to={internalJoinPath}><Button size="sm" variant="outline">Ingresar</Button></Link>
+                          ) : s.joinUrl ? (
+                            <a href={s.joinUrl} target="_blank" rel="noreferrer"><Button size="sm" variant="outline">Ingresar</Button></a>
+                          ) : null}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    )
+                  })}
                 </div>
               )}
             </Card>
