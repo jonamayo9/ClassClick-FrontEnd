@@ -135,7 +135,7 @@ function BoletinesInner() {
       <div>
         <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Educativa · Académico</p>
         <h1 className="text-2xl font-black text-slate-800 dark:text-white">Boletines</h1>
-        <p className="text-sm text-slate-500">Emisión versionada, rectificaciones auditadas y PDF real.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Emisión versionada, rectificaciones auditadas y PDF real.</p>
       </div>
 
       <Card className="p-4">
@@ -240,7 +240,7 @@ function BoletinesInner() {
               </table>
             </div>
             <div className="flex items-center justify-between">
-              <p className="text-sm text-slate-500">{detail.gradeCount} notas · Promedio {detail.average ?? '—'}</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">{detail.gradeCount} notas · Promedio {detail.average ?? '—'}</p>
               <Button onClick={() => downloadPdf(detail)}>Descargar PDF</Button>
             </div>
           </div>

@@ -132,13 +132,13 @@ function PromocionesInner() {
             <p className="mt-1 text-sm text-blue-200">Promociones de inscripción/matrícula y grupos de referidos</p>
           </div>
           <div className="flex gap-2">
-            <Button size="sm" variant="outline" className="bg-white/10 border-white/20 text-white hover:bg-white/20" onClick={openGroups}>Grupos</Button>
-            <Button size="sm" className="bg-white text-blue-700 hover:bg-blue-50" onClick={openCreate}>+ Nueva promoción</Button>
+            <Button size="sm" variant="glassOutline" onClick={openGroups}>Grupos</Button>
+            <Button size="sm" variant="inverse" onClick={openCreate}>+ Nueva promoción</Button>
           </div>
         </div>
       </div>
 
-      {query.isLoading && <div className="flex justify-center py-12 text-slate-400"><Spinner /></div>}
+      {query.isLoading && <div className="flex justify-center py-12 text-slate-500 dark:text-slate-400"><Spinner /></div>}
       {!query.isLoading && items.length === 0 && <EmptyState icon="🎁" title="Sin promociones" description="Creá promociones de inscripción." />}
       {!query.isLoading && items.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -147,7 +147,7 @@ function PromocionesInner() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h3 className="truncate text-base font-bold text-slate-900 dark:text-white">{p.name}</h3>
-                  <p className="text-xs text-slate-400">{p.typeLabel} · {p.distributionLabel}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{p.typeLabel} · {p.distributionLabel}</p>
                 </div>
                 {p.isActive ? <Badge variant="success">Activa</Badge> : <Badge variant="default">Inactiva</Badge>}
               </div>
@@ -202,20 +202,20 @@ function PromocionesInner() {
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setShowForm(false)}>Cancelar</Button>
-            <Button loading={saving} className="bg-blue-600 text-white hover:bg-blue-700" onClick={save}>Guardar</Button>
+            <Button loading={saving} variant="blue" onClick={save}>Guardar</Button>
           </div>
         </div>
       </Modal>
 
       <Modal open={groupsOpen} onClose={() => setGroupsOpen(false)} title="Grupos promocionales" className="sm:max-w-2xl">
         <div className="space-y-4 px-5 py-4 sm:px-6">
-          {groupsLoading && <div className="flex justify-center py-8 text-slate-400"><Spinner /></div>}
-          {!groupsLoading && groups.length === 0 && <p className="text-sm text-slate-400">Sin grupos promocionales.</p>}
+          {groupsLoading && <div className="flex justify-center py-8 text-slate-500 dark:text-slate-400"><Spinner /></div>}
+          {!groupsLoading && groups.length === 0 && <p className="text-sm text-slate-500 dark:text-slate-400">Sin grupos promocionales.</p>}
           {!groupsLoading && groups.map((g) => (
             <div key={g.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-700">
               <div>
                 <p className="text-sm font-bold text-slate-800 dark:text-slate-200">{g.promotionName}</p>
-                <p className="text-xs text-slate-400">Código: {g.linkCode} · {g.participantsJoined}/{g.participantCount} participantes</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Código: {g.linkCode} · {g.participantsJoined}/{g.participantCount} participantes</p>
               </div>
               <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${g.status === 'Applied' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300' : g.status === 'Completed' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300'}`}>{g.statusLabel}</span>
             </div>

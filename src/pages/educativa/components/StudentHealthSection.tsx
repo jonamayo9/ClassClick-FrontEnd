@@ -78,7 +78,7 @@ function isHealthEmpty(form: HealthForm) {
 function ReadValue({ label, value }: { label: string; value?: string | null }) {
   return (
     <div className="min-w-0">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">{label}</p>
+      <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">{label}</p>
       <p className="mt-0.5 whitespace-pre-wrap break-words text-sm font-semibold text-slate-800 dark:text-slate-200">
         {value?.trim() ? value : '—'}
       </p>
@@ -171,7 +171,7 @@ export function StudentHealthSection({
 
   if (healthQuery.isError) {
     return (
-      <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-600 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+      <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
         <p>No se pudieron cargar los datos de salud.</p>
         <Button
           size="sm"
@@ -195,7 +195,7 @@ export function StudentHealthSection({
         {saveError && (
           <p
             role="alert"
-            className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-600 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300"
+            className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300"
           >
             {saveError}
           </p>
@@ -249,7 +249,7 @@ export function StudentHealthSection({
               placeholder="Ej: +54 11 5555-5555"
             />
             {errors.emergencyContactPhone && (
-              <span className="mt-1 block text-xs text-rose-600 dark:text-rose-400">
+              <span className="mt-1 block text-xs text-rose-700 dark:text-rose-400">
                 {errors.emergencyContactPhone}
               </span>
             )}
@@ -343,7 +343,7 @@ export function StudentHealthSection({
           <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
             Sin datos de salud registrados
           </p>
-          <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Cargá cobertura, contacto de emergencia, grupo sanguíneo, alergias y medicación.
           </p>
           <Button size="sm" variant="violet" className="mt-3" onClick={startEdit}>

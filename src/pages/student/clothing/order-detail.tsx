@@ -368,7 +368,7 @@ function DetailInner() {
       {trackerSteps && (
         <div className={`rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900 ${fullyRefundedOrder ? 'opacity-70' : ''}`}>
           <div className="mb-3 flex items-center justify-between gap-2">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Seguimiento del pedido</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Seguimiento del pedido</p>
             <Badge variant={deliveryBadgeVariant}>{deliveryLabel}</Badge>
           </div>
           <OrderTracker steps={trackerSteps} />
@@ -424,7 +424,7 @@ function DetailInner() {
       {/* Método de entrega */}
       {order.deliveryMethod && order.deliveryMethod !== 'None' && (
         <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Método de entrega</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Método de entrega</p>
           <p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">
             {order.deliveryMethod === 'HomeDelivery' ? 'Envío a domicilio' : 'Retiro en la institución'}
           </p>
@@ -438,7 +438,7 @@ function DetailInner() {
       {pendingProof && (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-center dark:border-emerald-900/50 dark:bg-emerald-950/20">
           <p className="text-sm font-bold text-emerald-700 dark:text-emerald-300">Comprobante en revisión</p>
-          <p className="text-xs text-emerald-600">Recibimos tu pago. Te avisaremos cuando sea aprobado.</p>
+          <p className="text-xs text--700">Recibimos tu pago. Te avisaremos cuando sea aprobado.</p>
         </div>
       )}
 
@@ -447,12 +447,12 @@ function DetailInner() {
         <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 space-y-3 dark:border-rose-900/50 dark:bg-rose-950/20">
           <div>
             <p className="text-sm font-bold text-rose-700 dark:text-rose-300">Tu comprobante fue rechazado</p>
-            <p className="mt-0.5 text-xs text-rose-600">
+            <p className="mt-0.5 text-xs text--700">
               {lastRejected.reviewNote || 'No pudimos validar el comprobante. Podés volver a enviarlo.'}
             </p>
           </div>
           {(canPayTransfer || canPayMp) && (
-            <p className="text-xs text-rose-600">Revisá los datos y subí un nuevo comprobante o aboná por otro medio.</p>
+            <p className="text-xs text--700">Revisá los datos y subí un nuevo comprobante o aboná por otro medio.</p>
           )}
         </div>
       )}
@@ -475,7 +475,7 @@ function DetailInner() {
           {balanceOpt && (
             <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 dark:border-amber-900/50 dark:bg-amber-950/20">
               <p className="text-sm font-bold text-amber-800 dark:text-amber-200">Saldo pendiente: {ARS(balance)}</p>
-              <p className="text-xs text-amber-600">Tu pago inicial fue aprobado. Aboná el saldo para completar el pedido.</p>
+              <p className="text-xs text--700">Tu pago inicial fue aprobado. Aboná el saldo para completar el pedido.</p>
             </div>
           )}
 
@@ -492,19 +492,19 @@ function DetailInner() {
                 <CopyRow label="Alias" value={transferData.alias} copied={!!copied.alias} onCopy={() => copy(transferData.alias ?? '', 'alias')} />
                 {transferData.holder && (
                   <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Titular</p>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Titular</p>
                     <p className="mt-0.5 text-sm font-medium text-slate-900 dark:text-white">{transferData.holder}</p>
                   </div>
                 )}
                 {transferData.bankName && (
                   <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Banco / Billetera</p>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Banco / Billetera</p>
                     <p className="mt-0.5 text-sm font-medium text-slate-900 dark:text-white">{transferData.bankName}</p>
                   </div>
                 )}
                 {transferData.instructions && (
                   <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Instrucciones</p>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Instrucciones</p>
                     <p className="mt-0.5 text-sm text-slate-700 dark:text-slate-300">{transferData.instructions}</p>
                   </div>
                 )}
@@ -544,7 +544,7 @@ function DetailInner() {
           {showPaymentMethodsNotice && (
             <div className="rounded-xl border border-slate-200 bg-white p-4 text-center dark:border-slate-700 dark:bg-slate-800">
               <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">No hay métodos de pago disponibles en este momento.</p>
-              <p className="mt-1 text-xs text-slate-400">La institución va a habilitar el pago en breve.</p>
+              <p className="mt-1 text-xs text-slate-500">La institución va a habilitar el pago en breve.</p>
             </div>
           )}
         </div>
@@ -559,11 +559,11 @@ function DetailInner() {
               <div key={i} className="flex items-center justify-between gap-3 px-4 py-3">
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-slate-900 dark:text-white">{item.productName}{item.variantName ? ` · ${item.variantName}` : ''}</p>
-                  {item.personalizationText && <p className="text-xs text-slate-400">{item.personalizationText}</p>}
+                  {item.personalizationText && <p className="text-xs text-slate-500">{item.personalizationText}</p>}
                 </div>
                 <div className="text-right shrink-0">
                   <p className="text-sm font-black text-slate-900 dark:text-white">{ARS(item.subtotal)}</p>
-                  <p className="text-[10px] text-slate-400">{item.quantity} × {ARS(item.unitPrice)}</p>
+                  <p className="text-[10px] text-slate-500">{item.quantity} × {ARS(item.unitPrice)}</p>
                 </div>
               </div>
             ))}
@@ -582,7 +582,7 @@ function DetailInner() {
           <Button onClick={() => navigate(studentClothingHomePath())} className="flex-1 bg-violet-600 text-white hover:bg-violet-700">Volver a la tienda</Button>
         </div>
         {isPending && paid > 0 && (
-          <p className="text-center text-xs text-slate-400">
+          <p className="text-center text-xs text-slate-500">
             Este pedido tiene pagos realizados. La cancelación puede requerir un reembolso.
           </p>
         )}
@@ -595,7 +595,7 @@ function Row({ label, value, accent, refund }: { label: string; value: string; a
   return (
     <div className="flex items-center justify-between px-4 py-2.5">
       <span className="text-sm text-slate-500 dark:text-slate-400">{label}</span>
-      <span className={`text-sm font-black ${accent ? 'text-emerald-600 dark:text-emerald-400' : refund ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'}`}>{value}</span>
+      <span className={`text-sm font-black ${accent ? 'text--700 dark:text-emerald-400' : refund ? 'text--700 dark:text-rose-400' : 'text-slate-900 dark:text-white'}`}>{value}</span>
     </div>
   )
 }
@@ -612,9 +612,9 @@ function MpOption({ concept, label, amount, onPay, canPayMp, canPayTransfer }: {
     <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-2 dark:border-slate-700 dark:bg-slate-800">
       <p className="text-xs font-bold text-slate-900 dark:text-white">{label}</p>
       <p className="text-base font-black text-violet-600 dark:text-violet-300">{ARS(amount)}</p>
-      {label === 'Pago inicial' && <p className="text-[10px] text-slate-400">El resto quedará pendiente para abonarlo después.</p>}
+      {label === 'Pago inicial' && <p className="text-[10px] text-slate-500">El resto quedará pendiente para abonarlo después.</p>}
       {canPayMp && <Button size="sm" className="w-full bg-sky-600 text-white hover:bg-sky-700" onClick={() => onPay(concept)}>Pagar con Mercado Pago</Button>}
-      {!canPayMp && canPayTransfer && <p className="text-[10px] text-slate-400">Disponible por transferencia.</p>}
+      {!canPayMp && canPayTransfer && <p className="text-[10px] text-slate-500">Disponible por transferencia.</p>}
     </div>
   )
 }

@@ -184,7 +184,7 @@ function RecordatoriosInner() {
       <div>
         <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Educativa · Finanzas</p>
         <h1 className="text-2xl font-black text-slate-800 dark:text-white">Recordatorios de pago</h1>
-        <p className="text-sm text-slate-500">Individuales, masivos y automáticos. Excluye obligaciones pagadas, canceladas o sin saldo.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Individuales, masivos y automáticos. Excluye obligaciones pagadas, canceladas o sin saldo.</p>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
@@ -218,7 +218,7 @@ function RecordatoriosInner() {
               <input type="checkbox" checked={form.sendOnSecondDue} onChange={(e) => patch({ sendOnSecondDue: e.target.checked })} />
               Enviar el día del 2° vencimiento
             </label>
-            <p className="text-[11px] text-slate-500 sm:col-span-2">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 sm:col-span-2">
               Los envíos se calculan sobre todos los vencimientos configurados de la obligación, no sólo sobre el primero.
               La frecuencia de deuda vencida empieza después del último vencimiento.
             </p>
@@ -262,7 +262,7 @@ function RecordatoriosInner() {
           <label className="mt-2 block text-xs font-semibold text-slate-600 dark:text-slate-300">Mensaje
             <textarea className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" rows={3} value={form.bodyTemplate} onChange={(e) => patch({ bodyTemplate: e.target.value })} />
           </label>
-          <p className="mt-1 text-[11px] text-slate-500">Variables: {'{{alumno}} {{concepto}} {{importe}} {{vencimiento}} {{saldo}} {{institucion}}'}</p>
+          <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Variables: {'{{alumno}} {{concepto}} {{importe}} {{vencimiento}} {{saldo}} {{institucion}}'}</p>
 
           <div className="mt-4 flex flex-wrap justify-end gap-2">
             <Button variant="outline" loading={loading === 'preview'} disabled={!form.id} onClick={preview}>Previsualizar</Button>
@@ -275,11 +275,11 @@ function RecordatoriosInner() {
             <h2 className="font-black text-slate-800 dark:text-white">Reglas</h2>
           </div>
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
-            {rules.length === 0 ? <p className="p-4 text-sm text-slate-500">Sin reglas.</p> : rules.map((r) => (
+            {rules.length === 0 ? <p className="p-4 text-sm text-slate-500 dark:text-slate-400">Sin reglas.</p> : rules.map((r) => (
               <div key={r.id} className="flex items-center justify-between gap-2 p-3">
                 <div>
                   <p className="text-sm font-bold">{r.name}</p>
-                  <p className="text-xs text-slate-500">{r.sendOnFirstDue ? 'Vencimiento · ' : ''}{r.overdueEveryDays ? `Cada ${r.overdueEveryDays} días` : ''}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{r.sendOnFirstDue ? 'Vencimiento · ' : ''}{r.overdueEveryDays ? `Cada ${r.overdueEveryDays} días` : ''}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant={r.isEnabled ? 'success' : 'default'}>{r.isEnabled ? 'Activa' : 'Inactiva'}</Badge>
@@ -296,22 +296,22 @@ function RecordatoriosInner() {
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 p-4 dark:border-slate-800">
           <div>
             <h2 className="font-black text-slate-800 dark:text-white">Previsualización</h2>
-            <p className="text-xs text-slate-500">{selected.length} obligaciones seleccionadas de {candidateObligations.length}.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{selected.length} obligaciones seleccionadas de {candidateObligations.length}.</p>
           </div>
           <Button loading={loading === 'execute'} disabled={selected.length === 0} onClick={execute}>Enviar seleccionados</Button>
         </div>
         {candidates.length === 0 ? <EmptyState title="Sin candidatos" description="Guardá una regla y previsualizá los recordatorios del día." /> : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead><tr className="border-b text-left text-xs uppercase text-slate-500"><th className="px-4 py-3">Alumno</th><th>Destinatario</th><th>Hito</th><th>Canales</th><th>Mensaje</th><th></th></tr></thead>
+              <thead><tr className="border-b text-left text-xs uppercase text-slate-500 dark:text-slate-400"><th className="px-4 py-3">Alumno</th><th>Destinatario</th><th>Hito</th><th>Canales</th><th>Mensaje</th><th></th></tr></thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {candidates.map((c, idx) => (
                   <tr key={`${c.enrollmentObligationId}-${c.recipientUserId ?? idx}`}>
                     <td className="px-4 py-2 font-semibold">{c.studentName}</td>
-                    <td className="px-4 py-2">{c.recipientName} <span className="text-xs text-slate-400">{c.recipientRole}</span></td>
+                    <td className="px-4 py-2">{c.recipientName} <span className="text-xs text-slate-500 dark:text-slate-400">{c.recipientRole}</span></td>
                     <td className="px-4 py-2">{c.milestone}</td>
                     <td className="px-4 py-2">{c.channels}</td>
-                    <td className="px-4 py-2 text-slate-500">{c.title}</td>
+                    <td className="px-4 py-2 text-slate-500 dark:text-slate-400">{c.title}</td>
                     <td className="px-4 py-2 text-right">
                       <input type="checkbox" checked={selected.includes(c.enrollmentObligationId)} onChange={(e) => setSelected((prev) => e.target.checked ? [...new Set([...prev, c.enrollmentObligationId])] : prev.filter((id) => id !== c.enrollmentObligationId))} />
                     </td>
@@ -329,7 +329,7 @@ function RecordatoriosInner() {
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {history.map((h) => (
               <div key={h.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
-                <div><p className="font-semibold">{h.studentName} → {h.recipientName}</p><p className="text-xs text-slate-500">{h.milestone} · {h.channels} · {new Date(h.createdAtUtc).toLocaleString('es-AR')}</p></div>
+                <div><p className="font-semibold">{h.studentName} → {h.recipientName}</p><p className="text-xs text-slate-500 dark:text-slate-400">{h.milestone} · {h.channels} · {new Date(h.createdAtUtc).toLocaleString('es-AR')}</p></div>
                 <Badge variant={h.status === 'Sent' ? 'success' : h.status === 'Failed' ? 'danger' : 'default'}>{h.status}</Badge>
               </div>
             ))}

@@ -136,39 +136,39 @@ function InfoTab({ course }: { course: StudentCourse }) {
       <div className="grid grid-cols-2 gap-3">
         {course.teacherFullName && (
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Profesor</p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Profesor</p>
             <p className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">{course.teacherFullName}</p>
           </div>
         )}
         {course.classesPerWeek && (
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Clases/semana</p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Clases/semana</p>
             <p className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">{course.classesPerWeek}</p>
           </div>
         )}
         {course.finalPrice != null && (
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Precio</p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Precio</p>
             <p className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">
               {ARS_FMT.format(course.finalPrice)}
-              {course.basePrice && course.basePrice !== course.finalPrice ? <span className="ml-1 text-xs text-slate-400 line-through">{ARS_FMT.format(course.basePrice)}</span> : ''}
+              {course.basePrice && course.basePrice !== course.finalPrice ? <span className="ml-1 text-xs text-slate-500 line-through">{ARS_FMT.format(course.basePrice)}</span> : ''}
             </p>
           </div>
         )}
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Estado</p>
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Estado</p>
           <p className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">{course.isActive !== false ? 'Activo' : 'Inactivo'}</p>
         </div>
       </div>
       {course.description && (
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Descripción</p>
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Descripción</p>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{course.description}</p>
         </div>
       )}
       {course.schedules && course.schedules.length > 0 && (
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Horarios</p>
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Horarios</p>
           {course.schedules.map((s, i) => (
             <p key={i} className="mt-1 text-sm text-slate-600 dark:text-slate-300">
               {daysOfWeek[s.dayOfWeek ?? 0]}: {s.startTime ?? ''} - {s.endTime ?? ''}
@@ -196,7 +196,7 @@ function AttendanceTab({ attendance }: { attendance: { date: string; present: bo
     <div className="space-y-4">
       <div className="flex gap-3">
         <div className="flex-1 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center dark:border-emerald-900/50 dark:bg-emerald-950/30">
-          <p className="text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400">Presentes</p>
+          <p className="text-[10px] font-bold uppercase text--700 dark:text-emerald-400">Presentes</p>
           <p className="text-xl font-black text-emerald-700 dark:text-emerald-300">{present}</p>
         </div>
         <div className="flex-1 rounded-xl border border-red-200 bg-red-50 p-3 text-center dark:border-red-900/50 dark:bg-red-950/30">
@@ -208,7 +208,7 @@ function AttendanceTab({ attendance }: { attendance: { date: string; present: bo
         {[...attendance].reverse().map((a, i) => (
           <div key={i} className={`flex items-center justify-between px-4 py-2.5 text-sm ${i % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-slate-50 dark:bg-slate-800/30'}`}>
             <span className="text-slate-600 dark:text-slate-400">{formatDate(a.date)}</span>
-            <span className={`font-semibold ${a.present ? 'text-emerald-600' : 'text-red-500'}`}>{a.present ? 'Presente' : 'Ausente'}</span>
+            <span className={`font-semibold ${a.present ? 'text--700' : 'text-red-500'}`}>{a.present ? 'Presente' : 'Ausente'}</span>
           </div>
         ))}
       </div>
@@ -230,7 +230,7 @@ function DocumentsTab({ documents }: { documents: { id: string; title: string; f
         <div key={d.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{d.title || d.fileName}</p>
-            {d.uploadedAtUtc && <p className="text-xs text-slate-400">{formatDate(d.uploadedAtUtc)}</p>}
+            {d.uploadedAtUtc && <p className="text-xs text-slate-500">{formatDate(d.uploadedAtUtc)}</p>}
           </div>
           {d.fileUrl && (
             <a href={d.fileUrl} target="_blank" rel="noopener noreferrer"

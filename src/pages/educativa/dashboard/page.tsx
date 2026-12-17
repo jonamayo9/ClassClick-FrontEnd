@@ -289,7 +289,7 @@ export function EducativaDashboardPage() {
     { key: 'student', header: 'Alumno', render: (r: any) => (
       <div>
         <p className="font-semibold text-slate-800 dark:text-slate-200">{r.studentName}</p>
-        <p className="text-xs text-slate-400">{r.trainingName}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{r.trainingName}</p>
       </div>
     ) },
     { key: 'commission', header: 'Comisión', render: (r: any) => r.commissionName },
@@ -300,9 +300,9 @@ export function EducativaDashboardPage() {
     { key: 'amount', header: 'Capital', align: 'right', render: (r: any) => money(r.amount) },
     { key: 'mora', header: 'Mora', align: 'right', render: (r: any) => money(r.moraAmount ?? 0) },
     { key: 'total', header: 'Total', align: 'right', render: (r: any) => <span className="font-semibold">{money(r.totalToPay ?? r.amount)}</span> },
-    { key: 'currency', header: 'Moneda', render: (r: any) => <span className="text-xs text-slate-400">{r.currency || 'ARS'}</span> },
+    { key: 'currency', header: 'Moneda', render: (r: any) => <span className="text-xs text-slate-500 dark:text-slate-400">{r.currency || 'ARS'}</span> },
     { key: 'balance', header: 'Saldo', align: 'right', render: (r: any) => (
-      <span className={`font-semibold ${r.status === 'Paid' || r.status === 'Cancelled' ? 'text-slate-400' : 'text-slate-900 dark:text-white'}`}>
+      <span className={`font-semibold ${r.status === 'Paid' || r.status === 'Cancelled' ? 'text-slate-500' : 'text-slate-900 dark:text-white'}`}>
         {r.status === 'Paid' || r.status === 'Cancelled' ? money(0) : money(r.totalToPay ?? r.amount)}
       </span>
     ) },
@@ -323,7 +323,7 @@ export function EducativaDashboardPage() {
     { key: 'student', header: 'Alumno', render: (r: any) => (
       <div>
         <p className="font-semibold text-slate-800 dark:text-slate-200">{r.studentName}</p>
-        <p className="text-xs text-slate-400">{r.trainingName}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{r.trainingName}</p>
       </div>
     ) },
     { key: 'commission', header: 'Comisión', render: (r: any) => r.commissionName },
@@ -331,7 +331,7 @@ export function EducativaDashboardPage() {
     { key: 'method', header: 'Medio', render: (r: any) => paymentMethodLabel[r.paymentMethod] ?? r.paymentMethod },
     { key: 'date', header: 'Fecha', render: (r: any) => fmtDate(r.createdAtUtc) },
     { key: 'amount', header: 'Importe', align: 'right', render: (r: any) => <span className="font-semibold">{money(r.totalAmount)}</span> },
-    { key: 'currency', header: 'Moneda', render: (r: any) => <span className="text-xs text-slate-400">{r.currency || 'ARS'}</span> },
+    { key: 'currency', header: 'Moneda', render: (r: any) => <span className="text-xs text-slate-500 dark:text-slate-400">{r.currency || 'ARS'}</span> },
     { key: 'status', header: 'Estado', render: (r: any) => {
       const label: Record<string, string> = {
         Pending: 'Pendiente',
@@ -352,8 +352,8 @@ export function EducativaDashboardPage() {
     } },
     { key: 'proof', header: 'Comprobante', render: (r: any) => {
       if (r.hasReceipt) return <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-blue-600 dark:text-blue-400"><ReceiptText className="h-3.5 w-3.5" /> Recibo</span>
-      if (r.latestProofUrl) return <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400"><BadgeCheck className="h-3.5 w-3.5" /> Comprobante</span>
-      return <span className="text-xs text-slate-400">—</span>
+      if (r.latestProofUrl) return <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400"><BadgeCheck className="h-3.5 w-3.5" /> Comprobante</span>
+      return <span className="text-xs text-slate-500 dark:text-slate-400">—</span>
     } },
   ]
 
@@ -413,7 +413,7 @@ export function EducativaDashboardPage() {
         { key: 'student', header: 'Alumno', render: (r: any) => (
           <div>
             <p className="font-semibold text-slate-800 dark:text-slate-200">{r.studentName}</p>
-            <p className="text-xs text-slate-400">{r.email}{r.dni ? ` · DNI ${r.dni}` : ''}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{r.email}{r.dni ? ` · DNI ${r.dni}` : ''}</p>
           </div>
         ) },
         { key: 'training', header: 'Formación', render: (r: any) => r.trainingName },
@@ -441,7 +441,7 @@ export function EducativaDashboardPage() {
         { key: 'student', header: 'Alumno', render: (r: any) => (
           <div>
             <p className="font-semibold text-slate-800 dark:text-slate-200">{r.studentName}</p>
-            <p className="text-xs text-slate-400">{r.email}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{r.email}</p>
           </div>
         ) },
         { key: 'training', header: 'Formación', render: (r: any) => r.trainingName },
@@ -663,7 +663,7 @@ export function EducativaDashboardPage() {
         { key: 'student', header: 'Alumno', render: (r: any) => (
           <div>
             <p className="font-semibold text-slate-800 dark:text-slate-200">{r.studentName}</p>
-            <p className="text-xs text-slate-400">{r.studentEmail}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{r.studentEmail}</p>
           </div>
         ) },
         { key: 'training', header: 'Formación', render: (r: any) => r.trainingName },
@@ -748,7 +748,7 @@ export function EducativaDashboardPage() {
 
   if (dashQuery.isLoading && !dashQuery.data) {
     return (
-      <div className="mx-auto w-full max-w-[1440px] p-4 sm:p-6">
+      <div className="w-full max-w-none">
         <DashboardSkeleton />
       </div>
     )
@@ -794,7 +794,7 @@ export function EducativaDashboardPage() {
   )
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] space-y-7 p-4 sm:p-6">
+    <div className="w-full max-w-none space-y-7">
       {dashQuery.isError && (
         <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600 dark:border-red-900 dark:bg-red-950/40 dark:text-red-400">
           No se pudo cargar el dashboard.

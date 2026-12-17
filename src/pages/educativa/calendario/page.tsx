@@ -443,19 +443,19 @@ export function EducativaCalendarPage({
         <h1 className="text-2xl font-black text-slate-900 dark:text-white">{title}</h1>
         <p className="text-sm text-slate-500 dark:text-slate-400">Clases, exámenes, tareas, eventos y fechas institucionales.</p>
         {mode === 'admin' && (
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Editá el horario recurrente o una fecha puntual sin alterar el historial de asistencias.
           </p>
         )}
       </div>
       <Card className="flex flex-wrap items-center gap-2 p-4">
-        <label className="text-xs font-semibold text-slate-500">Desde</label>
+        <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">Desde</label>
         <DatePicker value={from} onChange={setFrom} className="max-w-[170px]" displayFormat="dd/MM/yyyy" />
-        <label className="text-xs font-semibold text-slate-500">Hasta</label>
+        <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">Hasta</label>
         <DatePicker value={to} onChange={setTo} className="max-w-[170px]" displayFormat="dd/MM/yyyy" />
       </Card>
       {query.isLoading ? <div className="flex justify-center p-10"><Spinner /></div> : query.isError ? (
-        <Card className="p-4 text-sm text-rose-600">No se pudo cargar el calendario.</Card>
+        <Card className="p-4 text-sm text-rose-700">No se pudo cargar el calendario.</Card>
       ) : (
         <EducativaCalendarView
           items={query.data?.items ?? []}
@@ -474,18 +474,18 @@ export function EducativaCalendarPage({
           <section className="space-y-3">
             <div>
               <h3 className="text-sm font-black text-slate-800 dark:text-white">Horario recurrente</h3>
-              <p className="text-xs text-slate-500">Se aplica todas las semanas dentro del período de la comisión.</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Se aplica todas las semanas dentro del período de la comisión.</p>
             </div>
 
             {classDetailQuery.isLoading ? (
               <div className="flex justify-center py-6"><Spinner /></div>
             ) : classDetailQuery.isError ? (
-              <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-600 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+              <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
                 No se pudieron cargar los datos de la clase.
               </div>
             ) : classForm ? (
               <>
-                {classError && <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-600 dark:bg-rose-950/40 dark:text-rose-300">{classError}</p>}
+                {classError && <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">{classError}</p>}
                 {classSuccess && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">{classSuccess}</p>}
                 <div className="grid gap-3 sm:grid-cols-3">
                   <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">Día
@@ -536,7 +536,7 @@ export function EducativaCalendarPage({
                   />
                 </label>
                 {classForm.externalUrl.trim() && !isHttpsUrl(classForm.externalUrl.trim()) && (
-                  <p className="text-xs text-rose-600 dark:text-rose-300">La URL debe ser válida y comenzar con https://.</p>
+                  <p className="text-xs text-rose-700 dark:text-rose-300">La URL debe ser válida y comenzar con https://.</p>
                 )}
                 {classExternalLink && (
                   <a href={classExternalLink} target="_blank" rel="noopener noreferrer"
@@ -553,14 +553,14 @@ export function EducativaCalendarPage({
                   />
                 </label>
                 {!isRemoteModality(classForm.modality) && classForm.externalUrl.trim() && (
-                  <p className="text-[11px] text-slate-400">El enlace se muestra a alumnos y familias en modalidad Virtual o Híbrida.</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">El enlace se muestra a alumnos y familias en modalidad Virtual o Híbrida.</p>
                 )}
                 <div className="flex justify-end">
                   <Button size="sm" variant="primary" loading={savingClass} onClick={saveClass}>Guardar clase</Button>
                 </div>
               </>
             ) : (
-              <p className="text-sm text-slate-500">No se encontró el detalle de la clase.</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">No se encontró el detalle de la clase.</p>
             )}
           </section>
 
@@ -570,12 +570,12 @@ export function EducativaCalendarPage({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-black text-slate-800 dark:text-white">Excepciones por fecha</h3>
-                <p className="text-xs text-slate-500">Cancelá o reprogramá una fecha puntual con su propio enlace y motivo.</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Cancelá o reprogramá una fecha puntual con su propio enlace y motivo.</p>
               </div>
               <Button size="sm" variant="outline" onClick={resetExceptionForm}>Nueva excepción</Button>
             </div>
 
-            {exceptionError && <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-600 dark:bg-rose-950/40 dark:text-rose-300">{exceptionError}</p>}
+            {exceptionError && <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">{exceptionError}</p>}
             {exceptionSuccess && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">{exceptionSuccess}</p>}
 
             <div className="grid gap-3 sm:grid-cols-2">
@@ -634,7 +634,7 @@ export function EducativaCalendarPage({
               </label>
             </div>
             {exceptionForm.externalUrl.trim() && !isHttpsUrl(exceptionForm.externalUrl.trim()) && (
-              <p className="text-xs text-rose-600 dark:text-rose-300">La URL alternativa debe comenzar con https://.</p>
+              <p className="text-xs text-rose-700 dark:text-rose-300">La URL alternativa debe comenzar con https://.</p>
             )}
             {exceptionExternalLink && (
               <a href={exceptionExternalLink} target="_blank" rel="noopener noreferrer"
@@ -659,7 +659,7 @@ export function EducativaCalendarPage({
             {exceptionsQuery.isLoading ? (
               <div className="flex justify-center py-4"><Spinner /></div>
             ) : exceptionsQuery.isError ? (
-              <p className="text-sm text-rose-600 dark:text-rose-300">No se pudieron cargar las excepciones.</p>
+              <p className="text-sm text-rose-700 dark:text-rose-300">No se pudieron cargar las excepciones.</p>
             ) : (exceptionsQuery.data ?? []).length === 0 ? (
               <p className="rounded-xl border border-dashed border-slate-200 p-3 text-sm text-slate-500 dark:border-slate-700">
                 Sin excepciones registradas para esta clase.
@@ -672,7 +672,7 @@ export function EducativaCalendarPage({
                       <p className="break-words text-sm font-bold text-slate-800 dark:text-slate-100">
                         {formatExceptionDate(exception.date)}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
                         {exception.isCancelled
                           ? 'Clase cancelada'
                           : exception.reprogrammedDate

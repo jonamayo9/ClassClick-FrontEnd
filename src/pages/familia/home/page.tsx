@@ -81,7 +81,7 @@ export function FamiliaHomePage() {
                   </div>
                   <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/70">
                     <p className="text-slate-500 dark:text-slate-400">Saldo pendiente</p>
-                    <p className={`mt-1 text-lg font-black ${child.balanceDue > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                    <p className={`mt-1 text-lg font-black ${child.balanceDue > 0 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                       {child.canViewPayments ? currency.format(child.balanceDue) : '—'}
                     </p>
                   </div>

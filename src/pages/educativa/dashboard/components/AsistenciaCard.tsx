@@ -77,7 +77,7 @@ export function AsistenciaCard({ summary, loading, onSegmentClick, onGeneralClic
               )
             })
           ) : (
-            <p className="py-2 text-center text-xs text-slate-400 dark:text-slate-500">Sin asistencias registradas</p>
+            <p className="py-2 text-center text-xs text-slate-500 dark:text-slate-400">Sin asistencias registradas</p>
           )}
         </div>
       </div>
@@ -85,7 +85,7 @@ export function AsistenciaCard({ summary, loading, onSegmentClick, onGeneralClic
       {sinRegistrar > 0 && (
         <div className="mt-3 rounded-xl border border-amber-200/70 bg-amber-500/[0.07] p-3 dark:border-amber-500/20 dark:bg-amber-500/10">
           <div className="flex items-start gap-2.5">
-            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400">
               <TriangleAlert className="h-4 w-4" aria-hidden="true" />
             </span>
             <div className="min-w-0">

@@ -16,21 +16,21 @@ interface KpiCardProps {
 }
 
 const colorMap: Record<string, { bar: string; bg: string; iconBg: string; positive: string; negative: string }> = {
-  emerald: { bar: 'bg-emerald-500', bg: 'bg-emerald-50 dark:bg-emerald-950/20', iconBg: 'bg-emerald-100 dark:bg-emerald-900/40', positive: 'text-emerald-600', negative: 'text-rose-600' },
-  blue: { bar: 'bg-blue-500', bg: 'bg-blue-50 dark:bg-blue-950/20', iconBg: 'bg-blue-100 dark:bg-blue-900/40', positive: 'text-emerald-600', negative: 'text-rose-600' },
-  amber: { bar: 'bg-amber-500', bg: 'bg-amber-50 dark:bg-amber-950/20', iconBg: 'bg-amber-100 dark:bg-amber-900/40', positive: 'text-emerald-600', negative: 'text-rose-600' },
-  rose: { bar: 'bg-rose-500', bg: 'bg-rose-50 dark:bg-rose-950/20', iconBg: 'bg-rose-100 dark:bg-rose-900/40', positive: 'text-emerald-600', negative: 'text-rose-600' },
-  violet: { bar: 'bg-violet-500', bg: 'bg-violet-50 dark:bg-violet-950/20', iconBg: 'bg-violet-100 dark:bg-violet-900/40', positive: 'text-emerald-600', negative: 'text-rose-600' },
-  indigo: { bar: 'bg-indigo-500', bg: 'bg-indigo-50 dark:bg-indigo-950/20', iconBg: 'bg-indigo-100 dark:bg-indigo-900/40', positive: 'text-emerald-600', negative: 'text-rose-600' },
+  emerald: { bar: 'bg-emerald-500', bg: 'bg-emerald-50 dark:bg-emerald-950/20', iconBg: 'bg-emerald-100 dark:bg-emerald-900/40', positive: 'text--700', negative: 'text--700' },
+  blue: { bar: 'bg-blue-500', bg: 'bg-blue-50 dark:bg-blue-950/20', iconBg: 'bg-blue-100 dark:bg-blue-900/40', positive: 'text--700', negative: 'text--700' },
+  amber: { bar: 'bg-amber-500', bg: 'bg-amber-50 dark:bg-amber-950/20', iconBg: 'bg-amber-100 dark:bg-amber-900/40', positive: 'text--700', negative: 'text--700' },
+  rose: { bar: 'bg-rose-500', bg: 'bg-rose-50 dark:bg-rose-950/20', iconBg: 'bg-rose-100 dark:bg-rose-900/40', positive: 'text--700', negative: 'text--700' },
+  violet: { bar: 'bg-violet-500', bg: 'bg-violet-50 dark:bg-violet-950/20', iconBg: 'bg-violet-100 dark:bg-violet-900/40', positive: 'text--700', negative: 'text--700' },
+  indigo: { bar: 'bg-indigo-500', bg: 'bg-indigo-50 dark:bg-indigo-950/20', iconBg: 'bg-indigo-100 dark:bg-indigo-900/40', positive: 'text--700', negative: 'text--700' },
 }
 
 const sportColorMap: Record<string, { iconBg: string; positive: string; negative: string }> = {
-  emerald: { iconBg: 'bg-emerald-100 dark:bg-emerald-500/15', positive: 'text-emerald-600 dark:text-emerald-400', negative: 'text-rose-600 dark:text-rose-400' },
-  blue: { iconBg: 'bg-blue-100 dark:bg-blue-500/15', positive: 'text-emerald-600 dark:text-emerald-400', negative: 'text-rose-600 dark:text-rose-400' },
-  amber: { iconBg: 'bg-amber-100 dark:bg-amber-500/15', positive: 'text-emerald-600 dark:text-emerald-400', negative: 'text-rose-600 dark:text-rose-400' },
-  rose: { iconBg: 'bg-rose-100 dark:bg-rose-500/15', positive: 'text-emerald-600 dark:text-emerald-400', negative: 'text-rose-600 dark:text-rose-400' },
-  violet: { iconBg: 'bg-violet-100 dark:bg-violet-500/15', positive: 'text-emerald-600 dark:text-emerald-400', negative: 'text-rose-600 dark:text-rose-400' },
-  indigo: { iconBg: 'bg-indigo-100 dark:bg-indigo-500/15', positive: 'text-emerald-600 dark:text-emerald-400', negative: 'text-rose-600 dark:text-rose-400' },
+  emerald: { iconBg: 'bg-emerald-100 dark:bg-emerald-500/15', positive: 'text--700 dark:text-emerald-400', negative: 'text--700 dark:text-rose-400' },
+  blue: { iconBg: 'bg-blue-100 dark:bg-blue-500/15', positive: 'text--700 dark:text-emerald-400', negative: 'text--700 dark:text-rose-400' },
+  amber: { iconBg: 'bg-amber-100 dark:bg-amber-500/15', positive: 'text--700 dark:text-emerald-400', negative: 'text--700 dark:text-rose-400' },
+  rose: { iconBg: 'bg-rose-100 dark:bg-rose-500/15', positive: 'text--700 dark:text-emerald-400', negative: 'text--700 dark:text-rose-400' },
+  violet: { iconBg: 'bg-violet-100 dark:bg-violet-500/15', positive: 'text--700 dark:text-emerald-400', negative: 'text--700 dark:text-rose-400' },
+  indigo: { iconBg: 'bg-indigo-100 dark:bg-indigo-500/15', positive: 'text--700 dark:text-emerald-400', negative: 'text--700 dark:text-rose-400' },
 }
 
 export function KpiCard({ icon, label, value, variation, variationLabel, color, navigateTo, onClick, tooltip, isSport = false }: KpiCardProps) {
@@ -82,7 +82,7 @@ export function KpiCard({ icon, label, value, variation, variationLabel, color, 
             <p className={cn('flex items-center gap-0.5 text-[11px] font-medium', isPositive ? s.positive : s.negative)}>
               <span>{isPositive ? '↑' : '↓'}</span>
               <span>{variation}</span>
-              {variationLabel && <span className="text-slate-400 font-normal ml-0.5 dark:text-slate-500">{variationLabel}</span>}
+              {variationLabel && <span className="text-slate-500 font-normal ml-0.5 dark:text-slate-400">{variationLabel}</span>}
             </p>
           )}
         </div>
@@ -116,7 +116,7 @@ export function KpiCard({ icon, label, value, variation, variationLabel, color, 
           <p className={cn('flex items-center gap-0.5 text-[11px] font-medium', isPositive ? c.positive : c.negative)}>
             <span>{isPositive ? '↑' : '↓'}</span>
             <span>{variation}</span>
-            {variationLabel && <span className="text-slate-400 font-normal ml-0.5">{variationLabel}</span>}
+            {variationLabel && <span className="text-slate-500 font-normal ml-0.5">{variationLabel}</span>}
           </p>
         )}
       </div>

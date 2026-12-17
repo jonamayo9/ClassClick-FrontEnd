@@ -8,7 +8,7 @@ import { hasModule } from '@/hooks/useModule'
 
 function AvatarPhoto({ src, initials }: { src: string | null; initials: string }) {
   const [failed, setFailed] = useState(false)
-  if (!src || failed) return <span className="text-2xl font-bold text-slate-400">{initials}</span>
+  if (!src || failed) return <span className="text-2xl font-bold text-slate-500">{initials}</span>
   return <img src={src} alt="" className="h-full w-full object-cover" onError={() => setFailed(true)} />
 }
 
@@ -25,7 +25,7 @@ function QrSection() {
     return (
       <div className="flex flex-col items-center gap-2 py-4">
         <div className="flex h-[180px] w-[180px] items-center justify-center rounded-2xl bg-slate-50 dark:bg-slate-800/50">
-          <span className="text-xs text-slate-400">Generando código seguro...</span>
+          <span className="text-xs text-slate-500">Generando código seguro...</span>
         </div>
       </div>
     )
@@ -35,7 +35,7 @@ function QrSection() {
     return (
       <div className="flex flex-col items-center gap-2 py-4">
         <div className="flex h-[180px] w-[180px] flex-col items-center justify-center gap-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50">
-          <span className="text-xs text-slate-400 text-center px-4">{error}</span>
+          <span className="text-xs text-slate-500 text-center px-4">{error}</span>
           <button onClick={refresh}
             className="rounded-lg bg-violet-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-violet-700">
             Reintentar
@@ -55,12 +55,12 @@ function QrSection() {
       {isRefreshing ? (
         <span className="text-[10px] text-violet-600">Actualizando código...</span>
       ) : (
-        <span className="text-[10px] text-slate-400">
+        <span className="text-[10px] text-slate-500">
           Se actualiza en {formatCountdown(secondsRemaining)}
         </span>
       )}
       {error && token && (
-        <span className="text-[10px] text-amber-600 text-center px-4">{error}</span>
+        <span className="text-[10px] text--700 text-center px-4">{error}</span>
       )}
     </div>
   )
@@ -102,7 +102,7 @@ export function StudentCarnetModal({ open, onClose }: { open: boolean; onClose: 
             </div>
             <div className="min-w-0">
               <p className="text-base font-bold text-white truncate">{company?.name ?? 'ClassClick'}</p>
-              <p className="text-[11px] text-slate-400">Carnet digital</p>
+              <p className="text-[11px] text-slate-500">Carnet digital</p>
             </div>
           </div>
         </div>
@@ -123,11 +123,11 @@ export function StudentCarnetModal({ open, onClose }: { open: boolean; onClose: 
         {/* Info boxes */}
         <div className="p-5 grid grid-cols-2 gap-3">
           <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-center dark:border-slate-700 dark:bg-slate-800/50">
-            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">N° Afiliado</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500">N° Afiliado</p>
             <p className="mt-1 text-lg font-black text-slate-900 dark:text-white">{profile?.memberNumber || '-'}</p>
           </div>
           <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-center dark:border-slate-700 dark:bg-slate-800/50">
-            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">Rol</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500">Rol</p>
             <p className="mt-1 text-lg font-black text-slate-900 dark:text-white">Alumno</p>
           </div>
         </div>
@@ -137,13 +137,13 @@ export function StudentCarnetModal({ open, onClose }: { open: boolean; onClose: 
           <QrSection />
         ) : (
           <div className="px-5 pb-3">
-            <p className="text-center text-[10px] text-slate-400">
+            <p className="text-center text-[10px] text-slate-500">
               La asistencia por QR no está habilitada para esta institución.
             </p>
           </div>
         )}
 
-        <p className="pb-5 text-center text-[10px] text-slate-400">Presentar este carnet cuando la institución lo solicite</p>
+        <p className="pb-5 text-center text-[10px] text-slate-500">Presentar este carnet cuando la institución lo solicite</p>
       </div>
     </div>
   )

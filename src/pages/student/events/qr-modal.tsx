@@ -65,10 +65,10 @@ export function StudentTicketQrModal({ eventId, onClose }: {
             </div>
 
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">Entradas disponibles</p>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">Entradas disponibles</p>
               <p className="text-5xl font-black text-violet-700 dark:text-violet-300">{qr.availableQuantity}</p>
               {qr.pendingQuantity > 0 && (
-                <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">{qr.pendingQuantity} pendientes de aprobación</p>
+                <p className="mt-1 text-xs text--700 dark:text-amber-400">{qr.pendingQuantity} pendientes de aprobación</p>
               )}
             </div>
 

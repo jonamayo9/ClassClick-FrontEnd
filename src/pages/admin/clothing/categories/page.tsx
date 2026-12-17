@@ -184,7 +184,7 @@ function CategoriesPageInner() {
                         <Button
                           variant="outline"
                           size="sm"
-                          className="text-[11px] px-2.5 py-1.5 border-rose-200 text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
+                          className="text-[11px] px-2.5 py-1.5 border-rose-200 text--700 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
                           onClick={() => setDeletingId(parent.id)}
                         >
                           Eliminar
@@ -197,7 +197,7 @@ function CategoriesPageInner() {
                         {children.map((child) => (
                           <div key={child.id} className="flex items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 dark:bg-slate-900">
                             <div className="flex items-center gap-2">
-                              <span className="text-xs text-slate-400 dark:text-slate-500">↳</span>
+                              <span className="text-xs text-slate-500 dark:text-slate-400">↳</span>
                               <span className="text-sm text-slate-700 dark:text-slate-300">{child.name}</span>
                               {!child.isActive && <Badge variant="default">Inactiva</Badge>}
                             </div>
@@ -208,7 +208,7 @@ function CategoriesPageInner() {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="h-7 text-[11px] text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/30"
+                                className="h-7 text-[11px] text--700 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/30"
                                 onClick={() => setDeletingId(child.id)}
                               >
                                 Eliminar
@@ -218,7 +218,7 @@ function CategoriesPageInner() {
                         ))}
                       </div>
                     ) : (
-                      <p className="ml-4 text-xs text-slate-400 dark:text-slate-500">Sin subcategorías</p>
+                      <p className="ml-4 text-xs text-slate-500 dark:text-slate-400">Sin subcategorías</p>
                     )}
                   </div>
                 )
@@ -238,7 +238,7 @@ function CategoriesPageInner() {
               </div>
               <button
                 onClick={() => setEditingId(null)}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-400 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-500 dark:hover:bg-slate-800"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-400 dark:hover:bg-slate-800"
               >
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

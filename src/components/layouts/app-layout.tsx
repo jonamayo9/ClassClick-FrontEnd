@@ -5,26 +5,62 @@ import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react'
 import type { ReactNode } from 'react'
 import {
   AlertTriangle,
+  Award,
   BadgePercent,
+  BarChart3,
+  Bell,
+  BookOpen,
   Building2,
   CalendarCheck,
   CalendarClock,
   CalendarDays,
+  ChevronDown,
   ClipboardCheck,
   ClipboardList,
+  Compass,
+  CreditCard,
   FileCheck2,
+  FileText,
+  FolderOpen,
+  Gift,
+  Globe,
+  GraduationCap,
+  HeartHandshake,
   History,
   House,
+  KeyRound,
+  Landmark,
   Layers,
+  LayoutDashboard,
+  Library,
   LifeBuoy,
+  ListChecks,
+  LogOut,
+  Mail,
+  Megaphone,
+  MessageSquare,
+  Monitor,
+  Moon,
+  MoreHorizontal,
+  PartyPopper,
+  Presentation,
   QrCode,
   Receipt,
+  RefreshCw,
   RotateCcw,
   ScanLine,
+  School,
+  Settings,
   Settings2,
+  ShieldCheck,
+  Shirt,
+  Sparkles,
+  Sun,
+  UserCog,
   UserRound,
   Users,
   UsersRound,
+  Video,
   Wallet,
   WalletCards,
   Waves,
@@ -183,7 +219,11 @@ function getFilteredGroups(enabled: (moduleCode?: string) => boolean): NavGroup[
     .filter((g) => g.items.length > 0)
 }
 
-const themeIcons: Record<ThemeMode, string> = { light: '☀️', dark: '🌙', system: '💻' }
+const themeIcons: Record<ThemeMode, ReactNode> = {
+  light: <Sun className="h-4 w-4" aria-hidden="true" />,
+  dark: <Moon className="h-4 w-4" aria-hidden="true" />,
+  system: <Monitor className="h-4 w-4" aria-hidden="true" />,
+}
 const themeNext: Record<ThemeMode, ThemeMode> = { light: 'dark', dark: 'system', system: 'light' }
 
 function companyDisplayName(c: { name?: string; companyName?: string; slug?: string; companySlug?: string }): string {
@@ -216,6 +256,13 @@ export function AppLayout() {
     } catch {
       return false
     }
+  })
+  const [openNavGroups, setOpenNavGroups] = useState<Record<string, boolean>>(() => {
+    try {
+      const raw = window.localStorage.getItem('classclick.educativa.nav.open')
+      if (raw) return JSON.parse(raw) as Record<string, boolean>
+    } catch { /* sin persistencia */ }
+    return {}
   })
 
   function toggleSidebar() {
@@ -314,80 +361,79 @@ export function AppLayout() {
 
   const groupItems: NavItem[] = isGroupContext && activeCompanySlug
     ? [
-        { label: 'Inicio del grupo', path: `/group-admin/${activeCompanySlug}`, icon: '🏠' },
+        { label: 'Inicio del grupo', path: `/group-admin/${activeCompanySlug}`, icon: <House size={17} /> },
         ...(activeCompany?.vertical === 'Deportiva' || activeCompany?.vertical === 'Educativa'
-          ? [{ label: 'Centro de ayuda Clicky', path: '/assistant', icon: '✨' }]
+          ? [{ label: 'Centro de ayuda Clicky', path: '/assistant', icon: <Sparkles size={17} /> }]
           : []),
       ]
     : []
 
   const educativaGroups: NavGroup[] = isEducativaContext && activeCompanySlug
     ? [
-        { name: 'Inicio', key: 'e-home', items: [{ label: 'Dashboard', path: `/educativa/${activeCompanySlug}`, icon: '📊', permission: 'dashboard' }] },
+        { name: 'Inicio', key: 'e-home', items: [{ label: 'Dashboard', path: `/educativa/${activeCompanySlug}`, icon: <LayoutDashboard size={17} />, permission: 'dashboard' }] },
         { name: 'Alumnos', key: 'e-students', items: [
-          { label: 'Alumnos', path: `/educativa/${activeCompanySlug}/alumnos`, icon: '👥', permission: 'students' },
-          { label: 'Familias', path: `/educativa/${activeCompanySlug}/familias`, icon: '👨‍👩‍👧', permissionAny: ['students', 'records'] },
-          { label: 'Invitaciones', path: `/educativa/${activeCompanySlug}/invitaciones`, icon: '✉️', permissionAny: ['students', 'admin-management'] },
-          { label: 'Legajos', path: `/educativa/${activeCompanySlug}/records`, icon: '📄', permission: 'records' },
+          { label: 'Alumnos', path: `/educativa/${activeCompanySlug}/alumnos`, icon: <Users size={17} />, permission: 'students' },
+          { label: 'Familias', path: `/educativa/${activeCompanySlug}/familias`, icon: <UsersRound size={17} />, permissionAny: ['students', 'records'] },
+          { label: 'Invitaciones', path: `/educativa/${activeCompanySlug}/invitaciones`, icon: <Mail size={17} />, permissionAny: ['students', 'admin-management'] },
+          { label: 'Legajos', path: `/educativa/${activeCompanySlug}/records`, icon: <FolderOpen size={17} />, permission: 'records' },
         ] },
         { name: 'Académico', key: 'e-academic', items: [
-          { label: 'Formaciones', path: `/educativa/${activeCompanySlug}/formaciones`, icon: '📚', permission: 'trainings' },
-          { label: 'Comisiones', path: `/educativa/${activeCompanySlug}/commissions`, icon: '🎓', permission: 'commissions' },
-          { label: 'Académico integral', path: `/educativa/${activeCompanySlug}/academic`, icon: '🧭', permissionAny: ['institution-settings', 'commissions', 'teachers'] },
-          { label: 'Boletines', path: `/educativa/${activeCompanySlug}/boletines`, icon: '📄', permissionAny: ['commissions', 'teachers', 'institution-settings'] },
-          { label: 'Promover alumnos', path: `/educativa/${activeCompanySlug}/promociones-academicas`, icon: '🎓', permissionAny: ['commissions', 'students', 'institution-settings'] },
-          { label: 'Reinscribir alumnos', path: `/educativa/${activeCompanySlug}/reinscripciones`, icon: '🔁', permissionAny: ['commissions', 'students', 'institution-settings'] },
-          { label: 'Biblioteca', path: `/educativa/${activeCompanySlug}/biblioteca`, icon: '📚', permissionAny: ['commissions', 'institution-settings', 'teachers', 'students'] },
-          { label: 'Tareas y entregas', path: `/educativa/${activeCompanySlug}/tareas`, icon: '📝', permissionAny: ['commissions', 'institution-settings', 'teachers'] },
-          { label: 'Calendario', path: `/educativa/${activeCompanySlug}/calendario`, icon: '🗓️', permissionAny: ['dashboard', 'commissions', 'institution-settings', 'teachers'] },
-          { label: 'Excepciones académicas', path: `/educativa/${activeCompanySlug}/academic/exceptions`, icon: '🧾', permissionAny: ['students', 'institution-settings', 'commissions'] },
-          { label: 'Docentes', path: `/educativa/${activeCompanySlug}/docentes`, icon: '👨‍🏫', permission: 'teachers' },
-          { label: 'Clases', path: `/educativa/${activeCompanySlug}/classes`, icon: '📅', permission: 'commissions' },
-          { label: 'Asistencia', path: `/educativa/${activeCompanySlug}/asistencias`, icon: '✅', permission: 'attendance' },
-          { label: 'Justificaciones', path: `/educativa/${activeCompanySlug}/justificaciones`, icon: '📝', permissionAny: ['attendance', 'students'] },
-          { label: 'Aula virtual', path: `/educativa/${activeCompanySlug}/aula`, icon: '🎥', permissionAny: ['commissions', 'teachers', 'institution-settings'] },
-          { label: 'Convivencia', path: `/educativa/${activeCompanySlug}/convivencia`, icon: '🤝', permissionAny: ['coexistence', 'students', 'institution-settings'] },
-          { label: 'Requisitos documentales', path: `/educativa/${activeCompanySlug}/requisitos-documentales`, icon: '📑', permissionAny: ['students', 'institution-settings', 'records'] },
-          { label: 'Certificaciones', path: `/educativa/${activeCompanySlug}/certificaciones`, icon: '🎖️', permission: 'certifications' },
-          { label: 'Graduados', path: `/educativa/${activeCompanySlug}/graduados`, icon: '🎓', permission: 'graduates' },
-          { label: 'Promociones', path: `/educativa/${activeCompanySlug}/promociones`, icon: '🎁', permission: 'promotions' },
+          { label: 'Formaciones', path: `/educativa/${activeCompanySlug}/formaciones`, icon: <BookOpen size={17} />, permission: 'trainings' },
+          { label: 'Comisiones', path: `/educativa/${activeCompanySlug}/commissions`, icon: <GraduationCap size={17} />, permission: 'commissions' },
+          { label: 'Académico integral', path: `/educativa/${activeCompanySlug}/academic`, icon: <Compass size={17} />, permissionAny: ['institution-settings', 'commissions', 'teachers'] },
+          { label: 'Boletines', path: `/educativa/${activeCompanySlug}/boletines`, icon: <FileText size={17} />, permissionAny: ['commissions', 'teachers', 'institution-settings'] },
+          { label: 'Promover alumnos', path: `/educativa/${activeCompanySlug}/promociones-academicas`, icon: <GraduationCap size={17} />, permissionAny: ['commissions', 'students', 'institution-settings'] },
+          { label: 'Reinscribir alumnos', path: `/educativa/${activeCompanySlug}/reinscripciones`, icon: <RefreshCw size={17} />, permissionAny: ['commissions', 'students', 'institution-settings'] },
+          { label: 'Biblioteca', path: `/educativa/${activeCompanySlug}/biblioteca`, icon: <Library size={17} />, permissionAny: ['commissions', 'institution-settings', 'teachers', 'students'] },
+          { label: 'Tareas y entregas', path: `/educativa/${activeCompanySlug}/tareas`, icon: <ClipboardList size={17} />, permissionAny: ['commissions', 'institution-settings', 'teachers'] },
+          { label: 'Calendario', path: `/educativa/${activeCompanySlug}/calendario`, icon: <CalendarDays size={17} />, permissionAny: ['dashboard', 'commissions', 'institution-settings', 'teachers'] },
+          { label: 'Excepciones académicas', path: `/educativa/${activeCompanySlug}/academic/exceptions`, icon: <FileText size={17} />, permissionAny: ['students', 'institution-settings', 'commissions'] },
+          { label: 'Docentes', path: `/educativa/${activeCompanySlug}/docentes`, icon: <UserCog size={17} />, permission: 'teachers' },
+          { label: 'Clases', path: `/educativa/${activeCompanySlug}/classes`, icon: <CalendarClock size={17} />, permission: 'commissions' },
+          { label: 'Asistencia', path: `/educativa/${activeCompanySlug}/asistencias`, icon: <ClipboardCheck size={17} />, permission: 'attendance' },
+          { label: 'Justificaciones', path: `/educativa/${activeCompanySlug}/justificaciones`, icon: <FileText size={17} />, permissionAny: ['attendance', 'students'] },
+          { label: 'Aula virtual', path: `/educativa/${activeCompanySlug}/aula`, icon: <Presentation size={17} />, permissionAny: ['commissions', 'teachers', 'institution-settings'] },
+          { label: 'Convivencia', path: `/educativa/${activeCompanySlug}/convivencia`, icon: <HeartHandshake size={17} />, permissionAny: ['coexistence', 'students', 'institution-settings'] },
+          { label: 'Requisitos documentales', path: `/educativa/${activeCompanySlug}/requisitos-documentales`, icon: <FileCheck2 size={17} />, permissionAny: ['students', 'institution-settings', 'records'] },
+          { label: 'Certificaciones', path: `/educativa/${activeCompanySlug}/certificaciones`, icon: <Award size={17} />, permission: 'certifications' },
+          { label: 'Graduados', path: `/educativa/${activeCompanySlug}/graduados`, icon: <GraduationCap size={17} />, permission: 'graduates' },
+          { label: 'Promociones', path: `/educativa/${activeCompanySlug}/promociones`, icon: <Gift size={17} />, permission: 'promotions' },
         ] },
         { name: 'Financiero', key: 'e-financial', items: [
-          { label: 'Pagos y Cuotas', path: `/educativa/${activeCompanySlug}/pagos`, icon: '💳', permission: 'cuotas' },
-          { label: 'Finanzas integrales', path: `/educativa/${activeCompanySlug}/finanzas`, icon: '🏦', permission: 'cuotas' },
-          { label: 'Config. pagos', path: `/educativa/${activeCompanySlug}/config-pagos`, icon: '⚙️', permission: 'institution-settings' },
-          { label: 'Config. cuotas', path: `/educativa/${activeCompanySlug}/config-cuotas`, icon: '📋', permission: 'institution-settings' },
-          { label: 'Config. finanzas', path: `/educativa/${activeCompanySlug}/config-finanzas`, icon: '⚙', permission: 'institution-settings' },
-          { label: 'Config. video', path: `/educativa/${activeCompanySlug}/config-video`, icon: '🎥', permission: 'institution-settings' },
-          { label: 'Videollamadas', path: `/educativa/${activeCompanySlug}/videollamadas`, icon: '🎥', permission: 'commissions' },
-          { label: 'Comprobantes', path: `/educativa/${activeCompanySlug}/comprobantes`, icon: '🧾', permissionAny: ['cuotas', 'institution-settings'] },
-          { label: 'Recordatorios', path: `/educativa/${activeCompanySlug}/recordatorios`, icon: '🔔', permissionAny: ['cuotas', 'institution-settings'] },
+          { label: 'Pagos y Cuotas', path: `/educativa/${activeCompanySlug}/pagos`, icon: <CreditCard size={17} />, permission: 'cuotas' },
+          { label: 'Finanzas integrales', path: `/educativa/${activeCompanySlug}/finanzas`, icon: <Landmark size={17} />, permission: 'cuotas' },
+          { label: 'Config. pagos', path: `/educativa/${activeCompanySlug}/config-pagos`, icon: <Settings2 size={17} />, permission: 'institution-settings' },
+          { label: 'Config. cuotas', path: `/educativa/${activeCompanySlug}/config-cuotas`, icon: <ClipboardList size={17} />, permission: 'institution-settings' },
+          { label: 'Config. finanzas', path: `/educativa/${activeCompanySlug}/config-finanzas`, icon: <Settings size={17} />, permission: 'institution-settings' },
+          { label: 'Videollamadas', path: `/educativa/${activeCompanySlug}/videollamadas`, icon: <Video size={17} />, permission: 'commissions' },
+          { label: 'Comprobantes', path: `/educativa/${activeCompanySlug}/comprobantes`, icon: <Receipt size={17} />, permissionAny: ['cuotas', 'institution-settings'] },
+          { label: 'Recordatorios', path: `/educativa/${activeCompanySlug}/recordatorios`, icon: <Bell size={17} />, permissionAny: ['cuotas', 'institution-settings'] },
         ] },
         { name: 'Extras', key: 'e-extras', items: [
-          { label: 'Tienda', path: `/educativa/${activeCompanySlug}/clothing`, icon: '🧥', module: 'clothing' },
-          { label: 'Novedades', path: `/educativa/${activeCompanySlug}/announcements`, icon: '📢', module: 'news', permission: 'news' },
-          { label: 'Comunicaciones', path: `/educativa/${activeCompanySlug}/comunicaciones`, icon: '✉️', permissionAny: ['news', 'admin-management', 'institution-settings'] },
-          { label: 'Mensajería', path: `/educativa/${activeCompanySlug}/mensajes`, icon: '💬', permissionAny: ['news', 'admin-management', 'institution-settings', 'teachers', 'students'] },
-          { label: 'Eventos', path: `/educativa/${activeCompanySlug}/eventos`, icon: '🎉', permissionAny: ['news', 'institution-settings', 'admin-management'] },
-          { label: 'Trámites y certificados', path: `/educativa/${activeCompanySlug}/gestion`, icon: '📋', permissionAny: ['records', 'certifications', 'institution-settings', 'students'] },
+          { label: 'Tienda', path: `/educativa/${activeCompanySlug}/clothing`, icon: <Shirt size={17} />, module: 'clothing' },
+          { label: 'Novedades', path: `/educativa/${activeCompanySlug}/announcements`, icon: <Megaphone size={17} />, module: 'news', permission: 'news' },
+          { label: 'Comunicaciones', path: `/educativa/${activeCompanySlug}/comunicaciones`, icon: <Mail size={17} />, permissionAny: ['news', 'admin-management', 'institution-settings'] },
+          { label: 'Mensajería', path: `/educativa/${activeCompanySlug}/mensajes`, icon: <MessageSquare size={17} />, permissionAny: ['news', 'admin-management', 'institution-settings', 'teachers', 'students'] },
+          { label: 'Eventos', path: `/educativa/${activeCompanySlug}/eventos`, icon: <PartyPopper size={17} />, permissionAny: ['news', 'institution-settings', 'admin-management'] },
+          { label: 'Trámites y certificados', path: `/educativa/${activeCompanySlug}/gestion`, icon: <FileCheck2 size={17} />, permissionAny: ['records', 'certifications', 'institution-settings', 'students'] },
         ] },
         { name: 'Configuración', key: 'e-settings', items: [
-          { label: 'Página pública', path: `/educativa/${activeCompanySlug}/public-page`, icon: '🌐', module: 'public_page', permission: 'institution-settings' },
-          { label: 'Sedes', path: `/educativa/${activeCompanySlug}/sites`, icon: '🏫', permission: 'institution-settings' },
-          { label: 'Personal', path: `/educativa/${activeCompanySlug}/staff`, icon: '🧑‍💼', permissionAny: ['teachers', 'admin-management'] },
-          { label: 'Config. institucional', path: `/educativa/${activeCompanySlug}/institution-settings`, icon: '⚙️', permission: 'institution-settings' },
-          { label: 'Formularios dinámicos', path: `/educativa/${activeCompanySlug}/formularios`, icon: '📝', permission: 'institution-settings' },
-          { label: 'Roles y Permisos', path: `/educativa/${activeCompanySlug}/permissions`, icon: '🔐', permission: 'admin-management' },
-          { label: 'Auditoría', path: `/educativa/${activeCompanySlug}/audit`, icon: '🧾', permission: 'admin-management' },
-          { label: 'Mi empresa', path: `/educativa/${activeCompanySlug}/company`, icon: '🏢', permission: 'institution-settings' },
-          { label: 'Plan y facturación', path: `/educativa/${activeCompanySlug}/billing`, icon: '🧾', permission: 'billing' },
-          { label: 'Mi perfil', path: `/educativa/${activeCompanySlug}/profile`, icon: '👤' },
+          { label: 'Página pública', path: `/educativa/${activeCompanySlug}/public-page`, icon: <Globe size={17} />, module: 'public_page', permission: 'institution-settings' },
+          { label: 'Sedes', path: `/educativa/${activeCompanySlug}/sites`, icon: <School size={17} />, permission: 'institution-settings' },
+          { label: 'Personal', path: `/educativa/${activeCompanySlug}/staff`, icon: <UserCog size={17} />, permissionAny: ['teachers', 'admin-management'] },
+          { label: 'Config. institucional', path: `/educativa/${activeCompanySlug}/institution-settings`, icon: <Settings size={17} />, permission: 'institution-settings' },
+          { label: 'Formularios dinámicos', path: `/educativa/${activeCompanySlug}/formularios`, icon: <ListChecks size={17} />, permission: 'institution-settings' },
+          { label: 'Roles y Permisos', path: `/educativa/${activeCompanySlug}/permissions`, icon: <ShieldCheck size={17} />, permission: 'admin-management' },
+          { label: 'Auditoría', path: `/educativa/${activeCompanySlug}/audit`, icon: <History size={17} />, permission: 'admin-management' },
+          { label: 'Mi empresa', path: `/educativa/${activeCompanySlug}/company`, icon: <Building2 size={17} />, permission: 'institution-settings' },
+          { label: 'Plan y facturación', path: `/educativa/${activeCompanySlug}/billing`, icon: <Receipt size={17} />, permission: 'billing' },
+          { label: 'Mi perfil', path: `/educativa/${activeCompanySlug}/profile`, icon: <UserRound size={17} /> },
         ] },
         { name: 'Access', key: 'e-access', items: [
-          { label: 'Access', path: `/educativa/${activeCompanySlug}/access`, icon: '🔑', module: 'access', permission: 'institution-settings' },
+          { label: 'Access', path: `/educativa/${activeCompanySlug}/access`, icon: <KeyRound size={17} />, module: 'access', permission: 'institution-settings' },
         ] },
         { name: 'Ayuda', key: 'e-help', items: [
-          { label: 'Centro de ayuda Clicky', path: '/assistant', icon: '✨' },
+          { label: 'Centro de ayuda Clicky', path: '/assistant', icon: <LifeBuoy size={17} /> },
         ] },
       ]
     : []
@@ -403,6 +449,22 @@ export function AppLayout() {
   const educativaItems: NavItem[] = visibleEducativaGroups.flatMap((g) => g.items)
   // La barra inferior admite como máximo 5 accesos; el resto vive en "Más" y en el menú lateral.
   const educativaBottomItems = educativaItems.slice(0, 5)
+
+  // Sección activa: se abre automáticamente y el estado de las secciones se persiste.
+  const activeEducativaGroupKey = visibleEducativaGroups.find((g) => g.items.some((i) => isItemActive(i.path)))?.key
+  useEffect(() => {
+    if (!activeEducativaGroupKey) return
+    setOpenNavGroups((prev) => (prev[activeEducativaGroupKey] === true ? prev : { ...prev, [activeEducativaGroupKey]: true }))
+  }, [activeEducativaGroupKey])
+
+  function toggleNavGroup(key: string) {
+    setOpenNavGroups((prev) => {
+      const current = prev[key] ?? (key === activeEducativaGroupKey)
+      const next = { ...prev, [key]: !current }
+      try { window.localStorage.setItem('classclick.educativa.nav.open', JSON.stringify(next)) } catch { /* */ }
+      return next
+    })
+  }
 
   const fitnessGroups: NavGroup[] = isFitnessContext && isStudent && activeCompanySlug
     ? [
@@ -572,54 +634,54 @@ export function AppLayout() {
 
   const docenteNav: NavItem[] = isDocente
     ? [
-        { label: 'Inicio', path: '/docente', icon: '🏠' },
-        { label: 'Mis cursos', path: '/docente/comisiones', icon: '🏫' },
-        { label: 'Horarios', path: '/docente/horarios', icon: '🗓️' },
-        { label: 'Planificación', path: '/docente/planificacion', icon: '📝' },
-        { label: 'Notas', path: '/docente/notas', icon: '📊' },
-        { label: 'Exámenes', path: '/docente/examenes', icon: '🎓' },
-        { label: 'Asistencia', path: '/docente/asistencia', icon: '✅' },
-        { label: 'Disponibilidad', path: '/docente/disponibilidad', icon: '⏰' },
-        { label: 'Biblioteca', path: '/docente/biblioteca', icon: '📚' },
-        { label: 'Tareas', path: '/docente/tareas', icon: '📝' },
-        { label: 'Calendario', path: '/docente/calendario', icon: '🗓️' },
-        { label: 'Videollamadas', path: '/docente/video', icon: '🎥' },
-        { label: 'Mensajes', path: '/docente/mensajes', icon: '💬' },
+        { label: 'Inicio', path: '/docente', icon: <House size={17} /> },
+        { label: 'Mis cursos', path: '/docente/comisiones', icon: <School size={17} /> },
+        { label: 'Horarios', path: '/docente/horarios', icon: <CalendarClock size={17} /> },
+        { label: 'Planificación', path: '/docente/planificacion', icon: <ClipboardList size={17} /> },
+        { label: 'Notas', path: '/docente/notas', icon: <BarChart3 size={17} /> },
+        { label: 'Exámenes', path: '/docente/examenes', icon: <GraduationCap size={17} /> },
+        { label: 'Asistencia', path: '/docente/asistencia', icon: <ClipboardCheck size={17} /> },
+        { label: 'Disponibilidad', path: '/docente/disponibilidad', icon: <CalendarDays size={17} /> },
+        { label: 'Biblioteca', path: '/docente/biblioteca', icon: <Library size={17} /> },
+        { label: 'Tareas', path: '/docente/tareas', icon: <ClipboardList size={17} /> },
+        { label: 'Calendario', path: '/docente/calendario', icon: <CalendarDays size={17} /> },
+        { label: 'Videollamadas', path: '/docente/video', icon: <Video size={17} /> },
+        { label: 'Mensajes', path: '/docente/mensajes', icon: <MessageSquare size={17} /> },
       ]
     : []
 
   const studentEducativaItems: NavItem[] = (isStudentEducativaContext
     ? [
-        { label: 'Mi credencial', path: '/estudiante/acceso', icon: '🔑', module: 'access' },
-        { label: 'Inicio', path: '/estudiante', icon: '🏠' },
-        { label: 'Mis formaciones', path: '/estudiante/formaciones', icon: '🎓' },
-        { label: 'Académico', path: '/estudiante/academico', icon: '📚' },
-        { label: 'Justificaciones', path: '/estudiante/justificaciones', icon: '📝' },
-        { label: 'Aula virtual', path: '/estudiante/aula', icon: '🎥' },
-        { label: 'Videollamadas', path: '/estudiante/video', icon: '📹' },
-        { label: 'Biblioteca', path: '/estudiante/biblioteca', icon: '📖' },
-        { label: 'Tareas', path: '/estudiante/tareas', icon: '📝' },
-        { label: 'Calendario', path: '/estudiante/calendario', icon: '🗓️' },
-        { label: 'Trayectoria', path: '/estudiante/trayectoria', icon: '🧭' },
-        { label: 'Pagos', path: '/estudiante/pagos', icon: '💳' },
-        { label: 'Certificaciones', path: '/estudiante/certificaciones', icon: '🎖️' },
-        { label: 'Mensajes', path: '/estudiante/mensajes', icon: '💬' },
-        { label: 'Tienda', path: '/estudiante/tienda', icon: '🧥', module: 'clothing' },
-        { label: 'Perfil', path: '/estudiante/perfil', icon: '👤' },
-        { label: 'Ayuda Clicky', path: '/assistant', icon: '✨' },
+        { label: 'Mi credencial', path: '/estudiante/acceso', icon: <KeyRound size={17} />, module: 'access' },
+        { label: 'Inicio', path: '/estudiante', icon: <House size={17} /> },
+        { label: 'Mis formaciones', path: '/estudiante/formaciones', icon: <GraduationCap size={17} /> },
+        { label: 'Académico', path: '/estudiante/academico', icon: <BookOpen size={17} /> },
+        { label: 'Justificaciones', path: '/estudiante/justificaciones', icon: <FileText size={17} /> },
+        { label: 'Aula virtual', path: '/estudiante/aula', icon: <Presentation size={17} /> },
+        { label: 'Videollamadas', path: '/estudiante/video', icon: <Video size={17} /> },
+        { label: 'Biblioteca', path: '/estudiante/biblioteca', icon: <Library size={17} /> },
+        { label: 'Tareas', path: '/estudiante/tareas', icon: <ClipboardList size={17} /> },
+        { label: 'Calendario', path: '/estudiante/calendario', icon: <CalendarDays size={17} /> },
+        { label: 'Trayectoria', path: '/estudiante/trayectoria', icon: <Compass size={17} /> },
+        { label: 'Pagos', path: '/estudiante/pagos', icon: <CreditCard size={17} /> },
+        { label: 'Certificaciones', path: '/estudiante/certificaciones', icon: <Award size={17} /> },
+        { label: 'Mensajes', path: '/estudiante/mensajes', icon: <MessageSquare size={17} /> },
+        { label: 'Tienda', path: '/estudiante/tienda', icon: <Shirt size={17} />, module: 'clothing' },
+        { label: 'Perfil', path: '/estudiante/perfil', icon: <UserRound size={17} /> },
+        { label: 'Ayuda Clicky', path: '/assistant', icon: <LifeBuoy size={17} /> },
       ]
     : []).filter((i) => !i.module || moduleEnabled(i.module))
 
   const groups = showAdminArea ? getFilteredGroups(moduleEnabled) : []
   const familyItems: NavItem[] = isFamilyEducativaContext && activeCompanySlug
     ? [
-        { label: 'Inicio', path: `/familia/${activeCompanySlug}`, icon: '🏠' },
-        { label: 'Pagos', path: `/familia/${activeCompanySlug}/pagos`, icon: '💳' },
-        { label: 'Documentos', path: `/familia/${activeCompanySlug}/documentos`, icon: '📄' },
-        { label: 'Trámites', path: `/familia/${activeCompanySlug}/tramites`, icon: '📋' },
-        { label: 'Autorizaciones', path: `/familia/${activeCompanySlug}/autorizaciones`, icon: '✍️' },
-        { label: 'Mensajes', path: `/familia/${activeCompanySlug}/mensajes`, icon: '💬' },
-        { label: 'Ayuda Clicky', path: '/assistant', icon: '✨' },
+        { label: 'Inicio', path: `/familia/${activeCompanySlug}`, icon: <House size={17} /> },
+        { label: 'Pagos', path: `/familia/${activeCompanySlug}/pagos`, icon: <CreditCard size={17} /> },
+        { label: 'Documentos', path: `/familia/${activeCompanySlug}/documentos`, icon: <FileText size={17} /> },
+        { label: 'Trámites', path: `/familia/${activeCompanySlug}/tramites`, icon: <ClipboardList size={17} /> },
+        { label: 'Autorizaciones', path: `/familia/${activeCompanySlug}/autorizaciones`, icon: <ShieldCheck size={17} /> },
+        { label: 'Mensajes', path: `/familia/${activeCompanySlug}/mensajes`, icon: <MessageSquare size={17} /> },
+        { label: 'Ayuda Clicky', path: '/assistant', icon: <LifeBuoy size={17} /> },
       ]
     : []
   const studentItems = navMode === 'student' ? studentNav.filter((item) => moduleEnabled(item.module)) : []
@@ -764,7 +826,7 @@ export function AppLayout() {
           title="Disponible en próximas etapas"
         >
           <span className="flex items-center gap-3">
-            <span className="text-base">{item.icon}</span>
+            <span className="flex shrink-0 items-center justify-center text-base [&>svg]:h-[17px] [&>svg]:w-[17px]">{item.icon}</span>
             {item.label}
           </span>
           <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-slate-400 dark:bg-slate-800 dark:text-slate-500">
@@ -779,7 +841,7 @@ export function AppLayout() {
       <Link key={`${item.path}-${item.label}`} to={item.path}
         aria-current={active ? 'page' : undefined}
         className={`${cls} ${active ? 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300' : 'text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800'}`}>
-        <span className="text-base">{item.icon}</span>
+        <span className="flex shrink-0 items-center justify-center text-base [&>svg]:h-[17px] [&>svg]:w-[17px]">{item.icon}</span>
         {item.label}
       </Link>
     )
@@ -837,7 +899,7 @@ export function AppLayout() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
-            {isSuperAdmin && (
+            {(isSuperAdmin || isEducativaContext) && (
               <button
                 type="button"
                 onClick={toggleSidebar}
@@ -902,7 +964,7 @@ export function AppLayout() {
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             <NotificationsBell />
             <button onClick={() => setMode(themeNext[mode])}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-xs transition hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800 sm:h-9 sm:w-9 sm:text-sm"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-xs transition hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800 sm:h-9 sm:w-9 sm:text-sm [&>svg]:h-4 [&>svg]:w-4"
               aria-label={`Cambiar tema (actual: ${mode})`}
               title={`Tema: ${mode}`}>{themeIcons[mode]}</button>
             <span className="hidden text-sm text-slate-500 dark:text-slate-400 sm:inline">{user.name ?? user.email}</span>
@@ -920,7 +982,7 @@ export function AppLayout() {
 
       <div className="flex flex-1 pb-[calc(env(safe-area-inset-bottom)+96px)] lg:pb-0">
         {/* Desktop sidebar */}
-        <aside className={`hidden shrink-0 overflow-y-auto border-r border-slate-200 bg-white transition-all duration-200 dark:border-slate-800 dark:bg-slate-900 lg:block ${isSuperAdmin && sidebarCollapsed ? 'w-0 overflow-hidden border-r-0' : 'w-60'}`}>
+        <aside className={`hidden shrink-0 overflow-y-auto scrollbar-hide border-r border-slate-200 bg-white transition-all duration-200 dark:border-slate-800 dark:bg-slate-900 lg:block ${isSuperAdmin && sidebarCollapsed ? 'w-0 overflow-hidden border-r-0' : isEducativaContext && sidebarCollapsed ? 'w-[68px]' : 'w-60'}`}>
           <nav className="flex flex-col gap-4 p-3 pb-8">
             {navMode === 'superadmin' ? (
               <div className="flex flex-col gap-4">
@@ -981,15 +1043,54 @@ export function AppLayout() {
                 </div>
               </div>
             ))
-            : navMode === 'educativa' ? visibleEducativaGroups.map((group) => (
-              <div key={group.key}>
-                <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{group.name}</h3>
-                <div className="flex flex-col gap-0.5">
-                  {group.items.map((item) => navLink(item,
-                    'flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition'))}
-                </div>
+            : navMode === 'educativa' ? (sidebarCollapsed ? (
+              <div className="flex flex-col items-center gap-0.5">
+                {visibleEducativaGroups.map((group) => (
+                  <div key={group.key} className="flex w-full flex-col items-center gap-0.5 border-b border-slate-100 py-1.5 last:border-0 dark:border-slate-800">
+                    {group.items.map((item) => {
+                      const active = isItemActive(item.path)
+                      return (
+                        <Link
+                          key={`${item.path}-${item.label}`}
+                          to={item.path}
+                          title={item.label}
+                          aria-label={item.label}
+                          aria-current={active ? 'page' : undefined}
+                          className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${active ? 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300' : 'text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800'}`}
+                        >
+                          <span className="flex h-5 w-5 items-center justify-center [&>svg]:h-[18px] [&>svg]:w-[18px]">{item.icon}</span>
+                        </Link>
+                      )
+                    })}
+                  </div>
+                ))}
               </div>
-            ))
+            ) : visibleEducativaGroups.map((group) => {
+              const hasActive = group.items.some((item) => isItemActive(item.path))
+              const open = openNavGroups[group.key] ?? (group.key === activeEducativaGroupKey)
+              return (
+                <div key={group.key}>
+                  <button
+                    type="button"
+                    onClick={() => toggleNavGroup(group.key)}
+                    aria-expanded={open}
+                    className="flex w-full items-center justify-between gap-2 rounded-lg px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500 transition hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                  >
+                    <span className="flex items-center gap-1.5">
+                      {group.name}
+                      {hasActive && <span className="h-1.5 w-1.5 rounded-full bg-blue-500" aria-hidden="true" />}
+                    </span>
+                    <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? '' : '-rotate-90'}`} aria-hidden="true" />
+                  </button>
+                  {open && (
+                    <div className="flex flex-col gap-0.5">
+                      {group.items.map((item) => navLink(item,
+                        'flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition'))}
+                    </div>
+                  )}
+                </div>
+              )
+            }))
             : navMode === 'admin' ? groups.map((group) => (
               <div key={group.key}>
                 <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
@@ -1088,15 +1189,32 @@ export function AppLayout() {
                     </div>
                   </div>
                 ))
-                : navMode === 'educativa' ? visibleEducativaGroups.map((group) => (
-                  <div key={group.key}>
-                    <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{group.name}</h3>
-                    <div className="flex flex-col gap-0.5">
-                      {group.items.map((item) => navLink(item,
-                        'flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition'))}
+                : navMode === 'educativa' ? visibleEducativaGroups.map((group) => {
+                  const hasActive = group.items.some((item) => isItemActive(item.path))
+                  const open = openNavGroups[group.key] ?? (group.key === activeEducativaGroupKey)
+                  return (
+                    <div key={group.key}>
+                      <button
+                        type="button"
+                        onClick={() => toggleNavGroup(group.key)}
+                        aria-expanded={open}
+                        className="flex w-full items-center justify-between gap-2 rounded-lg px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500 transition hover:bg-slate-50 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                      >
+                        <span className="flex items-center gap-1.5">
+                          {group.name}
+                          {hasActive && <span className="h-1.5 w-1.5 rounded-full bg-blue-500" aria-hidden="true" />}
+                        </span>
+                        <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? '' : '-rotate-90'}`} aria-hidden="true" />
+                      </button>
+                      {open && (
+                        <div className="flex flex-col gap-0.5">
+                          {group.items.map((item) => navLink(item,
+                            'flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition'))}
+                        </div>
+                      )}
                     </div>
-                  </div>
-                ))
+                  )
+                })
                 : navMode === 'teacher' ? teacherItems.map((item) => navLink(item,
                   'flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition'))
                 : navMode === 'docente' ? docenteNav.map((item) => navLink(item,
@@ -1113,7 +1231,7 @@ export function AppLayout() {
               <div className="border-t border-slate-200 p-3 dark:border-slate-800">
                 <button onClick={handleLogout}
                   className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-red-500 transition hover:bg-red-50 dark:hover:bg-red-950/50">
-                  <span className="text-base">🚪</span>
+                  <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
                   Cerrar sesión
                 </button>
               </div>
@@ -1190,15 +1308,15 @@ export function AppLayout() {
                 aria-current={active ? 'page' : undefined}
                 className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold transition sm:text-xs ${
                   active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
-                <span className="text-lg sm:text-xl">{item.icon}</span>
+                <span className="flex items-center justify-center text-lg sm:text-xl [&>svg]:h-5 [&>svg]:w-5">{item.icon}</span>
                 {item.label}
               </Link>
             )
           })}
           {educativaHasMore && (
             <button type="button" onClick={() => setMoreOpen(true)} aria-haspopup="dialog"
-              className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold text-slate-400 transition hover:text-slate-600 dark:hover:text-slate-300 sm:text-xs">
-              <span className="text-lg sm:text-xl">⋯</span>
+              className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold text-slate-500 transition hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 sm:text-xs">
+              <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
               Más
             </button>
           )}
@@ -1305,7 +1423,7 @@ export function AppLayout() {
                     <Link key={`${item.path}-${item.label}`} to={item.path}
                       className={`flex flex-col items-center justify-center py-1 rounded-2xl transition ${
                         active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
-                      <span className="text-xl">{item.icon}</span>
+                      <span className="flex items-center justify-center text-xl [&>svg]:h-5 [&>svg]:w-5">{item.icon}</span>
                       <span className="text-[10px] font-medium mt-0.5">{item.label}</span>
                     </Link>
                   )
@@ -1326,7 +1444,7 @@ export function AppLayout() {
                     <Link key={`${item.path}-${item.label}`} to={item.path}
                       className={`flex flex-col items-center justify-center py-1 rounded-2xl transition ${
                         active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
-                      <span className="text-xl">{item.icon}</span>
+                      <span className="flex items-center justify-center text-xl [&>svg]:h-5 [&>svg]:w-5">{item.icon}</span>
                       <span className="text-[10px] font-medium mt-0.5">{item.label}</span>
                     </Link>
                   )

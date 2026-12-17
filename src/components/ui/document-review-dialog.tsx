@@ -196,7 +196,7 @@ export function DocumentReviewDialog({ doc, studentName, slug, onClose, onDone }
                 onClick={() => { setCurrentFileIdx(i); handlePreview(f.id, i) }}>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-slate-800 dark:text-slate-200 truncate">{f.fileName}</p>
-                  <p className="text-xs text-slate-400">{f.mimeType || '—'}</p>
+                  <p className="text-xs text-slate-500">{f.mimeType || '—'}</p>
                 </div>
               </div>
             ))}
@@ -251,7 +251,7 @@ export function DocumentReviewDialog({ doc, studentName, slug, onClose, onDone }
                 <textarea value={reviewNote} onChange={(e) => setReviewNote(e.target.value)} rows={2}
                   placeholder="Observación (opcional)"
                   className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
-                {error && <p className="text-sm text-rose-600">{error}</p>}
+                {error && <p className="text-sm text-rose-700">{error}</p>}
                 <div className="flex gap-2">
                   <Button onClick={handleSubmit} loading={loading} className="bg-emerald-600 text-white hover:bg-emerald-700 flex-1">Confirmar aprobación</Button>
                   <Button variant="outline" onClick={() => setAction(null)} disabled={loading}>Cancelar</Button>
@@ -265,7 +265,7 @@ export function DocumentReviewDialog({ doc, studentName, slug, onClose, onDone }
                 <textarea value={reviewNote} onChange={(e) => setReviewNote(e.target.value)} rows={3}
                   placeholder="Motivo del rechazo (obligatorio)"
                   className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
-                {error && <p className="text-sm text-rose-600">{error}</p>}
+                {error && <p className="text-sm text-rose-700">{error}</p>}
                 <div className="flex gap-2">
                   <Button onClick={handleSubmit} loading={loading} className="bg-rose-600 text-white hover:bg-rose-700 flex-1">Confirmar rechazo</Button>
                   <Button variant="outline" onClick={() => setAction(null)} disabled={loading}>Cancelar</Button>

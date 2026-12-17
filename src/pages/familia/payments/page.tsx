@@ -185,8 +185,8 @@ export function FamiliaPaymentsPage() {
               return (
                 <Card key={child.studentUserId} className="p-4">
                   <p className="font-black text-slate-900 dark:text-white">{child.fullName}</p>
-                  <p className="mt-1 text-xs text-slate-500">Saldo a favor</p>
-                  <p className="text-xl font-black text-emerald-600 dark:text-emerald-400">{credit ? money(credit.balance, credit.currency) : '—'}</p>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Saldo a favor</p>
+                  <p className="text-xl font-black text-emerald-700 dark:text-emerald-400">{credit ? money(credit.balance, credit.currency) : '—'}</p>
                   {!child.canPay && <Badge variant="warning">Sin permiso de pago</Badge>}
                 </Card>
               )
@@ -197,7 +197,7 @@ export function FamiliaPaymentsPage() {
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 p-4 dark:border-slate-800">
               <div>
                 <h2 className="font-black text-slate-900 dark:text-white">Obligaciones pendientes</h2>
-                <p className="text-xs text-slate-500">Podés pagar parcialmente modificando el importe.</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Podés pagar parcialmente modificando el importe.</p>
               </div>
               <span className="text-sm font-black text-slate-900 dark:text-white">Seleccionado: {money(selectedTotal)}</span>
             </div>
@@ -222,13 +222,13 @@ export function FamiliaPaymentsPage() {
                       />
                       <div className="min-w-0 flex-1">
                         <p className="font-bold text-slate-800 dark:text-slate-100">{item.child.fullName} · {item.description}</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
                           {item.periodLabel ? `${item.periodLabel} · ` : ''}Vence {date(item.dueDateUtc)}
                           {item.discountAmount > 0 ? ` · descuento ${money(item.discountAmount, item.currency)}` : ''}
                           {item.moraAmount > 0 ? ` · mora ${money(item.moraAmount, item.currency)}` : ''}
                         </p>
                       </div>
-                      <div className="text-right text-xs text-slate-500">
+                      <div className="text-right text-xs text-slate-500 dark:text-slate-400">
                         <p>Total {money(item.totalToPay, item.currency)}</p>
                         {item.originalAmount && item.originalAmount > item.amount && <p className="line-through">{money(item.originalAmount, item.currency)}</p>}
                       </div>
@@ -250,7 +250,7 @@ export function FamiliaPaymentsPage() {
 
             <div className="border-t border-slate-200 p-4 dark:border-slate-800">
               <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
-                <input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="text-xs text-slate-500" />
+                <input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="text-xs text-slate-500 dark:text-slate-400" />
                 <Button variant="outline" disabled={Object.keys(selected).length === 0} loading={payGroupedMercadoPago.isPending} onClick={() => payGroupedMercadoPago.mutate()}>
                   Pagar seleccionadas con Mercado Pago
                 </Button>
@@ -269,7 +269,7 @@ export function FamiliaPaymentsPage() {
                   <div key={op.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                     <div>
                       <p className="font-bold text-slate-800 dark:text-slate-100">{money(op.receivedAmount, op.currency)} · {op.paymentMethod}</p>
-                      <p className="text-xs text-slate-500">{date(op.createdAtUtc)} · {op.students.join(', ')}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{date(op.createdAtUtc)} · {op.students.join(', ')}</p>
                     </div>
                     {statusBadge(op.status)}
                   </div>

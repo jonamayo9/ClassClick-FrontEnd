@@ -23,14 +23,14 @@ export function FamiliaConvivenciaPage() {
       <div>
         <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Portal familia</p>
         <h1 className="text-2xl font-black text-slate-800 dark:text-white">Convivencia</h1>
-        <p className="text-sm text-slate-500">Registros publicados explícitamente para responsables. No muestra observaciones internas.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Registros publicados explícitamente para responsables. No muestra observaciones internas.</p>
       </div>
       <Card className="overflow-hidden p-0">
         {rows.length === 0 ? <EmptyState title="Sin registros" description="No hay registros de convivencia publicados para el alumno." /> : (
           <div className="divide-y dark:divide-slate-800">
             {rows.map((r) => (
               <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
-                <div><p className="font-bold">{new Date(r.date).toLocaleDateString('es-AR')} · {r.categoryName ?? 'Sin clasificar'}</p>{r.measures && <p className="text-xs text-slate-500">Medidas: {r.measures}</p>}</div>
+                <div><p className="font-bold">{new Date(r.date).toLocaleDateString('es-AR')} · {r.categoryName ?? 'Sin clasificar'}</p>{r.measures && <p className="text-xs text-slate-500 dark:text-slate-400">Medidas: {r.measures}</p>}</div>
                 <Badge variant={r.status === 'Closed' ? 'default' : 'warning'}>{r.status}</Badge>
               </div>
             ))}

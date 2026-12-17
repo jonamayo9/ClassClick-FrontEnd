@@ -119,7 +119,7 @@ export function EducativaLibraryPage({ basePath }: { basePath?: string }) {
           <Input placeholder="Descripción (opcional)" value={description} onChange={(e) => setDescription(e.target.value)} />
           {kind === 'Link'
             ? <Input placeholder="https://…" value={url} onChange={(e) => setUrl(e.target.value)} />
-            : <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="text-xs text-slate-500" />}
+            : <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="text-xs text-slate-500 dark:text-slate-400" />}
           <Button size="sm" variant="primary" loading={create.isPending} onClick={() => create.mutate()}>Crear material</Button>
         </div>
       </Card>
@@ -131,7 +131,7 @@ export function EducativaLibraryPage({ basePath }: { basePath?: string }) {
             <option value="">Todas las comisiones</option>
             {(commissionsQuery.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </Select>
-          <span className="ml-auto text-xs text-slate-500">{total} materiales</span>
+          <span className="ml-auto text-xs text-slate-500 dark:text-slate-400">{total} materiales</span>
         </div>
         {materialsQuery.isLoading ? <div className="flex justify-center p-8"><Spinner /></div> : items.length === 0 ? <EmptyState icon="📚" title="Sin materiales" description="Creá el primer material de la biblioteca." /> : (
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -143,7 +143,7 @@ export function EducativaLibraryPage({ basePath }: { basePath?: string }) {
                     <Badge variant={m.kind === 'Link' ? 'info' : 'default'}>{m.kind === 'Link' ? 'Enlace' : 'Archivo'}</Badge>
                     <Badge variant={m.isPublished ? 'success' : 'warning'}>{m.isPublished ? 'Publicado' : 'Borrador'}</Badge>
                   </div>
-                  <p className="text-xs text-slate-500">{m.commissionName ?? 'Institucional'}{m.subjectName ? ` · ${m.subjectName}` : ''} · v{m.version} · {m.fileName ?? m.url ?? ''}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{m.commissionName ?? 'Institucional'}{m.subjectName ? ` · ${m.subjectName}` : ''} · v{m.version} · {m.fileName ?? m.url ?? ''}</p>
                   {m.description && <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{m.description}</p>}
                 </div>
                 <div className="flex flex-wrap gap-2">

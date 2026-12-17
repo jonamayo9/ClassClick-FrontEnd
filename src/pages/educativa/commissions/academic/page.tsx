@@ -185,7 +185,7 @@ export function EducativaCommissionAcademicPage() {
         <Card className="overflow-hidden">
           <div className="border-b border-slate-200 px-5 py-4 dark:border-slate-800">
             <h2 className="text-sm font-black text-slate-900 dark:text-white">Docentes de la comisión</h2>
-            <p className="text-xs text-slate-500">El docente principal es el que toma asistencia. Podés sumar co-docentes.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">El docente principal es el que toma asistencia. Podés sumar co-docentes.</p>
           </div>
           <div className="space-y-2 p-4">
             <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto]">
@@ -202,12 +202,12 @@ export function EducativaCommissionAcademicPage() {
               </Button>
             </div>
             {teachersQuery.isLoading ? <div className="flex justify-center p-4"><Spinner /></div> :
-              (teachersQuery.data ?? []).length === 0 ? <p className="text-sm text-slate-500">Sin docentes asignados.</p> :
+              (teachersQuery.data ?? []).length === 0 ? <p className="text-sm text-slate-500 dark:text-slate-400">Sin docentes asignados.</p> :
               (teachersQuery.data ?? []).map((t) => (
                 <div key={`${t.userId}-${t.id}`} className="flex items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-800/60">
                   <div>
                     <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{t.fullName}</p>
-                    <p className="text-xs text-slate-500">{t.email}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t.email}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     {t.isLead && <Badge variant="violet">Principal</Badge>}
@@ -221,7 +221,7 @@ export function EducativaCommissionAcademicPage() {
         <Card className="overflow-hidden">
           <div className="border-b border-slate-200 px-5 py-4 dark:border-slate-800">
             <h2 className="text-sm font-black text-slate-900 dark:text-white">Materias</h2>
-            <p className="text-xs text-slate-500">Planificación académica y docente responsable por materia.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Planificación académica y docente responsable por materia.</p>
           </div>
           <div className="space-y-2 p-4">
             <div className="grid gap-2 sm:grid-cols-2">
@@ -235,11 +235,11 @@ export function EducativaCommissionAcademicPage() {
                 Agregar materia
               </Button>
             </div>
-            {subjects.length === 0 ? <p className="text-sm text-slate-500">Sin materias.</p> : subjects.map((s) => (
+            {subjects.length === 0 ? <p className="text-sm text-slate-500 dark:text-slate-400">Sin materias.</p> : subjects.map((s) => (
               <div key={s.id} className="flex items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-800/60">
                 <div>
                   <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{s.name}</p>
-                  <p className="text-xs text-slate-500">{s.teacherName ?? 'Sin docente'}{s.weeklyHours ? ` · ${s.weeklyHours} h/sem` : ''}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{s.teacherName ?? 'Sin docente'}{s.weeklyHours ? ` · ${s.weeklyHours} h/sem` : ''}</p>
                 </div>
                 <Button size="sm" variant="danger" onClick={() => deleteSubject.mutate(s.id)}>Quitar</Button>
               </div>
@@ -251,7 +251,7 @@ export function EducativaCommissionAcademicPage() {
       <Card className="overflow-hidden">
         <div className="border-b border-slate-200 px-5 py-4 dark:border-slate-800">
           <h2 className="text-sm font-black text-slate-900 dark:text-white">Calificaciones</h2>
-          <p className="text-xs text-slate-500">Sólo las publicadas son visibles para alumnos y familias.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Sólo las publicadas son visibles para alumnos y familias.</p>
         </div>
 
         <div className="grid gap-2 border-b border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/40 sm:grid-cols-2 lg:grid-cols-6">
@@ -300,7 +300,7 @@ export function EducativaCommissionAcademicPage() {
                       <td className="px-4 py-3">
                         <Badge variant={g.isPublished ? 'success' : 'warning'}>{g.isPublished ? 'Publicada' : 'Borrador'}</Badge>
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{fmtDate(g.createdAtUtc)}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{fmtDate(g.createdAtUtc)}</td>
                       <td className="px-4 py-3">
                         <div className="flex justify-end gap-2">
                           <Button size="sm" variant="outline" onClick={() => togglePublish.mutate({ gradeId: g.id, publish: !g.isPublished })}>

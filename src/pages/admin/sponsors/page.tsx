@@ -136,7 +136,7 @@ export default function SponsorsPage() {
               ))}
             </div>
           ) : sponsors.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 py-10 text-center text-sm text-slate-400 dark:border-slate-700 dark:bg-slate-800/30 dark:text-slate-500">
+            <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 py-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-800/30 dark:text-slate-400">
               Todavía no hay sponsors cargados.
             </div>
           ) : (
@@ -160,7 +160,7 @@ export default function SponsorsPage() {
                         <tr key={item.id} className={bg}>
                           <td className="px-4 py-3">
                             <p className="font-semibold text-slate-900 dark:text-white">{item.name}</p>
-                            <p className="mt-0.5 line-clamp-1 text-xs text-slate-400">{item.overlayText || 'Sin texto'}</p>
+                            <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">{item.overlayText || 'Sin texto'}</p>
                           </td>
                           <td className="px-4 py-3">
                             <img src={item.imageUrl} alt={item.name}
@@ -191,7 +191,7 @@ export default function SponsorsPage() {
                             <div className="flex justify-end gap-1.5">
                               <Button variant="outline" size="sm" className="text-[11px] px-2.5 py-1.5"
                                 onClick={() => setEditItem(item)}>Editar</Button>
-                              <Button variant="outline" size="sm" className="text-[11px] px-2.5 py-1.5 border-rose-200 text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
+                              <Button variant="outline" size="sm" className="text-[11px] px-2.5 py-1.5 border-rose-200 text--700 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
                                 onClick={() => setDeleteItem(item)}>Eliminar</Button>
                             </div>
                           </td>
@@ -211,7 +211,7 @@ export default function SponsorsPage() {
                         className="h-16 w-24 shrink-0 rounded-xl border border-slate-200 object-cover dark:border-slate-700" />
                       <div className="min-w-0 flex-1">
                         <p className="font-semibold text-slate-900 dark:text-white">{item.name}</p>
-                        <p className="mt-0.5 line-clamp-1 text-xs text-slate-400">{item.overlayText || 'Sin texto'}</p>
+                        <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">{item.overlayText || 'Sin texto'}</p>
                         <div className="mt-1.5">
                           {item.isActive
                             ? <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">Activo</span>
@@ -237,7 +237,7 @@ export default function SponsorsPage() {
                       <div className="flex gap-1.5">
                         <Button variant="outline" size="sm" className="text-[11px] px-2.5 py-1.5"
                           onClick={() => setEditItem(item)}>Editar</Button>
-                        <Button variant="outline" size="sm" className="text-[11px] px-2.5 py-1.5 border-rose-200 text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
+                        <Button variant="outline" size="sm" className="text-[11px] px-2.5 py-1.5 border-rose-200 text--700 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
                           onClick={() => setDeleteItem(item)}>Eliminar</Button>
                       </div>
                     </div>
@@ -382,8 +382,8 @@ function CreateSponsorCard({ sponsors, mutation, toast }: {
         <div>
           <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Imagen</label>
           <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => handleImage(e.target.files)}
-            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-xs file:font-medium file:text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:file:bg-slate-700 dark:file:text-slate-300" />
-          <p className="mt-1 text-xs text-slate-400">JPG, PNG o WEBP. Máx 5 MB.</p>
+            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-xs file:font-medium file:text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:file:bg-slate-700 dark:file:text-slate-500" />
+          <p className="mt-1 text-xs text-slate-500">JPG, PNG o WEBP. Máx 5 MB.</p>
           {preview && (
             <img src={preview} alt="Preview" className="mt-2 h-20 w-32 rounded-xl border border-slate-200 object-cover dark:border-slate-700" />
           )}
@@ -466,7 +466,7 @@ function EditSponsorModal({ sponsor, sponsors, mutation, toast, onClose }: {
             <p className="text-xs text-slate-500 sm:text-sm dark:text-slate-400">Modificá la información del sponsor.</p>
           </div>
           <button onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-400 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-500 dark:hover:bg-slate-800">
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-400 dark:hover:bg-slate-800">
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -503,7 +503,7 @@ function EditSponsorModal({ sponsor, sponsors, mutation, toast, onClose }: {
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800">
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Imagen actual</p>
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Imagen actual</p>
             <img src={preview || sponsor.imageUrl} alt={sponsor.name}
               className="h-20 w-32 rounded-xl border border-slate-200 object-cover dark:border-slate-700" />
           </div>
@@ -511,7 +511,7 @@ function EditSponsorModal({ sponsor, sponsors, mutation, toast, onClose }: {
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Cambiar imagen</label>
             <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => handleImage(e.target.files)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-xs file:font-medium file:text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:file:bg-slate-700 dark:file:text-slate-300" />
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-xs file:font-medium file:text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:file:bg-slate-700 dark:file:text-slate-500" />
           </div>
 
           <label className="flex items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 dark:border-slate-700">

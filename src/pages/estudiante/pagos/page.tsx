@@ -171,9 +171,9 @@ function EnrollmentPaymentsCard({ slug, enrollment }: { slug: string; enrollment
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-3 dark:border-slate-700">
           <div>
             <h2 className="text-base font-bold text-slate-900 dark:text-white">{enrollment.trainingName}</h2>
-            <p className="text-xs text-slate-400">{enrollment.commissionName}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{enrollment.commissionName}</p>
           </div>
-          <p className={`text-sm font-bold ${enrollment.balanceDue > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+          <p className={`text-sm font-bold ${enrollment.balanceDue > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
             Saldo: {fmtMoney(enrollment.balanceDue, enrollment.snapshotCurrency)}
           </p>
         </div>
@@ -183,7 +183,7 @@ function EnrollmentPaymentsCard({ slug, enrollment }: { slug: string; enrollment
             <div key={o.id} className="flex flex-col gap-2 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{o.description}</p>
-                <p className="text-xs text-slate-400">Vence {fmtDate(o.dueDateUtc)} · {fmtMoney(o.totalToPay ?? o.amount, o.currency)}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Vence {fmtDate(o.dueDateUtc)} · {fmtMoney(o.totalToPay ?? o.amount, o.currency)}</p>
                 {o.status === 'Pending' && (o.moraAmount > 0 || (o.incrementAmount ?? 0) > 0) && (
                   <p className="text-[11px] text-red-500">
                     {(o.incrementAmount ?? 0) > 0 && <>Incremento {fmtMoney(o.incrementAmount ?? 0, o.currency)} · </>}
@@ -209,12 +209,12 @@ function EnrollmentPaymentsCard({ slug, enrollment }: { slug: string; enrollment
               )}
             </div>
           ))}
-          {obligations.length === 0 && <p className="px-5 py-4 text-sm text-slate-400">Sin obligaciones.</p>}
+          {obligations.length === 0 && <p className="px-5 py-4 text-sm text-slate-500 dark:text-slate-400">Sin obligaciones.</p>}
         </div>
 
         {payments.length > 0 && (
           <div className="border-t border-slate-200 px-5 py-3 dark:border-slate-700">
-            <p className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">Pagos realizados</p>
+            <p className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Pagos realizados</p>
             <div className="space-y-2">
               {payments.map((p) => (
                 <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-800/60">
@@ -223,8 +223,8 @@ function EnrollmentPaymentsCard({ slug, enrollment }: { slug: string; enrollment
                       <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{p.obligationDescription}</p>
                       {paymentBadge(p.status)}
                     </div>
-                    <p className="text-xs text-slate-400">{paymentMethodLabel[p.paymentMethod] ?? p.paymentMethod} · {fmtDate(p.createdAtUtc)} · {fmtMoney(p.totalAmount, p.currency)} (capital {fmtMoney(p.capitalAmount, p.currency)}{p.moraAmount > 0 ? ` + mora ${fmtMoney(p.moraAmount, p.currency)}` : ''})</p>
-                    {p.reviewNote && <p className="text-[11px] text-amber-600 dark:text-amber-400">Nota: {p.reviewNote}</p>}
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{paymentMethodLabel[p.paymentMethod] ?? p.paymentMethod} · {fmtDate(p.createdAtUtc)} · {fmtMoney(p.totalAmount, p.currency)} (capital {fmtMoney(p.capitalAmount, p.currency)}{p.moraAmount > 0 ? ` + mora ${fmtMoney(p.moraAmount, p.currency)}` : ''})</p>
+                    {p.reviewNote && <p className="text-[11px] text-amber-700 dark:text-amber-400">Nota: {p.reviewNote}</p>}
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">
                     {p.latestProofUrl && <a href={p.latestProofUrl} target="_blank" rel="noreferrer"><Button size="sm" variant="outline">Comprobante</Button></a>}
@@ -244,14 +244,14 @@ function EnrollmentPaymentsCard({ slug, enrollment }: { slug: string; enrollment
           {paying && (
             <>
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/60">
-                <p className="text-[10px] uppercase tracking-widest text-slate-400">Importe a transferir</p>
+                <p className="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">Importe a transferir</p>
                 <p className="text-xl font-bold text-slate-900 dark:text-white">{fmtMoney(paying.totalToPay, paying.currency)}</p>
                 {paying.moraAmount > 0 && <p className="text-xs text-red-500">Incluye mora de {fmtMoney(paying.moraAmount, paying.currency)}</p>}
                 <div className="mt-3 space-y-1 text-sm text-slate-700 dark:text-slate-300">
-                  {transferMethod?.holderName && <p><span className="text-slate-400">Titular:</span> {transferMethod.holderName}</p>}
-                  {transferMethod?.alias && <p><span className="text-slate-400">Alias:</span> {transferMethod.alias}</p>}
-                  {transferMethod?.cbu && <p><span className="text-slate-400">CBU:</span> {transferMethod.cbu}</p>}
-                  {transferMethod?.bankName && <p><span className="text-slate-400">Banco:</span> {transferMethod.bankName}</p>}
+                  {transferMethod?.holderName && <p><span className="text-slate-500 dark:text-slate-400">Titular:</span> {transferMethod.holderName}</p>}
+                  {transferMethod?.alias && <p><span className="text-slate-500 dark:text-slate-400">Alias:</span> {transferMethod.alias}</p>}
+                  {transferMethod?.cbu && <p><span className="text-slate-500 dark:text-slate-400">CBU:</span> {transferMethod.cbu}</p>}
+                  {transferMethod?.bankName && <p><span className="text-slate-500 dark:text-slate-400">Banco:</span> {transferMethod.bankName}</p>}
                   {transferMethod?.instructions && <p className="pt-1 text-xs text-slate-500 dark:text-slate-400">{transferMethod.instructions}</p>}
                 </div>
               </div>
@@ -261,9 +261,9 @@ function EnrollmentPaymentsCard({ slug, enrollment }: { slug: string; enrollment
                 <input ref={fileRef} type="file" accept="image/*,.pdf" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
                 <div className="flex items-center gap-2">
                   <Button variant="outline" onClick={() => fileRef.current?.click()}>Elegir archivo</Button>
-                  <span className="text-xs text-slate-400">{file ? file.name : 'Ninguno'}</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">{file ? file.name : 'Ninguno'}</span>
                 </div>
-                {!file && <p className="mt-1 text-[11px] text-amber-600 dark:text-amber-400">Debés adjuntar el comprobante de la transferencia para poder continuar.</p>}
+                {!file && <p className="mt-1 text-[11px] text-amber-700 dark:text-amber-400">Debés adjuntar el comprobante de la transferencia para poder continuar.</p>}
               </div>
 
               <div className="flex justify-end gap-2">
@@ -281,7 +281,7 @@ function EnrollmentPaymentsCard({ slug, enrollment }: { slug: string; enrollment
           {cashPaying && (
             <>
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/60">
-                <p className="text-[10px] uppercase tracking-widest text-slate-400">Importe a abonar</p>
+                <p className="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">Importe a abonar</p>
                 <p className="text-xl font-bold text-slate-900 dark:text-white">{fmtMoney(cashPaying.totalToPay, cashPaying.currency)}</p>
                 {cashPaying.moraAmount > 0 && <p className="text-xs text-red-500">Incluye mora de {fmtMoney(cashPaying.moraAmount, cashPaying.currency)}</p>}
               </div>
@@ -311,7 +311,7 @@ export function EstudiantePagosPage() {
   })
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 sm:space-y-6">
+    <div className="w-full max-w-none space-y-5 sm:space-y-6">
       <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-violet-600 via-purple-700 to-indigo-800 px-5 py-6 text-white shadow-lg sm:px-8 sm:py-8">
         <div className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/5 blur-3xl" />
         <div className="relative">
@@ -321,7 +321,7 @@ export function EstudiantePagosPage() {
         </div>
       </section>
 
-      {enrollmentsQuery.isLoading && <div className="flex justify-center py-12 text-slate-400"><Spinner /></div>}
+      {enrollmentsQuery.isLoading && <div className="flex justify-center py-12 text-slate-500 dark:text-slate-400"><Spinner /></div>}
 
       {!enrollmentsQuery.isLoading && (enrollmentsQuery.data ?? []).length === 0 && (
         <Card><EmptyState icon="💳" title="Sin pagos" description="No tenés obligaciones por el momento." /></Card>

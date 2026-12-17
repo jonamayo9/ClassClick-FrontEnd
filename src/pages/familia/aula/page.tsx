@@ -33,13 +33,13 @@ export function FamiliaAulaPage() {
       <div>
         <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Portal familia</p>
         <h1 className="text-2xl font-black text-slate-800 dark:text-white">Aula virtual</h1>
-        <p className="text-sm text-slate-500">Consulta de contenidos, cuestionarios y clases del alumno. No permite entregar en su nombre.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Consulta de contenidos, cuestionarios y clases del alumno. No permite entregar en su nombre.</p>
       </div>
 
       {classrooms.length === 0 ? <EmptyState title="Sin aulas" description="El alumno no tiene comisiones activas con aula publicada." /> : classrooms.map((c) => (
         <Card key={c.commissionId} className="p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div><h2 className="font-black">{c.trainingName ?? 'Formación'} · {c.commissionName}</h2><p className="text-xs text-slate-500">{c.units.length} unidades · {c.quizzes.length} cuestionarios</p></div>
+            <div><h2 className="font-black">{c.trainingName ?? 'Formación'} · {c.commissionName}</h2><p className="text-xs text-slate-500 dark:text-slate-400">{c.units.length} unidades · {c.quizzes.length} cuestionarios</p></div>
             <Badge variant="info">{c.sessions.length} clases</Badge>
           </div>
 
@@ -49,7 +49,7 @@ export function FamiliaAulaPage() {
                 <p className="font-bold">{u.title}</p>
                 {u.contents.map((content) => (
                   <div key={content.id} className="mt-1 flex items-center justify-between gap-2 text-sm">
-                    <span>{content.title} <span className="text-xs text-slate-400">{content.kind}</span></span>
+                    <span>{content.title} <span className="text-xs text-slate-500 dark:text-slate-400">{content.kind}</span></span>
                     <Button size="sm" variant="outline" onClick={() => setViewing(content)}>👁 Ver</Button>
                   </div>
                 ))}
@@ -59,7 +59,7 @@ export function FamiliaAulaPage() {
 
           {c.assignments.length > 0 && (
             <div className="mt-3">
-              <p className="text-xs font-bold uppercase text-slate-500">Tareas</p>
+              <p className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Tareas</p>
               {c.assignments.map((a) => (
                 <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-1 text-sm">
                   <span>{a.title} · vence {a.dueDateUtc ? new Date(a.dueDateUtc).toLocaleDateString('es-AR') : 'sin fecha'}</span>
@@ -73,14 +73,14 @@ export function FamiliaAulaPage() {
 
           {c.quizzes.length > 0 && (
             <div className="mt-3">
-              <p className="text-xs font-bold uppercase text-slate-500">Cuestionarios</p>
-              {c.quizzes.map((q) => <div key={q.id} className="flex justify-between py-1 text-sm"><span>{q.title} ({q.questionCount} preguntas)</span><span className="text-xs text-slate-500">{q.opensAtUtc ? new Date(q.opensAtUtc).toLocaleDateString('es-AR') : ''}</span></div>)}
+              <p className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Cuestionarios</p>
+              {c.quizzes.map((q) => <div key={q.id} className="flex justify-between py-1 text-sm"><span>{q.title} ({q.questionCount} preguntas)</span><span className="text-xs text-slate-500 dark:text-slate-400">{q.opensAtUtc ? new Date(q.opensAtUtc).toLocaleDateString('es-AR') : ''}</span></div>)}
             </div>
           )}
 
           {c.sessions.length > 0 && (
             <div className="mt-3">
-              <p className="text-xs font-bold uppercase text-slate-500">Clases virtuales</p>
+              <p className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Clases virtuales</p>
               {c.sessions.map((s) => <div key={s.id} className="flex justify-between py-1 text-sm"><span>{s.title} · {new Date(s.startsAtUtc).toLocaleString('es-AR')}</span>{s.joinUrl && <a href={s.joinUrl} target="_blank" rel="noreferrer" className="text-blue-600 underline">Ingresar</a>}</div>)}
             </div>
           )}

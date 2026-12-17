@@ -70,7 +70,7 @@ function EstudianteJustificacionesInner() {
       <div>
         <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Mi asistencia</p>
         <h1 className="text-2xl font-black text-slate-800 dark:text-white">Justificaciones</h1>
-        <p className="text-sm text-slate-500">Solicitá justificar ausencias por varios días. Al aprobarse sólo se justifican faltas ya registradas.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Solicitá justificar ausencias por varios días. Al aprobarse sólo se justifican faltas ya registradas.</p>
       </div>
 
       <Card className="p-4">
@@ -105,12 +105,12 @@ function EstudianteJustificacionesInner() {
               <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
                 <div>
                   <p className="font-bold">{date(r.fromDate)} → {date(r.toDate)} · {r.type}</p>
-                  <p className="text-xs text-slate-500">{r.reason}{r.hasAttachment ? ' · Con adjunto' : ''}</p>
-                  {r.reviewNote && <p className="text-xs text-slate-500">Observación: {r.reviewNote}</p>}
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{r.reason}{r.hasAttachment ? ' · Con adjunto' : ''}</p>
+                  {r.reviewNote && <p className="text-xs text-slate-500 dark:text-slate-400">Observación: {r.reviewNote}</p>}
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant={r.status === 'Approved' ? 'success' : r.status === 'Rejected' ? 'danger' : 'warning'}>{r.status}</Badge>
-                  {r.status === 'Approved' && <span className="text-xs text-slate-500">{r.affectedAttendanceCount} faltas justificadas</span>}
+                  {r.status === 'Approved' && <span className="text-xs text-slate-500 dark:text-slate-400">{r.affectedAttendanceCount} faltas justificadas</span>}
                 </div>
               </div>
             ))}

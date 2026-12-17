@@ -75,7 +75,7 @@ function ChargesPageInner() {
     else createMutation.mutate()
   }
 
-  if (isLoading) return <div className="flex items-center justify-center py-24"><Spinner className="h-8 w-8 text-rose-600" /></div>
+  if (isLoading) return <div className="flex items-center justify-center py-24"><Spinner className="h-8 w-8 text--700" /></div>
 
   return (
     <div className="space-y-6">
@@ -162,8 +162,8 @@ function ChargesPageInner() {
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="font-medium">{c.name}</div>
-                    <div className="text-sm font-bold text-rose-600">{ARS.format(c.amount)}</div>
-                    {c.dueDate && <div className="text-xs text-slate-400">Vence: {c.dueDate}</div>}
+                    <div className="text-sm font-bold text--700">{ARS.format(c.amount)}</div>
+                    {c.dueDate && <div className="text-xs text-slate-500">Vence: {c.dueDate}</div>}
                   </div>
                   <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${c.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
                     {c.isActive ? 'Activa' : 'Inactiva'}

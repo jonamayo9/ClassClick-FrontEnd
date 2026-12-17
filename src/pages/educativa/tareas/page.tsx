@@ -202,7 +202,7 @@ export function EducativaAssignmentsPage({ basePath }: { basePath?: string }) {
               <option value="">Todas las comisiones</option>
               {(commissionsQuery.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </Select>
-            <span className="ml-auto text-xs text-slate-500">{total} tareas</span>
+            <span className="ml-auto text-xs text-slate-500 dark:text-slate-400">{total} tareas</span>
           </div>
           {assignmentsQuery.isLoading ? <div className="flex justify-center p-8"><Spinner /></div> : items.length === 0 ? <EmptyState icon="📝" title="Sin tareas" description="Creá una tarea para empezar." /> : (
             <div className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -212,8 +212,8 @@ export function EducativaAssignmentsPage({ basePath }: { basePath?: string }) {
                     <p className="font-bold text-slate-800 dark:text-slate-100">{a.title}</p>
                     {badge(a.status)}
                   </div>
-                  <p className="text-xs text-slate-500">{a.commissionName}{a.subjectName ? ` · ${a.subjectName}` : ''} · vence {a.dueDateUtc ? new Date(a.dueDateUtc).toLocaleDateString('es-AR') : '—'}</p>
-                  <p className="mt-1 text-xs text-slate-500">{a.submissionCount} entregas · {a.pendingReview} pendientes de corrección</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{a.commissionName}{a.subjectName ? ` · ${a.subjectName}` : ''} · vence {a.dueDateUtc ? new Date(a.dueDateUtc).toLocaleDateString('es-AR') : '—'}</p>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{a.submissionCount} entregas · {a.pendingReview} pendientes de corrección</p>
                 </button>
               ))}
             </div>
@@ -234,7 +234,7 @@ export function EducativaAssignmentsPage({ basePath }: { basePath?: string }) {
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 p-4 dark:border-slate-800">
                 <div>
                   <h2 className="font-black text-slate-900 dark:text-white">{detailQuery.data.title}</h2>
-                  <p className="text-xs text-slate-500">{detailQuery.data.instructions ?? 'Sin consigna'}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{detailQuery.data.instructions ?? 'Sin consigna'}</p>
                 </div>
                 <Button size="sm" variant="outline" onClick={() => publish.mutate({ id: detailQuery.data!.id, publish: true })}>Publicar</Button>
               </div>
@@ -245,7 +245,7 @@ export function EducativaAssignmentsPage({ basePath }: { basePath?: string }) {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <p className="font-bold text-slate-800 dark:text-slate-100">{s.studentName}</p>
-                          <p className="text-xs text-slate-500">{s.fileName ?? 'Sin archivo'}{s.isLate ? ' · fuera de término' : ''} · {new Date(s.submittedAtUtc).toLocaleString('es-AR')}</p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">{s.fileName ?? 'Sin archivo'}{s.isLate ? ' · fuera de término' : ''} · {new Date(s.submittedAtUtc).toLocaleString('es-AR')}</p>
                         </div>
                         {badge(s.status)}
                       </div>

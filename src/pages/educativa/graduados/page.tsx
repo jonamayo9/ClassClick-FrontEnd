@@ -80,7 +80,7 @@ const items = query.data?.items ?? []
             <h1 className="text-xl font-black sm:text-2xl">Graduados</h1>
             <p className="mt-1 text-sm text-blue-200">Egresados con certificado obligatorio emitido</p>
           </div>
-          <Button size="sm" className="bg-white text-blue-700 hover:bg-blue-50" onClick={exportExcel} loading={exporting}>Exportar Excel</Button>
+          <Button size="sm" variant="inverse" onClick={exportExcel} loading={exporting}>Exportar Excel</Button>
         </div>
       </div>
 
@@ -117,7 +117,7 @@ const items = query.data?.items ?? []
         </div>
       )}
 
-      {query.isLoading && <div className="flex justify-center py-12 text-slate-400"><Spinner /></div>}
+      {query.isLoading && <div className="flex justify-center py-12 text-slate-500 dark:text-slate-400"><Spinner /></div>}
       {!query.isLoading && items.length === 0 && <EmptyState icon="🎓" title="Sin graduados" description="Los graduados se derivan del certificado obligatorio emitido." />}
       {!query.isLoading && items.length > 0 && (
         <>
@@ -139,12 +139,12 @@ const items = query.data?.items ?? []
                 {items.map((g) => (
                   <tr key={g.certificateRequestId} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
                     <td className="px-4 py-3 font-semibold text-slate-800 dark:text-slate-200">{g.fullName}</td>
-<td className="px-4 py-3 text-slate-500">{g.dni || '—'}</td>
-                    <td className="px-4 py-3 text-slate-500">{g.age ?? '—'}</td>
-                    <td className="px-4 py-3 text-slate-500">{g.trainingName}</td>
-<td className="px-4 py-3 text-slate-500">{g.commissionName}</td>
-                    <td className="px-4 py-3 text-slate-500">{fmtDate(g.graduationDate)}</td>
-                    <td className="px-4 py-3 text-slate-500">{g.certificateName}</td>
+<td className="px-4 py-3 text-slate-500 dark:text-slate-400">{g.dni || '—'}</td>
+                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{g.age ?? '—'}</td>
+                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{g.trainingName}</td>
+<td className="px-4 py-3 text-slate-500 dark:text-slate-400">{g.commissionName}</td>
+                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{fmtDate(g.graduationDate)}</td>
+                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{g.certificateName}</td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end">
                         {g.certificateDownloadUrl && <a href={g.certificateDownloadUrl} target="_blank" rel="noreferrer"><Button variant="outline" size="sm">Descargar</Button></a>}

@@ -172,14 +172,14 @@ export function EducativaSitesPage() {
                 {(sitesQuery.data ?? []).map((site) => (
                   <tr key={site.id}>
                     <td className="px-4 py-3 font-semibold text-slate-700 dark:text-slate-200">{site.name}</td>
-                    <td className="px-4 py-3 text-slate-500">{site.code}</td>
-                    <td className="px-4 py-3 text-slate-500">
+                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{site.code}</td>
+                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400">
                       {[site.city, site.stateOrProvince, site.country].filter(Boolean).join(', ') || '—'}
                     </td>
-                    <td className="px-4 py-3 text-slate-500">{site.activeCommissions}</td>
-                    <td className="px-4 py-3 text-slate-500">{site.assignedUsers}</td>
+                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{site.activeCommissions}</td>
+                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{site.assignedUsers}</td>
                     <td className="px-4 py-3">
-                      <span className={`rounded-full px-2 py-1 text-xs font-bold ${site.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+                      <span className={`rounded-full px-2 py-1 text-xs font-bold ${site.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500 dark:text-slate-400'}`}>
                         {site.isActive ? 'Activa' : 'Inactiva'}
                       </span>
                     </td>

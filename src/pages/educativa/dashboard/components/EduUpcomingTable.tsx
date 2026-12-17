@@ -14,12 +14,12 @@ interface EduUpcomingTableProps {
 }
 
 const STATUS_PILL: Record<string, string> = {
-  Vencida: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30',
-  Vencido: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30',
-  Pendiente: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30',
-  Próximo: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30',
-  Pagada: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
-  Vigente: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
+  Vencida: 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30',
+  Vencido: 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30',
+  Pendiente: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30',
+  Próximo: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30',
+  Pagada: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30',
+  Vigente: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30',
 }
 
 const ARS = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })
@@ -50,7 +50,7 @@ export function EduUpcomingTable({ items, loading, page, totalPages, onPageChang
     <div className={cn(card, cardHover, 'p-5')}>
       {!items.length ? (
         <div className="flex flex-col items-center gap-2 py-8 text-center">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-500/10 text-slate-400 dark:text-slate-500">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-500/10 text-slate-500 dark:text-slate-400">
             <CalendarClock className="h-5 w-5" aria-hidden="true" />
           </span>
           <p className={cn('text-xs', muted)}>Sin vencimientos que requieran acción económica.</p>
@@ -61,7 +61,7 @@ export function EduUpcomingTable({ items, loading, page, totalPages, onPageChang
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full whitespace-nowrap text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-[10px] uppercase tracking-widest text-slate-400 dark:border-white/[0.08] dark:text-slate-500">
+                <tr className="border-b border-slate-200 text-[10px] uppercase tracking-widest text-slate-500 dark:border-white/[0.08] dark:text-slate-400">
                   <th className="px-2.5 pb-2.5 text-left font-bold">Tipo</th>
                   <th className="px-2.5 pb-2.5 text-left font-bold">Período</th>
                   <th className="px-2.5 pb-2.5 text-left font-bold">Alumno</th>
@@ -145,7 +145,7 @@ export function EduUpcomingTable({ items, loading, page, totalPages, onPageChang
                     <span className="font-bold tabular-nums text-slate-900 dark:text-white">{money(item.amount)}</span>
                     <span className="flex min-w-0 items-center gap-1">
                       <span className={cn('truncate', muted)}>Vence {dateStr}</span>
-                      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
+                      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-slate-400" />
                     </span>
                   </div>
                 </button>

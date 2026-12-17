@@ -281,7 +281,7 @@ function AnswerList({
               {isFile ? (
                 <span className="inline-flex flex-wrap items-center gap-2">
                   <span className="break-all">{fileName ?? formatAnswerValue(answer)}</span>
-                  {size && <span className="text-xs text-slate-400">({size})</span>}
+                  {size && <span className="text-xs text-slate-500 dark:text-slate-400">({size})</span>}
                   {answer.fileUrl && (
                     <a
                       href={answer.fileUrl}
@@ -580,7 +580,7 @@ function FormulariosInner() {
                   </span>
                   <button
                     type="button"
-                    className="shrink-0 font-semibold text-rose-600 hover:underline dark:text-rose-400"
+                    className="shrink-0 font-semibold text-rose-700 hover:underline dark:text-rose-400"
                     onClick={() => {
                       setFieldValue(key, null)
                       const input = document.getElementById(controlId) as HTMLInputElement | null
@@ -591,7 +591,7 @@ function FormulariosInner() {
                   </button>
                 </div>
               )}
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Hasta {maxMb} MB · PDF, JPG, PNG, WEBP, DOC, DOCX o TXT.
               </p>
             </div>
@@ -638,12 +638,12 @@ function FormulariosInner() {
             </label>
           </div>
           {field.helpText && (
-            <p id={`${controlId}-help`} className="text-[11px] text-slate-400">
+            <p id={`${controlId}-help`} className="text-[11px] text-slate-500 dark:text-slate-400">
               {field.helpText}
             </p>
           )}
           {error && (
-            <p id={`${controlId}-error`} role="alert" className="text-xs text-rose-600 dark:text-rose-400">
+            <p id={`${controlId}-error`} role="alert" className="text-xs text-rose-700 dark:text-rose-400">
               {error}
             </p>
           )}
@@ -662,13 +662,13 @@ function FormulariosInner() {
         </label>
         {control}
         {field.helpText && (
-          <p id={`${controlId}-help`} className="text-[11px] text-slate-400">
+          <p id={`${controlId}-help`} className="text-[11px] text-slate-500 dark:text-slate-400">
             {field.helpText}
           </p>
         )}
-        {hints && <p className="text-[11px] text-slate-400">{hints}</p>}
+        {hints && <p className="text-[11px] text-slate-500 dark:text-slate-400">{hints}</p>}
         {error && (
-          <p id={`${controlId}-error`} role="alert" className="text-xs text-rose-600 dark:text-rose-400">
+          <p id={`${controlId}-error`} role="alert" className="text-xs text-rose-700 dark:text-rose-400">
             {error}
           </p>
         )}
@@ -678,7 +678,7 @@ function FormulariosInner() {
 
   if (!slug) {
     return (
-      <div className="mx-auto max-w-4xl space-y-4">
+      <div className="w-full max-w-none space-y-4">
         <h1 className="text-2xl font-black text-slate-900 dark:text-white">Mis formularios</h1>
         <Card>
           <EmptyState
@@ -694,7 +694,7 @@ function FormulariosInner() {
   if (selectedFormId) {
     const detailErrorStatus = errorStatus(detailQuery.error)
     return (
-      <div className="mx-auto max-w-4xl space-y-4">
+      <div className="w-full max-w-none space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Button variant="ghost" size="sm" onClick={backToList}>
             ← Volver a mis formularios
@@ -723,7 +723,7 @@ function FormulariosInner() {
               />
             ) : (
               <>
-                <p className="text-sm text-rose-600 dark:text-rose-400">
+                <p className="text-sm text-rose-700 dark:text-rose-400">
                   No se pudo cargar el formulario.
                 </p>
                 <Button
@@ -830,7 +830,7 @@ function FormulariosInner() {
 
                   {detail.fields.length > 0 && (
                     <div className="flex flex-col-reverse gap-2 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700">
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
                         Los campos marcados con * son obligatorios.
                       </p>
                       <Button type="submit" variant="violet" className="w-full sm:w-auto">
@@ -877,7 +877,7 @@ function FormulariosInner() {
   const overdueCount = forms.filter((form) => statusMeta(form).overdue).length
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
+    <div className="w-full max-w-none space-y-5">
       <div>
         <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
           Mis formularios
@@ -903,7 +903,7 @@ function FormulariosInner() {
             />
           ) : (
             <>
-              <p className="text-sm text-rose-600 dark:text-rose-400">
+              <p className="text-sm text-rose-700 dark:text-rose-400">
                 No se pudieron cargar los formularios.
               </p>
               <Button
@@ -926,19 +926,19 @@ function FormulariosInner() {
           {forms.length > 0 && (
             <section className="grid grid-cols-3 gap-3">
               <Card className="p-3 sm:p-4">
-                <p className="text-[11px] font-semibold text-slate-500 sm:text-xs">Pendientes</p>
-                <p className="mt-1 text-xl font-black text-amber-600 sm:text-2xl dark:text-amber-400">
+                <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 sm:text-xs">Pendientes</p>
+                <p className="mt-1 text-xl font-black text-amber-700 sm:text-2xl dark:text-amber-400">
                   {pendingCount}
                 </p>
               </Card>
               <Card className="p-3 sm:p-4">
-                <p className="text-[11px] font-semibold text-slate-500 sm:text-xs">Enviados</p>
-                <p className="mt-1 text-xl font-black text-emerald-600 sm:text-2xl dark:text-emerald-400">
+                <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 sm:text-xs">Enviados</p>
+                <p className="mt-1 text-xl font-black text-emerald-700 sm:text-2xl dark:text-emerald-400">
                   {sentCount}
                 </p>
               </Card>
               <Card className="p-3 sm:p-4">
-                <p className="text-[11px] font-semibold text-slate-500 sm:text-xs">Vencidos</p>
+                <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 sm:text-xs">Vencidos</p>
                 <p className="mt-1 text-xl font-black text-red-600 sm:text-2xl dark:text-red-400">
                   {overdueCount}
                 </p>
@@ -1005,7 +1005,7 @@ function FormulariosInner() {
                         </Button>
                       )}
                       {form.isRequired && !meta.submitted && (
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
                           Requerido por la institución
                         </span>
                       )}
@@ -1017,13 +1017,13 @@ function FormulariosInner() {
           )}
 
           {historialQuery.isLoading && (
-            <div className="flex items-center justify-center gap-2 py-2 text-xs text-slate-400">
+            <div className="flex items-center justify-center gap-2 py-2 text-xs text-slate-500 dark:text-slate-400">
               <Spinner className="h-4 w-4" /> Cargando historial…
             </div>
           )}
 
           {historialQuery.isError && (
-            <p className="text-xs text-rose-600 dark:text-rose-400">
+            <p className="text-xs text-rose-700 dark:text-rose-400">
               No se pudo cargar el historial de respuestas.{' '}
               <button
                 type="button"
@@ -1039,7 +1039,7 @@ function FormulariosInner() {
 
           {submissions.length > 0 && (
             <section className="space-y-2">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
                 Historial de respuestas
               </h2>
               <Card className="divide-y divide-slate-100 overflow-hidden p-0 dark:divide-slate-800">
@@ -1052,7 +1052,7 @@ function FormulariosInner() {
                       <p className="break-words text-sm font-semibold text-slate-800 dark:text-slate-100">
                         {submission.formTitle ?? 'Formulario'}
                       </p>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
                         {formatDateTime(submission.submittedAtUtc)}
                         {submission.statusLabel ? ` · ${submission.statusLabel}` : ''}
                       </p>

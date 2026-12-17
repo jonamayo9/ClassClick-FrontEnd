@@ -357,13 +357,13 @@ function CommissionsInner() {
             <p className="mt-1 text-sm text-blue-200">Cursadas con horarios recurrentes, cupo, docente y compensación.</p>
           </div>
           <div className="flex gap-2">
-            <Button size="sm" className="bg-white text-blue-700 hover:bg-blue-50" onClick={openCreate}>
+            <Button size="sm" variant="inverse" onClick={openCreate}>
               <svg className="mr-1 h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 5v14M5 12h14" />
               </svg>
               Nueva comisión
             </Button>
-            <Button size="sm" className="bg-white/15 text-white hover:bg-white/25" loading={exporting} onClick={exportExcel}>Exportar</Button>
+            <Button size="sm" variant="glass" loading={exporting} onClick={exportExcel}>Exportar</Button>
           </div>
         </div>
         <div className="mt-4 grid grid-cols-3 gap-3">
@@ -427,7 +427,7 @@ function CommissionsInner() {
         </div>
       )}
 
-      {query.isLoading && <div className="flex justify-center py-12 text-slate-400"><Spinner /></div>}
+      {query.isLoading && <div className="flex justify-center py-12 text-slate-500 dark:text-slate-400"><Spinner /></div>}
       {query.isError && <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600 dark:border-red-900 dark:bg-red-950/40 dark:text-red-400">No se pudieron cargar las comisiones.</p>}
       {!query.isLoading && !query.isError && items.length === 0 && (
         <Card><EmptyState icon="🎓" title="Sin comisiones" description="Creá una comisión para inscribir alumnos." /></Card>
@@ -458,15 +458,15 @@ function CommissionsInner() {
                     <tr key={c.id} className="bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800/50">
                       <td className="px-4 py-3">
                         <p className="font-semibold text-slate-800 dark:text-slate-200">{c.name}</p>
-                        <p className="text-xs text-slate-400">{c.currency} · {c.countryCode}{c.trainingLevelName ? ` · ${c.trainingLevelName}` : ''}{c.academicCycleName ? ` · ${c.academicCycleName}` : ''}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{c.currency} · {c.countryCode}{c.trainingLevelName ? ` · ${c.trainingLevelName}` : ''}{c.academicCycleName ? ` · ${c.academicCycleName}` : ''}</p>
                       </td>
                       <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{c.trainingName}</td>
-                      <td className="px-4 py-3 text-slate-500">{c.docenteName || '—'}</td>
+                      <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{c.docenteName || '—'}</td>
                       <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{scheduleSummary(c.schedules) || '—'}</td>
-                      <td className="px-4 py-3 whitespace-nowrap text-slate-500">{fmtDate(c.startDate)}</td>
-                      <td className="px-4 py-3 whitespace-nowrap text-slate-500">{fmtDate(c.endDate)}</td>
+                      <td className="px-4 py-3 whitespace-nowrap text-slate-500 dark:text-slate-400">{fmtDate(c.startDate)}</td>
+                      <td className="px-4 py-3 whitespace-nowrap text-slate-500 dark:text-slate-400">{fmtDate(c.endDate)}</td>
                       <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{c.capacity ?? 'Sin límite'}</td>
-                      <td className="px-4 py-3 text-slate-500">{c.activeEnrollments}/{c.capacity ?? 'sin límite'}</td>
+                      <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{c.activeEnrollments}/{c.capacity ?? 'sin límite'}</td>
                       <td className="px-4 py-3">{temporalBadge(c.temporalStatus)}</td>
                       <td className="px-4 py-3">{c.isActive ? <Badge variant="success">Activa</Badge> : <Badge variant="default">Inactiva</Badge>}</td>
                       <td className="px-4 py-3">
@@ -487,7 +487,7 @@ function CommissionsInner() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-slate-800 dark:text-slate-200">{c.name}</p>
-                    <p className="truncate text-xs text-slate-400">{c.trainingName}</p>
+                    <p className="truncate text-xs text-slate-500 dark:text-slate-400">{c.trainingName}</p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
                     {c.isActive ? <Badge variant="success">Activa</Badge> : <Badge variant="default">Inactiva</Badge>}
@@ -502,7 +502,7 @@ function CommissionsInner() {
                 </div>
                 <div className="mt-2 flex items-center gap-2">
                   {temporalBadge(c.temporalStatus)}
-                  <span className="text-xs text-slate-400">{AVAILABILITY_LABEL[c.availability] ?? c.availability}</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">{AVAILABILITY_LABEL[c.availability] ?? c.availability}</span>
                 </div>
               </div>
             ))}
@@ -608,7 +608,7 @@ function CommissionsInner() {
 
           <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
             <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">Días y horarios de cursada *</p>
-            <p className="mt-0.5 text-[11px] text-slate-400">Uno o varios horarios recurrentes. Son la fuente del módulo Clases.</p>
+            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">Uno o varios horarios recurrentes. Son la fuente del módulo Clases.</p>
             <div className="mt-3 space-y-2">
               {form.schedules.map((row, idx) => (
                 <div key={idx} className="grid grid-cols-2 items-start gap-2 sm:grid-cols-[1fr_1.2fr_1.2fr_auto]">
@@ -621,7 +621,7 @@ function CommissionsInner() {
                   <TimePicker value={row.startTime} placeholder="Desde" onChange={(v) => updateScheduleRow(idx, { startTime: v })} />
                   <TimePicker value={row.endTime} placeholder="Hasta" onChange={(v) => updateScheduleRow(idx, { endTime: v })} />
                   <button type="button" onClick={() => removeScheduleRow(idx)}
-                    className="mt-1 flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/40"
+                    className="mt-1 flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/40"
                     aria-label="Quitar horario">
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

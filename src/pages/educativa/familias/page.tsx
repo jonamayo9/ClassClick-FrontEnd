@@ -262,7 +262,7 @@ export function EducativaFamiliesPage() {
           {studentsQuery.isLoading ? (
             <div className="flex justify-center p-6"><Spinner /></div>
           ) : students.length === 0 ? (
-            <p className="p-4 text-sm text-slate-500">No se encontraron alumnos.</p>
+            <p className="p-4 text-sm text-slate-500 dark:text-slate-400">No se encontraron alumnos.</p>
           ) : students.map((student) => (
             <button
               key={student.userId}
@@ -273,14 +273,14 @@ export function EducativaFamiliesPage() {
             >
               <div>
                 <p className="font-bold text-slate-800 dark:text-slate-100">{student.fullName}</p>
-                <p className="text-xs text-slate-500">{student.email}{student.dni ? ` · DNI ${student.dni}` : ''}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{student.email}{student.dni ? ` · DNI ${student.dni}` : ''}</p>
               </div>
               <Badge variant={student.isActive ? 'success' : 'danger'}>{student.isActive ? 'Activo' : 'Inactivo'}</Badge>
             </button>
           ))}
         </div>
         {total > 20 && (
-          <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
+          <div className="mt-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>{total} alumnos</span>
             <div className="flex gap-2">
               <Button size="sm" variant="outline" disabled={page === 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>Anterior</Button>
@@ -297,7 +297,7 @@ export function EducativaFamiliesPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-xl font-black text-slate-900 dark:text-white">{selected.fullName}</h2>
-              <p className="text-sm text-slate-500">{selected.email}</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">{selected.email}</p>
             </div>
             <Button size="sm" variant="outline" onClick={() => setSelected(null)}>Cerrar ficha</Button>
           </div>
@@ -362,8 +362,8 @@ export function EducativaFamiliesPage() {
                   <div key={link.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                     <div>
                       <p className="font-bold text-slate-900 dark:text-white">{link.fullName}</p>
-                      <p className="text-xs text-slate-500">{link.email} · {relationshipOptions.find((r) => r.value === link.relationshipType)?.label ?? link.relationshipType}</p>
-                      <div className="mt-1 flex flex-wrap gap-1 text-[10px] text-slate-500">
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{link.email} · {relationshipOptions.find((r) => r.value === link.relationshipType)?.label ?? link.relationshipType}</p>
+                      <div className="mt-1 flex flex-wrap gap-1 text-[10px] text-slate-500 dark:text-slate-400">
                         {link.canViewAcademic && <Badge variant="info">Académico</Badge>}
                         {link.canViewAttendance && <Badge variant="info">Asistencia</Badge>}
                         {link.canViewGrades && <Badge variant="info">Notas</Badge>}
@@ -397,7 +397,7 @@ export function EducativaFamiliesPage() {
           {canTransfer && (
             <Card className="p-5">
               <h3 className="text-sm font-black text-slate-900 dark:text-white">Traslado de comisión</h3>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 Conserva la inscripción, pagos e historial. Sólo se permite dentro de la misma formación.
               </p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -432,7 +432,7 @@ export function EducativaFamiliesPage() {
           {canTransfer && (
             <Card className="p-5">
               <h3 className="text-sm font-black text-slate-900 dark:text-white">Cambio de sede</h3>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 Actualiza la sede principal del alumno sin modificar inscripciones ni pagos.
               </p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -472,18 +472,18 @@ export function EducativaFamiliesPage() {
                   <div key={movement.id} className="px-5 py-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="font-bold text-slate-800 dark:text-slate-100">{movementLabel[movement.type] ?? movement.type}</p>
-                      <span className="text-xs text-slate-400">{fmtDate(movement.createdAtUtc)}</span>
+                      <span className="text-xs text-slate-500 dark:text-slate-400">{fmtDate(movement.createdAtUtc)}</span>
                     </div>
                     {(movement.fromCommissionName || movement.toCommissionName || movement.fromSiteName || movement.toSiteName) && (
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
                         {movement.fromCommissionName && `Desde ${movement.fromCommissionName}`}
                         {movement.toCommissionName && ` → ${movement.toCommissionName}`}
                         {movement.fromSiteName && ` · Sede ${movement.fromSiteName}`}
                         {movement.toSiteName && ` → ${movement.toSiteName}`}
                       </p>
                     )}
-                    {movement.reason && <p className="mt-1 text-xs text-slate-500">{movement.reason}</p>}
-                    {movement.actorName && <p className="mt-0.5 text-[11px] text-slate-400">Por {movement.actorName}</p>}
+                    {movement.reason && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{movement.reason}</p>}
+                    {movement.actorName && <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">Por {movement.actorName}</p>}
                   </div>
                 ))}
               </div>
@@ -511,11 +511,11 @@ export function EducativaFamiliesPage() {
                   <div key={authorization.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                     <div>
                       <p className="font-bold text-slate-900 dark:text-white">{authorization.title}</p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
                         {authorization.dueDateUtc ? `Vence ${fmtDate(authorization.dueDateUtc)}` : 'Sin vencimiento'}
                         {authorization.guardianName ? ` · ${authorization.guardianName}` : ''}
                       </p>
-                      {authorization.responseNote && <p className="text-xs text-slate-500">{authorization.responseNote}</p>}
+                      {authorization.responseNote && <p className="text-xs text-slate-500 dark:text-slate-400">{authorization.responseNote}</p>}
                     </div>
                     <Badge variant={authorization.status === 'Approved' ? 'success' : authorization.status === 'Rejected' ? 'danger' : 'warning'}>
                       {authorization.status}

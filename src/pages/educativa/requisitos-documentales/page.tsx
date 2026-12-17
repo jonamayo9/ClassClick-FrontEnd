@@ -106,7 +106,7 @@ function RequisitosInner() {
       <div>
         <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Educativa · Documentación</p>
         <h1 className="text-2xl font-black text-slate-800 dark:text-white">Requisitos documentales</h1>
-        <p className="text-sm text-slate-500">Matriz por formación, nivel y ciclo. Se refleja en el legajo del alumno.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Matriz por formación, nivel y ciclo. Se refleja en el legajo del alumno.</p>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
@@ -154,7 +154,7 @@ function RequisitosInner() {
             <div className="divide-y dark:divide-slate-800">
               {rules.map((r) => (
                 <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
-                  <div><p className="font-bold">{r.documentTypeName}</p><p className="text-xs text-slate-500">{r.isRequired ? 'Obligatorio' : 'Opcional'}{r.behavior === 'RequiredBlocking' ? ' · bloqueante' : ''}</p></div>
+                  <div><p className="font-bold">{r.documentTypeName}</p><p className="text-xs text-slate-500 dark:text-slate-400">{r.isRequired ? 'Obligatorio' : 'Opcional'}{r.behavior === 'RequiredBlocking' ? ' · bloqueante' : ''}</p></div>
                   <Badge variant={r.isActive ? 'success' : 'default'}>{r.isActive ? 'Activo' : 'Inactivo'}</Badge>
                 </div>
               ))}
@@ -166,7 +166,7 @@ function RequisitosInner() {
       {canManageExceptions && (
         <Card className="p-4">
           <h2 className="font-black">Excepciones documentales</h2>
-          <p className="text-xs text-slate-500">Autoriza una excepción auditada para un alumno. Requiere motivo y permiso específico.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Autoriza una excepción auditada para un alumno. Requiere motivo y permiso específico.</p>
           <div className="mt-3 grid gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)_auto]">
             <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">Alumno
               <Select className="mt-1" value={exceptionStudentId} onChange={(e) => setExceptionStudentId(e.target.value)}>
@@ -189,21 +189,21 @@ function RequisitosInner() {
           </div>
           {exceptionStudentId && (
             <div className="mt-4">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Excepciones vigentes del alumno</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Excepciones vigentes del alumno</p>
               {exceptionsQuery.isLoading ? (
                 <div className="flex justify-center p-4"><Spinner /></div>
               ) : exceptionsQuery.isError ? (
-                <p className="mt-2 text-xs text-rose-600">No se pudieron cargar las excepciones.</p>
+                <p className="mt-2 text-xs text-rose-700">No se pudieron cargar las excepciones.</p>
               ) : (exceptionsQuery.data ?? []).length === 0 ? (
-                <p className="mt-2 text-xs text-slate-500">Sin excepciones registradas para el alumno.</p>
+                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Sin excepciones registradas para el alumno.</p>
               ) : (
                 <div className="mt-2 divide-y divide-slate-100 text-xs dark:divide-slate-800">
                   {(exceptionsQuery.data ?? []).map((e) => (
                     <div key={e.id} className="flex flex-wrap items-start justify-between gap-2 py-2">
                       <div className="min-w-0">
                         <p className="font-semibold text-slate-700 dark:text-slate-200">{types.find((t) => t.id === e.documentTypeId)?.name ?? 'Tipo documental'}</p>
-                        <p className="text-slate-500">Motivo: {e.reason}</p>
-                        <p className="text-slate-400">Vigencia: desde {new Date(e.createdAtUtc).toLocaleDateString('es-AR')} · sin vencimiento informado por el backend.</p>
+                        <p className="text-slate-500 dark:text-slate-400">Motivo: {e.reason}</p>
+                        <p className="text-slate-500 dark:text-slate-400">Vigencia: desde {new Date(e.createdAtUtc).toLocaleDateString('es-AR')} · sin vencimiento informado por el backend.</p>
                       </div>
                       <div className="flex items-center gap-2">
                         <Badge variant="success">Registrada</Badge>

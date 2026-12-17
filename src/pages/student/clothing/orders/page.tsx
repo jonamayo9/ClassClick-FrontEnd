@@ -153,7 +153,7 @@ function OrderCard({ order, onOpen }: { order: Order; onOpen: () => void }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-sm font-bold text-slate-900 dark:text-white">#{order.id.slice(0, 8)}</p>
-          <p className="text-xs text-slate-400 mt-0.5">{fmt(order.createdAtUtc)}</p>
+          <p className="text-xs text-slate-500 mt-0.5">{fmt(order.createdAtUtc)}</p>
         </div>
         <span className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${status.cls}`}>{status.label}</span>
       </div>
@@ -184,7 +184,7 @@ function OrderCard({ order, onOpen }: { order: Order; onOpen: () => void }) {
 
       <div className="mt-3 grid grid-cols-3 gap-2 text-center">
         <div className="rounded-lg bg-slate-50 py-1.5 dark:bg-slate-800/50">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total</p>
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total</p>
           <p className="text-sm font-black text-slate-900 dark:text-white">{ARS(total)}</p>
         </div>
         <div className="rounded-lg bg-emerald-50 py-1.5 dark:bg-emerald-950/20">

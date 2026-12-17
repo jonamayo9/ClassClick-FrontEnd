@@ -64,7 +64,7 @@ export function UpcomingTable({ items, loading, page, totalPages, onPageChange, 
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">Próximos vencimientos</h3>
         </div>
         {!items || items.length === 0 ? (
-          <p className="py-6 text-center text-xs text-slate-500 dark:text-slate-500">Sin vencimientos próximos</p>
+          <p className="py-6 text-center text-xs text-slate-500 dark:text-slate-400">Sin vencimientos próximos</p>
         ) : (
           <>
             {/* Desktop (md+): tabla compacta */}
@@ -144,7 +144,7 @@ export function UpcomingTable({ items, loading, page, totalPages, onPageChange, 
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="font-bold text-slate-900 dark:text-white">{money(item.amount)}</span>
                       <span className="min-w-0 truncate text-slate-500 dark:text-slate-400">Vence {dateStr}</span>
-                      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
+                      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-slate-400" />
                     </div>
                   </button>
                 )
@@ -181,7 +181,7 @@ export function UpcomingTable({ items, loading, page, totalPages, onPageChange, 
     <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800">
       <h3 className="mb-3 text-sm font-bold text-slate-800 dark:text-slate-200">Próximos vencimientos</h3>
       {!items || items.length === 0 ? (
-        <p className="py-6 text-center text-xs text-slate-400">Sin vencimientos próximos</p>
+        <p className="py-6 text-center text-xs text-slate-500">Sin vencimientos próximos</p>
       ) : (
         <>
           {/* Desktop (md+): tabla compacta */}
@@ -249,7 +249,7 @@ export function UpcomingTable({ items, loading, page, totalPages, onPageChange, 
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-semibold text-slate-900 dark:text-white">{money(item.amount)}</span>
                     <span className="min-w-0 truncate text-slate-500 dark:text-slate-400">Vence {dateStr}</span>
-                    <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
+                    <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-slate-400" />
                   </div>
                 </button>
               )

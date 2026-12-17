@@ -113,12 +113,12 @@ function BillingInner() {
     <div className="space-y-5 pb-8">
       <div className="rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 p-5 text-white sm:p-6">
         <h1 className="text-xl font-black sm:text-2xl">Plan y facturación</h1>
-        <p className="mt-1 text-sm text-slate-400">Cargo mensual de ClassClick hacia tu institución</p>
+        <p className="mt-1 text-sm text-slate-500">Cargo mensual de ClassClick hacia tu institución</p>
       </div>
 
       {!hasAnyInvoice ? (
         <Card className="p-6">
-          <p className="text-center text-sm text-slate-400">Todavía no hay cargos emitidos para tu institución.</p>
+          <p className="text-center text-sm text-slate-500">Todavía no hay cargos emitidos para tu institución.</p>
         </Card>
       ) : current ? (
         <>
@@ -139,8 +139,8 @@ function BillingInner() {
             </div>
 
             <div className="rounded-xl bg-slate-50 px-4 py-3 dark:bg-slate-800">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Total a pagar</p>
-              <p className="text-2xl font-black text-emerald-600">{FMT.format(current.amountWithLateFee || current.totalAmount)}</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Total a pagar</p>
+              <p className="text-2xl font-black text--700">{FMT.format(current.amountWithLateFee || current.totalAmount)}</p>
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -161,7 +161,7 @@ function BillingInner() {
         </>
       ) : (
         <Card className="p-6">
-          <p className="text-center text-sm text-slate-400">No hay cargos pendientes. Podés revisar el historial.</p>
+          <p className="text-center text-sm text-slate-500">No hay cargos pendientes. Podés revisar el historial.</p>
         </Card>
       )}
 
@@ -185,7 +185,7 @@ function BillingInner() {
                   <Badge variant={statusVariant(inv.status)}>{statusLabel(inv.status)}</Badge>
                 </div>
                 <p className="mt-1 text-sm font-black">{FMT.format(inv.amountWithLateFee || inv.totalAmount)}</p>
-                <p className="text-xs text-slate-400">Vence {fmt(inv.dueDateUtc)} · {paymentMethodLabel(inv.paymentMethod) ?? '—'}</p>
+                <p className="text-xs text-slate-500">Vence {fmt(inv.dueDateUtc)} · {paymentMethodLabel(inv.paymentMethod) ?? '—'}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <Button variant="outline" size="sm" onClick={() => setDetail(inv)}>Ver</Button>
                   {inv.hasPaymentProof && (
@@ -239,9 +239,9 @@ function BillingInner() {
             <p className="text-xs text-slate-500">Período {payInvoice.period}</p>
 
             {payOptions.isLoading ? (
-              <div className="flex justify-center py-8"><Spinner className="h-6 w-6 text-slate-400" /></div>
+              <div className="flex justify-center py-8"><Spinner className="h-6 w-6 text-slate-500" /></div>
             ) : options.length === 0 ? (
-              <p className="py-6 text-center text-sm text-slate-400">No hay medios de pago disponibles.</p>
+              <p className="py-6 text-center text-sm text-slate-500">No hay medios de pago disponibles.</p>
             ) : (
               <div className="space-y-2">
                 {options.map((opt) => (
@@ -327,9 +327,9 @@ function BillingInner() {
                 )}
               </div>
               {usageDetail.isLoading ? (
-                <p className="text-xs text-slate-400">Cargando...</p>
+                <p className="text-xs text-slate-500">Cargando...</p>
               ) : !usageDetail.data || usageDetail.data.movements.length === 0 ? (
-                <p className="text-xs text-slate-400">Sin movimientos registrados para el período {detail.period}.</p>
+                <p className="text-xs text-slate-500">Sin movimientos registrados para el período {detail.period}.</p>
               ) : (
                 <div className="max-h-52 overflow-x-auto overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-700">
                   <table className="w-full text-xs">
@@ -441,7 +441,7 @@ function TransferDetails({
       >
         Subir comprobante
       </Button>
-      <p className="text-xs text-slate-400">Realizá la transferencia y luego subí el comprobante para que podamos validar el pago.</p>
+      <p className="text-xs text-slate-500">Realizá la transferencia y luego subí el comprobante para que podamos validar el pago.</p>
     </div>
   )
 }

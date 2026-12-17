@@ -568,7 +568,7 @@ export function EducativaFormacionesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 sm:space-y-6">
+    <div className="w-full max-w-none space-y-5 sm:space-y-6">
       <div className="rounded-2xl bg-gradient-to-br from-blue-600 to-blue-800 p-5 text-white sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -577,8 +577,8 @@ export function EducativaFormacionesPage() {
             <p className="mt-1 text-sm text-blue-200">Carreras y cursos con duración, modalidad y configuración económica.</p>
           </div>
           <div className="flex gap-2">
-            <Button size="sm" className="bg-white text-blue-700 hover:bg-blue-50" onClick={() => { setCatError(''); setCategoriesOpen(true) }}>Categorías</Button>
-            <Button size="sm" className="bg-white text-blue-700 hover:bg-blue-50" onClick={openCreate}>+ Nueva formación</Button>
+            <Button size="sm" variant="inverse" onClick={() => { setCatError(''); setCategoriesOpen(true) }}>Categorías</Button>
+            <Button size="sm" variant="inverse" onClick={openCreate}>+ Nueva formación</Button>
           </div>
         </div>
       </div>
@@ -622,7 +622,7 @@ export function EducativaFormacionesPage() {
         </div>
       )}
 
-      {query.isLoading && <div className="flex justify-center py-12 text-slate-400"><Spinner /></div>}
+      {query.isLoading && <div className="flex justify-center py-12 text-slate-500 dark:text-slate-400"><Spinner /></div>}
       {query.isError && <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600 dark:border-red-900 dark:bg-red-950/40 dark:text-red-400">No se pudieron cargar las formaciones.</p>}
       {!query.isLoading && !query.isError && items.length === 0 && (
         <Card><EmptyState icon="📚" title="Sin formaciones" description="Creá una formación para armar comisiones." /></Card>
@@ -651,12 +651,12 @@ export function EducativaFormacionesPage() {
                   return (
                     <tr key={t.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
                       <td className="px-4 py-3 font-semibold text-slate-800 dark:text-slate-200">{t.name}</td>
-                      <td className="px-4 py-3 text-slate-500">{t.trainingTypeName}</td>
-                      <td className="px-4 py-3 text-slate-500">{t.categoryName ?? '—'}</td>
-                      <td className="px-4 py-3 text-slate-500">{t.durationLabel ?? (t.durationValue && t.durationUnit ? `${t.durationValue} ${DURATION_UNIT_LABEL[t.durationUnit] ?? t.durationUnit}` : '—')}</td>
-                      <td className="px-4 py-3 text-slate-500">{ar ? (PAYMENT_MODE_LABEL[ar.paymentMode] ?? ar.paymentMode) : '—'}</td>
-                      <td className="px-4 py-3 text-slate-500">{priceLabel(ar)}</td>
-                      <td className="px-4 py-3 text-slate-500">{ar?.requiresEnrollmentFee ? `$ ${ar.enrollmentFee}` : 'No requiere'}</td>
+                      <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{t.trainingTypeName}</td>
+                      <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{t.categoryName ?? '—'}</td>
+                      <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{t.durationLabel ?? (t.durationValue && t.durationUnit ? `${t.durationValue} ${DURATION_UNIT_LABEL[t.durationUnit] ?? t.durationUnit}` : '—')}</td>
+                      <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{ar ? (PAYMENT_MODE_LABEL[ar.paymentMode] ?? ar.paymentMode) : '—'}</td>
+                      <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{priceLabel(ar)}</td>
+                      <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{ar?.requiresEnrollmentFee ? `$ ${ar.enrollmentFee}` : 'No requiere'}</td>
                       <td className="px-4 py-3">{t.isActive ? <Badge variant="success">Activa</Badge> : <Badge variant="default">Inactiva</Badge>}</td>
                       <td className="px-4 py-3">
                         <div className="flex justify-end gap-2">
@@ -705,7 +705,7 @@ export function EducativaFormacionesPage() {
                 ))}
               </Select>
               {!editing && (
-                <p className="mt-1 text-[11px] text-slate-400">Solo se muestran categorías activas.</p>
+                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Solo se muestran categorías activas.</p>
               )}
             </div>
             <div className="col-span-2">
@@ -732,7 +732,7 @@ export function EducativaFormacionesPage() {
 
           <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
             <h3 className="text-sm font-black text-slate-800 dark:text-slate-100">Configuración económica</h3>
-            <p className="mt-0.5 text-xs text-slate-400">Argentina (ARS).</p>
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Argentina (ARS).</p>
 
             <div className="mt-3 grid gap-3">
               <div>
@@ -814,7 +814,7 @@ export function EducativaFormacionesPage() {
                     {showDerivedCount ? (
                       <>
                         <Input type="number" value={derivedCount ?? ''} disabled />
-                        <p className="mt-1 text-[11px] text-slate-400">Derivada de la duración ({durationMonths} meses)</p>
+                        <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Derivada de la duración ({durationMonths} meses)</p>
                       </>
                     ) : (
                       <Input type="number" value={econ.installmentCount ?? ''} onChange={(e) => setForm({ ...form, economy: { ...econ, installmentCount: e.target.value === '' ? '' : Number(e.target.value) } })} />
@@ -897,7 +897,7 @@ export function EducativaFormacionesPage() {
             </div>
           )}
 
-          {categoriesQuery.isLoading && <div className="flex justify-center py-8 text-slate-400"><Spinner /></div>}
+          {categoriesQuery.isLoading && <div className="flex justify-center py-8 text-slate-500 dark:text-slate-400"><Spinner /></div>}
           {!categoriesQuery.isLoading && categories.length === 0 && (
             <EmptyState icon="🏷️" title="Sin categorías" description="Creá la primera categoría de formación." />
           )}
@@ -916,7 +916,7 @@ export function EducativaFormacionesPage() {
                   {categories.map((c) => (
                     <tr key={c.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
                       <td className="px-4 py-3 font-semibold text-slate-800 dark:text-slate-200">{c.name}</td>
-                      <td className="px-4 py-3 text-slate-500">{c.trainingCount}</td>
+                      <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{c.trainingCount}</td>
                       <td className="px-4 py-3">{c.isActive ? <Badge variant="success">Activa</Badge> : <Badge variant="default">Inactiva</Badge>}</td>
                       <td className="px-4 py-3">
                         <div className="flex justify-end gap-2">
@@ -967,7 +967,7 @@ export function EducativaFormacionesPage() {
               <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 {(levelsQuery.data ?? []).map((l) => (
                   <div key={l.id} className="flex items-center justify-between gap-2 py-2">
-                    <div><p className="text-sm font-bold">{l.sequence}. {l.name}</p><p className="text-xs text-slate-500">{formatDuration(l.durationValue, l.durationUnit)} · {l.isActive ? 'Activo' : 'Inactivo'}</p></div>
+                    <div><p className="text-sm font-bold">{l.sequence}. {l.name}</p><p className="text-xs text-slate-500 dark:text-slate-400">{formatDuration(l.durationValue, l.durationUnit)} · {l.isActive ? 'Activo' : 'Inactivo'}</p></div>
                     <Button variant="outline" size="sm" onClick={() => openLevelForm(l)}>Editar</Button>
                   </div>
                 ))}
@@ -982,7 +982,7 @@ export function EducativaFormacionesPage() {
           {configError && <p className="text-sm text-red-600">{configError}</p>}
 
           <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-            <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Nueva configuración anual</p>
+            <p className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Nueva configuración anual</p>
             <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_1fr_1fr_auto_auto]">
               <Select value={configBaseId} onChange={(e) => setConfigBaseId(e.target.value)}>
                 <option value="">Configuración base…</option>
@@ -1002,14 +1002,14 @@ export function EducativaFormacionesPage() {
           </div>
 
           <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Configuraciones existentes</p>
+            <p className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Configuraciones existentes</p>
             <div className="mt-2 divide-y divide-slate-100 dark:divide-slate-800">
-              {cycleConfigs.length === 0 && <p className="py-2 text-sm text-slate-500">Todavía no hay configuraciones anuales.</p>}
+              {cycleConfigs.length === 0 && <p className="py-2 text-sm text-slate-500 dark:text-slate-400">Todavía no hay configuraciones anuales.</p>}
               {cycleConfigs.map((c) => (
                 <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                   <div>
                     <p className="text-sm font-bold">{c.academicCycleName ?? 'Año'} · {c.countryCode} · {c.currency}</p>
-                    <p className="text-xs text-slate-500">Matrícula {c.enrollmentFee} · {c.installmentCount ?? 1} cuotas de {c.installmentAmount}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">Matrícula {c.enrollmentFee} · {c.installmentCount ?? 1} cuotas de {c.installmentAmount}</p>
                   </div>
                   <Button variant="outline" size="sm" onClick={() => loadConfig(c)}>Editar</Button>
                 </div>
@@ -1019,18 +1019,18 @@ export function EducativaFormacionesPage() {
 
           {configEditing && (
             <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-              <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Editar {configEditing.academicCycleName ?? 'configuración'}</p>
+              <p className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Editar {configEditing.academicCycleName ?? 'configuración'}</p>
               <div className="mt-2 grid gap-2 sm:grid-cols-4">
-                <label className="text-xs text-slate-500">Matrícula
+                <label className="text-xs text-slate-500 dark:text-slate-400">Matrícula
                   <Input className="mt-1" type="number" value={configFee} onChange={(e) => setConfigFee(e.target.value === '' ? '' : Number(e.target.value))} />
                 </label>
-                <label className="text-xs text-slate-500">Cuotas
+                <label className="text-xs text-slate-500 dark:text-slate-400">Cuotas
                   <Input className="mt-1" type="number" value={configCount} onChange={(e) => setConfigCount(e.target.value === '' ? '' : Number(e.target.value))} />
                 </label>
-                <label className="text-xs text-slate-500">Monto cuota
+                <label className="text-xs text-slate-500 dark:text-slate-400">Monto cuota
                   <Input className="mt-1" type="number" value={configAmount} onChange={(e) => setConfigAmount(e.target.value === '' ? '' : Number(e.target.value))} />
                 </label>
-                <label className="text-xs text-slate-500">Modalidad
+                <label className="text-xs text-slate-500 dark:text-slate-400">Modalidad
                   <Select className="mt-1" value={configMode} onChange={(e) => setConfigMode(e.target.value)}>
                     <option value="single">Pago único</option>
                     <option value="monthly">Mensual</option>

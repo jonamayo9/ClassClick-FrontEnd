@@ -327,7 +327,7 @@ function OrdersPageInner() {
               onChange={(e) => setRefundAmount(e.target.value)}
               placeholder={money(refundAction.payment.amount)}
             />
-            <p className="mt-1 text-[11px] text-slate-400">
+            <p className="mt-1 text-[11px] text-slate-500">
               Vacío = reembolso total. Reembolsable: {money(Math.max(0, refundAction.payment.amount - (refundAction.payment.refundedAmount ?? 0)))}
               {refundAction.payment.refundedAmount ? ` · Ya reembolsado: ${money(refundAction.payment.refundedAmount)}` : ''}
             </p>
@@ -375,7 +375,7 @@ function OverlayModal({ title, onClose, children }: { title: string; onClose: ()
       <div className="relative z-10 w-full rounded-t-2xl bg-white p-5 shadow-2xl sm:max-w-md sm:rounded-2xl dark:bg-slate-900">
         <div className="mb-4 flex items-start justify-between gap-4">
           <h2 className="text-base font-bold text-slate-900 dark:text-white">{title}</h2>
-          <button onClick={onClose} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-400 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-500 dark:hover:bg-slate-800">
+          <button onClick={onClose} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-400 dark:hover:bg-slate-800">
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
@@ -414,10 +414,10 @@ function OrderRow({ order, onClick }: { order: Order; onClick: () => void }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <p className="text-sm font-black text-slate-900 dark:text-white">#{order.id.slice(0, 8)}</p>
-            <span className="text-xs text-slate-400">{fmtDateTime(order.createdAtUtc)}</span>
+            <span className="text-xs text-slate-500">{fmtDateTime(order.createdAtUtc)}</span>
           </div>
           <p className="mt-1 truncate text-sm font-semibold text-slate-700 dark:text-slate-200">{order.studentName}</p>
-          {order.studentDni && <p className="text-xs text-slate-400">DNI {order.studentDni}</p>}
+          {order.studentDni && <p className="text-xs text-slate-500">DNI {order.studentDni}</p>}
           {order.items && order.items.length > 0 && (
             <p className="mt-1 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
               {order.items.map((i) => `${i.productName}${i.variantName ? ` · ${i.variantName}` : ''} ×${i.quantity}`).join(', ')}
@@ -428,7 +428,7 @@ function OrderRow({ order, onClick }: { order: Order; onClick: () => void }) {
         {/* Importes */}
         <div className="grid w-full grid-cols-3 gap-2 text-center sm:w-auto sm:min-w-[260px]">
           <div className="rounded-lg bg-slate-50 py-1.5 dark:bg-slate-800/50">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total</p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total</p>
             <p className="text-sm font-black text-slate-900 dark:text-white">{money(fullTotal)}</p>
           </div>
           <div className="rounded-lg bg-emerald-50 py-1.5 dark:bg-emerald-950/20">
@@ -542,22 +542,22 @@ function OrderDetail({ order, proofs, onClose, onReviewProof, onRejectOrder, onC
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Alumno</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Alumno</p>
           <p className="mt-0.5 text-sm font-medium text-slate-900 dark:text-white">{order.studentName}</p>
-          {order.studentDni && <p className="text-xs text-slate-400">DNI {order.studentDni}</p>}
+          {order.studentDni && <p className="text-xs text-slate-500">DNI {order.studentDni}</p>}
         </div>
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Fecha</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Fecha</p>
           <p className="mt-0.5 text-sm font-medium text-slate-900 dark:text-white">{fmtDateTime(order.createdAtUtc)}</p>
-          {order.reservationExpiresAtUtc && <p className="text-xs text-slate-400">Reserva hasta {fmt(order.reservationExpiresAtUtc)}</p>}
+          {order.reservationExpiresAtUtc && <p className="text-xs text-slate-500">Reserva hasta {fmt(order.reservationExpiresAtUtc)}</p>}
         </div>
       </div>
 
       <div>
-        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">Resumen financiero</p>
+        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Resumen financiero</p>
         <div className="grid grid-cols-3 gap-3">
           <div className="rounded-xl border border-slate-200 p-3 text-center dark:border-slate-700">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Total</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Total</p>
             <p className="mt-0.5 text-sm font-black text-slate-900 dark:text-white">{money(fullTotal)}</p>
           </div>
           <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center dark:border-emerald-900/50 dark:bg-emerald-950/20">
@@ -579,12 +579,12 @@ function OrderDetail({ order, proofs, onClose, onReviewProof, onRejectOrder, onC
               <div key={i} className="flex items-center justify-between gap-3 px-4 py-2.5">
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-slate-900 dark:text-white">{item.productName}{item.variantName ? ` · ${item.variantName}` : ''}</p>
-                  {item.personalizationText && <p className="text-xs text-slate-400">{item.personalizationText}</p>}
+                  {item.personalizationText && <p className="text-xs text-slate-500">{item.personalizationText}</p>}
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <div className="text-right">
                     <p className="text-sm font-black text-slate-900 dark:text-white">{money(item.subtotal)}</p>
-                    <p className="text-[10px] text-slate-400">{item.quantity} × {money(item.unitPrice)}</p>
+                    <p className="text-[10px] text-slate-500">{item.quantity} × {money(item.unitPrice)}</p>
                   </div>
                   {!isActiveOrder && item.id && (
                     <Button variant="outline" size="sm" className="text-[11px]" onClick={() => onReturnItem(order, item)}>
@@ -599,7 +599,7 @@ function OrderDetail({ order, proofs, onClose, onReviewProof, onRejectOrder, onC
       )}
 
       <div>
-        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">Pagos</p>
+        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Pagos</p>
         {order.payments && order.payments.length > 0 ? (
           <div className="space-y-2">
             {order.payments.map((p) => (
@@ -607,13 +607,13 @@ function OrderDetail({ order, proofs, onClose, onReviewProof, onRejectOrder, onC
             ))}
           </div>
         ) : (
-          <p className="text-xs text-slate-400">Sin pagos registrados.</p>
+          <p className="text-xs text-slate-500">Sin pagos registrados.</p>
         )}
       </div>
 
       {proofs.length > 0 && (
         <div>
-          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">Comprobantes</p>
+          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Comprobantes</p>
           <div className="space-y-2">
             {proofs.map((proof) => {
               const st = proofStatusLabel(proof.status)
@@ -662,18 +662,18 @@ function OrderDetail({ order, proofs, onClose, onReviewProof, onRejectOrder, onC
 
       {proofs.length === 0 && (
         <div>
-          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">Comprobantes</p>
-          <p className="text-xs text-slate-400">Sin comprobantes cargados.</p>
+          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Comprobantes</p>
+          <p className="text-xs text-slate-500">Sin comprobantes cargados.</p>
         </div>
       )}
 
       {/* Cancelaciones / rechazos: historial consultable y resolución de solicitudes pendientes */}
       <div>
-        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">Cancelaciones y rechazos</p>
+        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Cancelaciones y rechazos</p>
         {loadingCancels ? (
-          <p className="text-xs text-slate-400">Cargando historial...</p>
+          <p className="text-xs text-slate-500">Cargando historial...</p>
         ) : cancelRequests.length === 0 ? (
-          <p className="text-xs text-slate-400">Sin solicitudes de cancelación registradas.</p>
+          <p className="text-xs text-slate-500">Sin solicitudes de cancelación registradas.</p>
         ) : (
           <div className="space-y-2">
             {cancelRequests.map((req) => {
@@ -714,7 +714,7 @@ function OrderDetail({ order, proofs, onClose, onReviewProof, onRejectOrder, onC
                         <Button size="sm" className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={() => { setCancelReviewNote(''); setCancelReviewError(''); setCancelAction({ request: req, type: 'approve' }) }}>
                           Aprobar
                         </Button>
-                        <Button size="sm" variant="outline" className="border-rose-200 text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400" onClick={() => { setCancelReviewNote(''); setCancelReviewError(''); setCancelAction({ request: req, type: 'reject' }) }}>
+                        <Button size="sm" variant="outline" className="border-rose-200 text--700 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400" onClick={() => { setCancelReviewNote(''); setCancelReviewError(''); setCancelAction({ request: req, type: 'reject' }) }}>
                           Rechazar
                         </Button>
                       </div>
@@ -728,15 +728,15 @@ function OrderDetail({ order, proofs, onClose, onReviewProof, onRejectOrder, onC
       </div>
 
       <div>
-        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">Preparación y entrega</p>
+        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Preparación y entrega</p>
         <div className="flex flex-wrap gap-2">
           {canPrepare && <Button size="sm" className="bg-sky-600 text-white hover:bg-sky-700" onClick={onPrepare}>Iniciar preparación</Button>}
           {canReady && <Button size="sm" className="bg-sky-600 text-white hover:bg-sky-700" onClick={onReady}>{order.deliveryMethod === 'HomeDelivery' ? 'Listo para despacho' : 'Listo para entregar'}</Button>}
           {canDispatch && <Button size="sm" className="bg-indigo-600 text-white hover:bg-indigo-700" onClick={onDispatch}>Despachar / En tránsito</Button>}
           {canDeliver && <Button size="sm" className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={onDeliver}>Entregar</Button>}
-          {canReject && <Button size="sm" variant="outline" className="border-rose-200 text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400" onClick={() => onRejectOrder(order.id)}>Rechazar pedido</Button>}
+          {canReject && <Button size="sm" variant="outline" className="border-rose-200 text--700 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400" onClick={() => onRejectOrder(order.id)}>Rechazar pedido</Button>}
           {canCancel && <Button size="sm" className="bg-rose-600 text-white hover:bg-rose-700" onClick={() => onCancel(order.id)}>Cancelar pedido</Button>}
-          {balance > 0 && <p className="w-full text-xs text-slate-400">La entrega se habilita cuando el saldo llegue a $0.</p>}
+          {balance > 0 && <p className="w-full text-xs text-slate-500">La entrega se habilita cuando el saldo llegue a $0.</p>}
         </div>
       </div>
 
@@ -804,7 +804,7 @@ function PaymentRow({ payment, order, onRefundMp, onManualRefund }: {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="text-sm font-bold text-slate-900 dark:text-white">{concept} · {money(payment.amount)}</p>
-          <p className="text-xs text-slate-400">{method}{payment.providerPaymentId ? ` · ${payment.providerPaymentId}` : ''}</p>
+          <p className="text-xs text-slate-500">{method}{payment.providerPaymentId ? ` · ${payment.providerPaymentId}` : ''}</p>
         </div>
         <div className="flex shrink-0 items-center gap-1.5 flex-wrap">
           <Badge variant={state.variant}>{state.label}</Badge>
@@ -812,7 +812,7 @@ function PaymentRow({ payment, order, onRefundMp, onManualRefund }: {
           {payment.requiresResolution && <Badge variant="danger">Requiere resolución</Badge>}
         </div>
       </div>
-      <p className="mt-1 text-[11px] text-slate-400">
+      <p className="mt-1 text-[11px] text-slate-500">
         {fmtDateTime(payment.approvedAtUtc ?? payment.rejectedAtUtc ?? payment.createdAtUtc)}
         {payment.reviewNote ? ` · ${payment.reviewNote}` : ''}
         {payment.refundState !== RefundState.None && payment.refundedAmount ? ` · Reembolsado ${money(payment.refundedAmount)}${payment.refundedAtUtc ? ` (${fmt(payment.refundedAtUtc)})` : ''}` : ''}
@@ -824,14 +824,14 @@ function PaymentRow({ payment, order, onRefundMp, onManualRefund }: {
               Reembolsar
             </Button>
           ) : (
-            <Button size="sm" variant="outline" className="border-rose-200 text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400" onClick={() => onManualRefund(order, payment)}>
+            <Button size="sm" variant="outline" className="border-rose-200 text--700 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400" onClick={() => onManualRefund(order, payment)}>
               Marcar reembolso realizado
             </Button>
           )}
         </div>
       )}
       {payment.refundState === RefundState.Pending && (
-        <p className="mt-1 text-[11px] text-amber-600">Reembolso en proceso. Se verifica con Mercado Pago.</p>
+        <p className="mt-1 text-[11px] text--700">Reembolso en proceso. Se verifica con Mercado Pago.</p>
       )}
     </div>
   )

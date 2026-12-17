@@ -69,7 +69,7 @@ export function EstudianteHomePage() {
   }).length
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5 sm:space-y-6">
+    <div className="w-full max-w-none space-y-5 sm:space-y-6">
       <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-violet-600 via-purple-700 to-indigo-800 px-5 py-6 text-white shadow-lg sm:px-8 sm:py-8">
         <div className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/5 blur-3xl" />
         <div className="relative">
@@ -91,19 +91,19 @@ export function EstudianteHomePage() {
 
       {dashboardQuery.data?.nextClasses?.length ? (
         <section>
-          <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">Próximas clases</h2>
+          <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Próximas clases</h2>
           <Card className="divide-y divide-slate-100 dark:divide-slate-800">
             {dashboardQuery.data.nextClasses.map((item, index) => (
               <div key={`${item.startsAtUtc}-${index}`} className="flex items-center justify-between gap-2 px-4 py-3">
                 <p className="font-semibold text-slate-800 dark:text-slate-100">{item.title}</p>
-                <p className="text-xs text-slate-500">{new Date(item.startsAtUtc).toLocaleString('es-AR')}{item.location ? ` · ${item.location}` : ''}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{new Date(item.startsAtUtc).toLocaleString('es-AR')}{item.location ? ` · ${item.location}` : ''}</p>
               </div>
             ))}
           </Card>
         </section>
       ) : null}
 
-      {enrollmentsQuery.isLoading && <div className="flex justify-center py-12 text-slate-400"><Spinner /></div>}
+      {enrollmentsQuery.isLoading && <div className="flex justify-center py-12 text-slate-500 dark:text-slate-400"><Spinner /></div>}
 
       {!enrollmentsQuery.isLoading && enrollments.length === 0 && (
         <Card><EmptyState icon="🎓" title="Sin formaciones" description="Todavía no estás inscripto en ninguna comisión." /></Card>
@@ -111,7 +111,7 @@ export function EstudianteHomePage() {
 
       {enrollments.length > 0 && (
         <section>
-          <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">Mis formaciones</h2>
+          <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Mis formaciones</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {active.map((e) => (
               <Link key={e.id} to={`/estudiante/formaciones/${e.id}`} className="group">
@@ -119,21 +119,21 @@ export function EstudianteHomePage() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <h3 className="truncate text-base font-bold text-slate-900 dark:text-white">{e.trainingName}</h3>
-                      <p className="text-xs text-slate-400">{e.commissionName}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{e.commissionName}</p>
                     </div>
                     {accessBadge(e)}
                   </div>
                   <div className="mt-3 grid grid-cols-3 gap-2 text-center">
                     <div>
-                      <p className="text-[10px] uppercase tracking-widest text-slate-400">Saldo</p>
+                      <p className="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">Saldo</p>
                       <p className="text-sm font-bold text-red-600 dark:text-red-400">{fmtMoney(e.balanceDue, e.snapshotCurrency)}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase tracking-widest text-slate-400">Cuotas</p>
+                      <p className="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">Cuotas</p>
                       <p className="text-sm font-bold text-slate-700 dark:text-slate-300">{e.paidInstallments}/{e.installmentCount}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase tracking-widest text-slate-400">Próx. vto.</p>
+                      <p className="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">Próx. vto.</p>
                       <p className="text-sm font-bold text-slate-700 dark:text-slate-300">{fmtDate(e.nextDueDateUtc)}</p>
                     </div>
                   </div>
@@ -145,7 +145,7 @@ export function EstudianteHomePage() {
       )}
 
       {enrollments.length > 0 && (
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-slate-500 dark:text-slate-400">
           Ver todas en <Link to="/estudiante/formaciones" className="font-semibold text-violet-600 dark:text-violet-400">Mis formaciones</Link> · Pagos en <Link to="/estudiante/pagos" className="font-semibold text-violet-600 dark:text-violet-400">Pagos</Link>.
         </p>
       )}

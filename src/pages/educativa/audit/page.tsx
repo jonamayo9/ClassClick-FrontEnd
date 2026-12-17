@@ -58,11 +58,11 @@ export function EducativaAuditPage() {
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {(query.data?.items ?? []).map((item) => (
                   <tr key={item.id}>
-                    <td className="px-4 py-3 text-slate-500">{new Date(item.createdAtUtc).toLocaleString('es-AR')}</td>
+                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{new Date(item.createdAtUtc).toLocaleString('es-AR')}</td>
                     <td className="px-4 py-3 font-semibold text-slate-700 dark:text-slate-200">{item.action}</td>
-                    <td className="px-4 py-3 text-slate-500">{item.entityType}</td>
-                    <td className="px-4 py-3 text-slate-500">{item.actorName ?? item.actorUserId ?? 'Sistema'}</td>
-                    <td className="px-4 py-3 text-slate-400">{item.ipAddress ?? '—'}</td>
+                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{item.entityType}</td>
+                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{item.actorName ?? item.actorUserId ?? 'Sistema'}</td>
+                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{item.ipAddress ?? '—'}</td>
                   </tr>
                 ))}
               </tbody>

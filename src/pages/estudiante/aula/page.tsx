@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/select'
 import { Modal } from '@/components/ui/modal'
+import { CheckCircle2, Eye } from 'lucide-react'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ToastProvider, useToast } from '@/components/ui/toast'
 
@@ -88,7 +89,7 @@ function AulaEstudianteInner() {
       <div>
         <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Mi aula</p>
         <h1 className="text-2xl font-black text-slate-800 dark:text-white">Aula virtual</h1>
-        <p className="text-sm text-slate-500">Contenidos, progreso, cuestionarios y clases de tus comisiones.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Contenidos, progreso, cuestionarios y clases de tus comisiones.</p>
       </div>
 
       <Card className="p-4">
@@ -107,13 +108,13 @@ function AulaEstudianteInner() {
                 {classroom?.units.map((u) => (
                   <div key={u.id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
                     <p className="font-bold">{u.title}</p>
-                    {u.description && <p className="text-xs text-slate-500">{u.description}</p>}
+                    {u.description && <p className="text-xs text-slate-500 dark:text-slate-400">{u.description}</p>}
                     <div className="mt-2 space-y-1">
                       {u.contents.map((c) => (
                         <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 rounded bg-slate-50 px-2 py-1 text-sm dark:bg-slate-800/60">
-                          <span>{c.completed ? '✅ ' : c.viewed ? '👁️ ' : ''}{c.title} <span className="text-xs text-slate-400">{c.kind}</span></span>
+                          <span>{c.completed ? <CheckCircle2 className="mr-1 inline h-4 w-4 text-emerald-700 dark:text-emerald-400" aria-hidden="true" /> : c.viewed ? <Eye className="mr-1 inline h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden="true" /> : null}{c.title} <span className="text-xs text-slate-500 dark:text-slate-400">{c.kind}</span></span>
                           <div className="flex gap-1">
-                            <Button size="sm" variant="outline" onClick={() => view(c)}>👁 Ver</Button>
+                            <Button size="sm" variant="outline" onClick={() => view(c)}><Eye className="h-3.5 w-3.5" aria-hidden="true" /> Ver</Button>
                             {!c.completed && <Button size="sm" onClick={() => complete(c)}>Completar</Button>}
                           </div>
                         </div>
@@ -131,7 +132,7 @@ function AulaEstudianteInner() {
               <div className="mt-3 divide-y dark:divide-slate-800">
                 {classroom?.quizzes.map((q) => (
                   <div key={q.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                    <div><p className="font-bold">{q.title}</p><p className="text-xs text-slate-500">{q.questions.length} preguntas</p></div>
+                    <div><p className="font-bold">{q.title}</p><p className="text-xs text-slate-500 dark:text-slate-400">{q.questions.length} preguntas</p></div>
                     <Button size="sm" loading={saving} onClick={() => startQuiz(q)}>Comenzar</Button>
                   </div>
                 ))}
@@ -147,8 +148,8 @@ function AulaEstudianteInner() {
                   <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                     <div>
                       <p className="font-bold">{a.title}</p>
-                      <p className="text-xs text-slate-500">Vence {a.dueDateUtc ? new Date(a.dueDateUtc).toLocaleDateString('es-AR') : 'sin fecha'} · {a.maxScore ?? 'sin nota'}</p>
-                      {a.mySubmission?.feedback && <p className="text-xs text-slate-500">Devolución: {a.mySubmission.feedback}</p>}
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Vence {a.dueDateUtc ? new Date(a.dueDateUtc).toLocaleDateString('es-AR') : 'sin fecha'} · {a.maxScore ?? 'sin nota'}</p>
+                      {a.mySubmission?.feedback && <p className="text-xs text-slate-500 dark:text-slate-400">Devolución: {a.mySubmission.feedback}</p>}
                     </div>
                     <div className="flex items-center gap-2">
                       {a.mySubmission ? <Badge variant={a.mySubmission.status === 'Returned' ? 'success' : 'info'}>{a.mySubmission.status}{a.mySubmission.score != null ? ` · ${a.mySubmission.score}` : ''}</Badge> : <Badge variant="warning">Pendiente</Badge>}
@@ -169,7 +170,7 @@ function AulaEstudianteInner() {
                   const internalJoinPath = s.joinUrl && s.joinUrl.startsWith('/') ? s.joinUrl : null
                   return (
                     <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                      <div><p className="font-bold">{s.title}</p><p className="text-xs text-slate-500">{new Date(s.startsAtUtc).toLocaleString('es-AR')}</p></div>
+                      <div><p className="font-bold">{s.title}</p><p className="text-xs text-slate-500 dark:text-slate-400">{new Date(s.startsAtUtc).toLocaleString('es-AR')}</p></div>
                       <div className="flex items-center gap-2">
                         <Badge variant="info">{s.status}</Badge>
                         {sessionRoomId ? (

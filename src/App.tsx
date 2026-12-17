@@ -242,7 +242,6 @@ const EducativaClasesPage = lazyNamed(() => import('@/pages/educativa/clases/pag
 const ConfigPagosPage = lazyDefault(() => import('@/pages/educativa/config-pagos/page'))
 const ConfigCuotasPage = lazyDefault(() => import('@/pages/educativa/config-cuotas/page'))
 const ConfigFinanzasPage = lazyDefault(() => import('@/pages/educativa/config-finanzas/page'))
-const ConfigVideoPage = lazyDefault(() => import('@/pages/educativa/config-video/page'))
 const EducativaVideoRoomPage = lazyNamed(() => import('@/pages/educativa/video/page'), 'EducativaVideoRoomPage')
 const EducativaVideoAccessPage = lazyNamed(() => import('@/pages/educativa/video/access-page'), 'EducativaVideoAccessPage')
 const VideollamadasPage = lazyDefault(() => import('@/pages/educativa/videollamadas/page'))
@@ -1084,7 +1083,7 @@ export default function App() {
                   <Route path="config-pagos" element={<PermissionedRoute code="institution-settings"><ConfigPagosPage /></PermissionedRoute>} />
                   <Route path="config-cuotas" element={<PermissionedRoute code="institution-settings"><ConfigCuotasPage /></PermissionedRoute>} />
                   <Route path="config-finanzas" element={<PermissionedRoute code="institution-settings"><ConfigFinanzasPage /></PermissionedRoute>} />
-                  <Route path="config-video" element={<PermissionedRoute code="institution-settings"><ConfigVideoPage /></PermissionedRoute>} />
+                  <Route path="config-video" element={<Navigate to="../institution-settings" replace />} />
                   <Route path="video/:roomId" element={<PermissionedRoute code="commissions"><EducativaVideoRoomPage /></PermissionedRoute>} />
                   <Route path="videollamadas" element={<PermissionedRoute code="commissions"><VideollamadasPage /></PermissionedRoute>} />
                   <Route path="access" element={<GuardedRoute moduleCode="access"><PermissionedRoute code="institution-settings"><AccessSettingsPage /></PermissionedRoute></GuardedRoute>} />

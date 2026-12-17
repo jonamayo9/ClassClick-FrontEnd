@@ -87,7 +87,7 @@ export function ProofReviewModal({ proof, open, onClose, initialPhase = 'view' }
           <img src={proof.fileUrl} alt="Comprobante de pago" className="max-h-72 w-full object-contain" />
         )
       ) : (
-        <p className="text-xs text-slate-400">Sin archivo disponible.</p>
+        <p className="text-xs text-slate-500">Sin archivo disponible.</p>
       )}
       {proof.fileUrl && (
         <button
@@ -156,7 +156,7 @@ export function ProofReviewModal({ proof, open, onClose, initialPhase = 'view' }
           <div className="grid grid-cols-2 gap-3">
             <Detail label="Alumno / comprador">
               <p className="text-sm font-semibold text-slate-900 dark:text-white">{proof.studentName || 'Comprador'}</p>
-              {proof.studentDni && <p className="text-xs text-slate-400">DNI {proof.studentDni}</p>}
+              {proof.studentDni && <p className="text-xs text-slate-500">DNI {proof.studentDni}</p>}
             </Detail>
             <Detail label="Pedido">
               <p className="text-sm font-semibold text-slate-900 dark:text-white">#{proof.orderId.slice(0, 8)}</p>
@@ -164,12 +164,12 @@ export function ProofReviewModal({ proof, open, onClose, initialPhase = 'view' }
             <Detail label="Importe">
               <p className="text-sm font-semibold text-slate-900 dark:text-white">{money(proof.orderTotalAmount ?? 0)}</p>
               {proof.amountInformed != null && (
-                <p className="text-xs text-slate-400">Informado: {money(proof.amountInformed)}</p>
+                <p className="text-xs text-slate-500">Informado: {money(proof.amountInformed)}</p>
               )}
             </Detail>
             <Detail label="Fecha de carga">
               <p className="text-sm font-semibold text-slate-900 dark:text-white">{formatDateTime(proof.uploadedAtUtc)}</p>
-              {proof.reviewedAtUtc && <p className="text-xs text-slate-400">Revisado {formatDateTime(proof.reviewedAtUtc)}</p>}
+              {proof.reviewedAtUtc && <p className="text-xs text-slate-500">Revisado {formatDateTime(proof.reviewedAtUtc)}</p>}
             </Detail>
             <Detail label="Método de pago">
               <p className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -184,13 +184,13 @@ export function ProofReviewModal({ proof, open, onClose, initialPhase = 'view' }
           </div>
 
           <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-700 dark:bg-slate-800/50">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Estado</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Estado</p>
             <Badge variant={st.variant}>{st.label}</Badge>
           </div>
 
           {proof.reviewNote && (
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                 {proof.status === ProofStatus.Rejected ? 'Motivo de rechazo' : 'Nota de revisión'}
               </p>
               <p className="mt-1 text-sm text-slate-700 dark:text-slate-200">{proof.reviewNote}</p>
@@ -214,7 +214,7 @@ export function ProofReviewModal({ proof, open, onClose, initialPhase = 'view' }
           {isPending && phase === 'approve' && (
             <p className="text-sm text-slate-500 dark:text-slate-400">
               Confirmá la aprobación. El importe se aplicará al pedido y el alumno recibirá la notificación.
-              {note.trim() && <span className="mt-1 block text-xs text-slate-400">Nota: {note}</span>}
+              {note.trim() && <span className="mt-1 block text-xs text-slate-500">Nota: {note}</span>}
             </p>
           )}
         </div>
@@ -249,7 +249,7 @@ export function ProofReviewModal({ proof, open, onClose, initialPhase = 'view' }
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">
-      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">{label}</p>
+      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">{label}</p>
       <div className="mt-0.5">{children}</div>
     </div>
   )

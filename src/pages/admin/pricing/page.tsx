@@ -362,7 +362,7 @@ function ChargesSection({ paymentSettings, psLoading, editSettings, setEditSetti
           <label className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
             <input type="checkbox" checked={form.autoGenerateEnabled}
               onChange={(e) => setForm({ ...form, autoGenerateEnabled: e.target.checked })}
-              className="h-5 w-5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+              className="h-5 w-5 rounded border-slate-300 text--700 focus:ring-emerald-500" />
             <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">Generar cuotas automáticamente</span>
           </label>
 
@@ -397,7 +397,7 @@ function ChargesSection({ paymentSettings, psLoading, editSettings, setEditSetti
           <label className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
             <input type="checkbox" checked={form.newStudentRespectOriginalDueDateForLateFee ?? true}
               onChange={(e) => setForm({ ...form, newStudentRespectOriginalDueDateForLateFee: e.target.checked })}
-              className="h-5 w-5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+              className="h-5 w-5 rounded border-slate-300 text--700 focus:ring-emerald-500" />
             <span className="text-sm text-slate-700 dark:text-slate-300">Respetar vencimiento original para alumnos nuevos</span>
           </label>
 
@@ -428,7 +428,7 @@ function ChargesSection({ paymentSettings, psLoading, editSettings, setEditSetti
 function SettingsDisplay({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{label}</p>
+      <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">{label}</p>
       <p className="mt-1.5 text-sm font-semibold text-slate-900 dark:text-white">{value}</p>
     </div>
   )
@@ -542,7 +542,7 @@ function PricingSection({ courses, pricings, prLoading, saveMutation, deleteMuta
                         <div className="flex justify-end gap-1.5">
                           <Button variant="outline" size="sm" className="text-[11px] px-2.5 py-1.5"
                             onClick={() => setEditing(p)}>Editar</Button>
-                          <Button variant="outline" size="sm" className="text-[11px] px-2.5 py-1.5 border-rose-200 text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
+                          <Button variant="outline" size="sm" className="text-[11px] px-2.5 py-1.5 border-rose-200 text--700 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
                             onClick={() => handleDelete(p.id, p.courseName)}>Eliminar</Button>
                         </div>
                       </td>
@@ -720,12 +720,12 @@ function BulkUpdateModal({ courses, toast, onClose }: {
 
         <div className="grid max-h-44 grid-cols-1 gap-1.5 overflow-y-auto rounded-xl border border-slate-200 p-2 dark:border-slate-700 sm:grid-cols-2">
           {activeCourses.length === 0 && (
-            <p className="col-span-full px-2 py-3 text-sm text-slate-400">No hay cursos activos.</p>
+            <p className="col-span-full px-2 py-3 text-sm text-slate-500">No hay cursos activos.</p>
           )}
           {activeCourses.map((c) => (
             <label key={c.id} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-slate-50 dark:hover:bg-slate-800">
               <input type="checkbox" checked={selectedIds.includes(c.id)} onChange={() => toggle(c.id)}
-                className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+                className="h-4 w-4 rounded border-slate-300 text--700 focus:ring-emerald-500" />
               <span className="truncate text-slate-700 dark:text-slate-300">{c.name}</span>
             </label>
           ))}
@@ -960,7 +960,7 @@ function PromotionsSection({ siblingDiscounts, sdLoading, scholarships, schLoadi
                     <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">{d.siblingCount}+ hermanos</td>
                     <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{d.discountPercent}%</td>
                     <td className="px-4 py-3 text-right">
-                      <Button variant="outline" size="sm" className="text-[11px] px-2.5 py-1.5 border-rose-200 text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
+                      <Button variant="outline" size="sm" className="text-[11px] px-2.5 py-1.5 border-rose-200 text--700 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
                         onClick={() => handleDeleteSibling(d.id)}>Eliminar</Button>
                     </td>
                   </tr>
@@ -1038,14 +1038,14 @@ function PromotionsSection({ siblingDiscounts, sdLoading, scholarships, schLoadi
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                       {a.scholarshipName} · {scholarshipValueLabel(a)}
                     </p>
-                    <p className="text-xs text-slate-400 dark:text-slate-500">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       {a.isGlobal ? 'Global - todos sus cursos' : a.courseName || 'Curso específico'}
                     </p>
-                    <p className="text-xs text-slate-400 dark:text-slate-500">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       Desde {formatDateShort(a.startDateUtc)} hasta {a.endDateUtc ? formatDateShort(a.endDateUtc) : 'sin fin'}
                     </p>
-                    {a.studentEmail && <p className="text-xs text-slate-400 dark:text-slate-500">{a.studentEmail}</p>}
-                    {a.studentDni && <p className="text-xs text-slate-400 dark:text-slate-500">DNI: {a.studentDni}</p>}
+                    {a.studentEmail && <p className="text-xs text-slate-500 dark:text-slate-400">{a.studentEmail}</p>}
+                    {a.studentDni && <p className="text-xs text-slate-500 dark:text-slate-400">DNI: {a.studentDni}</p>}
                     {a.notes && <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{a.notes}</p>}
                   </div>
                   <div className="shrink-0 flex flex-col items-end gap-1">
@@ -1175,7 +1175,7 @@ function LateFeesSection({ courses, lateFees, lfLoading, editId, setEditId, save
           </div>
           <label className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
             <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)}
-              className="h-5 w-5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+              className="h-5 w-5 rounded border-slate-300 text--700 focus:ring-emerald-500" />
             <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">Mora activa</span>
           </label>
           {error && (
@@ -1227,15 +1227,15 @@ function LateFeesSection({ courses, lateFees, lfLoading, editId, setEditId, save
                         <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{charges.join(' + ') || '-'}</td>
                         <td className="px-4 py-3">
                           {l.isActive
-                            ? <span className="text-emerald-600 dark:text-emerald-400">Activa</span>
-                            : <span className="text-slate-400 dark:text-slate-500">Inactiva</span>
+                            ? <span className="text--700 dark:text-emerald-400">Activa</span>
+                            : <span className="text-slate-500 dark:text-slate-400">Inactiva</span>
                           }
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex justify-end gap-1.5">
                             <Button variant="outline" size="sm" className="text-[11px] px-2.5 py-1.5"
                               onClick={() => handleEdit(l)}>Editar</Button>
-                            <Button variant="outline" size="sm" className="text-[11px] px-2.5 py-1.5 border-rose-200 text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
+                            <Button variant="outline" size="sm" className="text-[11px] px-2.5 py-1.5 border-rose-200 text--700 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
                               onClick={() => handleDelete(l.id, l.name)}>Eliminar</Button>
                           </div>
                         </td>
@@ -1361,7 +1361,7 @@ function PaymentsSection({ pMethods, pmLoading, mpStatus, mpStatusLoading, onOpe
 
               <div className="flex flex-col gap-3 sm:flex-row">
                 {mpStatus?.isConnected ? (
-                  <Button variant="outline" size="sm" className="border-rose-300 text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
+                  <Button variant="outline" size="sm" className="border-rose-300 text--700 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
                     loading={mpDisconnectMutation.isPending} onClick={handleDisconnect}>Desconectar</Button>
                 ) : (
                   <>
@@ -1514,7 +1514,7 @@ function PaymentMethodsModal({ pMethods, saveMutation, onClose, toast }: {
                   Permitir pagos online con Mercado Pago
                 </label>
                 {!m.mercadoPagoOnlinePaymentsEnabledBySuperAdmin && (
-                  <p className="mt-1 text-xs text-amber-600 dark:text-amber-300">
+                  <p className="mt-1 text-xs text--700 dark:text-amber-300">
                     El SuperAdmin aún no habilitó los pagos online con Mercado Pago.
                   </p>
                 )}
@@ -1590,7 +1590,7 @@ function ScholarshipsModal({ scholarships, saveMutation, onClose, toast }: {
         </div>
         <label className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
           <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)}
-            className="h-5 w-5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+            className="h-5 w-5 rounded border-slate-300 text--700 focus:ring-emerald-500" />
           <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">Beca activa</span>
         </label>
         {error && (
@@ -1708,7 +1708,7 @@ function AssignScholarshipModal({ scholarships, assignMutation, onClose, toast }
           <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Curso donde aplica</label>
           <Input type="text" placeholder="Dejar vacío para beca global (todos sus cursos)" value={courseId}
             onChange={(e) => setCourseId(e.target.value)} />
-          <p className="mt-1 text-xs text-slate-400">Si lo dejás vacío, la beca será global para el alumno.</p>
+          <p className="mt-1 text-xs text-slate-500">Si lo dejás vacío, la beca será global para el alumno.</p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1819,14 +1819,14 @@ function StudentScholarshipsModal({ deactivateMutation, onClose, toast }: {
                       {scholarshipValueLabel(s)} · {s.courseName ? `Curso: ${s.courseName}` : 'Global'}
                       {s.isActive ? '' : ' · Inactiva'}
                     </p>
-                    <p className="text-xs text-slate-400 dark:text-slate-500">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       {s.startDateUtc ? `Desde ${formatDateShort(s.startDateUtc)}` : ''}
                       {s.endDateUtc ? ` hasta ${formatDateShort(s.endDateUtc)}` : ''}
                     </p>
                     {s.notes && <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{s.notes}</p>}
                   </div>
                   {s.isActive && (
-                    <Button variant="outline" size="sm" className="shrink-0 text-[11px] px-2.5 py-1.5 border-rose-200 text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
+                    <Button variant="outline" size="sm" className="shrink-0 text-[11px] px-2.5 py-1.5 border-rose-200 text--700 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
                       loading={deactivateMutation.isPending} onClick={() => handleDeactivate(s.id)}>Desactivar</Button>
                   )}
                 </div>
@@ -1859,7 +1859,7 @@ function SlidePanel({ title, description, children, onClose }: {
             <p className="text-xs text-slate-500 sm:text-sm dark:text-slate-400">{description}</p>
           </div>
           <button onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-400 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-500 dark:hover:bg-slate-800">
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-400 dark:hover:bg-slate-800">
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>

@@ -96,20 +96,20 @@ export function FamiliaDocumentsPage() {
             return (
               <Card key={child.studentUserId} className="overflow-hidden">
                 <div className="border-b border-slate-200 p-4 dark:border-slate-800"><h2 className="font-black text-slate-900 dark:text-white">{child.fullName}</h2></div>
-                {!child.canViewDocuments ? <p className="p-4 text-sm text-slate-500">No tenés permiso para ver documentos.</p> : documents.length === 0 ? <EmptyState icon="📄" title="Sin documentos" description="No hay documentación solicitada." /> : (
+                {!child.canViewDocuments ? <p className="p-4 text-sm text-slate-500 dark:text-slate-400">No tenés permiso para ver documentos.</p> : documents.length === 0 ? <EmptyState icon="📄" title="Sin documentos" description="No hay documentación solicitada." /> : (
                   <div className="divide-y divide-slate-100 dark:divide-slate-800">
                     {documents.map((doc) => (
                       <div key={doc.assignmentId} className="p-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div>
                             <p className="font-bold text-slate-800 dark:text-slate-100">{doc.documentTypeName}</p>
-                            <p className="text-xs text-slate-500">{doc.fileName ?? 'Sin archivo'}{doc.dueDateUtc ? ` · vence ${date(doc.dueDateUtc)}` : ''}{doc.expirationDateUtc ? ` · vence ${date(doc.expirationDateUtc)}` : ''}</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">{doc.fileName ?? 'Sin archivo'}{doc.dueDateUtc ? ` · vence ${date(doc.dueDateUtc)}` : ''}{doc.expirationDateUtc ? ` · vence ${date(doc.expirationDateUtc)}` : ''}</p>
                           </div>
                           {badge(doc.status)}
                         </div>
                         {(doc.status === 'Pending' || doc.status === 'Rejected' || doc.status === 'Vencido') && child.canUploadDocuments && (
                           <div className="mt-2 flex flex-wrap items-center gap-2">
-                            <input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => setFiles((prev) => ({ ...prev, [doc.assignmentId]: e.target.files?.[0] ?? null }))} className="text-xs text-slate-500" />
+                            <input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => setFiles((prev) => ({ ...prev, [doc.assignmentId]: e.target.files?.[0] ?? null }))} className="text-xs text-slate-500 dark:text-slate-400" />
                             <Input type="date" value={expirations[doc.assignmentId] ?? ''} onChange={(e) => setExpirations((prev) => ({ ...prev, [doc.assignmentId]: e.target.value }))} className="max-w-[150px]" />
                             <Button size="sm" variant="primary" disabled={!files[doc.assignmentId]} loading={upload.isPending} onClick={() => upload.mutate({ child, document: doc })}>Presentar</Button>
                           </div>
@@ -136,7 +136,7 @@ export function FamiliaDocumentsPage() {
               {(historyQuery.data ?? []).map((h) => (
                 <div key={h.id} className="px-4 py-3">
                   <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{h.fromStatus} → {h.toStatus}</p>
-                  <p className="text-xs text-slate-500">{date(h.createdAtUtc)} {h.note ? `· ${h.note}` : ''}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{date(h.createdAtUtc)} {h.note ? `· ${h.note}` : ''}</p>
                 </div>
               ))}
             </div>

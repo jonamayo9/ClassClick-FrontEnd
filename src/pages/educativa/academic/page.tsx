@@ -351,8 +351,8 @@ export function EducativaAcademicPage() {
               {subjects.map((s) => (
                 <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                   <div>
-                    <p className="font-bold text-slate-800 dark:text-slate-100">{s.name} {s.code && <span className="text-xs text-slate-400">({s.code})</span>}</p>
-                    <p className="text-xs text-slate-500">{s.planCount} planes · {s.commissionCount} comisiones</p>
+                    <p className="font-bold text-slate-800 dark:text-slate-100">{s.name} {s.code && <span className="text-xs text-slate-500">({s.code})</span>}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{s.planCount} planes · {s.commissionCount} comisiones</p>
                   </div>
                   {statusBadge(s.isActive ? 'Active' : 'Inactive')}
                 </div>
@@ -383,8 +383,8 @@ export function EducativaAcademicPage() {
               {plans.map((p) => (
                 <button key={p.id} onClick={() => setSelectedPlan(p)} className={`flex w-full items-center justify-between gap-2 px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 ${selectedPlan?.id === p.id ? 'bg-violet-50 dark:bg-violet-950/30' : ''}`}>
                   <div>
-                    <p className="font-bold text-slate-800 dark:text-slate-100">{p.name} <span className="text-xs text-slate-400">v{p.version}</span></p>
-                    <p className="text-xs text-slate-500">{p.subjectCount} materias{p.trainingName ? ` · ${p.trainingName}` : ''}{p.trainingLevelName ? ` · ${p.trainingLevelName}` : p.levelName ? ` · ${p.levelName}` : ''}</p>
+                    <p className="font-bold text-slate-800 dark:text-slate-100">{p.name} <span className="text-xs text-slate-500">v{p.version}</span></p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{p.subjectCount} materias{p.trainingName ? ` · ${p.trainingName}` : ''}{p.trainingLevelName ? ` · ${p.trainingLevelName}` : p.levelName ? ` · ${p.levelName}` : ''}</p>
                   </div>
                   {statusBadge(p.status)}
                 </button>
@@ -411,7 +411,7 @@ export function EducativaAcademicPage() {
                     <div key={s.id} className="p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="font-bold text-slate-800 dark:text-slate-100">{s.academicSubjectName}</p>
-                        <span className="text-xs text-slate-500">Aprueba {s.passingScore} · Asist. {s.minimumAttendancePercent}%</span>
+                        <span className="text-xs text-slate-500 dark:text-slate-400">Aprueba {s.passingScore} · Asist. {s.minimumAttendancePercent}%</span>
                       </div>
                       <div className="mt-2 flex flex-wrap gap-1">
                         {s.prerequisites.map((p) => (
@@ -460,7 +460,7 @@ export function EducativaAcademicPage() {
                 <button key={c.id} onClick={() => setSelectedCycle(c)} className={`flex w-full items-center justify-between gap-2 px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 ${selectedCycle?.id === c.id ? 'bg-violet-50 dark:bg-violet-950/30' : ''}`}>
                   <div>
                     <p className="font-bold text-slate-800 dark:text-slate-100">{c.name} ({c.year})</p>
-                    <p className="text-xs text-slate-500">{fmtDate(c.startDate)} → {fmtDate(c.endDate)} · {c.periods.length} períodos</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{fmtDate(c.startDate)} → {fmtDate(c.endDate)} · {c.periods.length} períodos</p>
                   </div>
                   {statusBadge(c.status)}
                 </button>
@@ -473,7 +473,7 @@ export function EducativaAcademicPage() {
                 <div className="flex items-center justify-between border-b border-slate-200 p-4 dark:border-slate-800">
                   <div>
                     <h3 className="font-black text-slate-900 dark:text-white">{selectedCycle.name}</h3>
-                    <p className="text-xs text-slate-500">{selectedCycle.periods.length} períodos</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{selectedCycle.periods.length} períodos</p>
                   </div>
                   {selectedCycle.status !== 'Closed' && <Button size="sm" variant="outline" onClick={() => closeCycle.mutate(selectedCycle.id)}>Cerrar ciclo</Button>}
                 </div>
@@ -495,7 +495,7 @@ export function EducativaAcademicPage() {
                     <div key={p.id} className="flex items-center justify-between gap-2 px-4 py-3">
                       <div>
                         <p className="font-bold text-slate-800 dark:text-slate-100">{p.name}</p>
-                        <p className="text-xs text-slate-500">{p.type} · {fmtDate(p.startDate)} → {fmtDate(p.endDate)}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{p.type} · {fmtDate(p.startDate)} → {fmtDate(p.endDate)}</p>
                       </div>
                       {statusBadge(p.status)}
                     </div>
@@ -536,7 +536,7 @@ export function EducativaAcademicPage() {
                   <div key={e.id} className="flex items-center justify-between gap-2 px-4 py-3">
                     <div>
                       <p className="font-bold text-slate-800 dark:text-slate-100">{e.name}</p>
-                      <p className="text-xs text-slate-500">{e.type} · {fmtDate(e.startDate)}{e.endDate ? ` → ${fmtDate(e.endDate)}` : ''}{e.siteName ? ` · ${e.siteName}` : ''}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{e.type} · {fmtDate(e.startDate)}{e.endDate ? ` → ${fmtDate(e.endDate)}` : ''}{e.siteName ? ` · ${e.siteName}` : ''}</p>
                     </div>
                     <Button size="sm" variant="danger" onClick={() => deleteCalendar.mutate(e.id)}>Quitar</Button>
                   </div>
@@ -574,7 +574,7 @@ export function EducativaAcademicPage() {
                 <div key={r.id} className="flex items-center justify-between gap-2 px-4 py-3">
                   <div>
                     <p className="font-bold text-slate-800 dark:text-slate-100">{r.name} ({r.code})</p>
-                    <p className="text-xs text-slate-500">{r.siteName} · {r.type} · capacidad {r.capacity}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{r.siteName} · {r.type} · capacidad {r.capacity}</p>
                   </div>
                   {statusBadge(r.isActive ? 'Active' : 'Inactive')}
                 </div>
@@ -610,7 +610,7 @@ export function EducativaAcademicPage() {
                     <div key={p.id} className="flex items-center justify-between gap-2 px-4 py-3">
                       <div>
                         <p className="font-bold text-slate-800 dark:text-slate-100">{p.title}</p>
-                        <p className="text-xs text-slate-500">{p.subjectName} · v{p.version}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{p.subjectName} · v{p.version}</p>
                       </div>
                       {statusBadge(p.status)}
                     </div>
@@ -632,9 +632,9 @@ export function EducativaAcademicPage() {
                   <div key={t.id} className="px-4 py-3">
                     <div className="flex justify-between gap-2">
                       <p className="font-bold text-slate-800 dark:text-slate-100">{t.topic}</p>
-                      <span className="text-xs text-slate-400">{fmtDate(t.date)}</span>
+                      <span className="text-xs text-slate-500 dark:text-slate-400">{fmtDate(t.date)}</span>
                     </div>
-                    <p className="text-xs text-slate-500">{t.subjectName} · {t.teacherName}{t.actualProgressPercent != null ? ` · ${t.actualProgressPercent}%` : ''}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t.subjectName} · {t.teacherName}{t.actualProgressPercent != null ? ` · ${t.actualProgressPercent}%` : ''}</p>
                   </div>
                 ))}
               </div>
@@ -654,7 +654,7 @@ export function EducativaAcademicPage() {
               </Select>
             </div>
             {!compareA || !compareB || compareA === compareB ? (
-              <p className="p-4 text-xs text-slate-500">Elegí dos versiones distintas para comparar.</p>
+              <p className="p-4 text-xs text-slate-500 dark:text-slate-400">Elegí dos versiones distintas para comparar.</p>
             ) : comparisonQuery.isLoading ? (
               <div className="flex justify-center p-6"><Spinner /></div>
             ) : (
@@ -748,7 +748,7 @@ export function EducativaAcademicPage() {
                 <button key={b.id} onClick={() => setSelectedBoard(b)} className={`flex w-full items-center justify-between gap-2 px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 ${selectedBoard?.id === b.id ? 'bg-violet-50 dark:bg-violet-950/30' : ''}`}>
                   <div>
                     <p className="font-bold text-slate-800 dark:text-slate-100">{b.name}</p>
-                    <p className="text-xs text-slate-500">{fmtDate(b.date)} · {b.startTime} - {b.endTime}{b.siteName ? ` · ${b.siteName}` : ''}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{fmtDate(b.date)} · {b.startTime} - {b.endTime}{b.siteName ? ` · ${b.siteName}` : ''}</p>
                   </div>
                   {statusBadge(b.status)}
                 </button>
@@ -762,7 +762,7 @@ export function EducativaAcademicPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h3 className="font-black text-slate-900 dark:text-white">{selectedBoard.name}</h3>
-                      <p className="text-xs text-slate-500">{fmtDate(selectedBoard.date)} · {selectedBoard.siteName ?? 'Sin sede'} · {selectedBoard.roomName ?? 'Sin aula'}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{fmtDate(selectedBoard.date)} · {selectedBoard.siteName ?? 'Sin sede'} · {selectedBoard.roomName ?? 'Sin aula'}</p>
                     </div>
                     <div className="flex gap-1">
                       {selectedBoard.status === 'Draft' && <Button size="sm" variant="outline" onClick={() => setBoardStatus.mutate('Open')}>Abrir</Button>}
@@ -787,7 +787,7 @@ export function EducativaAcademicPage() {
                       className={`flex w-full items-center justify-between gap-2 px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 ${registrationSubjectId === s.id ? 'bg-violet-50 dark:bg-violet-950/30' : ''}`}
                     >
                       <p className="font-bold text-slate-800 dark:text-slate-100">{s.academicSubjectName ?? 'Materia'}</p>
-                      <span className="text-xs text-slate-500">Aprueba {s.passingScore ?? 6}{s.capacity ? ` · cupo ${s.capacity}` : ''}</span>
+                      <span className="text-xs text-slate-500 dark:text-slate-400">Aprueba {s.passingScore ?? 6}{s.capacity ? ` · cupo ${s.capacity}` : ''}</span>
                     </button>
                   ))}
                 </div>
@@ -817,7 +817,7 @@ export function EducativaAcademicPage() {
                   </div>
 
                   {registrationsQuery.isLoading ? <div className="flex justify-center p-4"><Spinner /></div> : (registrationsQuery.data ?? []).length === 0 ? (
-                    <p className="mt-3 text-xs text-slate-500">Sin inscripciones para la materia seleccionada.</p>
+                    <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">Sin inscripciones para la materia seleccionada.</p>
                   ) : (
                     <div className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
                       {(registrationsQuery.data ?? []).map((r) => (
@@ -825,7 +825,7 @@ export function EducativaAcademicPage() {
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
                               <p className="font-bold text-slate-800 dark:text-slate-100">{r.studentName}</p>
-                              <p className="text-xs text-slate-500">
+                              <p className="text-xs text-slate-500 dark:text-slate-400">
                                 {r.resultScore != null ? `${r.resultScore} · ${r.passed === true ? 'Aprobado' : r.passed === false ? 'Desaprobado' : 'Asistió'}` : 'Sin resultado'}
                                 {r.resultPublishedAtUtc ? ` · publicado ${fmtDate(r.resultPublishedAtUtc)}` : ''}
                               </p>
@@ -865,7 +865,7 @@ export function EducativaAcademicPage() {
                         (actQuery.data?.subjects ?? []).map((subject) => (
                           <div key={subject.id} className="mt-2">
                             <p className="font-bold text-slate-700 dark:text-slate-200">{subject.subject ?? 'Materia'} · aprueba {subject.passingScore ?? 6}</p>
-                            {subject.registrations.length === 0 ? <p className="text-xs text-slate-500">Sin inscriptos.</p> : (
+                            {subject.registrations.length === 0 ? <p className="text-xs text-slate-500 dark:text-slate-400">Sin inscriptos.</p> : (
                               <ul className="mt-1 space-y-1 text-xs text-slate-600 dark:text-slate-300">
                                 {subject.registrations.map((reg, i) => (
                                   <li key={`${subject.id}-${reg.studentName}-${i}`}>{reg.studentName} · {reg.status}{reg.resultScore != null ? ` · ${reg.resultScore}` : ''}{reg.passed === true ? ' · aprobado' : reg.passed === false ? ' · desaprobado' : ''}</li>
@@ -910,7 +910,7 @@ export function EducativaAcademicPage() {
                         <td className="px-4 py-3 font-semibold">{r.studentName}</td>
                         <td className="px-4 py-3">{r.commissionName}</td>
                         <td className="px-4 py-3">{r.subjectName}</td>
-                        <td className={`px-4 py-3 font-black ${r.averageGrade < 6 ? 'text-rose-600' : 'text-emerald-600'}`}>{r.averageGrade}</td>
+                        <td className={`px-4 py-3 font-black ${r.averageGrade < 6 ? 'text-rose-700' : 'text-emerald-700'}`}>{r.averageGrade}</td>
                         <td className="px-4 py-3">{r.attendanceRate}%</td>
                       </tr>
                     ))}
@@ -928,12 +928,12 @@ export function EducativaAcademicPage() {
                   <div key={p.commissionSubjectId} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                     <div>
                       <p className="font-bold text-slate-800 dark:text-slate-100">{p.subjectName}</p>
-                      <p className="text-xs text-slate-500">{p.commissionName}{p.siteName ? ` · ${p.siteName}` : ''}{p.teacherName ? ` · ${p.teacherName}` : ''}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{p.commissionName}{p.siteName ? ` · ${p.siteName}` : ''}{p.teacherName ? ` · ${p.teacherName}` : ''}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       {p.hasPublishedPlanning ? <Badge variant="success">Publicada</Badge> : <Badge variant="warning">Sin publicar</Badge>}
                       <span className="text-sm font-black text-slate-900 dark:text-white">{p.progressPercent}%</span>
-                      <span className="text-xs text-slate-400">{p.topicLogs} temas</span>
+                      <span className="text-xs text-slate-500 dark:text-slate-400">{p.topicLogs} temas</span>
                     </div>
                   </div>
                 ))}
@@ -949,7 +949,7 @@ export function EducativaAcademicPage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="font-black text-slate-900 dark:text-white">Alertas académicas persistentes</h3>
-                <p className="text-xs text-slate-500">Se generan por bajo rendimiento, ausencias, documentación pendiente y deuda vencida. No modifican estados académicos.</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Se generan por bajo rendimiento, ausencias, documentación pendiente y deuda vencida. No modifican estados académicos.</p>
               </div>
               <div className="flex items-center gap-3">
                 <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
@@ -971,9 +971,9 @@ export function EducativaAcademicPage() {
                         <p className="font-bold text-slate-800 dark:text-slate-100">{alert.title}</p>
                         <Badge variant={alert.severity === 'High' ? 'danger' : alert.severity === 'Medium' ? 'warning' : 'info'}>{alert.severity}</Badge>
                       </div>
-                      <p className="text-xs text-slate-500">{alert.studentName} · {alert.type}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{alert.studentName} · {alert.type}</p>
                       <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{alert.message}</p>
-                      <p className="mt-1 text-xs text-slate-400">{new Date(alert.createdAtUtc).toLocaleString('es-AR')}</p>
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{new Date(alert.createdAtUtc).toLocaleString('es-AR')}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       <Badge variant={alert.isResolved ? 'success' : 'warning'}>{alert.isResolved ? 'Resuelta' : 'Abierta'}</Badge>

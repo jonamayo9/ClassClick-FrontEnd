@@ -24,6 +24,7 @@ import { useTheme } from '@/stores/theme'
 import { BiometricToggle } from '@/components/biometric-toggle'
 import { useStudentProfile } from '../student.hooks'
 import type { ThemeMode } from '@/types/auth'
+import { Monitor, Moon, Sun } from 'lucide-react'
 
 function slug() { return useAuth.getState().activeCompanySlug ?? '' }
 
@@ -204,7 +205,11 @@ function ProfilePageInner() {
 
   if (isLoading) return <div className="flex items-center justify-center py-24"><Spinner className="h-8 w-8 text-violet-600" /></div>
 
-  const themeIcons: Record<ThemeMode, string> = { light: '☀️', dark: '🌙', system: '💻' }
+  const themeIcons: Record<ThemeMode, React.ReactNode> = {
+    light: <Sun className="h-4 w-4" aria-hidden="true" />,
+    dark: <Moon className="h-4 w-4" aria-hidden="true" />,
+    system: <Monitor className="h-4 w-4" aria-hidden="true" />,
+  }
 
   return (
     <div className="space-y-5 pb-8">
@@ -219,12 +224,12 @@ function ProfilePageInner() {
         <div className="flex items-center gap-4">
           <button type="button" onClick={() => setPhotoPreviewModal(true)}
             className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-slate-100 shadow-md hover:ring-2 hover:ring-violet-400 transition dark:bg-slate-800">
-            {photoUrl ? <img src={photoUrl} className="h-full w-full object-cover" /> : <span className="text-xl font-bold text-slate-400">{initials}</span>}
+            {photoUrl ? <img src={photoUrl} className="h-full w-full object-cover" /> : <span className="text-xl font-bold text-slate-600">{initials}</span>}
           </button>
           <div className="min-w-0 flex-1">
             <p className="text-base font-bold text-slate-900 dark:text-white truncate">{name}</p>
             <p className="text-xs text-slate-500">{profile?.email}</p>
-            {profile?.dni && <p className="text-xs text-slate-400">DNI: {profile.dni}</p>}
+            {profile?.dni && <p className="text-xs text-slate-500">DNI: {profile.dni}</p>}
             {profile?.memberNumber && <Badge variant="violet" className="mt-1">N° de carnet: {profile.memberNumber}</Badge>}
           </div>
         </div>
@@ -250,7 +255,7 @@ function ProfilePageInner() {
                     value={whatsApp}
                     onChange={(v) => { setWhatsApp(v ?? ''); setWhatsAppError('') }}
                     numberInputProps={{ autoComplete: 'tel', placeholder: '11 1234-5678' }}
-                    className="flex min-h-11 rounded-xl border border-slate-200 bg-white focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent dark:border-slate-700 dark:bg-slate-800 dark:focus-within:ring-blue-400 [&_.PhoneInputInput]:flex-1 [&_.PhoneInputInput]:min-w-0 [&_.PhoneInputInput]:border-0 [&_.PhoneInputInput]:bg-transparent [&_.PhoneInputInput]:py-3 [&_.PhoneInputInput]:pr-4 [&_.PhoneInputInput]:text-sm [&_.PhoneInputInput]:text-slate-900 [&_.PhoneInputInput]:outline-none [&_.PhoneInputInput]:ring-0 dark:[&_.PhoneInputInput]:text-white [&_.PhoneInputInput]:placeholder:text-slate-400 dark:[&_.PhoneInputInput]:placeholder:text-slate-500"
+                    className="flex min-h-11 rounded-xl border border-slate-200 bg-white focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent dark:border-slate-700 dark:bg-slate-800 dark:focus-within:ring-blue-400 [&_.PhoneInputInput]:flex-1 [&_.PhoneInputInput]:min-w-0 [&_.PhoneInputInput]:border-0 [&_.PhoneInputInput]:bg-transparent [&_.PhoneInputInput]:py-3 [&_.PhoneInputInput]:pr-4 [&_.PhoneInputInput]:text-sm [&_.PhoneInputInput]:text-slate-900 [&_.PhoneInputInput]:outline-none [&_.PhoneInputInput]:ring-0 dark:[&_.PhoneInputInput]:text-white [&_.PhoneInputInput]:placeholder:text-slate-500 dark:[&_.PhoneInputInput]:placeholder:text-slate-500"
                   />
                   {whatsAppError && <p className="mt-0.5 text-xs text-red-500">{whatsAppError}</p>}
                 </>
@@ -323,7 +328,7 @@ function ProfilePageInner() {
               className={`flex flex-1 items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition ${
                 mode === t ? 'border-violet-300 bg-violet-50 text-violet-700 dark:border-violet-700 dark:bg-violet-950/30 dark:text-violet-300' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400'
               }`}>
-              <span>{themeIcons[t]}</span>
+              <span className="flex items-center justify-center [&>svg]:h-4 [&>svg]:w-4">{themeIcons[t]}</span>
               {t === 'light' ? 'Claro' : t === 'dark' ? 'Oscuro' : 'Sistema'}
             </button>
           ))}
@@ -335,12 +340,12 @@ function ProfilePageInner() {
         <div className="flex items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-bold text-slate-900 dark:text-white">Tutores</h2>
-            <p className="text-xs text-slate-400">Responsables de pago autorizados</p>
+            <p className="text-xs text-slate-500">Responsables de pago autorizados</p>
           </div>
           <Button size="sm" className="bg-violet-600 text-white hover:bg-violet-700" onClick={() => setGuardianModal({ firstName: '', lastName: '' })}>Agregar</Button>
         </div>
         {guardians.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-200 py-8 text-center text-sm text-slate-400 dark:border-slate-700">
+          <div className="rounded-xl border border-dashed border-slate-200 py-8 text-center text-sm text-slate-500 dark:border-slate-700">
             No hay tutores cargados. Agregá un responsable de pago.
           </div>
         ) : (
@@ -356,12 +361,12 @@ function ProfilePageInner() {
                       </div>
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{g.firstName} {g.lastName}</p>
-                        <p className="text-xs text-slate-400 truncate">{g.email || g.phone || 'Sin contacto'}</p>
+                        <p className="text-xs text-slate-500 truncate">{g.email || g.phone || 'Sin contacto'}</p>
                       </div>
                     </div>
                     <div className="flex gap-1 shrink-0">
                       <button onClick={() => setGuardianModal(g)}
-                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-400 hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-800">
+                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-800">
                         <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                       </button>
                       <button onClick={() => setDeleteGuardianId(g.id!)}
@@ -375,7 +380,7 @@ function ProfilePageInner() {
                     {g.canPayCharges && <Badge variant="success">Puede pagar</Badge>}
                     {g.isPrimary && <Badge variant="info">Principal</Badge>}
                     {g.documentNumber && <Badge variant="default">Doc: {g.documentNumber}</Badge>}
-                    {g.whatsAppNumber && <span className="text-xs text-slate-400">WA: {g.whatsAppNumber}</span>}
+                    {g.whatsAppNumber && <span className="text-xs text-slate-500">WA: {g.whatsAppNumber}</span>}
                   </div>
                   {waUrl && (
                     <a href={waUrl} target="_blank" rel="noopener noreferrer"
@@ -414,7 +419,7 @@ function ProfilePageInner() {
                 value={guardianModal.whatsAppNumber ?? ''}
                 onChange={(v) => setGuardianModal({ ...guardianModal, whatsAppNumber: v ?? '' })}
                 numberInputProps={{ autoComplete: 'tel', placeholder: '11 1234-5678' }}
-                className="flex min-h-11 rounded-xl border border-slate-200 bg-white focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent dark:border-slate-700 dark:bg-slate-800 dark:focus-within:ring-blue-400 [&_.PhoneInputInput]:flex-1 [&_.PhoneInputInput]:min-w-0 [&_.PhoneInputInput]:border-0 [&_.PhoneInputInput]:bg-transparent [&_.PhoneInputInput]:py-3 [&_.PhoneInputInput]:pr-4 [&_.PhoneInputInput]:text-sm [&_.PhoneInputInput]:text-slate-900 [&_.PhoneInputInput]:outline-none [&_.PhoneInputInput]:ring-0 dark:[&_.PhoneInputInput]:text-white [&_.PhoneInputInput]:placeholder:text-slate-400 dark:[&_.PhoneInputInput]:placeholder:text-slate-500"
+                className="flex min-h-11 rounded-xl border border-slate-200 bg-white focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent dark:border-slate-700 dark:bg-slate-800 dark:focus-within:ring-blue-400 [&_.PhoneInputInput]:flex-1 [&_.PhoneInputInput]:min-w-0 [&_.PhoneInputInput]:border-0 [&_.PhoneInputInput]:bg-transparent [&_.PhoneInputInput]:py-3 [&_.PhoneInputInput]:pr-4 [&_.PhoneInputInput]:text-sm [&_.PhoneInputInput]:text-slate-900 [&_.PhoneInputInput]:outline-none [&_.PhoneInputInput]:ring-0 dark:[&_.PhoneInputInput]:text-white [&_.PhoneInputInput]:placeholder:text-slate-500 dark:[&_.PhoneInputInput]:placeholder:text-slate-500"
               />
             </div>
             <div><label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Documento</label><Input value={guardianModal.documentNumber ?? ''} onChange={(e) => setGuardianModal({ ...guardianModal, documentNumber: e.target.value })} /></div>
@@ -456,7 +461,7 @@ function ProfilePageInner() {
         <Modal open={photoPreviewModal} onClose={() => setPhotoPreviewModal(false)} title="Foto de perfil" className="sm:max-w-sm">
           <div className="p-5 flex flex-col items-center gap-4">
             <div className="h-48 w-48 overflow-hidden rounded-full bg-slate-100 shadow-md dark:bg-slate-800">
-              {photoUrl ? <img src={photoUrl} alt="Foto" className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center text-4xl font-bold text-slate-400">{initials}</div>}
+              {photoUrl ? <img src={photoUrl} alt="Foto" className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center text-4xl font-bold text-slate-500">{initials}</div>}
             </div>
             <input ref={photoInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden"
               onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadPhotoMutation.mutate(f) }} />

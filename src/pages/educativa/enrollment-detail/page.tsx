@@ -40,7 +40,7 @@ function paymentBadge(status: string) {
 function Stat({ label, value, tone }: { label: string; value: string; tone?: string }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
-      <p className="text-[10px] uppercase tracking-widest text-slate-400">{label}</p>
+      <p className="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">{label}</p>
       <p className={`mt-0.5 text-base font-bold ${tone ?? 'text-slate-900 dark:text-white'}`}>{value}</p>
     </div>
   )
@@ -128,8 +128,8 @@ export function EducativaEnrollmentDetailPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 sm:space-y-6">
-      {enrollmentQuery.isLoading && <div className="flex justify-center py-12 text-slate-400"><Spinner /></div>}
+    <div className="w-full max-w-none space-y-5 sm:space-y-6">
+      {enrollmentQuery.isLoading && <div className="flex justify-center py-12 text-slate-500 dark:text-slate-400"><Spinner /></div>}
       {enrollmentQuery.isError && (
         <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600 dark:border-red-900 dark:bg-red-950/40 dark:text-red-400">
           No se pudo cargar la inscripción.
@@ -141,13 +141,13 @@ export function EducativaEnrollmentDetailPage() {
           <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             
             <div className="relative">
-              <Link to={`/educativa/${slug}/commissions/${commission}/enrollments`} className="text-xs text-blue-200 underline-offset-2 hover:underline">
+              <Link to={`/educativa/${slug}/commissions/${commission}/enrollments`} className="text-xs font-semibold text-blue-600 underline-offset-2 hover:underline dark:text-blue-400">
                 ← Alumnos de la comisión
               </Link>
               <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h1 className="text-2xl font-black tracking-tight sm:text-3xl">{data.studentName}</h1>
-                  <p className="text-sm text-blue-200">{data.studentEmail}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{data.studentEmail}</p>
                 </div>
                 {data.status === 'Active' ? <Badge variant="success" className="self-start">Inscripción activa</Badge>
                   : data.status === 'Cancelled' ? <Badge variant="default" className="self-start">Cancelada</Badge>
@@ -160,38 +160,38 @@ export function EducativaEnrollmentDetailPage() {
 
           {/* Datos de la inscripción */}
           <section>
-            <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">Datos de la inscripción</h2>
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Datos de la inscripción</h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <Stat label="Inscripto" value={fmtDate(data.enrolledAtUtc)} />
               <Stat label="Total contractual" value={fmtMoney(data.snapshotTotalContractual, data.snapshotCurrency)} />
-              <Stat label="Total pagado" value={fmtMoney(data.totalPaid, data.snapshotCurrency)} tone="text-emerald-600 dark:text-emerald-400" />
+              <Stat label="Total pagado" value={fmtMoney(data.totalPaid, data.snapshotCurrency)} tone="text-emerald-700 dark:text-emerald-400" />
               <Stat label="Saldo pendiente" value={fmtMoney(data.balanceDue, data.snapshotCurrency)} tone={data.balanceDue > 0 ? 'text-red-600 dark:text-red-400' : undefined} />
             </div>
           </section>
 
           {/* Snapshot económico */}
           <section>
-            <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">Snapshot económico (contrato)</h2>
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Snapshot económico (contrato)</h2>
             <Card>
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
                 <div>
-                  <p className="text-[10px] uppercase tracking-widest text-slate-400">Matrícula</p>
+                  <p className="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">Matrícula</p>
                   <p className="text-base font-bold text-slate-900 dark:text-white">{fmtMoney(data.matriculaAmount, data.snapshotCurrency)}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-widest text-slate-400">Cuotas</p>
+                  <p className="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">Cuotas</p>
                   <p className="text-base font-bold text-slate-900 dark:text-white">{data.paidInstallments}/{data.installmentCount}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-widest text-slate-400">Importe cuota</p>
+                  <p className="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">Importe cuota</p>
                   <p className="text-base font-bold text-slate-900 dark:text-white">{fmtMoney(data.snapshotInstallmentAmount, data.snapshotCurrency)}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-widest text-slate-400">Próximo venc.</p>
+                  <p className="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">Próximo venc.</p>
                   <p className="text-base font-bold text-slate-900 dark:text-white">{fmtDate(data.nextDueDateUtc)}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-widest text-slate-400">Vencidas</p>
+                  <p className="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">Vencidas</p>
                   <p className="text-base font-bold text-slate-900 dark:text-white">{data.overdueCount}</p>
                 </div>
               </div>
@@ -200,7 +200,7 @@ export function EducativaEnrollmentDetailPage() {
 
           {/* Obligaciones */}
           <section>
-            <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">Obligaciones</h2>
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Obligaciones</h2>
             <Card className="p-0">
               <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 {obligations.map((o) => {
@@ -209,7 +209,7 @@ export function EducativaEnrollmentDetailPage() {
                     <div key={o.id} className="flex items-center justify-between gap-3 px-5 py-3">
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{o.description}</p>
-                        <p className="text-xs text-slate-400">Vence {fmtDate(o.dueDateUtc)} · {fmtMoney(o.amount, o.currency)}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">Vence {fmtDate(o.dueDateUtc)} · {fmtMoney(o.amount, o.currency)}</p>
                         <div className="mt-1">{obligationBadge(o.status)}</div>
                       </div>
                       {payable && (
@@ -226,7 +226,7 @@ export function EducativaEnrollmentDetailPage() {
                   )
                 })}
                 {obligations.length === 0 && (
-                  <p className="px-5 py-6 text-center text-sm text-slate-400">Sin obligaciones generadas.</p>
+                  <p className="px-5 py-6 text-center text-sm text-slate-500 dark:text-slate-400">Sin obligaciones generadas.</p>
                 )}
               </div>
             </Card>
@@ -234,7 +234,7 @@ export function EducativaEnrollmentDetailPage() {
 
           {/* Pagos */}
           <section>
-            <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">Pagos realizados</h2>
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Pagos realizados</h2>
             <Card className="p-0">
               <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 {payments.map((p) => (
@@ -244,18 +244,18 @@ export function EducativaEnrollmentDetailPage() {
                         <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{p.obligationDescription}</p>
                         {paymentBadge(p.status)}
                       </div>
-                      <p className="mt-0.5 text-xs text-slate-400">
+                      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                         {methodLabels[p.paymentMethod] ?? p.paymentMethod} · {fmtDate(p.createdAtUtc)} · {p.currency}
                       </p>
-                      {p.reviewNote && <p className="mt-0.5 text-xs text-amber-600 dark:text-amber-400">Nota: {p.reviewNote}</p>}
+                      {p.reviewNote && <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-400">Nota: {p.reviewNote}</p>}
                       {p.transferInstructions && p.paymentMethod === 'Transfer' && (
-                        <p className="mt-0.5 text-xs text-slate-400">Dónde transferir: {p.transferInstructions}</p>
+                        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Dónde transferir: {p.transferInstructions}</p>
                       )}
                     </div>
                     <div className="flex items-center gap-3">
                       <div className="text-right">
                         <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">{fmtMoney(p.totalAmount, p.currency)}</p>
-                        <p className="text-[10px] text-slate-400">Capital {fmtMoney(p.capitalAmount, p.currency)} · Mora {fmtMoney(p.moraAmount, p.currency)}</p>
+                        <p className="text-[10px] text-slate-500 dark:text-slate-400">Capital {fmtMoney(p.capitalAmount, p.currency)} · Mora {fmtMoney(p.moraAmount, p.currency)}</p>
                       </div>
                       <div className="flex shrink-0 items-center gap-1.5">
                         {p.latestProofUrl && (
@@ -279,7 +279,7 @@ export function EducativaEnrollmentDetailPage() {
                   </div>
                 ))}
                 {payments.length === 0 && (
-                  <p className="px-5 py-6 text-center text-sm text-slate-400">Sin pagos registrados.</p>
+                  <p className="px-5 py-6 text-center text-sm text-slate-500 dark:text-slate-400">Sin pagos registrados.</p>
                 )}
               </div>
             </Card>
@@ -287,15 +287,15 @@ export function EducativaEnrollmentDetailPage() {
 
           {/* Legajo Educativa: certificados emitidos */}
           <section>
-            <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">Legajo · Certificados emitidos</h2>
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Legajo · Certificados emitidos</h2>
             <Card className="p-0">
               <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 {legajo.map((c) => (
                   <div key={c.certificateRequestId} className="flex items-center justify-between gap-3 px-5 py-3">
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{c.certificateTypeName}</p>
-                      <p className="text-xs text-slate-400">{c.trainingName} · {c.commissionName}</p>
-                      <p className="text-xs text-slate-400">Emitido {c.emittedAtUtc ? fmtDate(c.emittedAtUtc) : '—'}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{c.trainingName} · {c.commissionName}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Emitido {c.emittedAtUtc ? fmtDate(c.emittedAtUtc) : '—'}</p>
                     </div>
                     {c.finalDocumentUrl && (
                       <a href={c.finalDocumentUrl} target="_blank" rel="noreferrer">
@@ -305,7 +305,7 @@ export function EducativaEnrollmentDetailPage() {
                   </div>
                 ))}
                 {legajo.length === 0 && (
-                  <p className="px-5 py-6 text-center text-sm text-slate-400">Sin certificados emitidos todavía.</p>
+                  <p className="px-5 py-6 text-center text-sm text-slate-500 dark:text-slate-400">Sin certificados emitidos todavía.</p>
                 )}
               </div>
             </Card>

@@ -41,7 +41,7 @@ function calcScore(
   if (hasDoc) { metrics.push({ value: docCompliance, weight: 35, label: 'Documentación' }); totalWeight += 35 }
   if (hasAtt) { metrics.push({ value: attendance, weight: 25, label: 'Asistencia' }); totalWeight += 25 }
 
-  if (metrics.length < 1) return { score: 0, label: 'Datos insuficientes', color: '#94a3b8', bg: 'bg-slate-50 dark:bg-slate-800/50', textColor: 'text-slate-400', summary: ['No hay suficientes datos para calcular el estado general.'] }
+  if (metrics.length < 1) return { score: 0, label: 'Datos insuficientes', color: '#94a3b8', bg: 'bg-slate-50 dark:bg-slate-800/50', textColor: 'text-slate-500', summary: ['No hay suficientes datos para calcular el estado general.'] }
 
   // Normalize: redistribute weights proportionally when some metrics are missing
   const normalizer = 100 / totalWeight
@@ -123,7 +123,7 @@ export function EstadoGeneralCard({ title = 'Estado General del Club', isSport =
         ? [<SportIndicator key="asistencia" label="Asistencia" value={`${props.averageAttendance}%`} onClick={() => props.onIndicatorClick?.('attendance')} />]
         : []),
       <SportIndicator key="vencidas" label="Cuotas vencidas" value={String(props.overdueCharges)}
-        icon={<TriangleAlert className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />}
+        icon={<TriangleAlert className="h-3.5 w-3.5 shrink-0 text--700 dark:text-amber-400" />}
         onClick={() => props.onIndicatorClick?.('overdue')} />,
     ]
 
@@ -144,7 +144,7 @@ export function EstadoGeneralCard({ title = 'Estado General del Club', isSport =
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <span className="text-[26px] font-extrabold leading-none" style={{ color: scoreTone }}>{isInsufficient ? '—' : score}</span>
                 {!isInsufficient && (
-                  <span className="mt-0.5 text-[10px] font-semibold text-slate-400 dark:text-slate-500">/ 100</span>
+                  <span className="mt-0.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400">/ 100</span>
                 )}
               </div>
             </div>
@@ -163,7 +163,7 @@ export function EstadoGeneralCard({ title = 'Estado General del Club', isSport =
             </p>
             <p className={cn(
               'mt-1 text-[13px] font-semibold',
-              isInsufficient ? 'text-slate-400 dark:text-slate-400' : needsAction ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400',
+              isInsufficient ? 'text-slate-500 dark:text-slate-400' : needsAction ? 'text--700 dark:text-rose-400' : 'text--700 dark:text-emerald-400',
             )}>
               {label}
             </p>

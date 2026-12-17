@@ -165,14 +165,14 @@ export function EducativaStaffPage() {
                   <tr key={s.id}>
                     <td className="px-4 py-3">
                       <p className="font-semibold text-slate-700 dark:text-slate-200">{s.fullName}</p>
-                      <p className="text-xs text-slate-400">{s.email}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{s.email}</p>
                     </td>
-                    <td className="px-4 py-3 text-slate-500">{s.role}</td>
-                    <td className="px-4 py-3 text-slate-500">{s.employeeCode ?? '—'}</td>
-                    <td className="px-4 py-3 text-slate-500">{s.position ?? '—'}</td>
-                    <td className="px-4 py-3 text-slate-500">{s.primarySiteName ?? 'Institucional'}</td>
+                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{s.role}</td>
+                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{s.employeeCode ?? '—'}</td>
+                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{s.position ?? '—'}</td>
+                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{s.primarySiteName ?? 'Institucional'}</td>
                     <td className="px-4 py-3">
-                      <span className={`rounded-full px-2 py-1 text-xs font-bold ${s.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+                      <span className={`rounded-full px-2 py-1 text-xs font-bold ${s.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500 dark:text-slate-400'}`}>
                         {s.isActive ? 'Activo' : 'Inactivo'}
                       </span>
                     </td>
@@ -220,12 +220,12 @@ export function EducativaStaffPage() {
         </div>
         <div className="mt-4 space-y-2">
           {(absencesQuery.data ?? []).length === 0 ? (
-            <p className="text-sm text-slate-400">Sin licencias registradas.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">Sin licencias registradas.</p>
           ) : (absencesQuery.data ?? []).map((a) => (
             <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-100 px-3 py-2 text-sm dark:border-slate-800">
               <span className="font-medium text-slate-700 dark:text-slate-200">{a.staffName}</span>
-              <span className="text-slate-500">{a.type} · {a.startDate} → {a.endDate}</span>
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-600">{a.status}</span>
+              <span className="text-slate-500 dark:text-slate-400">{a.type} · {a.startDate} → {a.endDate}</span>
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-600 dark:text-slate-300">{a.status}</span>
             </div>
           ))}
         </div>

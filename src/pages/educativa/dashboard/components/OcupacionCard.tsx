@@ -79,7 +79,7 @@ export function OcupacionCard({ dash, loading, onSegmentClick, onGeneralClick, o
               )
             })
           ) : (
-            <p className="py-2 text-center text-xs text-slate-400 dark:text-slate-500">Sin comisiones con cupos definidos</p>
+            <p className="py-2 text-center text-xs text-slate-500 dark:text-slate-400">Sin comisiones con cupos definidos</p>
           )}
         </div>
       </div>

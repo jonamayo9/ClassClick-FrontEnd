@@ -190,7 +190,7 @@ export function EducativaPermissionsPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1080px] space-y-6 p-4 sm:p-6">
+    <div className="w-full max-w-none space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">Roles y Permisos</h1>
@@ -218,7 +218,7 @@ export function EducativaPermissionsPage() {
         </p>
       ) : users.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center dark:border-white/10 dark:bg-[#0D1A2E]">
-          <KeyRound className="mx-auto h-8 w-8 text-slate-400" aria-hidden="true" />
+          <KeyRound className="mx-auto h-8 w-8 text-slate-500 dark:text-slate-400" aria-hidden="true" />
           <p className="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-200">No hay administradores para configurar</p>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Los permisos se asignan por administrador de la institución.
@@ -252,7 +252,7 @@ export function EducativaPermissionsPage() {
                     </div>
                     <p className="truncate text-xs text-slate-500 dark:text-slate-400">
                       {user.email}
-                      {user.role ? <span className="ml-1.5 text-slate-400 dark:text-slate-500">· Rol: {user.role}</span> : null}
+                      {user.role ? <span className="ml-1.5 text-slate-500 dark:text-slate-400">· Rol: {user.role}</span> : null}
                     </p>
                   </div>
                   {user.isSuperAdmin ? (
@@ -352,17 +352,17 @@ export function EducativaPermissionsPage() {
                                 : 'border-slate-200 bg-slate-50/60 dark:border-white/10 dark:bg-white/[0.02]',
                             )}
                           >
-                            <span className={cn('truncate text-[11px] font-semibold', enabled ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500')}>
+                            <span className={cn('truncate text-[11px] font-semibold', enabled ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400')}>
                               {perm.label}
                             </span>
-                            <span className={cn('shrink-0 text-[10px] font-bold', enabled ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500')}>
+                            <span className={cn('shrink-0 text-[10px] font-bold', enabled ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400')}>
                               {enabled ? 'Activo' : 'Inactivo'}
                             </span>
                           </div>
                         )
                       })}
                     </div>
-                    <p className="mt-2 text-[11px] text-slate-400 dark:text-slate-500">
+                    <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
                       Comisiones incluye automáticamente el acceso a Clases.
                     </p>
                   </>

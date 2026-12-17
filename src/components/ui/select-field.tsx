@@ -36,7 +36,7 @@ export function SelectField({
         aria-label={ariaLabel}
         className={cn(
           'flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-left text-sm text-slate-900 outline-none transition',
-          'data-[placeholder]:text-slate-400 hover:border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent',
+          'data-[placeholder]:text-slate-500 hover:border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent',
           'disabled:pointer-events-none disabled:opacity-50',
           'dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:data-[placeholder]:text-slate-500 dark:hover:border-slate-600',
           className,
@@ -44,7 +44,7 @@ export function SelectField({
       >
         <SelectPrimitive.Value placeholder={placeholder} />
         <SelectPrimitive.Icon asChild>
-          <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />
+          <ChevronDown className="h-4 w-4 shrink-0 text-slate-500" />
         </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
 
@@ -64,7 +64,7 @@ export function SelectField({
           </SelectPrimitive.ScrollUpButton>
           <SelectPrimitive.Viewport className="p-1.5">
             {options.length === 0 ? (
-              <div className="px-3 py-5 text-center text-sm text-slate-400">No hay opciones disponibles</div>
+              <div className="px-3 py-5 text-center text-sm text-slate-500">No hay opciones disponibles</div>
             ) : options.map((option) => (
               <SelectPrimitive.Item
                 key={option.value}
@@ -82,7 +82,7 @@ export function SelectField({
                 </SelectPrimitive.ItemIndicator>
                 <div className="min-w-0">
                   <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
-                  {option.description && <p className="mt-0.5 truncate text-xs font-normal text-slate-400">{option.description}</p>}
+                  {option.description && <p className="mt-0.5 truncate text-xs font-normal text-slate-500">{option.description}</p>}
                 </div>
               </SelectPrimitive.Item>
             ))}

@@ -185,7 +185,7 @@ function ConvivenciaInner() {
       <div>
         <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Educativa · Convivencia</p>
         <h1 className="text-2xl font-black text-slate-800 dark:text-white">Convivencia escolar</h1>
-        <p className="text-sm text-slate-500">Registro y seguimiento administrativo. No aplica sanciones financieras ni bloqueos académicos.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Registro y seguimiento administrativo. No aplica sanciones financieras ni bloqueos académicos.</p>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
@@ -217,7 +217,7 @@ function ConvivenciaInner() {
             <option value="Guardians">Visible para responsables</option>
             <option value="Both">Visible para alumno y responsables</option>
           </Select>
-          <p className="mt-2 text-xs text-slate-500">Las observaciones internas nunca se muestran a alumnos ni responsables.</p><div className="mt-2 flex justify-end"><Button loading={saving} onClick={createIncident}>Registrar incidente</Button></div>
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Las observaciones internas nunca se muestran a alumnos ni responsables.</p><div className="mt-2 flex justify-end"><Button loading={saving} onClick={createIncident}>Registrar incidente</Button></div>
         </Card>
 
         <Card className="p-4">
@@ -243,17 +243,17 @@ function ConvivenciaInner() {
         </div>
         <div className="mt-2 flex flex-wrap gap-2">
           {(measuresQuery.data ?? []).map((m) => <Badge key={m.id} variant={m.isActive ? 'info' : 'default'}>{m.name} · G{m.defaultSeverity}</Badge>)}
-          {(measuresQuery.data ?? []).length === 0 && <p className="text-xs text-slate-500">Sin medidas configuradas.</p>}
+          {(measuresQuery.data ?? []).length === 0 && <p className="text-xs text-slate-500 dark:text-slate-400">Sin medidas configuradas.</p>}
         </div>
       </Card>
 
       <Card className="p-4">
         <h2 className="font-black text-slate-800 dark:text-white">Resumen</h2>
-        <p className="text-sm text-slate-500">Total de incidentes: <b>{reportQuery.data?.total ?? 0}</b></p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Total de incidentes: <b>{reportQuery.data?.total ?? 0}</b></p>
         <div className="mt-2 flex flex-wrap gap-3 text-sm">
           {(reportQuery.data?.byStatus ?? []).map((s) => <Badge key={s.status} variant="info">{statusLabel[s.status] ?? s.status}: {s.count}</Badge>)}
         </div>
-        <div className="mt-2 flex flex-wrap gap-2 text-xs text-slate-500">
+        <div className="mt-2 flex flex-wrap gap-2 text-xs text-slate-500 dark:text-slate-400">
           {(reportQuery.data?.byCategory ?? []).map((c) => <span key={c.categoryName}>{c.categoryName}: {c.count}</span>)}
         </div>
       </Card>
@@ -268,7 +268,7 @@ function ConvivenciaInner() {
         {incidentsQuery.isLoading ? (
           <div className="flex justify-center p-8"><Spinner /></div>
         ) : incidentsQuery.isError ? (
-          <div className="p-4 text-sm text-rose-600">No se pudieron cargar los incidentes.</div>
+          <div className="p-4 text-sm text-rose-700">No se pudieron cargar los incidentes.</div>
         ) : incidents.length === 0 ? <EmptyState title="Sin incidentes" description="No hay registros para el filtro." /> : (
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {incidents.map((i) => (
@@ -276,7 +276,7 @@ function ConvivenciaInner() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-bold">{i.studentName} · {i.categoryName ?? 'Sin clasificar'}</p>
-                    <p className="text-xs text-slate-500">{i.date} · {i.description}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{i.date} · {i.description}</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={i.status === 'Closed' ? 'default' : i.status === 'InFollowUp' ? 'warning' : 'danger'}>{statusLabel[i.status] ?? i.status}</Badge>
@@ -303,7 +303,7 @@ function ConvivenciaInner() {
                     </Button>
                   )}
                 </div>
-                <div className="mt-2 space-y-1 text-xs text-slate-500">
+                <div className="mt-2 space-y-1 text-xs text-slate-500 dark:text-slate-400">
                   {(i.followUpDueDate || i.attachmentFileName) && (
                     <p>
                       {i.followUpDueDate && <span>Seguimiento hasta {i.followUpDueDate}</span>}
@@ -319,7 +319,7 @@ function ConvivenciaInner() {
                 </div>
                 {i.notes.length > 0 && (
                   <div className="mt-2 space-y-1">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Historial de notas internas</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Historial de notas internas</p>
                     {i.notes.map((n) => (
                       <p key={n.id} className="rounded bg-slate-50 px-2 py-1 text-xs dark:bg-slate-800/60">
                         <b>{n.author}</b> · {new Date(n.createdAtUtc).toLocaleString('es-AR')}: {n.body}
@@ -349,7 +349,7 @@ function ConvivenciaInner() {
           <div>
             <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">Fecha límite de seguimiento</span>
             <DatePicker value={trackingDate} onChange={setTrackingDate} />
-            <p className="mt-1 text-xs text-slate-500">Dejá la fecha vacía si todavía no querés fijar un vencimiento.</p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Dejá la fecha vacía si todavía no querés fijar un vencimiento.</p>
           </div>
           <label className="block">
             <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">Notas de seguimiento internas</span>

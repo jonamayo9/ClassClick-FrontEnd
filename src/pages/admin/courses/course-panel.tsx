@@ -345,7 +345,7 @@ export function CoursePanel({ open, slug, course: rawCourse, onClose, onEdit, on
               <button
                 onClick={onClose}
                 aria-label="Cerrar"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-400 transition hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -371,7 +371,7 @@ export function CoursePanel({ open, slug, course: rawCourse, onClose, onEdit, on
         </div>
 
         <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-6">
-          {!course && <p className="py-12 text-center text-sm text-slate-400">Curso no encontrado.</p>}
+          {!course && <p className="py-12 text-center text-sm text-slate-500">Curso no encontrado.</p>}
 
           {course && tab === 'resumen' && (
             <div className="space-y-4">
@@ -384,7 +384,7 @@ export function CoursePanel({ open, slug, course: rawCourse, onClose, onEdit, on
                   <InfoRow label="Días de clase" value={scheduleText(course.schedule)} />
                   {course.schedule && course.schedule.length > 0 && (
                     <div>
-                      <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Horarios</dt>
+                      <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Horarios</dt>
                       <dd className="mt-1 space-y-1">
                         {course.schedule.map((s, i) => (
                           <span key={`${s.day}-${i}`} className="mr-1 inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700">
@@ -424,7 +424,7 @@ export function CoursePanel({ open, slug, course: rawCourse, onClose, onEdit, on
                 <p className="text-sm font-bold text-slate-900 dark:text-white">Administración</p>
                 <div className="mt-3 flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2.5 dark:bg-slate-800/40">
                   <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-                    <Power className="h-4 w-4 text-slate-400" />
+                    <Power className="h-4 w-4 text-slate-500" />
                     {course.isActive ? 'Curso activo' : 'Curso inactivo'}
                   </div>
                   <Switch checked={course.isActive} onCheckedChange={() => onToggle(course)} aria-label="Activar o desactivar curso" />
@@ -437,7 +437,7 @@ export function CoursePanel({ open, slug, course: rawCourse, onClose, onEdit, on
                   >
                     <Trash2 className="h-4 w-4" /> Eliminar curso
                   </Button>
-                  <p className="mt-2 text-[11px] leading-4 text-slate-400">
+                  <p className="mt-2 text-[11px] leading-4 text-slate-500">
                     Eliminar un curso quita sus asignaciones. Las cuotas y pagos ya generados no se modifican.
                   </p>
                 </div>
@@ -449,21 +449,21 @@ export function CoursePanel({ open, slug, course: rawCourse, onClose, onEdit, on
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-bold text-slate-900 dark:text-white">
-                  Alumnos <span className="font-medium text-slate-400">({enrolled.length})</span>
+                  Alumnos <span className="font-medium text-slate-500">({enrolled.length})</span>
                 </p>
                 <Button size="sm" className="bg-blue-600 text-white hover:bg-blue-500" onClick={() => { setAssignOpen(true); setAssignSearch('') }}>
                   <Plus className="h-3.5 w-3.5" /> Asignar alumno
                 </Button>
               </div>
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar alumno..." className="pl-10" />
               </div>
 
               {studentsQuery.isLoading ? (
                 <div className="flex justify-center py-10"><Spinner className="h-6 w-6 text-blue-600" /></div>
               ) : filteredEnrolled.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-400 dark:border-slate-700 dark:bg-slate-800/30">
+                <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-800/30">
                   {enrolled.length === 0 ? 'Todavía no hay alumnos asignados.' : 'Sin resultados.'}
                 </div>
               ) : (
@@ -475,7 +475,7 @@ export function CoursePanel({ open, slug, course: rawCourse, onClose, onEdit, on
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{s.fullName}</p>
-                        <p className="truncate text-xs text-slate-400">{s.email}</p>
+                        <p className="truncate text-xs text-slate-500">{s.email}</p>
                       </div>
                       <span className="shrink-0 rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-500/15 dark:text-blue-400">
                         {s.classesPerWeek ?? '—'}x/sem
@@ -497,7 +497,7 @@ export function CoursePanel({ open, slug, course: rawCourse, onClose, onEdit, on
           {course && tab === 'profesores' && (
             <div className="space-y-3">
               <p className="text-sm font-bold text-slate-900 dark:text-white">
-                Profesores <span className="font-medium text-slate-400">({course.teacherName ? 1 : 0})</span>
+                Profesores <span className="font-medium text-slate-500">({course.teacherName ? 1 : 0})</span>
               </p>
               {course.teacherName ? (
                 <div className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
@@ -506,18 +506,18 @@ export function CoursePanel({ open, slug, course: rawCourse, onClose, onEdit, on
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{course.teacherName}</p>
-                    <p className="text-xs text-slate-400">Profesor a cargo</p>
+                    <p className="text-xs text-slate-500">Profesor a cargo</p>
                   </div>
                   <Button variant="outline" size="sm" onClick={() => onEdit(course)}>
                     <Pencil className="h-3.5 w-3.5" /> Cambiar
                   </Button>
                 </div>
               ) : (
-                <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-400 dark:border-slate-700 dark:bg-slate-800/30">
+                <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-800/30">
                   Este curso no tiene profesor asignado.
                 </div>
               )}
-              <p className="text-[11px] leading-4 text-slate-400">
+              <p className="text-[11px] leading-4 text-slate-500">
                 Cada curso tiene un profesor a cargo. La asignación se administra desde Editar curso.
               </p>
             </div>
@@ -545,7 +545,7 @@ export function CoursePanel({ open, slug, course: rawCourse, onClose, onEdit, on
               {classesQuery.isLoading ? (
                 <div className="flex justify-center py-10"><Spinner className="h-6 w-6 text-blue-600" /></div>
               ) : courseClasses.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-400 dark:border-slate-700 dark:bg-slate-800/30">
+                <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-800/30">
                   Este curso no tiene clases programadas.
                 </div>
               ) : (
@@ -560,7 +560,7 @@ export function CoursePanel({ open, slug, course: rawCourse, onClose, onEdit, on
                           <p className="text-sm font-semibold text-slate-900 dark:text-white">
                             {DAY_LABELS[c.dayOfWeek ?? ''] ?? c.dayOfWeek} · {formatTime(c.startTime)}–{formatTime(c.endTime)}
                           </p>
-                          <p className="truncate text-xs text-slate-400">{c.teacherName || 'Sin profesor'}</p>
+                          <p className="truncate text-xs text-slate-500">{c.teacherName || 'Sin profesor'}</p>
                         </div>
                         <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
                           c.isActive
@@ -626,14 +626,14 @@ export function CoursePanel({ open, slug, course: rawCourse, onClose, onEdit, on
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{assignTarget.fullName}</p>
-                    <p className="truncate text-xs text-slate-400">{assignTarget.email}</p>
+                    <p className="truncate text-xs text-slate-500">{assignTarget.email}</p>
                   </div>
                   <button type="button" onClick={() => setAssignTarget(null)} className="text-xs font-semibold text-blue-600 dark:text-blue-400">Cambiar</button>
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Frecuencia semanal</label>
                   {options.length === 0 ? (
-                    <p className="text-xs text-amber-600 dark:text-amber-400">
+                    <p className="text-xs text--700 dark:text-amber-400">
                       Este curso no tiene precios configurados. Configuralos en Precios antes de asignar.
                     </p>
                   ) : (
@@ -649,14 +649,14 @@ export function CoursePanel({ open, slug, course: rawCourse, onClose, onEdit, on
             ) : (
               <div className="space-y-3">
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                   <Input value={assignSearch} onChange={(e) => setAssignSearch(e.target.value)} placeholder="Buscar alumno por nombre o email..." className="pl-10" autoFocus />
                 </div>
                 <div className="max-h-72 overflow-y-auto">
                   {studentsQuery.isLoading ? (
                     <div className="flex justify-center py-8"><Spinner className="h-6 w-6 text-blue-600" /></div>
                   ) : filteredAvailable.length === 0 ? (
-                    <p className="py-8 text-center text-sm text-slate-400">No hay alumnos disponibles.</p>
+                    <p className="py-8 text-center text-sm text-slate-500">No hay alumnos disponibles.</p>
                   ) : (
                     <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                       {filteredAvailable.map((s) => (
@@ -671,9 +671,9 @@ export function CoursePanel({ open, slug, course: rawCourse, onClose, onEdit, on
                             </div>
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{s.fullName}</p>
-                              <p className="truncate text-xs text-slate-400">{s.email}</p>
+                              <p className="truncate text-xs text-slate-500">{s.email}</p>
                             </div>
-                            <Plus className="h-4 w-4 shrink-0 text-slate-400" />
+                            <Plus className="h-4 w-4 shrink-0 text-slate-500" />
                           </button>
                         </li>
                       ))}
@@ -723,7 +723,7 @@ export function CoursePanel({ open, slug, course: rawCourse, onClose, onEdit, on
             <Field label="Curso">
               <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-700 dark:bg-slate-800/60">
                 <span className="truncate text-sm font-semibold text-slate-700 dark:text-slate-200">{course.name}</span>
-                <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-400">Fijo</span>
+                <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-500">Fijo</span>
               </div>
             </Field>
             <Field label="Día">
@@ -806,7 +806,7 @@ function Field({ label, error, children }: { label: string; error?: string; chil
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-start justify-between gap-3">
-      <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{label}</dt>
+      <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</dt>
       <dd className="max-w-[62%] text-right text-sm font-semibold text-slate-700 dark:text-slate-200">{value}</dd>
     </div>
   )

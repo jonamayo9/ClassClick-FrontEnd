@@ -323,11 +323,11 @@ function CertificacionesInner() {
     <div className="space-y-3">
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <label className="mb-1 block text-[11px] font-semibold text-slate-500">Búsqueda (alumno)</label>
+          <label className="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Búsqueda (alumno)</label>
           <Input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1) }} placeholder="Nombre o email" />
         </div>
         <div>
-          <label className="mb-1 block text-[11px] font-semibold text-slate-500">Formación</label>
+          <label className="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Formación</label>
           <SearchableCombobox
             value={trainingId}
             onValueChange={(v) => { setTrainingId(v); setCommissionId(''); setPage(1) }}
@@ -337,7 +337,7 @@ function CertificacionesInner() {
           />
         </div>
         <div>
-          <label className="mb-1 block text-[11px] font-semibold text-slate-500">Comisión</label>
+          <label className="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Comisión</label>
           <SearchableCombobox
             value={commissionId}
             onValueChange={(v) => { setCommissionId(v); setPage(1) }}
@@ -347,7 +347,7 @@ function CertificacionesInner() {
           />
         </div>
         <div>
-          <label className="mb-1 block text-[11px] font-semibold text-slate-500">Tipo de certificado</label>
+          <label className="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Tipo de certificado</label>
           <SelectField value={certificateTypeId} onValueChange={(v) => { setCertificateTypeId(v); setPage(1) }} placeholder="Todos los tipos"
             options={[{ value: '', label: 'Todos los tipos' }, ...types.map((t) => ({ value: t.id, label: t.name }))]}
             aria-label="Tipo de certificado" />
@@ -355,17 +355,17 @@ function CertificacionesInner() {
       </div>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <label className="mb-1 block text-[11px] font-semibold text-slate-500">Estado</label>
+          <label className="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Estado</label>
           <SelectField value={status} onValueChange={(v) => { setStatus(v); setPage(1) }} placeholder="Todos los estados"
             options={[{ value: '', label: 'Todos los estados' }, ...STATUS_ORDER.map((s) => ({ value: s, label: certStatusLabel[s] }))]}
             aria-label="Estado" />
         </div>
         <div>
-          <label className="mb-1 block text-[11px] font-semibold text-slate-500">Solicitada desde</label>
+          <label className="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Solicitada desde</label>
           <DatePicker value={fromDate} onChange={(v) => { setFromDate(v); setPage(1) }} placeholder="Desde" />
         </div>
         <div>
-          <label className="mb-1 block text-[11px] font-semibold text-slate-500">Solicitada hasta</label>
+          <label className="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Solicitada hasta</label>
           <DatePicker value={toDate} onChange={(v) => { setToDate(v); setPage(1) }} placeholder="Hasta" />
         </div>
         <div className="flex items-end">
@@ -384,7 +384,7 @@ function CertificacionesInner() {
             <p className="mt-1 text-sm text-blue-200">Tipos de certificado, solicitudes, pagos y emisión en un solo lugar.</p>
           </div>
           {tab === 'tipos' && (
-            <Button size="sm" className="bg-white text-blue-700 hover:bg-blue-50"
+            <Button size="sm" variant="inverse"
               onClick={() => setTypeModal({ id: '', trainingId: '', trainingName: '', name: '', price: 0, currency: 'ARS', isRequired: false, isActive: true, hasTemplate: false })}>
               + Nuevo tipo
             </Button>
@@ -395,7 +395,7 @@ function CertificacionesInner() {
       <div className="flex gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
         {([['solicitudes', 'Solicitudes'], ['tipos', 'Tipos de certificado']] as const).map(([key, label]) => (
           <button key={key} onClick={() => { setTab(key); setPage(1) }}
-            className={`flex-1 rounded-lg py-2.5 text-sm font-bold transition ${tab === key ? 'bg-white shadow-sm dark:bg-slate-700 dark:text-white' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>
+            className={`flex-1 rounded-lg py-2.5 text-sm font-bold transition ${tab === key ? 'bg-white shadow-sm dark:bg-slate-700 dark:text-white' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-500'}`}>
             {label}
           </button>
         ))}
@@ -420,7 +420,7 @@ function CertificacionesInner() {
           )}
 
           <Card className="p-0">
-            {requestsQuery.isLoading && <div className="flex justify-center py-12 text-slate-400"><Spinner className="h-7 w-7" /></div>}
+            {requestsQuery.isLoading && <div className="flex justify-center py-12 text-slate-500 dark:text-slate-400"><Spinner className="h-7 w-7" /></div>}
             {!requestsQuery.isLoading && requests.length === 0 && (
               <EmptyState icon="🎖️" title="Sin solicitudes" description="No hay solicitudes para los filtros seleccionados." />
             )}
@@ -445,7 +445,7 @@ function CertificacionesInner() {
                         <tr key={r.id} className="hover:bg-blue-50/50 dark:hover:bg-slate-800/50 transition-colors">
                           <td className="px-4 py-3">
                             <p className="font-semibold text-slate-900 dark:text-white">{r.studentName}</p>
-                            <p className="text-[11px] text-slate-400">{r.studentEmail}</p>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400">{r.studentEmail}</p>
                           </td>
                           <td className="px-4 py-3">
                             <p className="font-medium text-slate-800 dark:text-slate-200">{r.certificateTypeName}</p>
@@ -454,16 +454,16 @@ function CertificacionesInner() {
                               {requestPriceFlag(r)}
                             </div>
                           </td>
-                          <td className="px-4 py-3 text-slate-500">
-                            {r.trainingName}<span className="block text-xs text-slate-400">{r.commissionName}</span>
+                          <td className="px-4 py-3 text-slate-500 dark:text-slate-400">
+                            {r.trainingName}<span className="block text-xs text-slate-500 dark:text-slate-400">{r.commissionName}</span>
                           </td>
-                          <td className="px-4 py-3 text-slate-500">{fmtDate(r.createdAtUtc)}</td>
+                          <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{fmtDate(r.createdAtUtc)}</td>
                           <td className="px-4 py-3 text-right font-semibold">
                             {r.status === 'EnRevision'
                               ? <span className="text-violet-600 dark:text-violet-400">A definir</span>
                               : r.priceFrozen > 0
                                 ? <span className="text-slate-900 dark:text-white">{fmtPrice(r.priceFrozen)}</span>
-                                : <span className="text-emerald-600 dark:text-emerald-400">Gratis</span>}
+                                : <span className="text-emerald-700 dark:text-emerald-400">Gratis</span>}
                           </td>
                           <td className="px-4 py-3">
                             <div className="flex flex-col items-center gap-1">
@@ -523,13 +523,13 @@ function CertificacionesInner() {
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0 flex-1">
                           <p className="truncate font-semibold text-slate-900 dark:text-white">{r.studentName}</p>
-                          <p className="text-[11px] text-slate-400">{r.studentEmail}</p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">{r.studentEmail}</p>
                         </div>
                         <span className="shrink-0">{certStatusBadge(r.status)}</span>
                       </div>
                       <div className="mt-2">
                         <p className="text-sm font-medium text-slate-800 dark:text-slate-200">{r.certificateTypeName}</p>
-                        <p className="text-[11px] text-slate-400">{r.trainingName} · {r.commissionName}</p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">{r.trainingName} · {r.commissionName}</p>
                       </div>
                       <div className="mt-2 flex flex-wrap gap-1">
                         {requirementFlag(r.isRequired)}
@@ -544,9 +544,9 @@ function CertificacionesInner() {
                             ? <span className="text-violet-600 dark:text-violet-400">A definir</span>
                             : r.priceFrozen > 0
                               ? fmtPrice(r.priceFrozen)
-                              : <span className="text-emerald-600 dark:text-emerald-400">Gratis</span>}
+                              : <span className="text-emerald-700 dark:text-emerald-400">Gratis</span>}
                         </span>
-                        <span className="text-[11px] text-slate-400">Solicitada {fmtDate(r.createdAtUtc)}</span>
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400">Solicitada {fmtDate(r.createdAtUtc)}</span>
                       </div>
                       <div className="mt-2.5 flex flex-wrap gap-1.5">
                         {r.paymentStatus === 'InReview' && r.latestPaymentId && (
@@ -592,10 +592,10 @@ function CertificacionesInner() {
       {tab === 'tipos' && (
         <>
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-black uppercase tracking-widest text-slate-500">Catálogo ({types.length})</p>
-            {typesQuery.isLoading && <Spinner className="h-4 w-4 text-slate-400" />}
+            <p className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Catálogo ({types.length})</p>
+            {typesQuery.isLoading && <Spinner className="h-4 w-4 text-slate-500 dark:text-slate-400" />}
           </div>
-          {typesQuery.isLoading && <div className="flex justify-center py-12 text-slate-400"><Spinner className="h-7 w-7" /></div>}
+          {typesQuery.isLoading && <div className="flex justify-center py-12 text-slate-500 dark:text-slate-400"><Spinner className="h-7 w-7" /></div>}
           {!typesQuery.isLoading && types.length === 0 && (
             <EmptyState icon="🎖️" title="Sin tipos de certificado" description="Creá el primer tipo para habilitar certificaciones en las formaciones."
               action={{ label: '+ Nuevo tipo', onClick: () => setTypeModal({ id: '', trainingId: '', trainingName: '', name: '', price: 0, currency: 'ARS', isRequired: false, isActive: true, hasTemplate: false }) }} />
@@ -607,7 +607,7 @@ function CertificacionesInner() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{t.name}</p>
-                      <p className="mt-0.5 text-xs text-slate-400">{t.trainingName}</p>
+                      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{t.trainingName}</p>
                     </div>
                     {t.isActive ? <Badge variant="success">Activo</Badge> : <Badge variant="default">Inactivo</Badge>}
                   </div>
@@ -669,10 +669,10 @@ function CertificacionesInner() {
               </div>
               {typeModal.id && (
                 <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-                  <p className="mb-2 text-xs font-black uppercase tracking-widest text-slate-500">Plantilla</p>
+                  <p className="mb-2 text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Plantilla</p>
                   {typeModal.hasTemplate ? (
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs text-emerald-600 dark:text-emerald-400">Plantilla cargada.</p>
+                      <p className="text-xs text-emerald-700 dark:text-emerald-400">Plantilla cargada.</p>
                       <div className="flex gap-2">
                         {typeModal.templateUrl && <Button size="sm" variant="outline" onClick={() => window.open(typeModal.templateUrl!, '_blank')}>Ver</Button>}
                         <Button size="sm" variant="outline" onClick={() => pickFile({ typeId: typeModal.id })} loading={busy}>Reemplazar</Button>
@@ -681,7 +681,7 @@ function CertificacionesInner() {
                   ) : (
                     <Button size="sm" variant="outline" onClick={() => pickFile({ typeId: typeModal.id })} loading={busy}>Cargar plantilla</Button>
                   )}
-                  <p className="mt-1.5 text-[11px] text-slate-400">PDF o imagen. Se usará como plantilla del certificado.</p>
+                  <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">PDF o imagen. Se usará como plantilla del certificado.</p>
                 </div>
               )}
             </>
@@ -712,7 +712,7 @@ function CertificacionesInner() {
           <div className="flex justify-end gap-2 border-t border-slate-200 pt-4 dark:border-slate-700">
             <Button variant="outline" onClick={() => setReviewTarget(null)}>Cancelar</Button>
             <Button variant="danger" loading={busy} onClick={() => doReview('reject')}>Rechazar</Button>
-            <Button loading={busy} className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={() => doReview('approve')}>Aprobar pago</Button>
+            <Button loading={busy} variant="success" onClick={() => doReview('approve')}>Aprobar pago</Button>
           </div>
         </div>
       </Modal>
@@ -720,7 +720,7 @@ function CertificacionesInner() {
       {/* ── Rechazar solicitud ── */}
       <Modal open={!!rejectTarget} onClose={() => setRejectTarget(null)} title="Rechazar solicitud" className="sm:max-w-md">
         <div className="space-y-4 px-5 py-4 sm:px-6">
-          <p className="text-xs text-slate-500">{rejectTarget?.studentName} · {rejectTarget?.certificateTypeName}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{rejectTarget?.studentName} · {rejectTarget?.certificateTypeName}</p>
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Motivo / nota para el alumno</label>
             <textarea value={rejectNote} onChange={(e) => setRejectNote(e.target.value)} rows={3}
@@ -814,11 +814,11 @@ function ReviewPaymentProof({ requestId, paymentId, slug }: { requestId: string;
     <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-700 dark:bg-slate-800">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span>
-          <span className="font-semibold text-slate-500">Método:</span>{' '}
+          <span className="font-semibold text-slate-500 dark:text-slate-400">Método:</span>{' '}
           <span className="text-slate-700 dark:text-slate-200">{paymentMethodLabel[payment.paymentMethod] ?? payment.paymentMethod}</span>
         </span>
         <span>
-          <span className="font-semibold text-slate-500">Total:</span>{' '}
+          <span className="font-semibold text-slate-500 dark:text-slate-400">Total:</span>{' '}
           <span className="font-bold text-slate-900 dark:text-white">{fmtMoney(payment.totalAmount, payment.currency)}</span>
         </span>
       </div>
@@ -855,7 +855,7 @@ function CertificationDetailModal({ request, slug, onClose, onReview, onAttach }
 
   const info = (label: string, value: string) => (
     <div>
-      <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">{label}</span>
+      <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{label}</span>
       <span className="text-sm font-medium text-slate-800 dark:text-slate-100">{value}</span>
     </div>
   )
@@ -873,12 +873,12 @@ function CertificationDetailModal({ request, slug, onClose, onReview, onAttach }
           {paymentFlag(request.paymentStatus)}
           {obligationFlag(request.obligationStatus)}
           {documentFlag(request)}
-          <span className="text-[11px] text-slate-400">{request.commissionName}</span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">{request.commissionName}</span>
         </div>
 
         {/* Solicitud */}
         <section>
-          <h3 className="mb-2 text-xs font-black uppercase tracking-widest text-slate-500">Solicitud</h3>
+          <h3 className="mb-2 text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Solicitud</h3>
           <div className="grid gap-x-6 gap-y-2 rounded-xl border border-slate-200 p-4 text-sm sm:grid-cols-2 dark:border-slate-700">
             {info('Solicitada', fmtDateTime(request.createdAtUtc))}
             {info('Última actualización', fmtDateTime(request.updatedAtUtc))}
@@ -893,12 +893,12 @@ function CertificationDetailModal({ request, slug, onClose, onReview, onAttach }
 
         {/* Pago */}
         <section>
-          <h3 className="mb-2 text-xs font-black uppercase tracking-widest text-slate-500">Pago</h3>
+          <h3 className="mb-2 text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Pago</h3>
           <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
             {loadingPayments ? (
-              <div className="flex justify-center py-4 text-slate-400"><Spinner /></div>
+              <div className="flex justify-center py-4 text-slate-500 dark:text-slate-400"><Spinner /></div>
             ) : !payments || payments.length === 0 ? (
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 {request.status === 'Solicitado' ? 'El alumno todavía no inició el pago.' : 'Sin pagos registrados.'}
               </p>
             ) : (
@@ -910,11 +910,11 @@ function CertificationDetailModal({ request, slug, onClose, onReview, onAttach }
                         {paymentMethodLabel[p.paymentMethod] ?? p.paymentMethod}
                         <span className="ml-2 font-bold text-slate-900 dark:text-white">{fmtMoney(p.totalAmount, p.currency)}</span>
                       </p>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
                         {fmtDateTime(p.createdAtUtc)}
                         {p.status === 'InReview' ? ' · En revisión' : p.status === 'Approved' && p.approvedAtUtc ? ` · Aprobado ${fmtDateTime(p.approvedAtUtc)}` : p.status === 'Rejected' ? ' · Rechazado' : ''}
                       </p>
-                      {p.reviewNote && <p className="mt-0.5 text-[11px] text-slate-500">Nota: {p.reviewNote}</p>}
+                      {p.reviewNote && <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">Nota: {p.reviewNote}</p>}
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
                       {p.latestProofUrl && <a href={p.latestProofUrl} target="_blank" rel="noreferrer"><Button size="sm" variant="outline">Comprobante</Button></a>}
@@ -931,12 +931,12 @@ function CertificationDetailModal({ request, slug, onClose, onReview, onAttach }
 
         {/* Historial */}
         <section>
-          <h3 className="mb-2 text-xs font-black uppercase tracking-widest text-slate-500">Historial de estados</h3>
+          <h3 className="mb-2 text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Historial de estados</h3>
           <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
             {loadingHistory ? (
-              <div className="flex justify-center py-4 text-slate-400"><Spinner /></div>
+              <div className="flex justify-center py-4 text-slate-500 dark:text-slate-400"><Spinner /></div>
             ) : !history || history.length === 0 ? (
-              <p className="text-xs text-slate-400">Sin registros.</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Sin registros.</p>
             ) : (
               <ol className="space-y-0">
                 {history.map((h, i) => {
@@ -951,8 +951,8 @@ function CertificationDetailModal({ request, slug, onClose, onReview, onAttach }
                         <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                           {fromLabel} → {toLabel}
                         </p>
-                        <p className="text-[11px] text-slate-400">{fmtDateTime(h.changedAtUtc)}</p>
-                        {h.note && <p className="mt-0.5 text-[11px] text-slate-500">{h.note}</p>}
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">{fmtDateTime(h.changedAtUtc)}</p>
+                        {h.note && <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{h.note}</p>}
                       </div>
                     </li>
                   )
@@ -964,7 +964,7 @@ function CertificationDetailModal({ request, slug, onClose, onReview, onAttach }
 
         {/* Documento */}
         <section>
-          <h3 className="mb-2 text-xs font-black uppercase tracking-widest text-slate-500">Documento</h3>
+          <h3 className="mb-2 text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Documento</h3>
           <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
             {request.hasFinalDocument && request.finalDocumentUrl ? (
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -975,7 +975,7 @@ function CertificationDetailModal({ request, slug, onClose, onReview, onAttach }
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">Sin documento adjuntado</p>
-                  <p className="text-[11px] text-slate-400">El certificado final se adjunta cuando la solicitud está emitida.</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">El certificado final se adjunta cuando la solicitud está emitida.</p>
                 </div>
                 {request.status === 'Emitido' && (
                   <Button size="sm" onClick={() => onAttach(request)}>Adjuntar certificado</Button>

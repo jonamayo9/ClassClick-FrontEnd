@@ -113,7 +113,7 @@ export function EducativaCommissionClassesPage() {
   const comm = commissionQuery.data
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5 sm:space-y-6">
+    <div className="w-full max-w-none space-y-5 sm:space-y-6">
       <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 px-5 py-6 text-white shadow-lg sm:px-8 sm:py-8">
         <div className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/5 blur-3xl" />
         <div className="relative flex flex-wrap items-end justify-between gap-3">
@@ -124,17 +124,17 @@ export function EducativaCommissionClassesPage() {
               Horarios semanales (NO se generan ocurrencias). Vigentes dentro del período de la comisión.
             </p>
           </div>
-          <Button size="sm" className="bg-white text-blue-700 hover:bg-blue-50" onClick={openCreate}>+ Agregar horario</Button>
+          <Button size="sm" variant="inverse" onClick={openCreate}>+ Agregar horario</Button>
         </div>
       </section>
 
       <div className="flex items-center gap-2 text-sm">
         <Link to={`/educativa/${slug}/commissions`} className="text-blue-600 hover:underline dark:text-blue-400">← Comisiones</Link>
-        <span className="text-slate-300 dark:text-slate-600">·</span>
+        <span className="text-slate-500 dark:text-slate-600">·</span>
         <Link to={`/educativa/${slug}/commissions/${commission}/enrollments`} className="text-blue-600 hover:underline dark:text-blue-400">Alumnos</Link>
       </div>
 
-      {query.isLoading && <div className="flex justify-center py-12 text-slate-400"><Spinner /></div>}
+      {query.isLoading && <div className="flex justify-center py-12 text-slate-500 dark:text-slate-400"><Spinner /></div>}
       {query.isError && <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600 dark:border-red-900 dark:bg-red-950/40 dark:text-red-400">No se pudieron cargar las clases.</p>}
       {!query.isLoading && !query.isError && items.length === 0 && (
         <Card><EmptyState icon="🕘" title="Sin horarios" description="Agregá los horarios recurrentes de esta comisión." /></Card>
@@ -149,7 +149,7 @@ export function EducativaCommissionClassesPage() {
                   <span className="rounded-lg bg-blue-50 px-3 py-2 text-sm font-bold text-blue-700 dark:bg-blue-950 dark:text-blue-300">{c.dayLabel}</span>
                   <div>
                     <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{c.timeLabel}</p>
-                    <p className="text-xs text-slate-400">Clase recurrente semanal</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">Clase recurrente semanal</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">

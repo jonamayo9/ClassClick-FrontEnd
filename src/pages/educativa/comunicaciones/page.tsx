@@ -269,7 +269,7 @@ export function EducativaCommunicationsPage() {
               <DatePicker value={scheduledAt} onChange={setScheduledAt} />
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-3">
-              <input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => setAttachment(e.target.files?.[0] ?? null)} className="text-xs text-slate-500" />
+              <input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => setAttachment(e.target.files?.[0] ?? null)} className="text-xs text-slate-500 dark:text-slate-400" />
               <Button size="sm" variant="primary" disabled={!title || !body} loading={createCommunication.isPending} onClick={() => createCommunication.mutate()}>
                 {scheduledAt ? 'Programar comunicado' : 'Crear borrador'}
               </Button>
@@ -287,7 +287,7 @@ export function EducativaCommunicationsPage() {
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0">
                           <p className="break-words font-bold text-slate-800 dark:text-slate-100">{c.title}</p>
-                          <p className="mt-0.5 break-words text-xs text-slate-500">
+                          <p className="mt-0.5 break-words text-xs text-slate-500 dark:text-slate-400">
                             {c.priority} · {progress.total} destinatario{progress.total === 1 ? '' : 's'}
                             {progress.unread > 0 ? ` · ${progress.unread} sin leer` : ''}
                           </p>
@@ -326,7 +326,7 @@ export function EducativaCommunicationsPage() {
                             />
                           </div>
                         ) : (
-                          <p className="mt-1 text-xs text-slate-400">Sin destinatarios asignados.</p>
+                          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Sin destinatarios asignados.</p>
                         )}
                       </div>
                     </div>
@@ -358,8 +358,8 @@ export function EducativaCommunicationsPage() {
                 {(threadsQuery.data?.items ?? []).map((t) => (
                   <button key={t.id} onClick={() => setActiveThread(t.id)} className={`w-full px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 ${activeThread === t.id ? 'bg-violet-50 dark:bg-violet-950/30' : ''}`}>
                     <div className="flex justify-between gap-2"><p className="font-bold text-slate-800 dark:text-slate-100">{t.subject}</p>{t.unread > 0 && <Badge variant="warning">{t.unread}</Badge>}</div>
-                    <p className="text-xs text-slate-500">{t.participants.map((p) => p.name).join(', ')}</p>
-                    {t.lastMessage && <p className="mt-1 line-clamp-1 text-xs text-slate-400">{t.lastMessage.body}</p>}
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t.participants.map((p) => p.name).join(', ')}</p>
+                    {t.lastMessage && <p className="mt-1 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">{t.lastMessage.body}</p>}
                   </button>
                 ))}
               </div>
@@ -371,12 +371,12 @@ export function EducativaCommunicationsPage() {
               <>
                 <div className="border-b border-slate-200 p-4 dark:border-slate-800">
                   <h2 className="font-black text-slate-900 dark:text-white">{threadDetailQuery.data?.subject}</h2>
-                  <p className="text-xs text-slate-500">{threadDetailQuery.data?.participants.map((p) => p.name).join(', ')}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{threadDetailQuery.data?.participants.map((p) => p.name).join(', ')}</p>
                 </div>
                 <div className="max-h-[420px] space-y-3 overflow-y-auto p-4">
                   {(threadDetailQuery.data?.messages ?? []).map((m) => (
                     <div key={m.id} className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
-                      <div className="flex justify-between gap-2"><p className="text-xs font-bold text-slate-700 dark:text-slate-200">{m.senderName}</p><span className="text-[10px] text-slate-400">{new Date(m.createdAtUtc).toLocaleString('es-AR')}</span></div>
+                      <div className="flex justify-between gap-2"><p className="text-xs font-bold text-slate-700 dark:text-slate-200">{m.senderName}</p><span className="text-[10px] text-slate-500">{new Date(m.createdAtUtc).toLocaleString('es-AR')}</span></div>
                       <p className="mt-1 whitespace-pre-line text-sm text-slate-600 dark:text-slate-300">{m.body}</p>
                     </div>
                   ))}
@@ -410,7 +410,7 @@ export function EducativaCommunicationsPage() {
           <Card className="overflow-hidden">
             <div className="border-b border-slate-200 p-4 dark:border-slate-800">
               <h2 className="font-black text-slate-900 dark:text-white">Mis preferencias</h2>
-              <p className="text-xs text-slate-500">Las notificaciones operativas se envían igualmente.</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Las notificaciones operativas se envían igualmente.</p>
             </div>
             {settingsQuery.isLoading ? <div className="flex justify-center p-8"><Spinner /></div> : (
               <div className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -451,7 +451,7 @@ export function EducativaCommunicationsPage() {
           {recipientsQuery.isLoading ? (
             <div className="flex justify-center py-8"><Spinner /></div>
           ) : recipientsQuery.isError ? (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-600 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+            <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
               <p>No se pudo cargar el detalle de destinatarios.</p>
               <Button size="sm" variant="outline" className="mt-2" onClick={() => recipientsQuery.refetch()}>Reintentar</Button>
             </div>
@@ -465,17 +465,17 @@ export function EducativaCommunicationsPage() {
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="break-words text-sm font-bold text-slate-800 dark:text-slate-100">{r.name || 'Sin nombre'}</p>
-                        <p className="text-xs text-slate-500">{roleLabel[r.role] ?? r.role ?? '—'}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{roleLabel[r.role] ?? r.role ?? '—'}</p>
                       </div>
                       <Badge variant={r.isRead ? 'success' : 'warning'}>{r.isRead ? 'Leído' : 'Sin leer'}</Badge>
                     </div>
-                    <dl className="mt-2 grid gap-1 text-xs text-slate-500 sm:grid-cols-2">
+                    <dl className="mt-2 grid gap-1 text-xs text-slate-500 dark:text-slate-400 sm:grid-cols-2">
                       <div className="min-w-0">
-                        <dt className="font-semibold text-slate-400">Notificado</dt>
+                        <dt className="font-semibold text-slate-500 dark:text-slate-400">Notificado</dt>
                         <dd className="break-words">{fmtDateTime(r.notifiedAtUtc)}</dd>
                       </div>
                       <div className="min-w-0">
-                        <dt className="font-semibold text-slate-400">Lectura</dt>
+                        <dt className="font-semibold text-slate-500 dark:text-slate-400">Lectura</dt>
                         <dd className="break-words">{r.isRead ? fmtDateTime(r.readAtUtc) : 'Sin leer'}</dd>
                       </div>
                     </dl>

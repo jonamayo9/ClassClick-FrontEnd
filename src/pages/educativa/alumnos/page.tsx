@@ -212,17 +212,17 @@ function AlumnosInner() {
             <h1 className="text-xl font-black sm:text-2xl">Alumnos</h1>
             <p className="mt-1 text-sm text-blue-200">Alta individual, alta masiva y gestión de alumnos</p>
           </div>
-          <Button size="sm" className="bg-white text-blue-700 hover:bg-blue-50" onClick={openCreate}>+ Nuevo alumno</Button>
+          <Button size="sm" variant="inverse" onClick={openCreate}>+ Nuevo alumno</Button>
         </div>
       </div>
 
       {/* Alta masiva por Excel */}
       <Card className="p-5 sm:p-6">
         <h2 className="text-lg font-black">Nuevo alumno</h2>
-        <p className="mb-4 text-sm text-slate-500">Alta inicial — luego completa su perfil desde la app</p>
+        <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">Alta inicial — luego completa su perfil desde la app</p>
         <div className="mb-4 rounded-xl border border-blue-100 bg-blue-50 p-4 dark:border-blue-900 dark:bg-blue-950">
           <h3 className="text-sm font-bold">Alta masiva por Excel</h3>
-          <p className="mt-0.5 text-xs text-slate-500">Cargá varios alumnos desde un archivo .xlsx. Los datos adicionales (teléfono, fecha de nacimiento, país, etc.) se completan desde el perfil del alumno.</p>
+          <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">Cargá varios alumnos desde un archivo .xlsx. Los datos adicionales (teléfono, fecha de nacimiento, país, etc.) se completan desde el perfil del alumno.</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <Button type="button" variant="outline" size="sm" onClick={downloadTemplate}>Descargar plantilla</Button>
             <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()}>Importar Excel</Button>
@@ -231,7 +231,7 @@ function AlumnosInner() {
           {importResult && (
             <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 dark:border-emerald-900/50 dark:bg-emerald-950/30">
               <p className="text-sm font-bold text-emerald-800 dark:text-emerald-200">Importación: {importResult.created} creados · {importResult.enrolled} inscriptos · {importResult.skipped} omitidos</p>
-              {importResult.errors.map((e, i) => <p key={i} className="mt-1 text-xs text-rose-600 dark:text-rose-400">{e}</p>)}
+              {importResult.errors.map((e, i) => <p key={i} className="mt-1 text-xs text-rose-700 dark:text-rose-400">{e}</p>)}
             </div>
           )}
         </div>
@@ -245,9 +245,9 @@ function AlumnosInner() {
             <Field label="Contraseña *"><Input type="password" autoComplete="new-password" value={form.password ?? ''} onChange={(e) => setForm({ ...form, password: e.target.value })} /></Field>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" loading={saving} className="bg-blue-600 text-white hover:bg-blue-700">Crear alumno</Button>
+            <Button type="submit" loading={saving} variant="blue">Crear alumno</Button>
             <Button type="button" variant="outline" onClick={() => { setEditing(null); setForm({ firstName: '', lastName: '', email: '', password: '', dni: '', phone: '', whatsAppNumber: '', dateOfBirth: '', country: '', province: '' }) }}>Limpiar</Button>
-            <p className="text-xs text-slate-400">El alumno completa el resto de sus datos desde su perfil.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">El alumno completa el resto de sus datos desde su perfil.</p>
           </div>
         </form>
       </Card>
@@ -256,7 +256,7 @@ function AlumnosInner() {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <h2 className="text-lg font-black">Listado</h2>
-            <span className="text-xs text-slate-400">({total} alumnos)</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">({total} alumnos)</span>
           </div>
         </div>
         <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -289,7 +289,7 @@ function AlumnosInner() {
           </div>
         )}
 
-        {query.isLoading && <div className="flex justify-center py-12 text-slate-400"><Spinner /></div>}
+        {query.isLoading && <div className="flex justify-center py-12 text-slate-500 dark:text-slate-400"><Spinner /></div>}
         {!query.isLoading && query.isError && (
           <EmptyState icon="👥" title="No se pudieron cargar los alumnos" description="Intentá nuevamente." />
         )}
@@ -321,9 +321,9 @@ function AlumnosInner() {
                           </div>
                         </div>
                       </td>
-                      <td className="px-3 py-3 text-slate-500">{s.email}</td>
-                      <td className="px-3 py-3 text-slate-500">{s.dni || '—'}</td>
-                      <td className="px-3 py-3 text-slate-500">{s.dateOfBirth ? fmtDate(s.dateOfBirth) : '—'}</td>
+                      <td className="px-3 py-3 text-slate-500 dark:text-slate-400">{s.email}</td>
+                      <td className="px-3 py-3 text-slate-500 dark:text-slate-400">{s.dni || '—'}</td>
+                      <td className="px-3 py-3 text-slate-500 dark:text-slate-400">{s.dateOfBirth ? fmtDate(s.dateOfBirth) : '—'}</td>
                       <td className="px-3 py-3 text-center">
                         <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${s.registrationCompleted ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300'}`}>{s.registrationCompleted ? 'Registrado' : 'Pendiente'}</span>
                       </td>
@@ -350,7 +350,7 @@ function AlumnosInner() {
                   <div className="flex items-center gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-medium">{s.fullName}</div>
-                      <div className="truncate text-xs text-slate-400">{s.email}</div>
+                      <div className="truncate text-xs text-slate-500 dark:text-slate-400">{s.email}</div>
                     </div>
                     <div className="flex shrink-0 items-center gap-2" onClick={(e) => e.stopPropagation()}>
                       <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-bold ${s.isActive ? 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300' : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300'}`}>{s.isActive ? 'Activo' : 'Inactivo'}</span>
@@ -393,7 +393,7 @@ function AlumnosInner() {
           )}
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="outline" onClick={() => setEnrollTarget(null)}>Cancelar</Button>
-            <Button loading={enrolling} className="bg-blue-600 text-white hover:bg-blue-700" onClick={enroll} disabled={!enrollCommissionId}>Inscribir</Button>
+            <Button loading={enrolling} variant="blue" onClick={enroll} disabled={!enrollCommissionId}>Inscribir</Button>
           </div>
         </div>
       </Modal>
@@ -409,7 +409,7 @@ function AlumnosInner() {
               </p>
               <div className="flex justify-end gap-3 pt-2">
                 <Button variant="outline" onClick={() => setToggleTarget(null)}>Cancelar</Button>
-                <Button loading={toggling} className="bg-red-600 text-white hover:bg-red-700" onClick={toggleActive}>Desactivar</Button>
+                <Button loading={toggling} variant="danger" onClick={toggleActive}>Desactivar</Button>
               </div>
             </>
           ) : (
@@ -419,7 +419,7 @@ function AlumnosInner() {
               </p>
               <div className="flex justify-end gap-3 pt-2">
                 <Button variant="outline" onClick={() => setToggleTarget(null)}>Cancelar</Button>
-                <Button loading={toggling} className="bg-blue-600 text-white hover:bg-blue-700" onClick={toggleActive}>Activar</Button>
+                <Button loading={toggling} variant="blue" onClick={toggleActive}>Activar</Button>
               </div>
             </>
           )}
@@ -448,7 +448,7 @@ function AlumnosInner() {
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setShowForm(false)}>Cancelar</Button>
-            <Button loading={saving} className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => save()}>Guardar cambios</Button>
+            <Button loading={saving} variant="blue" onClick={() => save()}>Guardar cambios</Button>
           </div>
         </div>
       </Modal>

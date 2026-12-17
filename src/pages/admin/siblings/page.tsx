@@ -32,9 +32,9 @@ type KpiTone = 'blue' | 'green' | 'amber' | 'cyan'
 
 const kpiTones: Record<KpiTone, { icon: string; text: string }> = {
   blue: { icon: 'bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400', text: 'text-blue-600 dark:text-blue-400' },
-  green: { icon: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400', text: 'text-emerald-600 dark:text-emerald-400' },
-  amber: { icon: 'bg-amber-100 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400', text: 'text-amber-600 dark:text-amber-400' },
-  cyan: { icon: 'bg-cyan-100 text-cyan-600 dark:bg-cyan-500/15 dark:text-cyan-400', text: 'text-cyan-600 dark:text-cyan-400' },
+  green: { icon: 'bg-emerald-100 text--700 dark:bg-emerald-500/15 dark:text-emerald-400', text: 'text--700 dark:text-emerald-400' },
+  amber: { icon: 'bg-amber-100 text--700 dark:bg-amber-500/15 dark:text-amber-400', text: 'text--700 dark:text-amber-400' },
+  cyan: { icon: 'bg-cyan-100 text--700 dark:bg-cyan-500/15 dark:text-cyan-400', text: 'text--700 dark:text-cyan-400' },
 }
 
 const avatarColors = ['bg-blue-500', 'bg-emerald-500', 'bg-violet-500', 'bg-amber-500', 'bg-rose-500', 'bg-cyan-500']
@@ -286,7 +286,7 @@ function SiblingsPageInner() {
             className={`-mb-px whitespace-nowrap border-b-2 pb-2.5 text-sm font-semibold transition ${
               tab === t.key
                 ? 'border-blue-600 text-blue-600 dark:border-blue-500 dark:text-blue-400'
-                : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'
+                : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-500'
             }`}
           >
             {t.label}
@@ -300,7 +300,7 @@ function SiblingsPageInner() {
           <Card className="p-4 sm:p-5">
             <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
               <div className="relative min-w-0 lg:flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <Input
                   value={groupSearchInput}
                   onChange={(e) => { setGroupSearchInput(e.target.value); debounceGroup(e.target.value) }}
@@ -324,7 +324,7 @@ function SiblingsPageInner() {
               <span className="text-xs text-slate-500 dark:text-slate-400">
                 {groupsTotal} {groupsTotal === 1 ? 'grupo' : 'grupos'} {hasGroupFilters ? 'encontrados' : 'en total'}
               </span>
-              {groupsQuery.isFetching && <span className="text-xs text-slate-400">Actualizando...</span>}
+              {groupsQuery.isFetching && <span className="text-xs text-slate-500">Actualizando...</span>}
             </div>
           </Card>
 
@@ -373,7 +373,7 @@ function SiblingsPageInner() {
           <Card className="p-4 sm:p-5">
             <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
               <div className="relative min-w-0 lg:flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <Input
                   value={reqSearchInput}
                   onChange={(e) => { setReqSearchInput(e.target.value); debounceRequests(e.target.value) }}
@@ -398,7 +398,7 @@ function SiblingsPageInner() {
               <span className="text-xs text-slate-500 dark:text-slate-400">
                 {requestsTotal} {requestsTotal === 1 ? 'solicitud' : 'solicitudes'} {hasRequestFilters ? 'encontradas' : 'en total'}
               </span>
-              {requestsQuery.isFetching && <span className="text-xs text-slate-400">Actualizando...</span>}
+              {requestsQuery.isFetching && <span className="text-xs text-slate-500">Actualizando...</span>}
             </div>
           </Card>
 
@@ -586,7 +586,7 @@ function GroupsList({ groups, onOpen, onManageBilling, onUnlink, onBreak }: {
                   <Eye className="h-3.5 w-3.5" /> Ver detalle
                 </Button>
                 <Button variant="outline" size="sm" disabled={members.length === 0}
-                  className="h-8 border-rose-200 text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
+                  className="h-8 border-rose-200 text--700 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
                   onClick={() => onBreak(group)}>
                   Desvincular grupo
                 </Button>
@@ -604,7 +604,7 @@ function GroupsList({ groups, onOpen, onManageBilling, onUnlink, onBreak }: {
                   ))}
                 </div>
               ) : (
-                <div className="px-4 py-6 text-center text-sm text-slate-400 dark:text-slate-500">Este grupo no tiene integrantes.</div>
+                <div className="px-4 py-6 text-center text-sm text-slate-500 dark:text-slate-400">Este grupo no tiene integrantes.</div>
               )
             ) : (
               <div className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -618,10 +618,10 @@ function GroupsList({ groups, onOpen, onManageBilling, onUnlink, onBreak }: {
                       </div>
                     </div>
                     <div className="flex items-center justify-between gap-3 sm:justify-end">
-                      <span className={member.isActive ? 'text-xs font-semibold text-emerald-600 dark:text-emerald-400' : 'text-xs font-semibold text-rose-600 dark:text-rose-400'}>
+                      <span className={member.isActive ? 'text-xs font-semibold text--700 dark:text-emerald-400' : 'text-xs font-semibold text--700 dark:text-rose-400'}>
                         {member.isActive ? 'Activo' : 'Inactivo'}
                       </span>
-                      <Button variant="outline" size="sm" className="h-8 border-rose-200 text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
+                      <Button variant="outline" size="sm" className="h-8 border-rose-200 text--700 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
                         onClick={() => onUnlink(group, member)}>
                         Quitar del grupo
                       </Button>
@@ -648,7 +648,7 @@ function RequestsTable({ requests, onOpenDetail, onViewGroup, onReview }: {
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full min-w-[760px] text-sm">
           <thead>
-            <tr className="border-b border-slate-200 text-left text-[11px] font-semibold uppercase tracking-[0.4px] text-slate-400 dark:border-slate-800">
+            <tr className="border-b border-slate-200 text-left text-[11px] font-semibold uppercase tracking-[0.4px] text-slate-500 dark:border-slate-800">
               <th className="px-3 py-3 font-semibold">Solicitante</th>
               <th className="px-3 py-3 font-semibold">Destinatario</th>
               <th className="px-3 py-3 font-semibold">Fecha</th>
@@ -673,13 +673,13 @@ function RequestsTable({ requests, onOpenDetail, onViewGroup, onReview }: {
                       <Avatar name={req.requestedByStudentFullName} />
                       <div className="min-w-0">
                         <p className="truncate font-semibold text-slate-900 dark:text-white">{req.requestedByStudentFullName}</p>
-                        <p className="truncate text-xs text-slate-400">{req.requestedByDni || '—'}</p>
+                        <p className="truncate text-xs text-slate-500">{req.requestedByDni || '—'}</p>
                       </div>
                     </div>
                   </td>
                   <td className="px-3 py-2">
                     <p className="truncate font-medium text-slate-700 dark:text-slate-200">{req.targetStudentFullName}</p>
-                    <p className="truncate text-xs text-slate-400">{req.targetDni || '—'}</p>
+                    <p className="truncate text-xs text-slate-500">{req.targetDni || '—'}</p>
                   </td>
                   <td className="px-3 py-2 text-[13px] text-slate-500 dark:text-slate-400">{formatDateShort(req.createdAtUtc)}</td>
                   <td className="px-3 py-2">
@@ -698,7 +698,7 @@ function RequestsTable({ requests, onOpenDetail, onViewGroup, onReview }: {
                         <>
                           <Button variant="outline" size="sm" className="h-8 text-[11px] border-emerald-200 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-900/50 dark:text-emerald-400 dark:hover:bg-emerald-950/30"
                             onClick={() => onReview('approve', req.id)}>Aprobar</Button>
-                          <Button variant="outline" size="sm" className="h-8 text-[11px] border-rose-200 text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
+                          <Button variant="outline" size="sm" className="h-8 text-[11px] border-rose-200 text--700 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
                             onClick={() => onReview('reject', req.id)}>Rechazar</Button>
                         </>
                       )}
@@ -727,13 +727,13 @@ function RequestsTable({ requests, onOpenDetail, onViewGroup, onReview }: {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{req.requestedByStudentFullName}</p>
-                  <p className="truncate text-xs text-slate-400">Vincular con {req.targetStudentFullName}</p>
+                  <p className="truncate text-xs text-slate-500">Vincular con {req.targetStudentFullName}</p>
                 </div>
                 <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${getRequestStatusBadgeClass(req.status)}`}>
                   {getRequestStatusLabel(req.status)}
                 </span>
               </div>
-              <p className="mt-2 text-[11px] text-slate-400">{formatDateShort(req.createdAtUtc)}</p>
+              <p className="mt-2 text-[11px] text-slate-500">{formatDateShort(req.createdAtUtc)}</p>
               <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5 dark:border-slate-800" onClick={(e) => e.stopPropagation()}>
                 <Button variant="outline" size="sm" className="h-8 text-[11px]" onClick={() => onOpenDetail(req)}>Ver detalle</Button>
                 {req.familyGroupId && (
@@ -744,7 +744,7 @@ function RequestsTable({ requests, onOpenDetail, onViewGroup, onReview }: {
                   <>
                     <Button variant="outline" size="sm" className="h-8 text-[11px] border-emerald-200 text-emerald-700 dark:border-emerald-900/50 dark:text-emerald-400"
                       onClick={() => onReview('approve', req.id)}>Aprobar</Button>
-                    <Button variant="outline" size="sm" className="h-8 text-[11px] border-rose-200 text-rose-600 dark:border-rose-900/50 dark:text-rose-400"
+                    <Button variant="outline" size="sm" className="h-8 text-[11px] border-rose-200 text--700 dark:border-rose-900/50 dark:text-rose-400"
                       onClick={() => onReview('reject', req.id)}>Rechazar</Button>
                   </>
                 )}
@@ -911,7 +911,7 @@ function GroupPanel({ open, slug, familyGroupId, onClose, onOpenStudent }: {
                 ref={closeButtonRef}
                 onClick={onClose}
                 aria-label="Cerrar"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-400 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-700 dark:hover:bg-slate-800"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-700 dark:hover:bg-slate-800"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -953,7 +953,7 @@ function GroupPanel({ open, slug, familyGroupId, onClose, onOpenStudent }: {
               <Button type="button" variant="outline" size="sm" onClick={() => void detailQuery.refetch()}>Reintentar</Button>
             </div>
           ) : !group ? (
-            <p className="py-12 text-center text-sm text-slate-400">Grupo familiar no encontrado.</p>
+            <p className="py-12 text-center text-sm text-slate-500">Grupo familiar no encontrado.</p>
           ) : tab === 'resumen' ? (
             <div className="space-y-4">
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/40">
@@ -979,7 +979,7 @@ function GroupPanel({ open, slug, familyGroupId, onClose, onOpenStudent }: {
                     aria-label="Activar o desactivar compartir cuotas"
                   />
                 </div>
-                <p className="mt-3 text-[11px] leading-4 text-slate-400">
+                <p className="mt-3 text-[11px] leading-4 text-slate-500">
                   Habilitar Compartir cuotas permite el acceso compartido previsto por el sistema, pero no fusiona ni modifica
                   obligaciones económicas: no cambia titulares, importes, deudas, pagos, becas ni vencimientos.
                 </p>
@@ -999,10 +999,10 @@ function GroupPanel({ open, slug, familyGroupId, onClose, onOpenStudent }: {
           ) : (
             <div className="space-y-3">
               <p className="text-sm font-bold text-slate-900 dark:text-white">
-                Integrantes <span className="font-medium text-slate-400">({members.length})</span>
+                Integrantes <span className="font-medium text-slate-500">({members.length})</span>
               </p>
               {members.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-400 dark:border-slate-700 dark:bg-slate-800/30">
+                <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-800/30">
                   Este grupo no tiene integrantes.
                 </div>
               ) : (
@@ -1013,7 +1013,7 @@ function GroupPanel({ open, slug, familyGroupId, onClose, onOpenStudent }: {
                         <Avatar name={member.fullName} size="lg" />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{member.fullName}</p>
-                          <p className="truncate text-xs text-slate-400">DNI {member.dni || '—'}</p>
+                          <p className="truncate text-xs text-slate-500">DNI {member.dni || '—'}</p>
                         </div>
                         <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
                           member.isActive
@@ -1086,7 +1086,7 @@ function GroupPanel({ open, slug, familyGroupId, onClose, onOpenStudent }: {
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-start justify-between gap-3">
-      <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{label}</dt>
+      <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</dt>
       <dd className="max-w-[62%] text-right text-sm font-semibold text-slate-700 dark:text-slate-200">{value}</dd>
     </div>
   )
@@ -1188,7 +1188,7 @@ function LinkModal({ open, onClose }: { open: boolean; onClose: () => void }) {
             {error}
           </div>
         )}
-        <p className="text-[11px] leading-4 text-slate-400">
+        <p className="text-[11px] leading-4 text-slate-500">
           La vinculación no modifica cuotas, pagos ni obligaciones económicas.
         </p>
       </div>
@@ -1273,7 +1273,7 @@ function RequestDetailModal({
             className="border-orange-200 text-orange-700 hover:bg-orange-50 dark:border-orange-900/50 dark:text-orange-400 dark:hover:bg-orange-950/30"
             onClick={() => onReview('request-docs')}>Pedir documentación</Button>
           <Button type="button" variant="outline" size="sm"
-            className="border-rose-200 text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
+            className="border-rose-200 text--700 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
             onClick={() => onReview('reject')}>Rechazar</Button>
           <Button type="button" size="sm" className="bg-emerald-600 text-white hover:bg-emerald-700"
             onClick={() => onReview('approve')}>Aprobar</Button>
@@ -1298,12 +1298,12 @@ function RequestDetailModal({
           <>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Solicita</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Solicita</p>
                 <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">{request.requestedByStudentFullName || '-'}</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">DNI: {request.requestedByDni || '-'}</p>
               </div>
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Destino</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Destino</p>
                 <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">{request.targetStudentFullName || '-'}</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">DNI: {request.targetDni || '-'}</p>
               </div>
@@ -1311,17 +1311,17 @@ function RequestDetailModal({
 
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/50">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Estado</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Estado</p>
                 <span className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${getRequestStatusBadgeClass(request.status)}`}>
                   {getRequestStatusLabel(request.status)}
                 </span>
               </div>
               <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/50">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Creada</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Creada</p>
                 <p className="mt-2 text-sm font-medium text-slate-900 dark:text-white">{formatDate(request.createdAtUtc)}</p>
               </div>
               <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/50">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Revisada</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Revisada</p>
                 <p className="mt-2 text-sm font-medium text-slate-900 dark:text-white">{formatDate(request.reviewedAtUtc)}</p>
               </div>
             </div>
@@ -1334,7 +1334,7 @@ function RequestDetailModal({
 
             {request.note && (
               <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/50">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Nota original</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Nota original</p>
                 <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">{request.note}</p>
               </div>
             )}
@@ -1348,7 +1348,7 @@ function RequestDetailModal({
 
             {request.adminReviewNote && (
               <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/50">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Nota del administrador</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Nota del administrador</p>
                 <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">{request.adminReviewNote}</p>
               </div>
             )}
@@ -1356,7 +1356,7 @@ function RequestDetailModal({
             <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/50">
               <div className="mb-3 flex items-center justify-between gap-3">
                 <p className="text-sm font-semibold text-slate-900 dark:text-white">Documentos adjuntos</p>
-                <p className="text-xs text-slate-400">{documents.length} archivo(s)</p>
+                <p className="text-xs text-slate-500">{documents.length} archivo(s)</p>
               </div>
               {documentsLoading ? (
                 <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500 dark:border-slate-600 dark:bg-slate-800/30 dark:text-slate-400">
@@ -1368,7 +1368,7 @@ function RequestDetailModal({
                   <Button type="button" variant="outline" size="sm" onClick={onRetry}>Reintentar</Button>
                 </div>
               ) : documents.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-400 dark:border-slate-600 dark:bg-slate-800/30 dark:text-slate-500">
+                <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500 dark:border-slate-600 dark:bg-slate-800/30 dark:text-slate-400">
                   No hay documentación cargada.
                 </div>
               ) : (
@@ -1376,7 +1376,7 @@ function RequestDetailModal({
                   {documents.map((doc) => (
                     <div key={doc.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-600 dark:bg-slate-800">
                       <div className="flex min-w-0 items-center gap-2.5">
-                        <FileText className="h-4 w-4 shrink-0 text-slate-400" />
+                        <FileText className="h-4 w-4 shrink-0 text-slate-500" />
                         <div className="min-w-0">
                           <p className="truncate text-sm font-medium text-slate-900 dark:text-white">{doc.fileName || '-'}</p>
                           <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -1411,7 +1411,7 @@ function DocumentPreviewModal({ url, fileName, isImage, isPdf, onClose }: {
             <a href={url} target="_blank" rel="noopener noreferrer" download
               className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800">Descargar</a>
             <button onClick={onClose} aria-label="Cerrar"
-              className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 text-slate-400 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-500 dark:hover:bg-slate-800">
+              className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-400 dark:hover:bg-slate-800">
               <X className="h-4 w-4" />
             </button>
           </div>

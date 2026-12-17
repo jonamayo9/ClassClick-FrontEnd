@@ -37,6 +37,12 @@ export function EducativaExpedientePage() {
   if (query.isLoading) return <div className="flex justify-center p-12"><Spinner /></div>
   if (query.isError || !query.data) return <Card className="p-6 text-sm text-red-600">No se pudo cargar el expediente.</Card>
   const d = query.data
+  const access = d.access ?? { isActive: false }
+  const personal = d.personal ?? {}
+  const enrollments = d.enrollments ?? []
+  const documents = d.documents ?? []
+  const guardians = d.guardians ?? []
+  const movements = d.movements ?? []
 
   return (
     <div className="space-y-5">
@@ -44,20 +50,20 @@ export function EducativaExpedientePage() {
         <div>
           <Link className="text-xs font-bold text-violet-600 hover:underline dark:text-violet-400" to={`/educativa/${slug}/alumnos`}>← Alumnos</Link>
           <h1 className="text-2xl font-black text-slate-800 dark:text-white">{d.fullName}</h1>
-          <p className="text-sm text-slate-500">{d.dni ?? 'Sin DNI'} · {d.email ?? 'Sin email'}</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{d.dni ?? 'Sin DNI'} · {d.email ?? 'Sin email'}</p>
         </div>
-        <Badge variant={d.access.isActive ? 'success' : 'danger'}>{d.access.isActive ? 'Acceso activo' : 'Acceso inactivo'}</Badge>
+        <Badge variant={access.isActive ? 'success' : 'danger'}>{access.isActive ? 'Acceso activo' : 'Acceso inactivo'}</Badge>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="p-4">
           <h2 className="font-black text-slate-800 dark:text-white">Datos personales</h2>
           <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
-            <div><dt className="text-xs text-slate-500">Teléfono</dt><dd>{d.personal.phone ?? '—'}</dd></div>
-            <div><dt className="text-xs text-slate-500">WhatsApp</dt><dd>{d.personal.whatsAppNumber ?? '—'}</dd></div>
-            <div><dt className="text-xs text-slate-500">Nacimiento</dt><dd>{date(d.personal.dateOfBirth)}</dd></div>
-            <div><dt className="text-xs text-slate-500">Sede</dt><dd>{d.access.primarySiteName ?? '—'}</dd></div>
-            <div className="col-span-2"><dt className="text-xs text-slate-500">Domicilio</dt><dd>{d.personal.address ?? '—'}{d.personal.province ? `, ${d.personal.province}` : ''}{d.personal.country ? `, ${d.personal.country}` : ''}</dd></div>
+            <div><dt className="text-xs text-slate-500 dark:text-slate-400">Teléfono</dt><dd>{personal.phone ?? '—'}</dd></div>
+            <div><dt className="text-xs text-slate-500 dark:text-slate-400">WhatsApp</dt><dd>{personal.whatsAppNumber ?? '—'}</dd></div>
+            <div><dt className="text-xs text-slate-500 dark:text-slate-400">Nacimiento</dt><dd>{date(personal.dateOfBirth)}</dd></div>
+            <div><dt className="text-xs text-slate-500 dark:text-slate-400">Sede</dt><dd>{access.primarySiteName ?? '—'}</dd></div>
+            <div className="col-span-2"><dt className="text-xs text-slate-500 dark:text-slate-400">Domicilio</dt><dd>{personal.address ?? '—'}{personal.province ? `, ${personal.province}` : ''}{personal.country ? `, ${personal.country}` : ''}</dd></div>
           </dl>
         </Card>
 
@@ -65,20 +71,20 @@ export function EducativaExpedientePage() {
           <h2 className="font-black text-slate-800 dark:text-white">Situación financiera</h2>
           {d.financial ? (
             <div className="mt-3 space-y-2 text-sm">
-              <div className="flex justify-between"><span className="text-slate-500">Total pagado</span><b>{money(d.financial.totalPaid, d.financial.currency)}</b></div>
-              <div className="flex justify-between"><span className="text-slate-500">Saldo</span><b>{money(d.financial.balanceDue, d.financial.currency)}</b></div>
-              <div className="flex justify-between"><span className="text-slate-500">Cuotas vencidas</span><b>{d.financial.overdueCount}</b></div>
+              <div className="flex justify-between"><span className="text-slate-500 dark:text-slate-400">Total pagado</span><b>{money(d.financial.totalPaid, d.financial.currency)}</b></div>
+              <div className="flex justify-between"><span className="text-slate-500 dark:text-slate-400">Saldo</span><b>{money(d.financial.balanceDue, d.financial.currency)}</b></div>
+              <div className="flex justify-between"><span className="text-slate-500 dark:text-slate-400">Cuotas vencidas</span><b>{d.financial.overdueCount}</b></div>
             </div>
-          ) : <p className="mt-3 text-sm text-slate-500">Sin permiso para ver información económica.</p>}
+          ) : <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">Sin permiso para ver información económica.</p>}
         </Card>
 
         <Card className="p-4">
           <h2 className="font-black text-slate-800 dark:text-white">Responsables</h2>
-          {d.guardians.length === 0 ? <p className="mt-2 text-sm text-slate-500">Sin responsables vinculados.</p> : (
+          {guardians.length === 0 ? <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Sin responsables vinculados.</p> : (
             <div className="mt-3 space-y-2">
-              {d.guardians.map((g) => (
+              {guardians.map((g) => (
                 <div key={g.guardianUserId} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-100 p-2 dark:border-slate-800">
-                  <div><p className="text-sm font-bold">{g.fullName}</p><p className="text-xs text-slate-500">{g.relationshipType} · {g.email ?? '—'} · {g.phone ?? '—'}</p></div>
+                  <div><p className="text-sm font-bold">{g.fullName}</p><p className="text-xs text-slate-500 dark:text-slate-400">{g.relationshipType} · {g.email ?? '—'} · {g.phone ?? '—'}</p></div>
                   <div className="flex flex-wrap gap-1 text-[10px]">
                     {g.canViewGrades && <Badge variant="info">Notas</Badge>}
                     {g.canViewPayments && <Badge variant="info">Pagos</Badge>}
@@ -94,11 +100,11 @@ export function EducativaExpedientePage() {
 
         <Card className="p-4">
           <h2 className="font-black text-slate-800 dark:text-white">Documentación</h2>
-          {d.documents.length === 0 ? <p className="mt-2 text-sm text-slate-500">Sin documentos asignados.</p> : (
+          {documents.length === 0 ? <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Sin documentos asignados.</p> : (
             <div className="mt-3 space-y-2">
-              {d.documents.map((doc) => (
+              {documents.map((doc) => (
                 <div key={doc.id} className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 p-2 dark:border-slate-800">
-                  <div><p className="text-sm font-bold">{doc.documentTypeName}</p><p className="text-xs text-slate-500">{date(doc.assignedAtUtc)} · vence {date(doc.expirationDateUtc)}</p></div>
+                  <div><p className="text-sm font-bold">{doc.documentTypeName}</p><p className="text-xs text-slate-500 dark:text-slate-400">{date(doc.assignedAtUtc)} · vence {date(doc.expirationDateUtc)}</p></div>
                   <Badge variant={doc.status === 'Approved' ? 'success' : doc.status === 'Rejected' ? 'danger' : 'warning'}>{doc.status}</Badge>
                 </div>
               ))}
@@ -117,11 +123,11 @@ export function EducativaExpedientePage() {
 
       <Card className="p-4">
         <h2 className="font-black text-slate-800 dark:text-white">Inscripciones</h2>
-        {d.enrollments.length === 0 ? <p className="mt-2 text-sm text-slate-500">Sin inscripciones.</p> : (
+        {enrollments.length === 0 ? <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Sin inscripciones.</p> : (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-sm">
-              <thead><tr className="border-b text-left text-xs uppercase text-slate-500"><th className="py-2">Formación</th><th>Comisión</th><th>Estado</th><th>Situación</th><th>Alta</th></tr></thead>
-              <tbody>{d.enrollments.map((e) => <tr key={e.id} className="border-b border-slate-100 dark:border-slate-800"><td className="py-2">{e.trainingName}<div className="text-xs text-slate-500">{e.categoryName}</div></td><td>{e.commissionName}</td><td><Badge variant="info">{e.status}</Badge></td><td>{e.academicSituation}</td><td>{date(e.enrolledAtUtc)}</td></tr>)}</tbody>
+              <thead><tr className="border-b text-left text-xs uppercase text-slate-500 dark:text-slate-400"><th className="py-2">Formación</th><th>Comisión</th><th>Estado</th><th>Situación</th><th>Alta</th></tr></thead>
+              <tbody>{enrollments.map((e) => <tr key={e.id} className="border-b border-slate-100 dark:border-slate-800"><td className="py-2">{e.trainingName}<div className="text-xs text-slate-500">{e.categoryName}</div></td><td>{e.commissionName}</td><td><Badge variant="info">{e.status}</Badge></td><td>{e.academicSituation}</td><td>{date(e.enrolledAtUtc)}</td></tr>)}</tbody>
             </table>
           </div>
         )}
@@ -129,12 +135,12 @@ export function EducativaExpedientePage() {
 
       <Card className="p-4">
         <h2 className="font-black text-slate-800 dark:text-white">Movimientos</h2>
-        {d.movements.length === 0 ? <p className="mt-2 text-sm text-slate-500">Sin movimientos.</p> : (
+        {movements.length === 0 ? <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Sin movimientos.</p> : (
           <div className="mt-3 space-y-2">
-            {d.movements.map((m) => (
+            {movements.map((m) => (
               <div key={m.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 py-2 text-sm dark:border-slate-800">
-                <div><b>{m.type}</b><div className="text-xs text-slate-500">{m.reason ?? 'Sin motivo'}</div></div>
-                <span className="text-xs text-slate-500">{date(m.createdAtUtc)}</span>
+                <div><b>{m.type}</b><div className="text-xs text-slate-500 dark:text-slate-400">{m.reason ?? 'Sin motivo'}</div></div>
+                <span className="text-xs text-slate-500 dark:text-slate-400">{date(m.createdAtUtc)}</span>
               </div>
             ))}
           </div>

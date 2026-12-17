@@ -13,7 +13,7 @@ import { SearchableCombobox } from '@/components/ui/combobox'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Pagination } from '@/components/ui/pagination'
 import { CollectPaymentModal } from '../components/CollectPaymentModal'
-import { Download, ChevronDown, FileText, FileSpreadsheet, SlidersHorizontal, ReceiptText, Clock, AlertTriangle, CircleCheckBig } from 'lucide-react'
+import { Download, ChevronDown, FileText, FileSpreadsheet, SlidersHorizontal, ReceiptText, Clock, AlertTriangle, CircleCheckBig, CreditCard } from 'lucide-react'
 import {
   fmtDate, fmtMoney,
   EducativaFinancialSummary, EducativaFinancialPage, EducativaObligationRow, EducativaPaymentRow,
@@ -60,7 +60,7 @@ function KpiCard({ icon, label, value, color }: { icon: React.ReactNode; label: 
         {icon}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <p className="text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400 line-clamp-2">{label}</p>
+        <p className="text-[11px] font-semibold leading-tight text-slate-600 dark:text-slate-400 line-clamp-2">{label}</p>
         <p className="text-xl font-black leading-tight text-slate-900 dark:text-white">{value}</p>
       </div>
     </div>
@@ -394,8 +394,8 @@ function PagosInner() {
         <Modal open onClose={() => setReviewTarget(null)} title={`Revisar pago · ${reviewTarget.studentName ?? ''}`} className="sm:max-w-md">
           <div className="space-y-4 px-5 py-4 sm:px-6">
             <div className="grid grid-cols-2 gap-3 text-sm">
-              <div><div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Concepto</div><div className="mt-0.5 font-medium">{reviewTarget.obligationDescription}</div></div>
-              <div><div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total</div><div className="mt-0.5 font-bold">{fmtMoney(reviewTarget.totalAmount, reviewTarget.currency)}</div></div>
+              <div><div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Concepto</div><div className="mt-0.5 font-medium">{reviewTarget.obligationDescription}</div></div>
+              <div><div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total</div><div className="mt-0.5 font-bold">{fmtMoney(reviewTarget.totalAmount, reviewTarget.currency)}</div></div>
             </div>
             {reviewTarget.latestProofUrl && (
               <a href={reviewTarget.latestProofUrl} target="_blank" rel="noreferrer" className="text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400">Ver comprobante</a>
@@ -407,7 +407,7 @@ function PagosInner() {
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setReviewTarget(null)}>Cancelar</Button>
               <Button variant="danger" loading={reviewing} onClick={() => review('reject')}>Rechazar</Button>
-              <Button loading={reviewing} className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={() => review('approve')}>Aprobar</Button>
+              <Button loading={reviewing} variant="success" onClick={() => review('approve')}>Aprobar</Button>
             </div>
           </div>
         </Modal>
@@ -433,12 +433,12 @@ function ObligationsTable({ query, page, onPageChange, onPay, onReceipt, onViewD
 
   return (
     <Card className="p-0">
-      {loading && <div className="flex justify-center py-12 text-slate-400"><div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" /></div>}
+      {loading && <div className="flex justify-center py-12 text-slate-500 dark:text-slate-400"><div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" /></div>}
       {!loading && rows.length === 0 && (
         <div className="py-10 text-center">
-          <p className="text-3xl mb-1">💳</p>
-          <p className="text-slate-500 font-medium text-sm">No hay cuotas para estos filtros</p>
-          <p className="text-xs text-slate-400 mt-0.5">Ajustá los filtros para ver más resultados</p>
+          <CreditCard className="mx-auto mb-2 h-9 w-9 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+          <p className="text-slate-500 dark:text-slate-400 font-medium text-sm">No hay cuotas para estos filtros</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Ajustá los filtros para ver más resultados</p>
         </div>
       )}
       {!loading && rows.length > 0 && (
@@ -464,15 +464,15 @@ function ObligationsTable({ query, page, onPageChange, onPay, onReceipt, onViewD
                 {rows.map((o) => (
                   <tr key={o.id} className={`${isOverdue(o) ? 'bg-red-50/40 dark:bg-red-950/10' : ''} hover:bg-blue-50 dark:hover:bg-slate-800/60 transition-colors`}>
                     <td className="px-4 py-2.5 font-medium text-slate-900 dark:text-white">{o.studentName}</td>
-                    <td className="px-4 py-2.5 text-slate-500">{o.trainingName}</td>
-                    <td className="px-4 py-2.5 text-slate-500">{o.commissionName}</td>
+                    <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400">{o.trainingName}</td>
+                    <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400">{o.commissionName}</td>
                     <td className="px-4 py-2.5">
                       <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${obligationTypeBadge[obligationTypeOf(o)]}`}>
                         {obligationConceptOf(o)}
                       </span>
                     </td>
-                    <td className="px-4 py-2.5 text-slate-500">{o.periodLabel ?? '—'}</td>
-                    <td className="px-4 py-2.5 text-slate-500">{fmtDate(o.dueDateUtc)}</td>
+                    <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400">{o.periodLabel ?? '—'}</td>
+                    <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400">{fmtDate(o.dueDateUtc)}</td>
                     <td className="px-4 py-2.5 text-right text-slate-700 dark:text-slate-300">{fmtMoney(o.amount, o.currency)}</td>
                     <td className="px-4 py-2.5 text-right text-red-500">{o.moraAmount > 0 ? fmtMoney(o.moraAmount, o.currency) : '—'}</td>
                     <td className="px-4 py-2.5 text-right font-semibold text-slate-900 dark:text-white">{fmtMoney(o.totalToPay, o.currency)}</td>
@@ -504,7 +504,7 @@ function ObligationsTable({ query, page, onPageChange, onPay, onReceipt, onViewD
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold text-sm truncate text-slate-900 dark:text-white">{o.studentName}</div>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-xs text-slate-400">{o.trainingName} · {o.commissionName}</span>
+                      <span className="text-xs text-slate-500 dark:text-slate-400">{o.trainingName} · {o.commissionName}</span>
                       <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${obligationTypeBadge[obligationTypeOf(o)]}`}>
                         {obligationConceptOf(o)}
                       </span>
@@ -516,7 +516,7 @@ function ObligationsTable({ query, page, onPageChange, onPay, onReceipt, onViewD
                 </div>
                 <div className="mt-2 flex items-baseline justify-between">
                   <div className="text-lg font-bold text-slate-900 dark:text-white">{fmtMoney(o.totalToPay, o.currency)}</div>
-                  <div className="text-xs text-slate-400">Período {o.periodLabel ?? '—'} · Vto: {fmtDate(o.dueDateUtc)}</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">Período {o.periodLabel ?? '—'} · Vto: {fmtDate(o.dueDateUtc)}</div>
                 </div>
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
                   {o.status === 'Paid' && o.hasReceipt && o.paymentId && (
@@ -549,12 +549,12 @@ function PaymentsTable({ query, page, onPageChange, onReview, onReceipt, onViewD
 
   return (
     <Card className="p-0">
-      {loading && <div className="flex justify-center py-12 text-slate-400"><div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" /></div>}
+      {loading && <div className="flex justify-center py-12 text-slate-500 dark:text-slate-400"><div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" /></div>}
       {!loading && rows.length === 0 && (
         <div className="py-10 text-center">
-          <p className="text-3xl mb-1">💳</p>
-          <p className="text-slate-500 font-medium text-sm">No hay pagos para estos filtros</p>
-          <p className="text-xs text-slate-400 mt-0.5">Ajustá los filtros para ver más resultados</p>
+          <CreditCard className="mx-auto mb-2 h-9 w-9 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+          <p className="text-slate-500 dark:text-slate-400 font-medium text-sm">No hay pagos para estos filtros</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Ajustá los filtros para ver más resultados</p>
         </div>
       )}
       {!loading && rows.length > 0 && (
@@ -579,10 +579,10 @@ function PaymentsTable({ query, page, onPageChange, onReview, onReceipt, onViewD
                 {rows.map((p) => (
                   <tr key={p.id} className="hover:bg-blue-50 dark:hover:bg-slate-800/60 transition-colors">
                     <td className="px-4 py-2.5 font-medium text-slate-900 dark:text-white">{p.studentName}</td>
-                    <td className="px-4 py-2.5 text-slate-500">{p.trainingName}<span className="block text-xs text-slate-400">{p.commissionName}</span></td>
-                    <td className="px-4 py-2.5 text-slate-500">{p.obligationDescription}</td>
-                    <td className="px-4 py-2.5 text-slate-500 text-xs">{paymentMethodLabel[p.paymentMethod] ?? p.paymentMethod}</td>
-                    <td className="px-4 py-2.5 text-slate-500">{fmtDate(p.createdAtUtc)}</td>
+                    <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400">{p.trainingName}<span className="block text-xs text-slate-500 dark:text-slate-400">{p.commissionName}</span></td>
+                    <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400">{p.obligationDescription}</td>
+                    <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400 text-xs">{paymentMethodLabel[p.paymentMethod] ?? p.paymentMethod}</td>
+                    <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400">{fmtDate(p.createdAtUtc)}</td>
                     <td className="px-4 py-2.5 text-right text-slate-700 dark:text-slate-300">{fmtMoney(p.capitalAmount, p.currency)}</td>
                     <td className="px-4 py-2.5 text-right text-red-500">{p.moraAmount > 0 ? fmtMoney(p.moraAmount, p.currency) : '—'}</td>
                     <td className="px-4 py-2.5 text-right font-semibold text-slate-900 dark:text-white">{fmtMoney(p.totalAmount, p.currency)}</td>
@@ -607,13 +607,13 @@ function PaymentsTable({ query, page, onPageChange, onReview, onReceipt, onViewD
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold text-sm truncate text-slate-900 dark:text-white">{p.studentName}</div>
-                    <div className="text-xs text-slate-400 mt-0.5">{p.trainingName} · {p.commissionName}</div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{p.trainingName} · {p.commissionName}</div>
                   </div>
                   <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${enrollmentPaymentStatusBadge[p.status]}`}>{enrollmentPaymentStatusLabel[p.status] ?? p.status}</span>
                 </div>
                 <div className="mt-2 flex items-center justify-between">
                   <div className="text-lg font-bold text-slate-900 dark:text-white">{fmtMoney(p.totalAmount, p.currency)}</div>
-                  <div className="text-xs text-slate-400">{paymentMethodLabel[p.paymentMethod] ?? p.paymentMethod}</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">{paymentMethodLabel[p.paymentMethod] ?? p.paymentMethod}</div>
                 </div>
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
                   {p.status === 'InReview' && <Button variant="outline" size="sm" onClick={() => onReview(p)}>Revisar</Button>}
@@ -702,7 +702,7 @@ function PaymentDetailModal({ payment, slug, onClose }: { payment: EducativaPaym
             <LabelValue label="Método" value={paymentMethodLabel[payment.paymentMethod] ?? payment.paymentMethod} />
             <LabelValue label="Fecha" value={fmtDate(payment.createdAtUtc)} />
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Estado</div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Estado</div>
               <span className={`inline-block mt-0.5 rounded-full px-3 py-1 text-xs font-bold ${enrollmentPaymentStatusBadge[payment.status]}`}>
                 {enrollmentPaymentStatusLabel[payment.status] ?? payment.status}
               </span>
@@ -712,7 +712,7 @@ function PaymentDetailModal({ payment, slug, onClose }: { payment: EducativaPaym
           </div>
           <div className="space-y-3">
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Desglose</div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Desglose</div>
               <div className="space-y-1 text-sm rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
                 <div className="flex justify-between"><span>Capital</span><span>{fmtMoney(payment.capitalAmount, payment.currency)}</span></div>
                 {payment.moraAmount > 0 && <div className="flex justify-between text-red-500"><span>Mora</span><span>{fmtMoney(payment.moraAmount, payment.currency)}</span></div>}
@@ -742,7 +742,7 @@ function PaymentDetailModal({ payment, slug, onClose }: { payment: EducativaPaym
               className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
               rows={2} />
             <div className="flex gap-2">
-              <Button className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={() => review('approve')} loading={reviewing}>Aprobar pago</Button>
+              <Button variant="success" onClick={() => review('approve')} loading={reviewing}>Aprobar pago</Button>
               <Button variant="danger" onClick={() => review('reject')} loading={reviewing}>Rechazar</Button>
             </div>
           </div>
@@ -756,7 +756,7 @@ function PaymentDetailModal({ payment, slug, onClose }: { payment: EducativaPaym
                 <div key={proof.id} className="flex items-center justify-between rounded-lg border border-slate-200 p-3 text-sm dark:border-slate-700">
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="truncate font-medium">{proof.fileName}</span>
-                    <span className="shrink-0 text-xs text-slate-400">{fmtDate(proof.uploadedAtUtc)}</span>
+                    <span className="shrink-0 text-xs text-slate-500 dark:text-slate-400">{fmtDate(proof.uploadedAtUtc)}</span>
                   </div>
                   <Button variant="ghost" size="sm" onClick={() => openProof(proof.id)}>Ver</Button>
                 </div>
@@ -784,10 +784,10 @@ function ObligationDetailModal({ obligation, onClose }: { obligation: EducativaO
             <div className="text-xs text-slate-500 dark:text-slate-400">{obligation.trainingName} · {obligation.commissionName}</div>
           </div>
           <div className="space-y-1 text-sm">
-            <div className="flex justify-between"><span className="text-slate-500">Concepto</span><span className="font-medium">{obligation.description}</span></div>
-            <div className="flex justify-between"><span className="text-slate-500">Tipo</span><span className="font-medium">{obligationConceptOf(obligation)}</span></div>
-            <div className="flex justify-between"><span className="text-slate-500">Vencimiento</span><span className="font-medium">{fmtDate(obligation.dueDateUtc)}</span></div>
-            <div className="flex justify-between"><span className="text-slate-500">Importe</span><span className="font-medium">{fmtMoney(obligation.amount, obligation.currency)}</span></div>
+            <div className="flex justify-between"><span className="text-slate-500 dark:text-slate-400">Concepto</span><span className="font-medium">{obligation.description}</span></div>
+            <div className="flex justify-between"><span className="text-slate-500 dark:text-slate-400">Tipo</span><span className="font-medium">{obligationConceptOf(obligation)}</span></div>
+            <div className="flex justify-between"><span className="text-slate-500 dark:text-slate-400">Vencimiento</span><span className="font-medium">{fmtDate(obligation.dueDateUtc)}</span></div>
+            <div className="flex justify-between"><span className="text-slate-500 dark:text-slate-400">Importe</span><span className="font-medium">{fmtMoney(obligation.amount, obligation.currency)}</span></div>
             {obligation.moraAmount > 0 && <div className="flex justify-between text-red-500"><span>Mora</span><span>{fmtMoney(obligation.moraAmount, obligation.currency)}</span></div>}
             <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold dark:border-slate-600">
               <span>Total</span><span>{fmtMoney(obligation.totalToPay, obligation.currency)}</span>
@@ -796,7 +796,7 @@ function ObligationDetailModal({ obligation, onClose }: { obligation: EducativaO
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Estado</div>
+            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Estado</div>
             <span className={`inline-block mt-0.5 rounded-full px-3 py-1 text-xs font-bold ${statusBadge}`}>{statusLabel}</span>
           </div>
           {obligation.paidAtUtc && <LabelValue label="Pagado" value={fmtDate(obligation.paidAtUtc)} />}
@@ -809,7 +809,7 @@ function ObligationDetailModal({ obligation, onClose }: { obligation: EducativaO
 function LabelValue({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</div>
+      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{label}</div>
       <div className="text-sm font-medium mt-0.5">{value}</div>
     </div>
   )

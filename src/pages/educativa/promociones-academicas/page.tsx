@@ -56,7 +56,7 @@ function PromocionesAcademicasInner() {
       <div>
         <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Educativa · Académico</p>
         <h1 className="text-2xl font-black text-slate-800 dark:text-white">Promoción de alumnos</h1>
-        <p className="text-sm text-slate-500">Pasar alumnos de una comisión o nivel al siguiente, validando correlatividades.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Pasar alumnos de una comisión o nivel al siguiente, validando correlatividades.</p>
       </div>
 
       <Card className="p-4">
@@ -94,9 +94,9 @@ function PromocionesAcademicasInner() {
           <>
             <div className="flex flex-wrap gap-4 border-b border-slate-200 p-4 text-sm dark:border-slate-800">
               <span>Total: <b>{result.total}</b></span>
-              <span className="text-emerald-600">Elegibles: <b>{result.eligible}</b></span>
+              <span className="text-emerald-700">Elegibles: <b>{result.eligible}</b></span>
               <span className="text-blue-600">Promovidos: <b>{result.promoted}</b></span>
-              <span className="text-amber-600">Omitidos: <b>{result.skipped}</b></span>
+              <span className="text-amber-700">Omitidos: <b>{result.skipped}</b></span>
             </div>
             {result.items.length === 0 ? <EmptyState title="Sin alumnos" description="La comisión de origen no tiene inscripciones activas." /> : (
               <div className="overflow-x-auto">
@@ -115,7 +115,7 @@ function PromocionesAcademicasInner() {
                         <td className="px-4 py-3 font-semibold">{i.studentName}</td>
                         <td className="px-4 py-3 text-center"><Badge variant={i.eligible ? 'success' : 'warning'}>{i.eligible ? 'Sí' : 'No'}</Badge></td>
                         <td className="px-4 py-3 text-center"><Badge variant={i.promoted ? 'success' : 'default'}>{i.promoted ? 'Sí' : 'No'}</Badge></td>
-                        <td className="px-4 py-3 text-slate-500">{i.message ?? '—'}</td>
+                        <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{i.message ?? '—'}</td>
                       </tr>
                     ))}
                   </tbody>

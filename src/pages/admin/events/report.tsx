@@ -139,11 +139,11 @@ export default function EventReportPage() {
 }
 
 function MetricCard({ label, value, tone = 'default' }: { label: string; value: string; tone?: 'default' | 'ok' | 'money' }) {
-  const color = tone === 'ok' ? 'text-emerald-600 dark:text-emerald-400' : tone === 'money' ? 'text-violet-700 dark:text-violet-300' : 'text-slate-900 dark:text-white'
+  const color = tone === 'ok' ? 'text--700 dark:text-emerald-400' : tone === 'money' ? 'text-violet-700 dark:text-violet-300' : 'text-slate-900 dark:text-white'
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
       <p className={`text-2xl font-black ${color}`}>{value}</p>
-      <p className="mt-0.5 text-[11px] font-bold uppercase tracking-widest text-slate-400">{label}</p>
+      <p className="mt-0.5 text-[11px] font-bold uppercase tracking-widest text-slate-500">{label}</p>
     </div>
   )
 }
@@ -167,9 +167,9 @@ function SummaryTab({ summary, timeline, loading }: { summary?: import('./hooks'
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-          <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400">Ventas por origen</h3>
+          <h3 className="text-xs font-bold uppercase tracking-widest text-slate-500">Ventas por origen</h3>
           {summary.byOrigin.length === 0 ? (
-            <p className="mt-3 text-sm text-slate-400">Todavía no hay entradas vendidas.</p>
+            <p className="mt-3 text-sm text-slate-500">Todavía no hay entradas vendidas.</p>
           ) : (
             <div className="mt-3 space-y-3">
               {summary.byOrigin.map((o) => {
@@ -191,9 +191,9 @@ function SummaryTab({ summary, timeline, loading }: { summary?: import('./hooks'
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-          <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400">Recaudación por medio</h3>
+          <h3 className="text-xs font-bold uppercase tracking-widest text-slate-500">Recaudación por medio</h3>
           {summary.byPaymentMethod.length === 0 ? (
-            <p className="mt-3 text-sm text-slate-400">Todavía no hay entradas vendidas.</p>
+            <p className="mt-3 text-sm text-slate-500">Todavía no hay entradas vendidas.</p>
           ) : (
             <div className="mt-3 space-y-2">
               {summary.byPaymentMethod.map((m) => (
@@ -211,9 +211,9 @@ function SummaryTab({ summary, timeline, loading }: { summary?: import('./hooks'
 
       {/* Ingresos por horario */}
       <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-        <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400">Ingresos por horario</h3>
+        <h3 className="text-xs font-bold uppercase tracking-widest text-slate-500">Ingresos por horario</h3>
         {!hasCheckIns || !timeline || timeline.checkIns.length === 0 ? (
-          <p className="mt-3 text-sm text-slate-400">Todavía no se registraron ingresos.</p>
+          <p className="mt-3 text-sm text-slate-500">Todavía no se registraron ingresos.</p>
         ) : (
           <div className="mt-3 h-56">
             <ResponsiveContainer width="100%" height="100%">
@@ -270,7 +270,7 @@ export function SalesTab({ filter, setFilter, page, fetching, onResendAccess }: 
       {fetching && items.length === 0 ? (
         <div className="space-y-2">{Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-12 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />)}</div>
       ) : items.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 py-10 text-center text-sm text-slate-400 dark:border-slate-700 dark:bg-slate-800/30 dark:text-slate-500">
+        <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 py-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-800/30 dark:text-slate-400">
           Todavía no hay entradas vendidas.
         </div>
       ) : (
@@ -305,7 +305,7 @@ export function SalesTab({ filter, setFilter, page, fetching, onResendAccess }: 
                     <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">{METHOD_LABEL[s.paymentMethod] ?? s.paymentMethod}</td>
                     <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">{s.origin === 'AdminDoorSale' ? 'Puerta' : 'Online'}</td>
                     <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">{STATUS_LABEL[s.status] ?? s.status}</td>
-                    <td className="px-4 py-2.5 whitespace-nowrap text-xs text-slate-400">{formatEventDate(s.createdAtUtc)} {formatEventTime(s.createdAtUtc)}</td>
+                    <td className="px-4 py-2.5 whitespace-nowrap text-xs text-slate-500">{formatEventDate(s.createdAtUtc)} {formatEventTime(s.createdAtUtc)}</td>
                     {onResendAccess && (
                       <td className="px-4 py-2.5">
                         {isGuest && (
@@ -360,7 +360,7 @@ export function CheckInsTab({ search, setSearch, filters, setFilters, page, setP
       {fetching && items.length === 0 ? (
         <div className="space-y-2">{Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-12 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />)}</div>
       ) : items.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 py-10 text-center text-sm text-slate-400 dark:border-slate-700 dark:bg-slate-800/30 dark:text-slate-500">
+        <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 py-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-800/30 dark:text-slate-400">
           Todavía no se registraron ingresos.
         </div>
       ) : (
@@ -386,9 +386,9 @@ export function CheckInsTab({ search, setSearch, filters, setFilters, page, setP
                     <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">
                       {corrected ? (
                         <span>
-                          <span className="text-slate-400 line-through">{u.quantity}</span>
+                          <span className="text-slate-500 line-through">{u.quantity}</span>
                           {' → '}<b className="text-slate-900 dark:text-white">{effective}</b>
-                          <span className="ml-1 text-[11px] text-emerald-600 dark:text-emerald-400">({u.adjustedQuantity} corregidas)</span>
+                          <span className="ml-1 text-[11px] text--700 dark:text-emerald-400">({u.adjustedQuantity} corregidas)</span>
                         </span>
                       ) : (
                         u.quantity

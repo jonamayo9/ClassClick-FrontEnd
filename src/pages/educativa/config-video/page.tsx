@@ -115,7 +115,7 @@ function ConfigVideoInner() {
       <div>
         <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">SuperAdmin · Video</p>
         <h1 className="text-2xl font-black text-slate-800 dark:text-white">Configuración de videollamadas</h1>
-        <p className="text-sm text-slate-500">Habilitación, límites y consumo por institución.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Habilitación, límites y consumo por institución.</p>
       </div>
 
       <Card className="space-y-4 p-4">
@@ -157,9 +157,9 @@ function ConfigVideoInner() {
             <li>Grabaciones almacenadas: {usage.recordingsCount ?? 0}</li>
             <li>Almacenamiento total actual: {Math.round(storageUsedGb * 100) / 100} GB{storageLimitGb > 0 ? ` de ${storageLimitGb} GB (${storagePercent}%)` : ''}</li>
             <li>Horas grabadas este mes: {hoursUsed}{hoursLimit > 0 ? ` de ${hoursLimit} h (${hoursPercent}%)` : ''}</li>
-            <li className="text-xs text-slate-500">Fuente: {usageQuery.data?.source ?? 'video-service'}</li>
+            <li className="text-xs text-slate-500 dark:text-slate-400">Fuente: {usageQuery.data?.source ?? 'video-service'}</li>
           </ul>
-        ) : <p className="mt-2 text-slate-500">Sin datos de consumo disponibles.</p>}
+        ) : <p className="mt-2 text-slate-500 dark:text-slate-400">Sin datos de consumo disponibles.</p>}
       </Card>
     </div>
   )

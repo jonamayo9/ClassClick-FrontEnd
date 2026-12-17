@@ -198,7 +198,7 @@ export function EducativaManagementPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <p className="font-bold text-slate-800 dark:text-slate-100">{p.title}</p>
-                      <p className="text-xs text-slate-500">{p.type} · {p.studentName ?? p.requesterName} · {p.assignedToName ?? 'Sin asignar'}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{p.type} · {p.studentName ?? p.requesterName} · {p.assignedToName ?? 'Sin asignar'}</p>
                     </div>
                     {statusBadge(p.status)}
                   </div>
@@ -234,7 +234,7 @@ export function EducativaManagementPage() {
               </Select>
               <Button size="sm" variant="primary" disabled={!templateName || !templateBody} loading={createTemplate.isPending} onClick={() => createTemplate.mutate()}>Crear plantilla</Button>
             </div>
-            <p className="mt-2 text-xs text-slate-500">Campos disponibles: {'{student}, {training}, {commission}, {institution}, {cycle}, {date}'}.</p>
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Campos disponibles: {'{student}, {training}, {commission}, {institution}, {cycle}, {date}'}.</p>
           </Card>
 
           <Card className="overflow-hidden">
@@ -245,7 +245,7 @@ export function EducativaManagementPage() {
                   <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 p-4">
                     <div>
                       <p className="font-bold text-slate-800 dark:text-slate-100">{c.studentName} · {c.certificateTypeName}</p>
-                      <p className="text-xs text-slate-500">{c.certificateNumber ?? 'Sin número'}{c.verificationCode ? ` · ${c.verificationCode}` : ''}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{c.certificateNumber ?? 'Sin número'}{c.verificationCode ? ` · ${c.verificationCode}` : ''}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       {statusBadge(c.revokedAtUtc ? 'Revocado' : c.status)}
@@ -341,9 +341,9 @@ export function EducativaManagementPage() {
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <p className="font-bold text-slate-800 dark:text-slate-100">{a.title}</p>
-                        <p className="text-xs text-slate-500">{a.category} · v{a.version} · Vence {a.dueDateUtc ? new Date(a.dueDateUtc).toLocaleDateString('es-AR') : '—'}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{a.category} · v{a.version} · Vence {a.dueDateUtc ? new Date(a.dueDateUtc).toLocaleDateString('es-AR') : '—'}</p>
                         {a.text && <p className="mt-1 whitespace-pre-line text-sm text-slate-600 dark:text-slate-300">{a.text}</p>}
-                        {a.responseNote && <p className="mt-1 text-xs text-slate-500">Respuesta: {a.responseNote}</p>}
+                        {a.responseNote && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Respuesta: {a.responseNote}</p>}
                       </div>
                       <div className="flex items-center gap-2">
                         {statusBadge(a.status)}

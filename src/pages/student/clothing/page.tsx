@@ -256,7 +256,7 @@ function CatalogInner() {
       {/* Search + nav */}
       <div className="flex gap-2">
         <div className="relative flex-1">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+          <svg className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscá producto, categoría o talle..." className="pl-9" />
         </div>
         <Button variant="outline" size="sm" onClick={() => navigate(studentClothingOrdersPath())} className="whitespace-nowrap gap-1.5">
@@ -311,7 +311,7 @@ function CatalogInner() {
                     <img src={imgUrl(img) ?? ''} alt={p.name} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
                   ) : (
                     <div className="flex h-full items-center justify-center">
-                      <svg className="h-12 w-12 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
+                      <svg className="h-12 w-12 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
                     </div>
                   )}
                 </div>
@@ -319,7 +319,7 @@ function CatalogInner() {
                   <p className="text-xs font-bold text-slate-900 dark:text-white line-clamp-2 leading-tight min-h-[2em]">{p.name}</p>
                   <p className="text-base font-black text-violet-600 dark:text-violet-300">{ARS(p.price)}</p>
                   {p.requiresDeposit && p.depositAmount != null && (
-                    <p className="text-[10px] font-semibold text-amber-600">Reservá desde {ARS(p.depositAmount)}</p>
+                    <p className="text-[10px] font-semibold text--700">Reservá desde {ARS(p.depositAmount)}</p>
                   )}
                   <div className="flex items-center gap-1.5 flex-wrap">
                     {available ? (
@@ -331,7 +331,7 @@ function CatalogInner() {
                         <span className="h-1.5 w-1.5 rounded-full bg-rose-500" /> Sin stock
                       </span>
                     )}
-                    {p.hasVariants && <span className="text-[10px] text-slate-400">{p.variants?.length} var.</span>}
+                    {p.hasVariants && <span className="text-[10px] text-slate-500">{p.variants?.length} var.</span>}
                   </div>
                 </div>
               </button>
@@ -346,7 +346,7 @@ function CatalogInner() {
           <div className="relative h-56 bg-slate-50 overflow-hidden sm:rounded-t-2xl dark:bg-slate-800">
             {(() => {
               const img = detailProduct.images?.find((i) => i.isMain)?.imageUrl || detailProduct.images?.[0]?.imageUrl
-              return img ? <img src={imgUrl(img) ?? ''} alt={detailProduct.name} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-6xl text-slate-300">👕</div>
+              return img ? <img src={imgUrl(img) ?? ''} alt={detailProduct.name} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-6xl text-slate-500">👕</div>
             })()}
             <button onClick={() => setDetailProduct(null)}
               className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-xl bg-black/40 text-white backdrop-blur-sm hover:bg-black/60">
@@ -468,12 +468,12 @@ function CatalogInner() {
             <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-700">
               <div>
                 <p className="text-base font-bold text-slate-900 dark:text-white">{buyNow ? 'Comprar ahora' : 'Carrito de compras'}</p>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                   {buyNow ? buyNow.product.name : `${cartCount} producto${cartCount !== 1 ? 's' : ''}`}
                 </p>
               </div>
               <button onClick={() => { setCartOpen(false); cancelBuyNow() }}
-                className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 text-slate-400 hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-800">
+                className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-800">
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
@@ -482,13 +482,13 @@ function CatalogInner() {
               {buyNowLine ? (
                 <div className="flex gap-3 rounded-xl border border-violet-300 bg-violet-50/40 p-3 dark:border-violet-700 dark:bg-violet-950/20">
                   <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800">
-                    {buyNowLine.imageUrl ? <img src={imgUrl(buyNowLine.imageUrl) ?? ''} alt="" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-xl text-slate-300">👕</div>}
+                    {buyNowLine.imageUrl ? <img src={imgUrl(buyNowLine.imageUrl) ?? ''} alt="" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-xl text-slate-500">👕</div>}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{buyNowLine.name}</p>
-                    {buyNowLine.variantName && <p className="text-xs text-slate-400">{buyNowLine.variantName}</p>}
+                    {buyNowLine.variantName && <p className="text-xs text-slate-500">{buyNowLine.variantName}</p>}
                     {buyNowLine.personalizationText && <p className="text-xs text-violet-600 truncate">📝 {buyNowLine.personalizationLabel || 'Personalización'}: {buyNowLine.personalizationText}</p>}
-                    {buyNowLine.requiresDeposit && <p className="text-xs text-amber-600">🔒 Seña: {ARS(buyNowLine.depositAmount || 0)}</p>}
+                    {buyNowLine.requiresDeposit && <p className="text-xs text--700">🔒 Seña: {ARS(buyNowLine.depositAmount || 0)}</p>}
                     <div className="mt-1.5 flex items-center justify-between">
                       <div className="flex items-center gap-0.5 border border-slate-200 rounded-lg overflow-hidden dark:border-slate-600">
                         <button onClick={() => setBuyNowQty((q) => Math.max(1, q - 1))} className="flex h-7 w-7 items-center justify-center text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">−</button>
@@ -499,22 +499,22 @@ function CatalogInner() {
                     </div>
                   </div>
                   <button onClick={cancelBuyNow}
-                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-slate-300 hover:text-red-500 transition">
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:text-red-500 transition">
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                   </button>
                 </div>
               ) : cart.length === 0 ? (
-                <div className="py-12 text-center text-sm text-slate-400">El carrito está vacío.</div>
+                <div className="py-12 text-center text-sm text-slate-500">El carrito está vacío.</div>
               ) : cart.map((item) => (
                 <div key={item.key} className="flex gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-700 dark:bg-slate-900">
                   <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800">
-                    {item.imageUrl ? <img src={imgUrl(item.imageUrl) ?? ''} alt="" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-xl text-slate-300">👕</div>}
+                    {item.imageUrl ? <img src={imgUrl(item.imageUrl) ?? ''} alt="" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-xl text-slate-500">👕</div>}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{item.name}</p>
-                    {item.variantName && <p className="text-xs text-slate-400">{item.variantName}</p>}
+                    {item.variantName && <p className="text-xs text-slate-500">{item.variantName}</p>}
                     {item.personalizationText && <p className="text-xs text-violet-600 truncate">📝 {item.personalizationLabel || 'Personalización'}: {item.personalizationText}</p>}
-                    {item.requiresDeposit && <p className="text-xs text-amber-600">🔒 Seña: {ARS(item.depositAmount || 0)}</p>}
+                    {item.requiresDeposit && <p className="text-xs text--700">🔒 Seña: {ARS(item.depositAmount || 0)}</p>}
                     <div className="mt-1.5 flex items-center justify-between">
                       <div className="flex items-center gap-0.5 border border-slate-200 rounded-lg overflow-hidden dark:border-slate-600">
                         <button onClick={() => updateQty(item.key, -1)} className="flex h-7 w-7 items-center justify-center text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">−</button>
@@ -525,7 +525,7 @@ function CatalogInner() {
                     </div>
                   </div>
                   <button onClick={() => removeItem(item.key)}
-                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-slate-300 hover:text-red-500 transition">
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:text-red-500 transition">
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                   </button>
                 </div>
@@ -549,7 +549,7 @@ function CatalogInner() {
                           className={`rounded-xl border-2 px-3 py-2.5 text-left transition ${payOption === 1 ? 'border-violet-500 bg-violet-50 dark:border-violet-400 dark:bg-violet-950/30' : 'border-slate-200 hover:bg-slate-50 dark:border-slate-700'}`}>
                           <p className="text-xs font-bold text-slate-900 dark:text-white">Pago inicial</p>
                           <p className="text-sm font-black text-violet-600 dark:text-violet-300">{ARS(minInitial)}</p>
-                          <p className="text-[10px] text-slate-400">El resto quedará pendiente para abonarlo después.</p>
+                          <p className="text-[10px] text-slate-500">El resto quedará pendiente para abonarlo después.</p>
                         </button>
                         <button onClick={() => setPayOption(2)}
                           className={`rounded-xl border-2 px-3 py-2.5 text-left transition ${payOption === 2 ? 'border-violet-500 bg-violet-50 dark:border-violet-400 dark:bg-violet-950/30' : 'border-slate-200 hover:bg-slate-50 dark:border-slate-700'}`}>
@@ -562,7 +562,7 @@ function CatalogInner() {
                         className={`w-full rounded-xl border-2 px-3 py-2.5 text-left transition ${payOption === 1 ? 'border-violet-500 bg-violet-50 dark:border-violet-400 dark:bg-violet-950/30' : 'border-slate-200 hover:bg-slate-50 dark:border-slate-700'}`}>
                         <p className="text-xs font-bold text-slate-900 dark:text-white">Pago inicial</p>
                         <p className="text-sm font-black text-violet-600 dark:text-violet-300">{ARS(minInitial)}</p>
-                        <p className="text-[10px] text-slate-400">El resto quedará pendiente para abonarlo después.</p>
+                        <p className="text-[10px] text-slate-500">El resto quedará pendiente para abonarlo después.</p>
                       </button>
                     )}
                   </div>
@@ -575,13 +575,13 @@ function CatalogInner() {
                   {payOption === 1 && (showChoice || onlyDeposit) && (
                     <>
                       <div className="flex justify-between text-violet-600"><span>Pagás ahora</span><span className="font-bold">{ARS(minInitial)}</span></div>
-                      <div className="flex justify-between text-slate-400"><span>Saldo después del pago</span><span className="font-bold">{ARS(fullTotal - minInitial)}</span></div>
+                      <div className="flex justify-between text-slate-500"><span>Saldo después del pago</span><span className="font-bold">{ARS(fullTotal - minInitial)}</span></div>
                     </>
                   )}
                 </div>
 
                 {buyNowLine && (
-                  <p className="text-[11px] text-slate-400">Estás comprando solo este producto. Tu carrito guardado no se modifica.</p>
+                  <p className="text-[11px] text-slate-500">Estás comprando solo este producto. Tu carrito guardado no se modifica.</p>
                 )}
 
                 <div className="flex gap-2">

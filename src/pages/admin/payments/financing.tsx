@@ -164,7 +164,7 @@ export function FinancingRequestsTab() {
               </p>
             </div>
             <div className="shrink-0 text-left sm:text-right">
-              <p className="text-[10px] font-bold uppercase text-slate-400">Cada cuota</p>
+              <p className="text-[10px] font-bold uppercase text-slate-500">Cada cuota</p>
               <p className="text-lg font-black text-slate-900 dark:text-white">
                 {ARS.format(request.installmentAmount)}
               </p>

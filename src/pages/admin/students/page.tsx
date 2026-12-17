@@ -129,9 +129,9 @@ type KpiTone = 'violet' | 'green' | 'blue' | 'amber'
 
 const kpiTones: Record<KpiTone, { icon: string; text: string }> = {
   violet: { icon: 'bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400', text: 'text-violet-600 dark:text-violet-400' },
-  green: { icon: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400', text: 'text-emerald-600 dark:text-emerald-400' },
+  green: { icon: 'bg-emerald-100 text--700 dark:bg-emerald-500/15 dark:text-emerald-400', text: 'text--700 dark:text-emerald-400' },
   blue: { icon: 'bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400', text: 'text-blue-600 dark:text-blue-400' },
-  amber: { icon: 'bg-amber-100 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400', text: 'text-amber-600 dark:text-amber-400' },
+  amber: { icon: 'bg-amber-100 text--700 dark:bg-amber-500/15 dark:text-amber-400', text: 'text--700 dark:text-amber-400' },
 }
 
 export default function StudentsPage() { return <ToastProvider><StudentsPageInner /></ToastProvider> }
@@ -366,7 +366,7 @@ function StudentsPageInner() {
       <Card className="p-4 sm:p-5">
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
           <div className="relative min-w-0 sm:flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <Input
               value={searchInput}
               onChange={(e) => { setSearchInput(e.target.value); debouncedSearch(e.target.value) }}
@@ -406,7 +406,7 @@ function StudentsPageInner() {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <h2 className="text-base font-bold text-slate-900 dark:text-white">Listado de alumnos</h2>
-            <span className="text-xs text-slate-400">({totalCount})</span>
+            <span className="text-xs text-slate-500">({totalCount})</span>
           </div>
           <Button variant="outline" size="sm" onClick={handleExport} loading={exporting} disabled={exporting || totalCount === 0}>
             <Download className="h-3.5 w-3.5" /> Exportar
@@ -425,7 +425,7 @@ function StudentsPageInner() {
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[820px] text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 text-left text-[11px] font-semibold uppercase tracking-[0.4px] text-slate-400 dark:border-slate-800 dark:text-slate-400">
+                  <tr className="border-b border-slate-200 text-left text-[11px] font-semibold uppercase tracking-[0.4px] text-slate-500 dark:border-slate-800 dark:text-slate-400">
                     <th className="px-3 py-3 font-semibold">Nombre</th>
                     <th className="px-3 py-3 font-semibold">Contacto</th>
                     <th className="px-3 py-3 text-center font-semibold">Registro</th>
@@ -444,7 +444,7 @@ function StudentsPageInner() {
                           <StudentAvatar student={s} className="h-10 w-10" />
                           <div className="min-w-0">
                             <div className="truncate font-semibold text-slate-900 transition group-hover:text-blue-600 dark:text-white">{fullName(s)}</div>
-                            <div className="truncate text-xs text-slate-400">{s.dni ? `DNI ${s.dni}` : 'Sin DNI'}</div>
+                            <div className="truncate text-xs text-slate-500">{s.dni ? `DNI ${s.dni}` : 'Sin DNI'}</div>
                           </div>
                         </button>
                       </td>
@@ -459,7 +459,7 @@ function StudentsPageInner() {
                       </td>
                       <td className="px-3 py-2.5 text-center">
                         <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-600 dark:text-slate-300">
-                          <BookOpen className="h-3.5 w-3.5 text-slate-400" /> {s.courseCount}
+                          <BookOpen className="h-3.5 w-3.5 text-slate-500" /> {s.courseCount}
                         </span>
                       </td>
                       <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
@@ -486,9 +486,9 @@ function StudentsPageInner() {
                     <StudentAvatar student={s} className="h-11 w-11" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{fullName(s)}</p>
-                      <p className="truncate text-xs text-slate-400">{s.dni ? `DNI ${s.dni}` : s.email}</p>
+                      <p className="truncate text-xs text-slate-500">{s.dni ? `DNI ${s.dni}` : s.email}</p>
                     </div>
-                    <ChevronRight className="h-5 w-5 shrink-0 text-slate-300 dark:text-slate-600" />
+                    <ChevronRight className="h-5 w-5 shrink-0 text-slate-500 dark:text-slate-600" />
                   </div>
                   <div className="mt-2.5 flex items-center gap-1.5">
                     <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${regBadge(s.isRegistrationCompleted)}`}>{s.isRegistrationCompleted ? 'Registrado' : 'Pendiente'}</span>
@@ -607,7 +607,7 @@ function StudentsPageInner() {
 
                 {importResult.errors.length > 0 && (
                   <div className="mt-2 space-y-1">
-                    <p className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">Errores por fila:</p>
+                    <p className="text-[11px] font-semibold text--700 dark:text-rose-400">Errores por fila:</p>
                     {(() => {
                       const groups: Record<string, { count: number; rows: number[] }> = {}
                       for (const err of importResult.errorDetails?.length ? importResult.errorDetails : importResult.errors.map((e, i) => {
@@ -620,7 +620,7 @@ function StudentsPageInner() {
                       }
                       return Object.entries(groups).map(([msg, info]) => (
                         <details key={msg} className="text-[11px]">
-                          <summary className="cursor-pointer text-rose-600 dark:text-rose-400">{info.count} fila(s): {msg}</summary>
+                          <summary className="cursor-pointer text--700 dark:text-rose-400">{info.count} fila(s): {msg}</summary>
                           {info.rows.length > 0 && (
                             <p className="ml-2 text-slate-500">Filas: {info.rows.join(', ')}</p>
                           )}
@@ -643,7 +643,7 @@ function StudentsPageInner() {
                     const url = URL.createObjectURL(blob)
                     const a = document.createElement('a'); a.href = url; a.download = `errores-importacion-${new Date().toISOString().slice(0, 10)}.csv`; a.click()
                     URL.revokeObjectURL(url)
-                  }} className="mt-2 text-xs font-semibold text-rose-600 underline hover:text-rose-500 dark:text-rose-400">
+                  }} className="mt-2 text-xs font-semibold text--700 underline hover:text-rose-500 dark:text-rose-400">
                     Descargar reporte de errores (CSV)
                   </button>
                 )}
@@ -690,7 +690,7 @@ function StudentsPageInner() {
             </div>
 
             <div className="border-t border-slate-200 pt-4 dark:border-slate-700">
-              <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Contacto</h3>
+              <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2">Contacto</h3>
               <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
                 <RowDetail label="Teléfono" value={detailStudent.phone} />
                 <RowDetail label="WhatsApp" value={detailStudent.whatsAppNumber ?? '—'} />
@@ -711,7 +711,7 @@ function StudentsPageInner() {
             </div>
 
             <div className="border-t border-slate-200 pt-4 dark:border-slate-700">
-              <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Datos personales</h3>
+              <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2">Datos personales</h3>
               <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
                 <RowDetail label="N° de carnet" value={detailStudent.memberNumber} />
                 <RowDetail label="DNI" value={detailStudent.dni} />
@@ -724,14 +724,14 @@ function StudentsPageInner() {
 
             {detailStudent.emergencyContactName && (
               <div className="border-t border-slate-200 pt-4 dark:border-slate-700">
-                <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Emergencia</h3>
+                <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2">Emergencia</h3>
                 <RowDetail label="Contacto" value={`${detailStudent.emergencyContactName} (${detailStudent.emergencyContactPhone ?? '—'})`} />
               </div>
             )}
 
             {detailGuardians.length > 0 && (
               <div className="border-t border-slate-200 pt-4 dark:border-slate-700">
-                <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Tutores / Responsables</h3>
+                <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2">Tutores / Responsables</h3>
                 <div className="space-y-2">
                   {detailGuardians.map((g: any, i: number) => {
                     const waNum = g.whatsAppNumber ?? g.whatsappNumber ?? g.WhatsAppNumber
@@ -763,7 +763,7 @@ function StudentsPageInner() {
 
             {detailStudent.notes && (
               <div className="border-t border-slate-200 pt-4 dark:border-slate-700">
-                <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Notas</h3>
+                <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2">Notas</h3>
                 <p className="text-xs text-slate-600 dark:text-slate-400">{detailStudent.notes}</p>
               </div>
             )}
@@ -771,9 +771,9 @@ function StudentsPageInner() {
             {/* Cursos e inscripciones */}
             <div className="border-t border-slate-200 pt-4 dark:border-slate-700">
               <div className="mb-2 flex items-center justify-between gap-2">
-                <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Cursos e inscripciones</h3>
+                <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Cursos e inscripciones</h3>
                 {(detailCoursesQuery.data?.length ?? 0) > 0 && (
-                  <span className="shrink-0 text-[11px] text-slate-400">
+                  <span className="shrink-0 text-[11px] text-slate-500">
                     {detailCoursesQuery.data!.filter((c) => c.isActive).length} activo(s) · {detailCoursesQuery.data!.length} en total
                   </span>
                 )}
@@ -797,7 +797,7 @@ function StudentsPageInner() {
                         </div>
                         <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${activeBadge(c.isActive)}`}>{c.isActive ? 'Activo' : 'Inactivo'}</span>
                       </div>
-                      <p className="mt-1.5 text-[11px] text-slate-400">Inscripción: {fmtDate(c.enrolledAtUtc)}</p>
+                      <p className="mt-1.5 text-[11px] text-slate-500">Inscripción: {fmtDate(c.enrolledAtUtc)}</p>
                     </div>
                   ))}
                 </div>
@@ -806,7 +806,7 @@ function StudentsPageInner() {
 
             {/* Situación económica */}
             <div className="border-t border-slate-200 pt-4 dark:border-slate-700">
-              <h3 className="mb-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">Situación económica</h3>
+              <h3 className="mb-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">Situación económica</h3>
               {detailAccountQuery.isLoading ? (
                 <div className="flex justify-center py-6"><div className="h-6 w-6 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" /></div>
               ) : detailAccountQuery.isError ? (
@@ -832,7 +832,7 @@ function StudentsPageInner() {
                       <StatTile label="Cuotas pendientes" value={account.pendingCharges} tone="amber" />
                       <StatTile label="Cuotas vencidas" value={account.overdueCharges} tone="rose" />
                     </div>
-                    <p className="mt-1.5 text-[11px] text-slate-400">{account.totalCharges} cuota(s) en total · {account.paidCharges} pagada(s)</p>
+                    <p className="mt-1.5 text-[11px] text-slate-500">{account.totalCharges} cuota(s) en total · {account.paidCharges} pagada(s)</p>
 
                     {upcoming.length > 0 && (
                       <div className="mt-3">
@@ -841,7 +841,7 @@ function StudentsPageInner() {
                           {upcoming.map((ch) => (
                             <div key={`up-${ch.id}`} className="flex items-center justify-between gap-2 text-xs">
                               <span className="truncate text-slate-600 dark:text-slate-300">{ch.courseName} · {monthLabel(ch.month)} {ch.year}</span>
-                              <span className="shrink-0 font-semibold tabular-nums text-slate-700 dark:text-slate-200">{money(ch.finalAmount)} <span className="font-normal text-slate-400">· {fmtDate(ch.dueDateUtc)}</span></span>
+                              <span className="shrink-0 font-semibold tabular-nums text-slate-700 dark:text-slate-200">{money(ch.finalAmount)} <span className="font-normal text-slate-500">· {fmtDate(ch.dueDateUtc)}</span></span>
                             </div>
                           ))}
                         </div>
@@ -854,7 +854,7 @@ function StudentsPageInner() {
                       <div key={g.courseId} className="mt-3 rounded-xl border border-slate-200 dark:border-slate-800">
                         <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-3 py-2 dark:border-slate-800">
                           <p className="truncate text-xs font-bold text-slate-700 dark:text-slate-200">{g.courseName}</p>
-                          <span className="shrink-0 text-[11px] text-slate-400">{g.charges.length} cuota(s)</span>
+                          <span className="shrink-0 text-[11px] text-slate-500">{g.charges.length} cuota(s)</span>
                         </div>
                         <div className="divide-y divide-slate-100 dark:divide-slate-800">
                           {g.charges.map((ch) => {
@@ -865,7 +865,7 @@ function StudentsPageInner() {
                                   <p className="truncate font-medium text-slate-700 dark:text-slate-200">
                                     {monthLabel(ch.month)} {ch.year}{ch.chargeTypeName ? ` · ${ch.chargeTypeName}` : ''}
                                   </p>
-                                  <p className="text-[11px] text-slate-400">
+                                  <p className="text-[11px] text-slate-500">
                                     Vence {fmtDate(ch.dueDateUtc)}{ch.paidAtUtc ? ` · Pagada ${fmtDate(ch.paidAtUtc)}` : ''}
                                   </p>
                                 </div>
@@ -961,7 +961,7 @@ function KpiCard({ icon: Icon, tone, value, label, percent }: {
 function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
     <button type="button" title={label} aria-label={label} onClick={onClick}
-      className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200">
+      className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200">
       {children}
     </button>
   )
@@ -969,14 +969,14 @@ function IconButton({ label, onClick, children }: { label: string; onClick: () =
 
 function StatTile({ label, value, tone }: { label: string; value: string | number; tone: 'rose' | 'emerald' | 'amber' | 'blue' }) {
   const tones: Record<string, string> = {
-    rose: 'text-rose-600 dark:text-rose-400',
-    emerald: 'text-emerald-600 dark:text-emerald-400',
-    amber: 'text-amber-600 dark:text-amber-400',
+    rose: 'text--700 dark:text-rose-400',
+    emerald: 'text--700 dark:text-emerald-400',
+    amber: 'text--700 dark:text-amber-400',
     blue: 'text-blue-600 dark:text-blue-400',
   }
   return (
     <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/40">
-      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{label}</p>
+      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</p>
       <p className={`mt-1 text-base font-bold tabular-nums ${tones[tone]}`}>{value}</p>
     </div>
   )
@@ -987,5 +987,5 @@ function Field({ label, error, children }: { label: string; error?: string; chil
 }
 
 function RowDetail({ label, value, className }: { label: string; value: string | null | undefined; className?: string }) {
-  return <div className={`rounded-xl bg-slate-50 p-3 dark:bg-slate-800 ${className ?? ''}`}><p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">{label}</p><p className="mt-0.5 text-sm font-semibold">{value ?? '-'}</p></div>
+  return <div className={`rounded-xl bg-slate-50 p-3 dark:bg-slate-800 ${className ?? ''}`}><p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">{label}</p><p className="mt-0.5 text-sm font-semibold">{value ?? '-'}</p></div>
 }

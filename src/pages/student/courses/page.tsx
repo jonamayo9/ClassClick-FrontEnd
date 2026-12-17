@@ -61,7 +61,7 @@ export default function StudentCoursesPage() {
                 )}
                 {c.finalPrice != null && (
                   <p className="mt-3 text-right text-sm font-black text-slate-900 dark:text-white">
-                    {ARS_FMT.format(c.finalPrice)}{c.basePrice && c.basePrice !== c.finalPrice ? <span className="ml-1 text-xs font-normal text-slate-400 line-through">{ARS_FMT.format(c.basePrice)}</span> : ''}
+                    {ARS_FMT.format(c.finalPrice)}{c.basePrice && c.basePrice !== c.finalPrice ? <span className="ml-1 text-xs font-normal text-slate-500 line-through">{ARS_FMT.format(c.basePrice)}</span> : ''}
                   </p>
                 )}
               </button>

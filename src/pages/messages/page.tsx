@@ -95,7 +95,7 @@ export function MessagesPage() {
               <button key={t.id} onClick={() => setActive(t.id)} className={`w-full px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 ${active === t.id ? 'bg-violet-50 dark:bg-violet-950/30' : ''}`}>
                 <div className="flex justify-between gap-2"><p className="font-bold text-slate-800 dark:text-slate-100">{t.subject}</p>{t.unread > 0 && <Badge variant="warning">{t.unread}</Badge>}</div>
                 <p className="text-xs text-slate-500">{t.participants.map((p) => p.name).join(', ')}</p>
-                {t.lastMessage && <p className="mt-1 line-clamp-1 text-xs text-slate-400">{t.lastMessage.body}</p>}
+                {t.lastMessage && <p className="mt-1 line-clamp-1 text-xs text-slate-500">{t.lastMessage.body}</p>}
               </button>
             ))}
           </div>
@@ -112,7 +112,7 @@ export function MessagesPage() {
             <div className="max-h-[440px] space-y-3 overflow-y-auto p-4">
               {(detailQuery.data?.messages ?? []).map((m) => (
                 <div key={m.id} className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
-                  <div className="flex justify-between gap-2"><p className="text-xs font-bold text-slate-700 dark:text-slate-200">{m.senderName}</p><span className="text-[10px] text-slate-400">{date(m.createdAtUtc)}</span></div>
+                  <div className="flex justify-between gap-2"><p className="text-xs font-bold text-slate-700 dark:text-slate-200">{m.senderName}</p><span className="text-[10px] text-slate-500">{date(m.createdAtUtc)}</span></div>
                   <p className="mt-1 whitespace-pre-line text-sm text-slate-600 dark:text-slate-300">{m.body}</p>
                 </div>
               ))}

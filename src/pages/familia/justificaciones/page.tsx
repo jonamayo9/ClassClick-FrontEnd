@@ -56,7 +56,7 @@ function FamiliaJustificacionesInner() {
       <div>
         <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Portal familia</p>
         <h1 className="text-2xl font-black text-slate-800 dark:text-white">Justificaciones</h1>
-        <p className="text-sm text-slate-500">Solicitudes del alumno con adjunto, historial y observaciones.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Solicitudes del alumno con adjunto, historial y observaciones.</p>
       </div>
 
       <Card className="p-4">
@@ -88,8 +88,8 @@ function FamiliaJustificacionesInner() {
           <div className="divide-y dark:divide-slate-800">
             {rows.map((r) => (
               <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
-                <div><p className="font-bold">{new Date(r.fromDate).toLocaleDateString('es-AR')} → {new Date(r.toDate).toLocaleDateString('es-AR')}</p><p className="text-xs text-slate-500">{r.type} · {r.reason}{r.hasAttachment ? ' · Adjunto' : ''}</p>{r.reviewNote && <p className="text-xs text-slate-500">Observación: {r.reviewNote}</p>}</div>
-                <div className="flex items-center gap-2"><Badge variant={r.status === 'Approved' ? 'success' : r.status === 'Rejected' ? 'danger' : 'warning'}>{r.status}</Badge>{r.status === 'Approved' && <span className="text-xs text-slate-500">{r.affectedAttendanceCount} faltas</span>}</div>
+                <div><p className="font-bold">{new Date(r.fromDate).toLocaleDateString('es-AR')} → {new Date(r.toDate).toLocaleDateString('es-AR')}</p><p className="text-xs text-slate-500 dark:text-slate-400">{r.type} · {r.reason}{r.hasAttachment ? ' · Adjunto' : ''}</p>{r.reviewNote && <p className="text-xs text-slate-500 dark:text-slate-400">Observación: {r.reviewNote}</p>}</div>
+                <div className="flex items-center gap-2"><Badge variant={r.status === 'Approved' ? 'success' : r.status === 'Rejected' ? 'danger' : 'warning'}>{r.status}</Badge>{r.status === 'Approved' && <span className="text-xs text-slate-500 dark:text-slate-400">{r.affectedAttendanceCount} faltas</span>}</div>
               </div>
             ))}
           </div>

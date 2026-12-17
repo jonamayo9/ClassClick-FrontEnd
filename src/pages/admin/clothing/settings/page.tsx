@@ -16,7 +16,7 @@ function ReadOnlyValue({ label, value }: { label: string; value?: string | null 
   if (!value) return null
   return (
     <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">
-      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">{label}</p>
+      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">{label}</p>
       <p className="mt-0.5 text-sm font-medium break-words text-slate-900 dark:text-white">{value}</p>
     </div>
   )
@@ -225,7 +225,7 @@ function SettingsPageInner() {
                     <ReadOnlyValue label="Alias" value={settings?.companyTransferData.alias} />
                     <ReadOnlyValue label="Titular" value={settings?.companyTransferData.holder} />
                     <ReadOnlyValue label="Banco / Billetera" value={settings?.companyTransferData.bankName} />
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-500">
                       Estos datos se configuran en la empresa y no se duplican acá.
                     </p>
                   </div>
@@ -271,19 +271,19 @@ function SettingsPageInner() {
                 {mpSource === 'company' ? (
                   <div className="space-y-3">
                     <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">
-                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Cuenta de la empresa</p>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Cuenta de la empresa</p>
                       <p className="mt-0.5 text-sm font-medium text-slate-900 dark:text-white">
                         {settings?.mercadoPagoGeneralConnected ? 'Conectada' : 'No conectada'}
                       </p>
                     </div>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-500">
                       Indumentaria utilizará la cuenta de Mercado Pago conectada en la empresa.
                     </p>
                   </div>
                 ) : (
                   <div className="space-y-3">
                     <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">
-                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Cuenta propia de Indumentaria</p>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Cuenta propia de Indumentaria</p>
                       <p className="mt-0.5 text-sm font-medium text-slate-900 dark:text-white">
                         {settings?.mercadoPagoClothingConnected ? 'Cuenta conectada' : 'No conectada'}
                       </p>
@@ -307,7 +307,7 @@ function SettingsPageInner() {
                         Conectar Mercado Pago
                       </Button>
                     )}
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-500">
                       Esta cuenta se usa exclusivamente para compras de Indumentaria. La conexión de la empresa no se modifica.
                     </p>
                   </div>
@@ -327,7 +327,7 @@ function SettingsPageInner() {
             <div className="max-w-xs">
               <Field label="Duración (horas)" value={reservationHours} onChange={setReservationHours} placeholder="72" maxLength={4} />
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               Los pedidos con adelanto aprobado no vencen automáticamente por esta regla.
             </p>
           </Card>

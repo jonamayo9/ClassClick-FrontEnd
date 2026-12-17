@@ -89,9 +89,9 @@ type KpiTone = 'blue' | 'green' | 'slate' | 'cyan'
 
 const kpiTones: Record<KpiTone, { icon: string; text: string }> = {
   blue: { icon: 'bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400', text: 'text-blue-600 dark:text-blue-400' },
-  green: { icon: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400', text: 'text-emerald-600 dark:text-emerald-400' },
+  green: { icon: 'bg-emerald-100 text--700 dark:bg-emerald-500/15 dark:text-emerald-400', text: 'text--700 dark:text-emerald-400' },
   slate: { icon: 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400', text: 'text-slate-500 dark:text-slate-400' },
-  cyan: { icon: 'bg-cyan-100 text-cyan-600 dark:bg-cyan-500/15 dark:text-cyan-400', text: 'text-cyan-600 dark:text-cyan-400' },
+  cyan: { icon: 'bg-cyan-100 text--700 dark:bg-cyan-500/15 dark:text-cyan-400', text: 'text--700 dark:text-cyan-400' },
 }
 
 function ClassesPageInner() {
@@ -296,7 +296,7 @@ function ClassesPageInner() {
       <Card className="p-4 sm:p-5">
         <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
           <div className="relative min-w-0 lg:flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <Input
               value={searchInput}
               onChange={(e) => { setSearchInput(e.target.value); debouncedSearch(e.target.value) }}
@@ -518,7 +518,7 @@ function ClassTable({ classes, onEdit, onToggle, onDelete }: {
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full min-w-[820px] text-sm">
           <thead>
-            <tr className="border-b border-slate-200 text-left text-[11px] font-semibold uppercase tracking-[0.4px] text-slate-400 dark:border-slate-800">
+            <tr className="border-b border-slate-200 text-left text-[11px] font-semibold uppercase tracking-[0.4px] text-slate-500 dark:border-slate-800">
               <th className="px-3 py-3 font-semibold">Curso</th>
               <th className="px-3 py-3 font-semibold">Día</th>
               <th className="px-3 py-3 font-semibold">Horario</th>
@@ -543,13 +543,13 @@ function ClassTable({ classes, onEdit, onToggle, onDelete }: {
                 <td className="px-3 py-2 text-[13px] text-slate-600 dark:text-slate-300">{dayLabel(c.dayOfWeek)}</td>
                 <td className="px-3 py-2 text-[13px] text-slate-500 dark:text-slate-400">
                   <span className="inline-flex items-center gap-1.5">
-                    <Clock className="h-3.5 w-3.5 text-slate-400" />
+                    <Clock className="h-3.5 w-3.5 text-slate-500" />
                     {formatTime(c.startTime)}–{formatTime(c.endTime)}
                   </span>
                 </td>
                 <td className="px-3 py-2">
                   <span className="inline-flex items-center gap-1.5 text-[13px] text-slate-600 dark:text-slate-300">
-                    <UserRound className="h-3.5 w-3.5 text-slate-400" /> {c.teacherName || 'Sin profesor'}
+                    <UserRound className="h-3.5 w-3.5 text-slate-500" /> {c.teacherName || 'Sin profesor'}
                   </span>
                 </td>
                 <td className="px-3 py-2 text-center"><StatusPill active={c.isActive} /></td>
@@ -576,7 +576,7 @@ function ClassTable({ classes, onEdit, onToggle, onDelete }: {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{c.courseName || 'Sin curso'}</p>
-                <p className="mt-0.5 truncate text-xs text-slate-400">{dayLabel(c.dayOfWeek)} · {formatTime(c.startTime)}–{formatTime(c.endTime)}</p>
+                <p className="mt-0.5 truncate text-xs text-slate-500">{dayLabel(c.dayOfWeek)} · {formatTime(c.startTime)}–{formatTime(c.endTime)}</p>
               </div>
               <StatusPill active={c.isActive} />
             </div>
@@ -611,8 +611,8 @@ function IconButton({ label, onClick, danger, children }: {
       onClick={onClick}
       className={`flex h-8 w-8 items-center justify-center rounded-lg transition ${
         danger
-          ? 'text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 dark:hover:text-red-400'
-          : 'text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200'
+          ? 'text-slate-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 dark:hover:text-red-400'
+          : 'text-slate-500 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200'
       }`}
     >
       {children}

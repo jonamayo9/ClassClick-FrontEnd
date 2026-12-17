@@ -299,14 +299,14 @@ export default function StudentEventDetailPage() {
         {/* ─── Tus entradas ─── */}
         {hasTickets && myTickets && (
           <section className="space-y-3">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Tus entradas</h2>
+            <h2 className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Tus entradas</h2>
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                 {myTickets.confirmedQuantity > 0 && (
                   <span className="font-bold text-emerald-700 dark:text-emerald-400">{myTickets.confirmedQuantity} confirmadas</span>
                 )}
                 {myTickets.pendingQuantity > 0 && (
-                  <span className="text-amber-600 dark:text-amber-400">{myTickets.pendingQuantity} pendientes</span>
+                  <span className="text--700 dark:text-amber-400">{myTickets.pendingQuantity} pendientes</span>
                 )}
                 {myTickets.usedQuantity > 0 && (
                   <span className="text-slate-500 dark:text-slate-400">{myTickets.usedQuantity} utilizadas</span>
@@ -333,13 +333,13 @@ export default function StudentEventDetailPage() {
         {showBuySection ? (
           <>
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">{hasTickets ? 'Comprar más entradas' : 'Entrada'}</p>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">{hasTickets ? 'Comprar más entradas' : 'Entrada'}</p>
               <p className="mt-1 text-xl font-black text-slate-900 dark:text-white">
                 {paid ? `${money(event.ticketPrice)} por persona` : 'Gratuita'}
               </p>
 
               {event.capacity != null && (
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-slate-500">
                   Cupo máximo: {event.capacity.toLocaleString('es-AR')}
                   {event.remainingTickets != null && ` · Quedan ${event.remainingTickets}`}
                 </p>
@@ -373,7 +373,7 @@ export default function StudentEventDetailPage() {
                 </div>
 
                 {event.maxTicketsPerStudent != null && (
-                  <p className="mt-2 text-xs text-slate-400">
+                  <p className="mt-2 text-xs text-slate-500">
                     Máximo {event.maxTicketsPerStudent} {event.maxTicketsPerStudent === 1 ? 'entrada' : 'entradas'} por alumno
                     {event.remainingForStudent != null ? ` · Te quedan ${event.remainingForStudent}` : ''}.
                   </p>
@@ -397,7 +397,7 @@ export default function StudentEventDetailPage() {
             {event.purchaseTerms && (
               <div className="mt-4">
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs leading-5 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                  <p className="mb-1 text-xs font-bold uppercase tracking-widest text-slate-400">Condiciones del evento</p>
+                  <p className="mb-1 text-xs font-bold uppercase tracking-widest text-slate-500">Condiciones del evento</p>
                   <p className="whitespace-pre-line">{event.purchaseTerms}</p>
                 </div>
                 <label className="mt-2 flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300">
@@ -423,7 +423,7 @@ export default function StudentEventDetailPage() {
           />
         )}
 
-        <p className="pb-4 text-center text-xs text-slate-400">
+        <p className="pb-4 text-center text-xs text-slate-500">
           <Link to="/student/events" className="font-semibold text-violet-600 hover:underline dark:text-violet-400">Ver todos los eventos</Link>
         </p>
       </div>
@@ -471,14 +471,14 @@ export default function StudentEventDetailPage() {
       <Modal open={!!flow && flow.step === 'transfer'} onClose={() => setFlow(null)} title="Pagar por transferencia" className="sm:max-w-md">
         <div className="space-y-4 p-5">
             <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Detalle</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Detalle</p>
               <div className="mt-2 space-y-1 border-b border-slate-200 pb-3 text-sm dark:border-slate-700">
                 <div className="flex justify-between text-slate-600 dark:text-slate-300">
                   <span>{flow?.purchase.quantity} {flow?.purchase.quantity === 1 ? 'entrada' : 'entradas'} · Base</span>
                   <span>{money(flow?.purchase.totalAmount ?? total)}</span>
                 </div>
                 {surchargeFor(flow?.purchase.totalAmount ?? total, selectedMethod) > 0 && (
-                  <div className="flex justify-between text-amber-600 dark:text-amber-400">
+                  <div className="flex justify-between text--700 dark:text-amber-400">
                     <span>Recargo por transferencia</span>
                     <span>+{money(surchargeFor(flow?.purchase.totalAmount ?? total, selectedMethod))}</span>
                   </div>
@@ -503,9 +503,9 @@ export default function StudentEventDetailPage() {
               type="file"
               accept=".jpg,.jpeg,.png,.webp,.pdf"
               onChange={(e) => setProofFile(e.target.files?.[0] ?? null)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-xs file:font-medium file:text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:file:bg-slate-700 dark:file:text-slate-300"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-xs file:font-medium file:text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:file:bg-slate-700 dark:file:text-slate-500"
             />
-            <p className="mt-1 text-xs text-slate-400">JPG, PNG, WEBP o PDF. Máx 5 MB.</p>
+            <p className="mt-1 text-xs text-slate-500">JPG, PNG, WEBP o PDF. Máx 5 MB.</p>
           </div>
 
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -537,7 +537,7 @@ export default function StudentEventDetailPage() {
             <>
               <p className="text-lg font-black text-slate-900 dark:text-white">{qr.title}</p>
               <p className="text-4xl font-black text-violet-700 dark:text-violet-300">{qr.available}</p>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">entradas disponibles</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-slate-500">entradas disponibles</p>
               <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700">
                 <QRCodeSVG value={qr.value} size={260} level="M" bgColor="#FFFFFF" fgColor="#000000" />
               </div>
@@ -694,14 +694,14 @@ function StudentEventHistoryDetail({ myTickets, onBack }: {
         {/* Tus entradas (historial) */}
         {myTickets.purchases.length > 0 && (
           <section className="space-y-3">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Tus entradas</h2>
+            <h2 className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Tus entradas</h2>
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                 {myTickets.confirmedQuantity > 0 && (
                   <span className="font-bold text-emerald-700 dark:text-emerald-400">{myTickets.confirmedQuantity} confirmadas</span>
                 )}
                 {myTickets.pendingQuantity > 0 && (
-                  <span className="text-amber-600 dark:text-amber-400">{myTickets.pendingQuantity} pendientes</span>
+                  <span className="text--700 dark:text-amber-400">{myTickets.pendingQuantity} pendientes</span>
                 )}
                 {myTickets.usedQuantity > 0 && (
                   <span className="text-slate-500 dark:text-slate-400">{myTickets.usedQuantity} utilizadas</span>

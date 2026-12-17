@@ -140,7 +140,7 @@ function PaymentsPageInner() {
                 className={`min-w-0 rounded-lg px-1 py-2.5 text-xs font-bold transition sm:text-sm ${
                   ctx.tab === tab
                     ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white'
-                    : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                    : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-500'
                 }`}
               >
                 {label}
@@ -241,14 +241,14 @@ function SummaryCards({ ctx }: { ctx: ReturnType<typeof usePaymentsPage> }) {
           <StatCard
             label="En revisión"
             value={ctx.loadingPaySummary ? '…' : String(s.inreview)}
-            color="text-amber-600 dark:text-amber-400"
+            color="text--700 dark:text-amber-400"
             hint="Global · todos los períodos"
             onClick={() => ctx.focusPayments('2')}
           />
           <StatCard
             label="Aprobados"
             value={ctx.loadingPaySummary ? '…' : String(s.approved)}
-            color="text-emerald-600 dark:text-emerald-400"
+            color="text--700 dark:text-emerald-400"
             hint="Según filtros de Cuotas"
           />
           <StatCard
@@ -279,7 +279,7 @@ function StatCard({ label, value, color, hint, onClick }: { label: string; value
     >
       <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</div>
       <div className={`mt-0.5 text-xl font-black ${color ?? 'text-slate-900 dark:text-white'}`}>{value}</div>
-      {hint && <div className="mt-0.5 text-[10px] text-slate-400">{hint}</div>}
+      {hint && <div className="mt-0.5 text-[10px] text-slate-500">{hint}</div>}
     </Card>
   )
 }
@@ -386,7 +386,7 @@ function ChargesTab({ ctx, chargeTypes, exportOpen, setExportOpen, exporting, on
         <Card className="py-12 text-center">
           <p className="text-4xl mb-2">💰</p>
           <p className="text-slate-500 font-medium">No hay cuotas para estos filtros</p>
-          <p className="text-xs text-slate-400 mt-1">Generá cuotas usando el botón superior</p>
+          <p className="text-xs text-slate-500 mt-1">Generá cuotas usando el botón superior</p>
         </Card>
       ) : (
         <>
@@ -462,21 +462,21 @@ function ChargeRow({ charge, index, onPay, onEdit, onViewProof, onViewDetail }: 
     <tr className={`${index % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-slate-50/50 dark:bg-slate-900/50'} hover:bg-blue-50 dark:hover:bg-slate-800/60 transition-colors`}>
       <td className="px-4 py-2.5">
         <div className="font-medium text-slate-900 dark:text-white">{charge.studentFullName}</div>
-        <div className="text-xs text-slate-400">{charge.studentDni}</div>
+        <div className="text-xs text-slate-500">{charge.studentDni}</div>
       </td>
       <td className="px-4 py-2.5 text-center">{chargeTypeBadge(charge)}</td>
       <td className="px-4 py-2.5 text-center text-slate-600 dark:text-slate-300">{financingInstallmentLabel(charge)}</td>
       <td className="px-4 py-2.5 text-slate-500">{formatDisplayName(charge.courseName, 'Curso')}</td>
-      <td className="px-4 py-2.5 text-right text-slate-400">{money(charge.basePrice)}</td>
+      <td className="px-4 py-2.5 text-right text-slate-500">{money(charge.basePrice)}</td>
       <td className="px-4 py-2.5 text-right font-semibold text-slate-900 dark:text-white">{money(charge.finalAmount)}</td>
       <td className="px-4 py-2.5 text-center">
         <span className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold ${badge.classes}`}>{badge.label}</span>
       </td>
       <td className="px-4 py-2.5 text-right">
         <div className="flex flex-col items-end gap-1">
-          <span className="text-xs text-slate-400">Vto: {formatDate(charge.dueDateUtc)}</span>
+          <span className="text-xs text-slate-500">Vto: {formatDate(charge.dueDateUtc)}</span>
           {paid && (
-            <span className="text-[10px] font-medium text-emerald-600">Pagado con {payMethodLabel}</span>
+            <span className="text-[10px] font-medium text--700">Pagado con {payMethodLabel}</span>
           )}
           <span className="flex gap-1">
             {paid ? (
@@ -486,7 +486,7 @@ function ChargeRow({ charge, index, onPay, onEdit, onViewProof, onViewDetail }: 
                 <span className="inline-flex items-center rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-300">Pagada</span>
               )
             ) : cancelled ? (
-              <span className="text-xs font-semibold text-slate-400">Sin acciones</span>
+              <span className="text-xs font-semibold text-slate-500">Sin acciones</span>
             ) : (
               <Button variant="primary" size="sm" onClick={onPay}>Cobrar</Button>
             )}
@@ -521,7 +521,7 @@ function ChargeCard({ charge, onPay, onEdit, onViewProof, onViewDetail }: {
         <div className="min-w-0 flex-1">
           <div className="font-semibold text-sm truncate text-slate-900 dark:text-white">{charge.studentFullName}</div>
           <div className="flex items-center gap-2 mt-0.5">
-            <span className="text-xs text-slate-400">{formatDisplayName(charge.courseName, 'Curso')}</span>
+            <span className="text-xs text-slate-500">{formatDisplayName(charge.courseName, 'Curso')}</span>
             {chargeTypeBadge(charge)}
             {charge.financingInstallmentNumber && charge.financingInstallmentCount && (
               <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-900 dark:text-indigo-300">
@@ -535,11 +535,11 @@ function ChargeCard({ charge, onPay, onEdit, onViewProof, onViewDetail }: {
 
       <div className="mt-2 flex items-baseline justify-between">
         <div className="text-lg font-bold text-slate-900 dark:text-white">{paid ? money(effectivePaid(charge)) : money(charge.finalAmount)}</div>
-        <div className="text-xs text-slate-400">Vto: {formatDate(charge.dueDateUtc)}</div>
+        <div className="text-xs text-slate-500">Vto: {formatDate(charge.dueDateUtc)}</div>
       </div>
 
       {paid && (
-        <div className="mt-1 text-[10px] font-medium text-emerald-600">
+        <div className="mt-1 text-[10px] font-medium text--700">
           Pagado con {payMethodLabel}
         </div>
       )}
@@ -564,7 +564,7 @@ function ChargeCard({ charge, onPay, onEdit, onViewProof, onViewDetail }: {
             <span className="inline-flex items-center rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-300">Pagada</span>
           )
         ) : cancelled ? (
-          <span className="inline-flex items-center px-1 py-1 text-xs font-semibold text-slate-400">Sin acciones disponibles</span>
+          <span className="inline-flex items-center px-1 py-1 text-xs font-semibold text-slate-500">Sin acciones disponibles</span>
         ) : (
           <>
             <Button variant="primary" size="sm" onClick={onPay}>Cobrar</Button>
@@ -789,7 +789,7 @@ function PaymentRow({ payment, index, onViewDetail }: { payment: Payment; index:
           <>
             <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-bold text-violet-700 dark:bg-violet-900/40 dark:text-violet-300">Evento</span>
             <span className="ml-1.5">{payment.eventTitle || 'Entradas de evento'}</span>
-            {payment.eventQuantity != null && <span className="mt-0.5 block text-[10px] text-slate-400">{payment.eventQuantity} entradas</span>}
+            {payment.eventQuantity != null && <span className="mt-0.5 block text-[10px] text-slate-500">{payment.eventQuantity} entradas</span>}
           </>
         ) : (
           <>
@@ -811,7 +811,7 @@ function PaymentRow({ payment, index, onViewDetail }: { payment: Payment; index:
       <td className="px-4 py-2.5 text-slate-500 text-xs">
         {methodLabel}
         {payment.paymentOrigin != null && (
-          <span className="mt-0.5 block text-[10px] text-slate-400 italic">{paymentOriginLabel(payment.paymentOrigin)}</span>
+          <span className="mt-0.5 block text-[10px] text-slate-500 italic">{paymentOriginLabel(payment.paymentOrigin)}</span>
         )}
       </td>
       <td className="px-4 py-2.5 text-slate-500 text-xs">{formatDate(payment.paidAtUtc)}</td>
@@ -831,7 +831,7 @@ function PaymentCard({ payment, onViewDetail }: { payment: Payment; onViewDetail
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <div className="font-semibold text-sm truncate text-slate-900 dark:text-white">{payment.studentFullName}</div>
-          <div className="text-xs text-slate-400 mt-0.5">
+          <div className="text-xs text-slate-500 mt-0.5">
             {isEvent
               ? `${payment.eventTitle || 'Entradas de evento'}${payment.eventQuantity != null ? ` · ${payment.eventQuantity} entradas` : ''}`
               : `${payment.courseName} · ${payment.month}/${payment.year}`}
@@ -851,13 +851,13 @@ function PaymentCard({ payment, onViewDetail }: { payment: Payment; onViewDetail
       </div>
       <div className="mt-2 flex items-center justify-between">
         <div className="text-lg font-bold text-slate-900 dark:text-white">{money(payment.finalAmount)}</div>
-        <div className="text-xs text-slate-400">{methodLabel}</div>
+        <div className="text-xs text-slate-500">{methodLabel}</div>
       </div>
       {payment.paymentOrigin != null && (
-        <div className="mt-0.5 text-[10px] text-slate-400 italic">{paymentOriginLabel(payment.paymentOrigin)}</div>
+        <div className="mt-0.5 text-[10px] text-slate-500 italic">{paymentOriginLabel(payment.paymentOrigin)}</div>
       )}
       <div className="mt-2.5 flex justify-between items-center">
-        <span className="text-xs text-slate-400">{formatDate(payment.paidAtUtc)}</span>
+        <span className="text-xs text-slate-500">{formatDate(payment.paidAtUtc)}</span>
         <Button variant="ghost" size="sm" onClick={onViewDetail}>Detalle</Button>
       </div>
     </Card>
@@ -1035,7 +1035,7 @@ function GenerateChargesModal({ onClose }: { onClose: () => void }) {
                 disabled={!studentId || studentCoursesLoading}
               />
               {studentId && !studentCoursesLoading && studentCourses.length === 0 && (
-                <p className="mt-1 text-xs font-medium text-amber-600 dark:text-amber-400">Este alumno no tiene cursos activos asignados.</p>
+                <p className="mt-1 text-xs font-medium text--700 dark:text-amber-400">Este alumno no tiene cursos activos asignados.</p>
               )}
             </div>
           </div>
@@ -1293,7 +1293,7 @@ function PaymentDetailModal({ payment, onClose }: { payment: Payment; onClose: (
                 <BreakdownRow label={`Beca (${payment.scholarshipName})`} value={-payment.scholarshipDiscountAmount} color="text-purple-600" />
               )}
               {payment.siblingDiscountAmount > 0 && (
-                <BreakdownRow label="Dto. hermano" value={-payment.siblingDiscountAmount} color="text-cyan-600" />
+                <BreakdownRow label="Dto. hermano" value={-payment.siblingDiscountAmount} color="text--700" />
               )}
               {payment.promotionDiscountAmount > 0 && (
                 <BreakdownRow label="Promoción" value={-payment.promotionDiscountAmount} color="text-blue-600" />
@@ -1308,7 +1308,7 @@ function PaymentDetailModal({ payment, onClose }: { payment: Payment; onClose: (
                 <BreakdownRow label="Aumento manual" value={payment.manualIncreaseAmount} color="text-red-600" />
               )}
               {payment.paymentMethodSurchargeAmount > 0 && (
-                <BreakdownRow label="Recargo por método" value={payment.paymentMethodSurchargeAmount} color="text-amber-600" />
+                <BreakdownRow label="Recargo por método" value={payment.paymentMethodSurchargeAmount} color="text--700" />
               )}
               <div className="flex justify-between font-bold border-t border-slate-200 pt-1 mt-1 dark:border-slate-600">
                 <span>Total</span><span>{money(payment.finalAmount)}</span>
@@ -1344,7 +1344,7 @@ function PaymentDetailModal({ payment, onClose }: { payment: Payment; onClose: (
               <div key={sub.id} className="flex items-center justify-between rounded-lg border border-slate-200 p-3 text-sm dark:border-slate-700">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="truncate font-medium">{sub.fileName}</span>
-                  <span className="shrink-0 text-xs text-slate-400">{formatDateTime(sub.uploadedAtUtc)}</span>
+                  <span className="shrink-0 text-xs text-slate-500">{formatDateTime(sub.uploadedAtUtc)}</span>
                 </div>
                 <Button variant="ghost" size="sm" onClick={() => setViewingSubmission(sub.id)}>Ver</Button>
               </div>
@@ -1391,7 +1391,7 @@ function ChargeDetailModal({ charge, onClose }: { charge: Charge; onClose: () =>
                 <BreakdownRow label={`Beca (${charge.scholarshipName})`} value={-charge.scholarshipDiscountAmount} color="text-purple-600" />
               )}
               {charge.siblingDiscountAmount > 0 && (
-                <BreakdownRow label="Dto. hermano" value={-charge.siblingDiscountAmount} color="text-cyan-600" />
+                <BreakdownRow label="Dto. hermano" value={-charge.siblingDiscountAmount} color="text--700" />
               )}
               {charge.lateChargeAmount > 0 && (
                 <BreakdownRow label="Recargo mora" value={charge.lateChargeAmount} color="text-red-600" />
@@ -1404,13 +1404,13 @@ function ChargeDetailModal({ charge, onClose }: { charge: Charge; onClose: () =>
           </div>
 
           {isChargePaid(charge.status) && (charge.paymentMethodSurchargeAmount ?? 0) > 0 && (
-            <div className="mt-1 flex justify-between text-sm font-medium text-amber-600 dark:text-amber-400">
+            <div className="mt-1 flex justify-between text-sm font-medium text--700 dark:text-amber-400">
               <span>Recargo por método de pago</span><span>+{money(charge.paymentMethodSurchargeAmount ?? 0)}</span>
             </div>
           )}
 
           {isChargePaid(charge.status) && (
-            <div className="mt-1 flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-emerald-600 dark:border-slate-600">
+            <div className="mt-1 flex justify-between border-t border-slate-200 pt-2 text-base font-bold text--700 dark:border-slate-600">
               <span>Total pagado</span><span>{money(effectivePaid(charge))}</span>
             </div>
           )}
@@ -1581,7 +1581,7 @@ function ExportPaymentsModal({ ctx, chargeTypes, onClose }: {
               </div>
             </div>
           ) : (
-            <p className="text-sm text-slate-400">Todos los períodos</p>
+            <p className="text-sm text-slate-500">Todos los períodos</p>
           )}
         </div>
 
@@ -1644,7 +1644,7 @@ function ExportPaymentsModal({ ctx, chargeTypes, onClose }: {
               })),
             ]} />
           {enabledMethods.length === 0 && (
-            <p className="mt-1 text-xs text-slate-400">La empresa no tiene métodos de pago habilitados para alumnos.</p>
+            <p className="mt-1 text-xs text-slate-500">La empresa no tiene métodos de pago habilitados para alumnos.</p>
           )}
         </div>
 

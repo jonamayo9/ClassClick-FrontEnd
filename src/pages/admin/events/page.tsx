@@ -122,7 +122,7 @@ export default function EventsPage() {
             action={{ label: 'Crear evento', onClick: () => { setEditItem(null); setFormOpen(true) } }}
           />
         ) : (
-          <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 py-10 text-center text-sm text-slate-400 dark:border-slate-700 dark:bg-slate-800/30 dark:text-slate-500">
+          <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 py-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-800/30 dark:text-slate-400">
             No hay eventos que coincidan con la búsqueda.
           </div>
         )
@@ -183,7 +183,7 @@ function EventCard({ item }: { item: ClassClickEvent }) {
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold text-slate-900 dark:text-white">{item.title}</p>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{formatDateTime(item.startsAt)}</p>
-          {item.location && <p className="mt-0.5 truncate text-xs text-slate-400 dark:text-slate-500">{item.location}</p>}
+          {item.location && <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">{item.location}</p>}
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             <Badge variant={STATUS_META[item.status].variant}>{STATUS_META[item.status].label}</Badge>
             <span className="text-xs font-medium text-slate-600 dark:text-slate-300">{money(item.ticketPrice)}</span>

@@ -95,11 +95,11 @@ export function FamiliaAuthorizationsPage() {
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <p className="font-bold text-slate-800 dark:text-slate-100">{a.title}</p>
-                      <p className="text-xs text-slate-500">{a.category} · v{a.version} · Vence {date(a.dueDateUtc ?? a.expiresAtUtc)}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{a.category} · v{a.version} · Vence {date(a.dueDateUtc ?? a.expiresAtUtc)}</p>
                       {a.description && <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{a.description}</p>}
                       {a.text && <p className="mt-1 whitespace-pre-line rounded-lg bg-slate-50 p-2 text-xs text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">{a.text}</p>}
                       {a.evidenceUrl && <a href={a.evidenceUrl} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs font-semibold text-violet-600 underline">Ver evidencia</a>}
-                      {a.responseNote && <p className="mt-1 text-xs text-slate-500">Respuesta: {a.responseNote}</p>}
+                      {a.responseNote && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Respuesta: {a.responseNote}</p>}
                     </div>
                     {badge(a.status)}
                   </div>

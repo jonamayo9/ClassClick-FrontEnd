@@ -68,7 +68,7 @@ function JustificacionesInner() {
       <div>
         <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Educativa · Académico</p>
         <h1 className="text-2xl font-black text-slate-800 dark:text-white">Justificaciones de asistencia</h1>
-        <p className="text-sm text-slate-500">Rangos multi-día con adjuntos. Al aprobar sólo se justifican ausencias ya registradas.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Rangos multi-día con adjuntos. Al aprobar sólo se justifican ausencias ya registradas.</p>
       </div>
 
       <Card className="overflow-hidden p-0">
@@ -81,7 +81,7 @@ function JustificacionesInner() {
             <option value="Rejected">Rechazadas</option>
           </Select>
         </div>
-        {query.isLoading ? <p className="p-4 text-sm text-slate-500">Cargando…</p> : rows.length === 0 ? (
+        {query.isLoading ? <p className="p-4 text-sm text-slate-500 dark:text-slate-400">Cargando…</p> : rows.length === 0 ? (
           <EmptyState title="Sin justificaciones" description="No hay solicitudes para el filtro seleccionado." />
         ) : (
           <div className="overflow-x-auto">
@@ -103,7 +103,7 @@ function JustificacionesInner() {
                     <td className="px-4 py-3 font-semibold">{row.studentName}</td>
                     <td className="px-4 py-3">{row.fromDate} → {row.toDate}</td>
                     <td className="px-4 py-3">{row.type}</td>
-                    <td className="max-w-xs px-4 py-3 text-slate-500">{row.reason}</td>
+                    <td className="max-w-xs px-4 py-3 text-slate-500 dark:text-slate-400">{row.reason}</td>
                     <td className="px-4 py-3 text-center"><Badge variant={row.status === 'Approved' ? 'success' : row.status === 'Rejected' ? 'danger' : 'warning'}>{row.status}</Badge></td>
                     <td className="px-4 py-3 text-center">{row.affectedAttendanceCount}</td>
                     <td className="px-4 py-3">

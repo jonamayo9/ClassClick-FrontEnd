@@ -165,7 +165,7 @@ function RegistrationInner() {
                 value={whatsApp}
                 onChange={(v) => { setWhatsApp(v ?? ''); setWhatsAppError('') }}
                 numberInputProps={{ autoComplete: 'tel', placeholder: '11 1234-5678' }}
-                className="flex min-h-11 rounded-xl border border-slate-200 bg-white focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent dark:border-slate-700 dark:bg-slate-800 dark:focus-within:ring-blue-400 [&_.PhoneInputInput]:flex-1 [&_.PhoneInputInput]:min-w-0 [&_.PhoneInputInput]:border-0 [&_.PhoneInputInput]:bg-transparent [&_.PhoneInputInput]:py-3 [&_.PhoneInputInput]:pr-4 [&_.PhoneInputInput]:text-sm [&_.PhoneInputInput]:text-slate-900 [&_.PhoneInputInput]:outline-none [&_.PhoneInputInput]:ring-0 dark:[&_.PhoneInputInput]:text-white [&_.PhoneInputInput]:placeholder:text-slate-400 dark:[&_.PhoneInputInput]:placeholder:text-slate-500"
+                className="flex min-h-11 rounded-xl border border-slate-200 bg-white focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent dark:border-slate-700 dark:bg-slate-800 dark:focus-within:ring-blue-400 [&_.PhoneInputInput]:flex-1 [&_.PhoneInputInput]:min-w-0 [&_.PhoneInputInput]:border-0 [&_.PhoneInputInput]:bg-transparent [&_.PhoneInputInput]:py-3 [&_.PhoneInputInput]:pr-4 [&_.PhoneInputInput]:text-sm [&_.PhoneInputInput]:text-slate-900 [&_.PhoneInputInput]:outline-none [&_.PhoneInputInput]:ring-0 dark:[&_.PhoneInputInput]:text-white [&_.PhoneInputInput]:placeholder:text-slate-500 dark:[&_.PhoneInputInput]:placeholder:text-slate-500"
               />
               {whatsAppError && <p className="mt-0.5 text-xs text-red-500">{whatsAppError}</p>}
             </div>
@@ -201,7 +201,7 @@ function RegistrationInner() {
               <div className="flex items-center justify-between mb-3">
                 <div>
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white">Tutores</h3>
-                  <p className="text-xs text-slate-400">Opcional — responsables de pago</p>
+                  <p className="text-xs text-slate-500">Opcional — responsables de pago</p>
                 </div>
                 <Button type="button" variant="outline" size="sm" onClick={addGuardian}>Agregar</Button>
               </div>
@@ -211,7 +211,7 @@ function RegistrationInner() {
                     <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Tutor {i + 1}</p>
                     {guardians.length > 1 && (
                       <button type="button" onClick={() => removeGuardian(i)}
-                        className="text-xs font-semibold text-rose-600 hover:text-rose-500">Eliminar</button>
+                        className="text-xs font-semibold text--700 hover:text-rose-500">Eliminar</button>
                     )}
                   </div>
                   <div className="grid grid-cols-2 gap-2">
@@ -246,7 +246,7 @@ function RegistrationInner() {
                       value={g.whatsApp ?? ''}
                       onChange={(v) => updateGuardian(i, { whatsApp: v ?? '' })}
                       numberInputProps={{ autoComplete: 'tel', placeholder: '11 1234-5678' }}
-                      className="flex min-h-11 rounded-xl border border-slate-200 bg-white focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent dark:border-slate-700 dark:bg-slate-800 dark:focus-within:ring-blue-400 [&_.PhoneInputInput]:flex-1 [&_.PhoneInputInput]:min-w-0 [&_.PhoneInputInput]:border-0 [&_.PhoneInputInput]:bg-transparent [&_.PhoneInputInput]:py-3 [&_.PhoneInputInput]:pr-4 [&_.PhoneInputInput]:text-sm [&_.PhoneInputInput]:text-slate-900 [&_.PhoneInputInput]:outline-none [&_.PhoneInputInput]:ring-0 dark:[&_.PhoneInputInput]:text-white [&_.PhoneInputInput]:placeholder:text-slate-400 dark:[&_.PhoneInputInput]:placeholder:text-slate-500"
+                      className="flex min-h-11 rounded-xl border border-slate-200 bg-white focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent dark:border-slate-700 dark:bg-slate-800 dark:focus-within:ring-blue-400 [&_.PhoneInputInput]:flex-1 [&_.PhoneInputInput]:min-w-0 [&_.PhoneInputInput]:border-0 [&_.PhoneInputInput]:bg-transparent [&_.PhoneInputInput]:py-3 [&_.PhoneInputInput]:pr-4 [&_.PhoneInputInput]:text-sm [&_.PhoneInputInput]:text-slate-900 [&_.PhoneInputInput]:outline-none [&_.PhoneInputInput]:ring-0 dark:[&_.PhoneInputInput]:text-white [&_.PhoneInputInput]:placeholder:text-slate-500 dark:[&_.PhoneInputInput]:placeholder:text-slate-500"
                     />
                   </div>
                   <div className="flex gap-4 mt-2">

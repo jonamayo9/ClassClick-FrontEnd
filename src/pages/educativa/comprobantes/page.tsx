@@ -90,8 +90,9 @@ function ComprobantesInner() {
   useEffect(() => {
     const data = currentQuery.data
     if (!data) return
-    setName(data.name)
-    setConfig({ ...DEFAULT_CONFIG, ...data.config })
+    setName(data.name ?? 'Comprobante institucional')
+    const defined = Object.fromEntries(Object.entries({ ...DEFAULT_CONFIG, ...data.config }).filter(([, v]) => v !== undefined))
+    setConfig({ ...DEFAULT_CONFIG, ...defined } as TemplateConfig)
   }, [currentQuery.data])
 
   const versions = versionsQuery.data ?? []
@@ -138,7 +139,7 @@ function ComprobantesInner() {
       <div>
         <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Educativa · Finanzas</p>
         <h1 className="text-2xl font-black text-slate-800 dark:text-white">Diseñador de comprobantes</h1>
-        <p className="text-sm text-slate-500">Comprobante institucional versionado. No es un comprobante fiscal.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Comprobante institucional versionado. No es un comprobante fiscal.</p>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
@@ -215,7 +216,7 @@ function ComprobantesInner() {
           </div>
 
           <div className="mt-3 rounded-lg border border-slate-200 p-2 dark:border-slate-700">
-            <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Orden de secciones</p>
+            <p className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Orden de secciones</p>
             <div className="mt-2 space-y-1">
               {config.sectionOrder.map((section, idx) => (
                 <div key={section} className="flex items-center justify-between gap-2 text-sm">
@@ -250,14 +251,14 @@ function ComprobantesInner() {
         <Card className="overflow-hidden p-0">
           <div className="border-b border-slate-200 p-4 dark:border-slate-800">
             <h2 className="font-black text-slate-800 dark:text-white">Versiones</h2>
-            <p className="text-xs text-slate-500">Los comprobantes emitidos conservan su versión original.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Los comprobantes emitidos conservan su versión original.</p>
           </div>
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
-            {versions.length === 0 ? <p className="p-4 text-sm text-slate-500">Sin versiones guardadas.</p> : versions.map((v) => (
+            {versions.length === 0 ? <p className="p-4 text-sm text-slate-500 dark:text-slate-400">Sin versiones guardadas.</p> : versions.map((v) => (
               <div key={v.id} className="flex items-center justify-between gap-2 p-3">
                 <div>
                   <p className="text-sm font-bold">v{v.version} · {v.name}</p>
-                  <p className="text-xs text-slate-500">{new Date(v.createdAtUtc).toLocaleString('es-AR')}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{new Date(v.createdAtUtc).toLocaleString('es-AR')}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   {v.isCurrent && <Badge variant="success">Actual</Badge>}

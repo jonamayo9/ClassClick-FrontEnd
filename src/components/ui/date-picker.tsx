@@ -87,7 +87,7 @@ function PickerSurface({
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="text-base font-bold">{title}</h2>
                   <button type="button" onClick={() => onOpenChange(false)}
-                    className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar">
+                    className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar">
                     <X className="h-4 w-4" />
                   </button>
                 </div>
@@ -106,7 +106,7 @@ function PickerSurface({
         <Popover.Content align="start" sideOffset={6} collisionPadding={12} className="z-[110] rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-white">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-bold">{title}</h2>
-            <Popover.Close asChild><button type="button" className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar"><X className="h-4 w-4" /></button></Popover.Close>
+            <Popover.Close asChild><button type="button" className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar"><X className="h-4 w-4" /></button></Popover.Close>
           </div>
           {children}
         </Popover.Content>
@@ -126,14 +126,14 @@ const calendarClassNames = {
   button_next: 'inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800',
   month_grid: 'w-full border-collapse',
   weekdays: 'grid grid-cols-7',
-  weekday: 'py-2 text-center text-[11px] font-bold uppercase text-slate-400',
+  weekday: 'py-2 text-center text-[11px] font-bold uppercase text-slate-500',
   weeks: 'mt-1',
   week: 'grid grid-cols-7',
   day: 'relative flex aspect-square items-center justify-center text-sm',
   day_button: 'flex h-9 w-9 items-center justify-center rounded-lg outline-none hover:bg-blue-50 focus:ring-2 focus:ring-blue-500 dark:hover:bg-slate-800',
   selected: 'rounded-lg bg-blue-600 text-white [&>button]:hover:bg-blue-600',
   today: 'font-black text-blue-600 ring-1 ring-blue-300 rounded-lg dark:text-blue-300 dark:ring-blue-800',
-  outside: 'text-slate-300 dark:text-slate-700',
+  outside: 'text-slate-500 dark:text-slate-700',
   disabled: 'pointer-events-none opacity-30',
   range_start: 'rounded-l-lg bg-blue-600 text-white',
   range_middle: 'rounded-none bg-blue-100 text-blue-900 dark:bg-blue-950 dark:text-blue-100',
@@ -275,7 +275,7 @@ export function DatePicker({ value, onChange, placeholder = 'Seleccionar fecha',
   const trigger = (
     <button type="button" disabled={disabled} className={cn('flex min-h-11 w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-left text-sm outline-none transition hover:border-slate-300 focus:ring-2 focus:ring-blue-500 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-slate-600', className)}>
       <CalendarDays className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
-      <span className={cn('min-w-0 flex-1 truncate first-letter:uppercase', selected ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500')}>{label}</span>
+      <span className={cn('min-w-0 flex-1 truncate first-letter:uppercase', selected ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400')}>{label}</span>
     </button>
   )
 
@@ -403,7 +403,7 @@ export function DateRangePicker({ from, to, onChange, placeholder = 'Seleccionar
   const trigger = (
     <button type="button" className={cn('flex min-h-11 w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-left text-sm outline-none hover:border-slate-300 focus:ring-2 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-800', className)}>
       <CalendarDays className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-      <span className={from ? 'text-slate-900 dark:text-white' : 'text-slate-400'}>{label}</span>
+      <span className={from ? 'text-slate-900 dark:text-white' : 'text-slate-500'}>{label}</span>
     </button>
   )
   return (
@@ -473,7 +473,7 @@ export function TimePicker({ value, onChange, minuteStep = 5, className, placeho
   const trigger = (
     <button type="button" className={cn('flex min-h-11 w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-left text-sm outline-none focus:ring-2 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-800', className)}>
       <Clock className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-      <span className={value ? 'text-slate-900 dark:text-white' : 'text-slate-400'}>{value || placeholder}</span>
+      <span className={value ? 'text-slate-900 dark:text-white' : 'text-slate-500'}>{value || placeholder}</span>
     </button>
   )
   return (

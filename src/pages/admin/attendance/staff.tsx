@@ -110,7 +110,7 @@ const STATUS_OPTIONS: { key: StaffStatus; label: string; active: string; inactiv
   {
     key: 'Present', label: 'Presente',
     active: 'bg-emerald-500 border-emerald-500 text-white',
-    inactive: 'border-emerald-300 text-emerald-600 hover:bg-emerald-50 dark:border-emerald-700 dark:text-emerald-400',
+    inactive: 'border-emerald-300 text--700 hover:bg-emerald-50 dark:border-emerald-700 dark:text-emerald-400',
   },
   {
     key: 'Absent', label: 'Ausente',
@@ -120,7 +120,7 @@ const STATUS_OPTIONS: { key: StaffStatus; label: string; active: string; inactiv
   {
     key: 'Unregistered', label: 'Sin registrar',
     active: 'bg-amber-500 border-amber-500 text-white',
-    inactive: 'border-amber-300 text-amber-600 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-400',
+    inactive: 'border-amber-300 text--700 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-400',
   },
 ]
 
@@ -426,7 +426,7 @@ export default function StaffAttendancePage() {
         <div className="mt-2 hidden overflow-x-auto md:block">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <tr className="text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
                 <th className="py-1">Persona</th>
                 <th className="py-1">Estado</th>
               </tr>
@@ -499,7 +499,7 @@ export default function StaffAttendancePage() {
               </div>
             </div>
 
-            <p className="mt-2 text-xs text-slate-400">
+            <p className="mt-2 text-xs text-slate-500">
               El porcentaje de asistencia contempla todos los días del período. Los días sin asistencia registrada reducen el porcentaje.
             </p>
 
@@ -513,7 +513,7 @@ export default function StaffAttendancePage() {
                       const dateIso = `${monthYear.year}-${String(monthYear.month).padStart(2, '0')}-${String(d).padStart(2, '0')}`
                       return (
                         <th key={d} title={formatDateShort(dateIso)}
-                          className={`min-w-[24px] border-b border-slate-200 bg-white px-1 py-1.5 text-center text-[10px] font-semibold dark:border-slate-700 dark:bg-slate-900 ${isToday ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`}>
+                          className={`min-w-[24px] border-b border-slate-200 bg-white px-1 py-1.5 text-center text-[10px] font-semibold dark:border-slate-700 dark:bg-slate-900 ${isToday ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500'}`}>
                           {d}
                         </th>
                       )
@@ -525,7 +525,7 @@ export default function StaffAttendancePage() {
                     <tr key={row.userId}>
                       <td className="sticky left-0 z-10 min-w-[150px] bg-white px-3 py-1 text-sm font-medium whitespace-nowrap text-slate-900 dark:bg-slate-900 dark:text-white">
                         {row.fullName}
-                        <span className="ml-1 text-[10px] text-slate-400">{row.role === 'Teacher' ? 'Profesor' : 'Delegado'}</span>
+                        <span className="ml-1 text-[10px] text-slate-500">{row.role === 'Teacher' ? 'Profesor' : 'Delegado'}</span>
                       </td>
                       {row.days.map((st, i) => {
                         const day = i + 1
@@ -564,7 +564,7 @@ export default function StaffAttendancePage() {
 function MonthStat({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
     <div className={`rounded-xl border p-2.5 ${accent ? 'border-violet-300 bg-violet-50 dark:border-violet-700 dark:bg-violet-950/40' : 'border-slate-200 dark:border-slate-700'}`}>
-      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{label}</div>
+      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</div>
       <div className={`mt-0.5 text-base font-black ${accent ? 'text-violet-700 dark:text-violet-300' : 'text-slate-900 dark:text-white'}`}>{value}</div>
     </div>
   )

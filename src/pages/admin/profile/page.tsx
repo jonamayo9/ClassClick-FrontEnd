@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { BiometricToggle } from '@/components/biometric-toggle'
 import { ToastProvider, useToast } from '@/components/ui/toast'
 import { apiService } from '@/lib/api'
+import { UserRound } from 'lucide-react'
 
 function ProfileInner() {
   const { user } = useAuth()
@@ -65,7 +66,7 @@ function ProfileInner() {
             {(previewUrl || currentPhotoUrl) ? (
               <img src={previewUrl || currentPhotoUrl!} alt="Foto" className="h-full w-full object-cover" />
             ) : (
-              <span className="text-3xl text-slate-300">👤</span>
+              <UserRound className="h-10 w-10 text-slate-500 dark:text-slate-400" aria-hidden="true" />
             )}
           </div>
           <div className="space-y-3 flex-1">

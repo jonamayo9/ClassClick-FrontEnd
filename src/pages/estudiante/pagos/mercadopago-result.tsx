@@ -51,7 +51,7 @@ export function EstudianteMercadoPagoResultPage() {
         <h1 className="mt-1 text-2xl font-black tracking-tight">Resultado del pago</h1>
       </section>
 
-      {statusQuery.isLoading && <div className="flex justify-center py-12 text-slate-400"><Spinner /></div>}
+      {statusQuery.isLoading && <div className="flex justify-center py-12 text-slate-500 dark:text-slate-400"><Spinner /></div>}
 
       {!statusQuery.isLoading && s && (
         <Card className="p-6">
@@ -59,7 +59,7 @@ export function EstudianteMercadoPagoResultPage() {
             {s.isPaid ? 'Pago aprobado' : 'Pago pendiente de confirmación'}
           </div>
           <p className="mt-3 text-center text-sm text-slate-600 dark:text-slate-300">{s.message ?? 'Estamos confirmando tu pago.'}</p>
-          {s.paymentReference && <p className="mt-2 text-center text-xs text-slate-400">Referencia: {s.paymentReference}</p>}
+          {s.paymentReference && <p className="mt-2 text-center text-xs text-slate-500 dark:text-slate-400">Referencia: {s.paymentReference}</p>}
 
           {!s.isPaid && (
             <div className="mt-4 flex justify-center">
@@ -70,7 +70,7 @@ export function EstudianteMercadoPagoResultPage() {
       )}
 
       {!statusQuery.isLoading && statusQuery.isError && (
-        <Card className="p-6 text-center text-sm text-slate-500">No se pudo consultar el estado del pago. Revisá tus pagos en unos minutos.</Card>
+        <Card className="p-6 text-center text-sm text-slate-500 dark:text-slate-400">No se pudo consultar el estado del pago. Revisá tus pagos en unos minutos.</Card>
       )}
 
       <div className="text-center">

@@ -83,7 +83,7 @@ export function LineChartWidget({ data, title, color = '#6366f1', format = 'numb
         {error ? (
           <p className="mt-8 text-center text-xs text-rose-500">No se pudieron cargar los datos.</p>
         ) : (
-          <p className="mt-8 text-center text-xs text-slate-400 dark:text-slate-500">Sin datos suficientes</p>
+          <p className="mt-8 text-center text-xs text-slate-500 dark:text-slate-400">Sin datos suficientes</p>
         )}
       </div>
     )

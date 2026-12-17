@@ -29,7 +29,7 @@ function ChargeSettingsPageInner() {
     <div className="space-y-6">
       <div className="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-700 p-5 text-white sm:p-6">
         <h1 className="text-xl font-black sm:text-2xl">Configuración de cuotas</h1>
-        <p className="mt-1 text-sm text-slate-300">Gestioná tipos de cuota, financiación y diseño de comprobantes</p>
+        <p className="mt-1 text-sm text-slate-500">Gestioná tipos de cuota, financiación y diseño de comprobantes</p>
       </div>
       <div className="flex gap-2 border-b border-slate-200 pb-2 dark:border-slate-700">
         {(['charges', 'financing', 'invoice'] as const).map((t) => (
@@ -358,7 +358,7 @@ function ChargesList({ slug, toast, qc }: { slug: string; toast: ReturnType<type
                 <tr className="cursor-pointer bg-white text-slate-800 hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800/80" onClick={() => setExpandedId(expandedId === c.id ? null : c.id)}>
                   <td className="px-4 py-3 font-medium">
                     <div className="flex items-center gap-2">
-                      <svg className={`h-4 w-4 text-slate-400 transition-transform ${expandedId === c.id ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+                      <svg className={`h-4 w-4 text-slate-500 transition-transform ${expandedId === c.id ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
                       {c.name}
                     </div>
                   </td>
@@ -368,7 +368,7 @@ function ChargesList({ slug, toast, qc }: { slug: string; toast: ReturnType<type
                   <td className="px-4 py-3 text-center">
                     {c.isFinanceable
                       ? <span className="rounded-full bg-blue-100 px-2 py-1 text-xs font-bold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">Hasta {c.maxFinancingInstallments}</span>
-                      : <span className="text-slate-400">-</span>}
+                      : <span className="text-slate-500">-</span>}
                   </td>
                   <td className="px-4 py-3 text-center">{c.isRecurring ? '✅' : '—'}</td>
                   <td className="px-4 py-3 text-center">
@@ -801,8 +801,8 @@ function InvoiceTab({ slug, toast, qc }: { slug: string; toast: ReturnType<typeo
               </div>}
             </div>
           </div>
-          {(s.footerText ?? '') && <div className="mt-3 text-center text-slate-400">{s.footerText}</div>}
-          <p className="mt-4 text-center text-slate-400">Arrastrá el logo para posicionarlo</p>
+          {(s.footerText ?? '') && <div className="mt-3 text-center text-slate-500">{s.footerText}</div>}
+          <p className="mt-4 text-center text-slate-500">Arrastrá el logo para posicionarlo</p>
         </div>
       </Card>
     </div>

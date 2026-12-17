@@ -103,7 +103,7 @@ export function EstudianteAcademicoPage() {
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 p-4 dark:border-slate-800">
                 <div>
                   <p className="font-black text-slate-900 dark:text-white">{e.trainingName ?? 'Formación'}</p>
-                  <p className="text-xs text-slate-500">{e.commissionName}{e.siteName ? ` · ${e.siteName}` : ''}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{e.commissionName}{e.siteName ? ` · ${e.siteName}` : ''}</p>
                 </div>
                 <div className="flex gap-2">
                   <Badge variant="success">Asistencia {e.attendancePercent}%</Badge>
@@ -115,9 +115,9 @@ export function EstudianteAcademicoPage() {
                   <div key={s.id} className="p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="font-bold text-slate-800 dark:text-slate-100">{s.name}</p>
-                      <span className="text-xs text-slate-500">{s.teacherName ?? 'Docente a asignar'}{s.weeklyHours ? ` · ${s.weeklyHours} h/sem` : ''}</span>
+                      <span className="text-xs text-slate-500 dark:text-slate-400">{s.teacherName ?? 'Docente a asignar'}{s.weeklyHours ? ` · ${s.weeklyHours} h/sem` : ''}</span>
                     </div>
-                    <div className="mt-2 flex flex-wrap gap-2 text-xs text-slate-500">
+                    <div className="mt-2 flex flex-wrap gap-2 text-xs text-slate-500 dark:text-slate-400">
                       {s.schedule.map((c, i) => <span key={i} className="rounded-lg bg-slate-50 px-2 py-1 dark:bg-slate-800">{dayNames[c.dayOfWeek]} {c.startTime}-{c.endTime}{c.roomName ? ` · ${c.roomName}` : ''}</span>)}
                       {s.schedule.length === 0 && <span>Sin horario asignado.</span>}
                     </div>
@@ -135,7 +135,7 @@ export function EstudianteAcademicoPage() {
             <Card key={e.enrollmentId} className="overflow-hidden">
               <div className="border-b border-slate-200 p-4 dark:border-slate-800">
                 <p className="font-black text-slate-900 dark:text-white">{e.trainingName} · {e.commissionName}</p>
-                {e.average != null && <p className="text-xs text-slate-500">Promedio ponderado: {e.average}</p>}
+                {e.average != null && <p className="text-xs text-slate-500 dark:text-slate-400">Promedio ponderado: {e.average}</p>}
               </div>
               {e.grades.length === 0 ? <EmptyState icon="📝" title="Sin notas publicadas" description="La institución todavía no publicó calificaciones." /> : (
                 <div className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -143,7 +143,7 @@ export function EstudianteAcademicoPage() {
                     <div key={g.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                       <div>
                         <p className="font-bold text-slate-800 dark:text-slate-100">{g.subjectName} · {g.assessmentName}</p>
-                        <p className="text-xs text-slate-500">{dateLabel(g.publishedAtUtc)}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{dateLabel(g.publishedAtUtc)}</p>
                       </div>
                       <div className="flex items-center gap-2">
                         {g.isAbsent && <Badge variant="danger">Ausente</Badge>}
@@ -165,12 +165,12 @@ export function EstudianteAcademicoPage() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="font-bold text-slate-800 dark:text-slate-100">{r.subjectName}</p>
-                  <p className="text-xs text-slate-500">{r.commissionName}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{r.commissionName}</p>
                 </div>
                 <Badge variant={r.eligible ? 'success' : 'warning'}>{r.eligible ? 'Cumple' : 'Pendiente'}</Badge>
               </div>
               {r.pending.length > 0 && (
-                <ul className="mt-2 list-disc pl-5 text-xs text-rose-600 dark:text-rose-400">
+                <ul className="mt-2 list-disc pl-5 text-xs text-rose-700 dark:text-rose-400">
                   {r.pending.map((p, i) => <li key={i}>{p.message}</li>)}
                 </ul>
               )}
@@ -189,7 +189,7 @@ export function EstudianteAcademicoPage() {
                   <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                     <div>
                       <p className="font-bold text-slate-800 dark:text-slate-100">{r.subjectName ?? 'Materia'}</p>
-                      <p className="text-xs text-slate-500">{dateLabel(r.date)} · {r.startTime}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{dateLabel(r.date)} · {r.startTime}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       {statusBadge(r.status)}
@@ -211,14 +211,14 @@ export function EstudianteAcademicoPage() {
                   <div key={b.id} className="p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="font-bold text-slate-800 dark:text-slate-100">{b.name}</p>
-                      <span className="text-xs text-slate-500">{dateLabel(b.date)} · {b.startTime}-{b.endTime}{b.siteName ? ` · ${b.siteName}` : ''}</span>
+                      <span className="text-xs text-slate-500 dark:text-slate-400">{dateLabel(b.date)} · {b.startTime}-{b.endTime}{b.siteName ? ` · ${b.siteName}` : ''}</span>
                     </div>
                     <div className="mt-2 space-y-2">
                       {b.subjects.map((s) => (
                         <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-800/60">
                           <div>
                             <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{s.subjectName ?? 'Materia'}</p>
-                            <p className="text-xs text-slate-500">Aprueba {s.passingScore ?? 6}{s.capacity ? ` · ${s.registeredCount}/${s.capacity}` : ''}</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">Aprueba {s.passingScore ?? 6}{s.capacity ? ` · ${s.registeredCount}/${s.capacity}` : ''}</p>
                           </div>
                           {s.alreadyRegistered ? <Badge variant="success">Inscripto</Badge> : (
                             <Button size="sm" variant="primary" loading={registerExam.isPending} onClick={() => registerExam.mutate(s.id)}>Inscribirme</Button>

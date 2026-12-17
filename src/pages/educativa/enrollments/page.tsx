@@ -99,12 +99,12 @@ export function EducativaEnrollmentsPage() {
   const canEnroll = !!commissionData && commissionData.isActive && !commissionClosed && !commissionFull
 
   return (
-    <div className="mx-auto max-w-7xl space-y-5 sm:space-y-6">
+    <div className="w-full max-w-none space-y-5 sm:space-y-6">
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <Link to={`/educativa/${slug}/commissions`} className="text-xs text-blue-200 underline-offset-2 hover:underline">
+            <Link to={`/educativa/${slug}/commissions`} className="text-xs font-semibold text-blue-600 underline-offset-2 hover:underline dark:text-blue-400">
               ← Comisiones
             </Link>
             <p className="mt-1 text-xs font-bold uppercase text-blue-600 dark:text-blue-300">Educativa · Alumnos</p>
@@ -118,13 +118,13 @@ export function EducativaEnrollmentsPage() {
               </p>
             )}
             {commissionData && (
-              <p className="mt-1 text-xs text-blue-200">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 Ocupación: {commissionData.activeEnrollments}/{commissionData.capacity}
                 {commissionClosed ? ' · Comisión finalizada' : commissionFull ? ' · Cupo lleno' : ''}
               </p>
             )}
           </div>
-          <Button className="bg-white text-blue-700 hover:bg-blue-50" onClick={() => { setEnrollOpen(true); setEnrollStudentId('') }} disabled={!canEnroll}>
+          <Button variant="blue" onClick={() => { setEnrollOpen(true); setEnrollStudentId('') }} disabled={!canEnroll}>
             + Inscribir alumno
           </Button>
         </div>
@@ -135,7 +135,7 @@ export function EducativaEnrollmentsPage() {
         </p>
       )}
 
-      {enrollmentsQuery.isLoading && <div className="flex justify-center py-12 text-slate-400"><Spinner /></div>}
+      {enrollmentsQuery.isLoading && <div className="flex justify-center py-12 text-slate-500 dark:text-slate-400"><Spinner /></div>}
       {enrollmentsQuery.isError && (
         <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600 dark:border-red-900 dark:bg-red-950/40 dark:text-red-400">
           No se pudieron cargar las inscripciones.
@@ -157,7 +157,7 @@ export function EducativaEnrollmentsPage() {
         <Card className="overflow-x-auto scrollbar-hide p-0">
           <table className="w-full min-w-[900px] text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-[10px] uppercase tracking-widest text-slate-400 dark:border-slate-700">
+              <tr className="border-b border-slate-200 text-[10px] uppercase tracking-widest text-slate-500 dark:border-slate-700">
                 <th className="px-4 py-3 font-bold">Alumno</th>
                 <th className="px-4 py-3 font-bold">Estado</th>
                 <th className="px-4 py-3 font-bold">Total</th>
@@ -174,8 +174,8 @@ export function EducativaEnrollmentsPage() {
                 <tr key={e.id} className="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40" onClick={() => setDetailTarget({ userId: e.userId, enrollmentId: e.id })}>
                   <td className="px-4 py-3">
                     <p className="font-semibold text-slate-800 dark:text-slate-200">{e.studentName}</p>
-                    <p className="text-xs text-slate-400">{e.studentEmail}</p>
-                    <p className="text-[10px] text-slate-400">Inscripto {fmtDate(e.enrolledAtUtc)}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{e.studentEmail}</p>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400">Inscripto {fmtDate(e.enrolledAtUtc)}</p>
                   </td>
                   <td className="px-4 py-3">
                     {e.status === 'Active' ? <Badge variant="success">Activa</Badge>
@@ -183,14 +183,14 @@ export function EducativaEnrollmentsPage() {
                       : <Badge variant="info">Completada</Badge>}
                   </td>
                   <td className="px-4 py-3 font-semibold text-slate-700 dark:text-slate-300">{fmtMoney(e.snapshotTotalContractual, e.snapshotCurrency)}</td>
-                  <td className="px-4 py-3 text-emerald-600 dark:text-emerald-400">{fmtMoney(e.totalPaid, e.snapshotCurrency)}</td>
-                  <td className={`px-4 py-3 font-semibold ${e.balanceDue > 0 ? 'text-red-600 dark:text-red-400' : 'text-slate-400'}`}>
+                  <td className="px-4 py-3 text-emerald-700 dark:text-emerald-400">{fmtMoney(e.totalPaid, e.snapshotCurrency)}</td>
+                  <td className={`px-4 py-3 font-semibold ${e.balanceDue > 0 ? 'text-red-600 dark:text-red-400' : 'text-slate-500'}`}>
                     {fmtMoney(e.balanceDue, e.snapshotCurrency)}
                   </td>
                   <td className="px-4 py-3">{e.paidInstallments}/{e.installmentCount}</td>
                   <td className="px-4 py-3">{fmtDate(e.nextDueDateUtc)}</td>
                   <td className="px-4 py-3">
-                    {e.overdueCount > 0 ? <Badge variant="danger">{e.overdueCount}</Badge> : <span className="text-slate-300">0</span>}
+                    {e.overdueCount > 0 ? <Badge variant="danger">{e.overdueCount}</Badge> : <span className="text-slate-500 dark:text-slate-400 dark:text-slate-400 dark:text-slate-400">0</span>}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
@@ -215,10 +215,10 @@ export function EducativaEnrollmentsPage() {
       {/* Inscribir alumno */}
       <Modal open={enrollOpen} onClose={() => setEnrollOpen(false)} title="Inscribir alumno" description="El alumno debe estar dado de alta como Student en esta empresa.">
         <div className="space-y-4 px-5 py-4 sm:px-6">
-          {studentsQuery.isLoading && <div className="flex justify-center py-6 text-slate-400"><Spinner /></div>}
+          {studentsQuery.isLoading && <div className="flex justify-center py-6 text-slate-500 dark:text-slate-400"><Spinner /></div>}
           {studentsQuery.isError && <p className="text-sm text-red-500">No se pudieron cargar los alumnos.</p>}
           {(studentsQuery.data ?? []).length === 0 && !studentsQuery.isLoading && (
-            <p className="text-sm text-slate-500">No hay alumnos dados de alta en esta empresa. Primero registralos.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">No hay alumnos dados de alta en esta empresa. Primero registralos.</p>
           )}
           {(studentsQuery.data ?? []).length > 0 && (
             <Select

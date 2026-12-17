@@ -208,9 +208,9 @@ export function CollectPaymentModal({
         {!hasPreloadedObligation && (
           <div>
             <label className="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-300">Concepto / obligación</label>
-            {obligationsQuery.isLoading && <div className="flex justify-center py-4 text-slate-400"><Spinner /></div>}
+            {obligationsQuery.isLoading && <div className="flex justify-center py-4 text-slate-500 dark:text-slate-400"><Spinner /></div>}
             {!obligationsQuery.isLoading && payables.length === 0 && (
-              <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-400 dark:bg-slate-800">No hay obligaciones pendientes o vencidas para cobrar.</p>
+              <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-500 dark:bg-slate-800">No hay obligaciones pendientes o vencidas para cobrar.</p>
             )}
             {!obligationsQuery.isLoading && payables.length > 0 && (
               <SelectField
@@ -232,34 +232,34 @@ export function CollectPaymentModal({
           <div className="rounded-xl border border-slate-200 bg-white p-4 text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Alumno</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Alumno</p>
                 <p className="text-sm font-semibold">{selectedObligation.studentName || studentName || '—'}</p>
               </div>
               {obligationStatusBadge(selectedObligation.status)}
             </div>
             <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-3">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Concepto</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Concepto</p>
                 <p className="font-medium">{selectedObligation.description}</p>
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Período</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Período</p>
                 <p className="font-medium">{selectedObligation.periodLabel ?? '—'}</p>
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Vencimiento</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Vencimiento</p>
                 <p className="font-medium">{fmtDate(selectedObligation.dueDateUtc)}</p>
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Capital</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Capital</p>
                 <p className="font-medium">{fmtMoney(selectedObligation.amount, selectedObligation.currency)}</p>
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Mora</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mora</p>
                 <p className="font-medium text-red-500">{selectedObligation.moraAmount > 0 ? fmtMoney(selectedObligation.moraAmount, selectedObligation.currency) : '—'}</p>
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total a cobrar</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total a cobrar</p>
                 <p className="font-black">{fmtMoney(selectedObligation.totalToPay, selectedObligation.currency)}</p>
               </div>
             </div>
@@ -340,12 +340,12 @@ export function CollectPaymentModal({
 
             {isTransfer && (result.transferAlias || result.transferCbu || result.transferHolder || result.transferBank || result.transferInstructions) && (
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-slate-700 dark:bg-slate-800/60">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Datos para la transferencia</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Datos para la transferencia</p>
                 <div className="mt-2 space-y-1 text-slate-700 dark:text-slate-300">
-                  {result.transferHolder && <p><span className="text-slate-400">Titular:</span> {result.transferHolder}</p>}
-                  {result.transferAlias && <p><span className="text-slate-400">Alias:</span> {result.transferAlias}</p>}
-                  {result.transferCbu && <p><span className="text-slate-400">CBU:</span> {result.transferCbu}</p>}
-                  {result.transferBank && <p><span className="text-slate-400">Banco:</span> {result.transferBank}</p>}
+                  {result.transferHolder && <p><span className="text-slate-500 dark:text-slate-400">Titular:</span> {result.transferHolder}</p>}
+                  {result.transferAlias && <p><span className="text-slate-500 dark:text-slate-400">Alias:</span> {result.transferAlias}</p>}
+                  {result.transferCbu && <p><span className="text-slate-500 dark:text-slate-400">CBU:</span> {result.transferCbu}</p>}
+                  {result.transferBank && <p><span className="text-slate-500 dark:text-slate-400">Banco:</span> {result.transferBank}</p>}
                   {result.transferInstructions && <p className="pt-1 text-xs">{result.transferInstructions}</p>}
                 </div>
               </div>
@@ -359,7 +359,7 @@ export function CollectPaymentModal({
                 <input ref={fileRef} type="file" accept="image/*,.pdf" className="hidden" onChange={(e) => setProofFile(e.target.files?.[0] ?? null)} />
                 <div className="flex items-center gap-2">
                   <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()}>Elegir archivo</Button>
-                  <span className="truncate text-xs text-slate-400">{proofFile ? proofFile.name : 'Ninguno'}</span>
+                  <span className="truncate text-xs text-slate-500 dark:text-slate-400">{proofFile ? proofFile.name : 'Ninguno'}</span>
                   {proofFile && (
                     <Button variant="primary" size="sm" loading={uploadingProof} onClick={handleUploadProof}>Subir</Button>
                   )}

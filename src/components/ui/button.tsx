@@ -4,6 +4,12 @@ import { ButtonHTMLAttributes, forwardRef } from 'react'
 const variants = {
   default: 'bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200',
   primary: 'bg-blue-600 text-white hover:bg-blue-500 shadow-lg shadow-blue-500/20',
+  blue: 'bg-blue-600 text-white hover:bg-blue-700',
+  inverse: 'bg-white text-blue-700 hover:bg-blue-50',
+  success: 'bg-emerald-600 text-white hover:bg-emerald-700',
+  warning: 'bg-amber-600 text-white hover:bg-amber-700',
+  glass: 'bg-white/15 text-white hover:bg-white/25',
+  glassOutline: 'border border-white/20 bg-white/10 text-white hover:bg-white/20',
   secondary: 'border border-white/15 bg-white/10 text-white hover:bg-white/15',
   ghost: 'hover:bg-slate-100 dark:hover:bg-slate-800',
   outline: 'border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800',

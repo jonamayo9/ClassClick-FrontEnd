@@ -161,10 +161,10 @@ function SiblingsPageInner() {
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-bold text-slate-900 dark:text-white">
-                        {r.fullName}{r.dni ? <span className="ml-1.5 font-normal text-slate-400">• {r.dni}</span> : ''}
+                        {r.fullName}{r.dni ? <span className="ml-1.5 font-normal text-slate-500">• {r.dni}</span> : ''}
                       </p>
-                      {r.alreadySibling && <p className="text-xs text-emerald-600 mt-0.5">✓ Ya está vinculado como familiar</p>}
-                      {r.hasPendingRequest && <p className="text-xs text-amber-600 mt-0.5">⏳ Ya hay una solicitud pendiente con este alumno</p>}
+                      {r.alreadySibling && <p className="text-xs text--700 mt-0.5">✓ Ya está vinculado como familiar</p>}
+                      {r.hasPendingRequest && <p className="text-xs text--700 mt-0.5">⏳ Ya hay una solicitud pendiente con este alumno</p>}
                     </div>
                     {!disabled && (
                       <Button size="sm"
@@ -220,7 +220,7 @@ function SiblingsPageInner() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{s.fullName}</p>
-                  {s.dni && <p className="text-xs text-slate-400">DNI: {s.dni}</p>}
+                  {s.dni && <p className="text-xs text-slate-500">DNI: {s.dni}</p>}
                 </div>
                 <Badge variant="success" className="ml-auto">Vinculado</Badge>
               </div>
@@ -248,8 +248,8 @@ function SiblingsPageInner() {
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold text-slate-900 dark:text-white">{otherName}</p>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-xs text-slate-400">{formatDate(r.createdAtUtc)}</span>
-                      {r.note && <span className="text-xs text-slate-400">• "{r.note}"</span>}
+                      <span className="text-xs text-slate-500">{formatDate(r.createdAtUtc)}</span>
+                      {r.note && <span className="text-xs text-slate-500">• "{r.note}"</span>}
                     </div>
                   </div>
                   <Badge variant={sm.variant}>{sm.label}</Badge>
@@ -280,18 +280,18 @@ function SiblingsPageInner() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Solicitante</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Solicitante</p>
                   <p className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">{selectedRequest.requestedByStudentFullName}</p>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Destino</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Destino</p>
                   <p className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">{selectedRequest.targetStudentFullName}</p>
                 </div>
               </div>
 
               {selectedRequest.note && (
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Nota de la solicitud</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Nota de la solicitud</p>
                   <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{selectedRequest.note}</p>
                 </div>
               )}
@@ -311,14 +311,14 @@ function SiblingsPageInner() {
               )}
 
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Fecha</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Fecha</p>
                 <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{formatDate(selectedRequest.createdAtUtc)}</p>
               </div>
 
               {/* Documents */}
               {requestDocuments.length > 0 && (
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Documentos</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Documentos</p>
                   <div className="mt-2 space-y-1">
                     {requestDocuments.map((doc) => (
                       <div key={doc.id} className="flex items-center justify-between gap-2">

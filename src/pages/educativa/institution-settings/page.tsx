@@ -80,27 +80,27 @@ export function EducativaInstitutionSettingsPage() {
 
       <Card className="p-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <label className="text-xs font-semibold text-slate-500">
+          <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             Razón social
             <Input value={form.legalName ?? ''} onChange={(e) => setForm({ ...form, legalName: e.target.value })} />
           </label>
-          <label className="text-xs font-semibold text-slate-500">
+          <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             CUIT / Tax ID
             <Input value={form.taxId ?? ''} onChange={(e) => setForm({ ...form, taxId: e.target.value })} />
           </label>
-          <label className="text-xs font-semibold text-slate-500">
+          <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             Código de país
             <Input value={form.countryCode} onChange={(e) => setForm({ ...form, countryCode: e.target.value.toUpperCase() })} />
           </label>
-          <label className="text-xs font-semibold text-slate-500">
+          <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             Moneda (ISO)
             <Input value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value.toUpperCase() })} />
           </label>
-          <label className="text-xs font-semibold text-slate-500">
+          <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             Zona horaria
             <Input value={form.timeZoneId} onChange={(e) => setForm({ ...form, timeZoneId: e.target.value })} />
           </label>
-          <label className="text-xs font-semibold text-slate-500">
+          <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             Día de vencimiento por defecto
             <Input
               type="number"
@@ -113,7 +113,7 @@ export function EducativaInstitutionSettingsPage() {
         </div>
 
         <div className="mt-4 grid gap-3 lg:grid-cols-2">
-          <label className="text-xs font-semibold text-slate-500">
+          <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             Parámetros académicos (JSON)
             <textarea
               className="mt-1 min-h-32 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-900"
@@ -121,7 +121,7 @@ export function EducativaInstitutionSettingsPage() {
               onChange={(e) => setForm({ ...form, academicSettingsJson: e.target.value })}
             />
           </label>
-          <label className="text-xs font-semibold text-slate-500">
+          <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             Parámetros de inscripción (JSON)
             <textarea
               className="mt-1 min-h-32 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-900"

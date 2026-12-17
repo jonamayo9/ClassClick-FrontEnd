@@ -501,7 +501,7 @@ function StudentChargeCard({
               {money(amount)}
             </p>
             {paid && (
-              <div className="mt-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-300">
+              <div className="mt-0.5 text-[11px] font-semibold text--700 dark:text-emerald-300">
                 {charge.paymentMethodNameSnapshot ? (
                   <>
                     <p>{charge.paymentMethodNameSnapshot}</p>
@@ -528,7 +528,7 @@ function StudentChargeCard({
                 <Row key={detail.id} label={detail.description} value={money(detail.amount)} />
               ))}
               {charge.detailItems.length > 3 && (
-                <p className="pt-1 text-xs font-semibold text-slate-400">+{charge.detailItems.length - 3} items mas</p>
+                <p className="pt-1 text-xs font-semibold text-slate-500">+{charge.detailItems.length - 3} items mas</p>
               )}
             </div>
           </div>
@@ -607,7 +607,7 @@ function ChargeDetailModal({ charge, onClose }: { charge: StudentBilling; onClos
             {companyLogo && <img src={companyLogo} alt="Logo" className="h-10 w-10 rounded-full object-cover" />}
             <div>
               <div className="font-bold text-slate-900 dark:text-white">{activeCompany?.name || 'Empresa'}</div>
-              <div className="text-xs text-slate-400">{formatDisplayName(charge.courseName, 'Curso')}</div>
+              <div className="text-xs text-slate-500">{formatDisplayName(charge.courseName, 'Curso')}</div>
             </div>
             <div className="ml-auto flex flex-wrap justify-end gap-2">
               <ChargeTypeBadge charge={charge} />
@@ -643,13 +643,13 @@ function ChargeDetailModal({ charge, onClose }: { charge: StudentBilling; onClos
                 <BreakdownRow label={`Beca${charge.scholarshipName ? ` (${charge.scholarshipName})` : ''}`} value={-Number(charge.scholarshipDiscountAmount)} color="text-violet-600 dark:text-violet-300" />
               )}
               {Number(charge.siblingDiscountAmount) > 0 && (
-                <BreakdownRow label="Dto. hermano" value={-Number(charge.siblingDiscountAmount)} color="text-cyan-600 dark:text-cyan-300" />
+                <BreakdownRow label="Dto. hermano" value={-Number(charge.siblingDiscountAmount)} color="text--700 dark:text-cyan-300" />
               )}
               {Number(charge.lateChargeAmount) > 0 && (
                 <BreakdownRow label="Recargo mora" value={Number(charge.lateChargeAmount)} color="text-red-600 dark:text-red-300" />
               )}
               {Number(charge.paymentMethodSurchargeAmount) > 0 && (
-                <BreakdownRow label="Recargo metodo de pago" value={Number(charge.paymentMethodSurchargeAmount)} color="text-amber-600 dark:text-amber-300" />
+                <BreakdownRow label="Recargo metodo de pago" value={Number(charge.paymentMethodSurchargeAmount)} color="text--700 dark:text-amber-300" />
               )}
             </div>
           )}
@@ -786,7 +786,7 @@ function FinancingRequestModal({
               ))}
             </Select>
             {installmentOptions.length === 0 && (
-              <p className="mt-1 text-xs font-semibold text-amber-600 dark:text-amber-300">
+              <p className="mt-1 text-xs font-semibold text--700 dark:text-amber-300">
                 No hay cantidades configuradas para el máximo de esta cuota.
               </p>
             )}
@@ -879,7 +879,7 @@ function PaymentMethodModal({
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{surcharge > 0 ? `Recargo: +${money(surcharge)}` : 'Sin recargo'}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[10px] font-bold uppercase text-slate-400">Total</p>
+                  <p className="text-[10px] font-bold uppercase text-slate-500">Total</p>
                   <p className="text-base font-black text-slate-900 dark:text-white">{money(base + surcharge)}</p>
                 </div>
               </div>
@@ -892,7 +892,7 @@ function PaymentMethodModal({
             <p className="text-xs font-black uppercase text-slate-500">Resumen</p>
             <div className="mt-3 space-y-1.5 text-sm">
               <Row label="Cuota" value={money(preview.base)} />
-              {preview.surcharge > 0 && <Row label="Recargo" value={`+${money(preview.surcharge)}`} className="text-amber-600 dark:text-amber-300" />}
+              {preview.surcharge > 0 && <Row label="Recargo" value={`+${money(preview.surcharge)}`} className="text--700 dark:text-amber-300" />}
               <div className="border-t border-slate-200 pt-2 dark:border-slate-700">
                 <Row label="Total a pagar" value={money(preview.total)} className="text-lg font-black text-slate-950 dark:text-white" />
               </div>
@@ -1024,7 +1024,7 @@ function ProofModal({
           </div>
         </>
       ) : (
-        <div className="py-12 text-center text-sm text-slate-400">No hay comprobante disponible.</div>
+        <div className="py-12 text-center text-sm text-slate-500">No hay comprobante disponible.</div>
       )}
     </Modal>
   )
@@ -1086,8 +1086,8 @@ function ChargeBadges({ charge }: { charge: StudentBilling }) {
 
 function MiniStat({ label, value, tone }: { label: string; value: string; tone: 'emerald' | 'amber' | 'red' }) {
   const colors = {
-    emerald: 'text-emerald-600 dark:text-emerald-300',
-    amber: 'text-amber-600 dark:text-amber-300',
+    emerald: 'text--700 dark:text-emerald-300',
+    amber: 'text--700 dark:text-amber-300',
     red: 'text-red-600 dark:text-red-300',
   }
   return (
@@ -1131,7 +1131,7 @@ function InfoCard({ label, value, copy, copied }: { label: string; value: string
     <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase text-slate-400">{label}</p>
+          <p className="text-xs font-semibold uppercase text-slate-500">{label}</p>
           <p className="mt-0.5 break-all text-sm font-semibold text-slate-900 dark:text-white">{value}</p>
         </div>
         {copy && (

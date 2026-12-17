@@ -264,17 +264,17 @@ function DocumentosPageInner() {
 
   const summary = requirements
     ? {
-        total: requirements.total,
-        approved: requirements.approved,
-        pending: requirements.pending + requirements.missing,
-        rejected: requirements.rejected,
-        expired: requirements.expired,
+        total: requirements.total ?? 0,
+        approved: requirements.approved ?? 0,
+        pending: (requirements.pending ?? 0) + (requirements.missing ?? 0),
+        rejected: requirements.rejected ?? 0,
+        expired: requirements.expired ?? 0,
       }
     : null
 
   if (documentsQuery.isLoading) {
     return (
-      <div className="mx-auto max-w-4xl space-y-4">
+      <div className="w-full max-w-none space-y-4">
         <h1 className="text-2xl font-black text-slate-900 dark:text-white">Mis documentos</h1>
         <div className="flex justify-center py-12"><Spinner /></div>
       </div>
@@ -282,7 +282,7 @@ function DocumentosPageInner() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
+    <div className="w-full max-w-none space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">Mis documentos</h1>
@@ -305,8 +305,8 @@ function DocumentosPageInner() {
 
       {summary && (
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Card className="p-4"><p className="text-xs font-semibold text-slate-500">Aprobados</p><p className="mt-1 text-2xl font-black text-emerald-600 dark:text-emerald-400">{summary.approved}</p></Card>
-          <Card className="p-4"><p className="text-xs font-semibold text-slate-500">Pendientes</p><p className="mt-1 text-2xl font-black text-amber-600 dark:text-amber-400">{summary.pending}</p></Card>
+          <Card className="p-4"><p className="text-xs font-semibold text-slate-500">Aprobados</p><p className="mt-1 text-2xl font-black text-emerald-700 dark:text-emerald-400">{summary.approved}</p></Card>
+          <Card className="p-4"><p className="text-xs font-semibold text-slate-500">Pendientes</p><p className="mt-1 text-2xl font-black text-amber-700 dark:text-amber-400">{summary.pending}</p></Card>
           <Card className="p-4"><p className="text-xs font-semibold text-slate-500">Rechazados</p><p className="mt-1 text-2xl font-black text-red-600 dark:text-red-400">{summary.rejected}</p></Card>
           <Card className="p-4"><p className="text-xs font-semibold text-slate-500">Total requisitos</p><p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{summary.total}</p></Card>
         </section>
@@ -326,12 +326,12 @@ function DocumentosPageInner() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="truncate text-sm font-bold text-slate-900 dark:text-white">{doc.documentTypeName || 'Documento'}</h2>
-                  <p className="mt-0.5 text-xs text-slate-400">
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                     Asignado {fmtDate(doc.assignedAtUtc)} · v{doc.version}
                     {doc.fileName ? ` · ${doc.fileName}` : ''}
                   </p>
-                  {doc.dueDateUtc && <p className="text-xs text-slate-400">Vence {fmtDate(doc.dueDateUtc)}</p>}
-                  {doc.expirationDateUtc && <p className="text-xs text-slate-400">Vencimiento {fmtDate(doc.expirationDateUtc)}</p>}
+                  {doc.dueDateUtc && <p className="text-xs text-slate-500 dark:text-slate-400">Vence {fmtDate(doc.dueDateUtc)}</p>}
+                  {doc.expirationDateUtc && <p className="text-xs text-slate-500 dark:text-slate-400">Vencimiento {fmtDate(doc.expirationDateUtc)}</p>}
                 </div>
                 <Badge variant={statusVariant(doc.statusLabel)}>{doc.statusLabel}</Badge>
               </div>
@@ -375,23 +375,23 @@ function DocumentosPageInner() {
         </div>
       )}
 
-      {requirements && requirements.items.length > 0 && (
+      {requirements && (requirements.items ?? []).length > 0 && (
         <Card className="overflow-hidden">
           <div className="border-b border-slate-200 p-4 dark:border-slate-800">
             <h2 className="text-sm font-bold text-slate-900 dark:text-white">Requisitos de tus formaciones</h2>
-            <p className="text-xs text-slate-400">Estado consolidado según tus inscripciones vigentes.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Estado consolidado según tus inscripciones vigentes.</p>
           </div>
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {requirements.items.map((item, index) => (
               <div key={`${item.documentTypeId}-${item.commissionName ?? ''}-${index}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">{item.documentTypeName}</p>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {item.isRequired ? 'Obligatorio' : 'Opcional'}
                     {item.commissionName ? ` · ${item.commissionName}` : ''}
                     {item.hasException ? ' · Excepción' : ''}
                   </p>
-                  {item.notes && <p className="text-xs text-slate-500">{item.notes}</p>}
+                  {item.notes && <p className="text-xs text-slate-500 dark:text-slate-400">{item.notes}</p>}
                 </div>
                 <Badge variant={statusVariant(item.status)}>{item.status}</Badge>
               </div>
@@ -424,7 +424,7 @@ function DocumentosPageInner() {
                 onChange={(e) => handleAssignmentFiles(Array.from(e.target.files ?? []))}
                 className="block w-full rounded-xl border border-slate-200 p-2 text-xs text-slate-600 dark:border-slate-700 dark:text-slate-300"
               />
-              {files.length > 0 && <p className="mt-1 text-xs text-slate-400">{files.length} archivo(s) seleccionado(s).</p>}
+              {files.length > 0 && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{files.length} archivo(s) seleccionado(s).</p>}
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400" htmlFor="doc-upload-expiration">
@@ -494,7 +494,7 @@ function DocumentosPageInner() {
                     onChange={(e) => handleVoluntaryFiles(Array.from(e.target.files ?? []))}
                     className="block w-full rounded-xl border border-slate-200 p-2 text-xs text-slate-600 dark:border-slate-700 dark:text-slate-300"
                   />
-                  <p className="mt-1 text-[11px] text-slate-400">
+                  <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
                     Hasta {voluntaryType.maxFiles} archivo(s) · máx. {voluntaryType.maxFileSizeMb} MB por archivo.
                   </p>
                 </div>
@@ -550,7 +550,7 @@ function DocumentosPageInner() {
                 {(historyQuery.data ?? []).map((row) => (
                   <div key={row.id} className="py-3">
                     <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{row.fromStatus} → {row.toStatus}</p>
-                    <p className="text-xs text-slate-400">{fmtDate(row.createdAtUtc)}{row.note ? ` · ${row.note}` : ''}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{fmtDate(row.createdAtUtc)}{row.note ? ` · ${row.note}` : ''}</p>
                   </div>
                 ))}
               </div>
@@ -577,7 +577,7 @@ function DocumentosPageInner() {
             </div>
           ) : (
             <div className="flex flex-col items-center gap-4 py-16">
-              <p className="text-sm text-slate-500">No se puede previsualizar este archivo.</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">No se puede previsualizar este archivo.</p>
               <a href={viewer.url} target="_blank" rel="noreferrer" className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
                 Abrir archivo
               </a>

@@ -436,7 +436,7 @@ export function EducativaFinancePage() {
           <Card className="overflow-hidden">
             <div className="border-b border-slate-200 p-4 dark:border-slate-800">
               <h3 className="font-black text-slate-900 dark:text-white">Cobro agrupado / parcial</h3>
-              <p className="text-xs text-slate-500">Seleccioná obligaciones y ajustá el importe imputado. La suma debe coincidir con el dinero recibido.</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Seleccioná obligaciones y ajustá el importe imputado. La suma debe coincidir con el dinero recibido.</p>
             </div>
             <div className="grid gap-2 border-b border-slate-200 p-4 dark:border-slate-800 sm:grid-cols-[180px_1fr_auto]">
               <Select value={method} onChange={(e) => setMethod(e.target.value)}>
@@ -466,8 +466,8 @@ export function EducativaFinancePage() {
                       })} />
                       <div className="min-w-0 flex-1 basis-[180px]">
                         <p className="font-bold text-slate-800 dark:text-slate-100">{o.studentName}</p>
-                        <p className="text-xs text-slate-500">{o.description} · {o.trainingName} · vence {fmtDate(o.dueDateUtc)}</p>
-                        <p className="mt-0.5 text-[11px] text-slate-400">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{o.description} · {o.trainingName} · vence {fmtDate(o.dueDateUtc)}</p>
+                        <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
                           {o.periodLabel ? `Período ${o.periodLabel} · ` : ''}
                           {o.snapshotPaymentMode === 'single'
                             ? 'Pago único'
@@ -476,7 +476,7 @@ export function EducativaFinancePage() {
                               : 'En cuotas'}
                         </p>
                       </div>
-                      <div className="ml-auto whitespace-nowrap text-right text-xs text-slate-500">
+                      <div className="ml-auto whitespace-nowrap text-right text-xs text-slate-500 dark:text-slate-400">
                         <p>Total {money(o.totalToPay, o.currency)}</p>
                         {o.moraAmount > 0 && <p className="text-rose-500">Mora {money(o.moraAmount, o.currency)}</p>}
                       </div>
@@ -511,7 +511,7 @@ export function EducativaFinancePage() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <p className="font-bold text-slate-800 dark:text-slate-100">{op.payerName} · {paymentMethodLabel[op.paymentMethod] ?? op.paymentMethod}</p>
-                        <p className="text-xs text-slate-500">{fmtDate(op.createdAtUtc)} · {op.payments.length} imputaciones · recibido {money(op.receivedAmount, op.currency)}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{fmtDate(op.createdAtUtc)} · {op.payments.length} imputaciones · recibido {money(op.receivedAmount, op.currency)}</p>
                       </div>
                       <div className="flex items-center gap-2">
                         {op.proofs.map((proof) => (
@@ -524,7 +524,7 @@ export function EducativaFinancePage() {
                         {op.status === 'InReview' && <Button size="sm" variant="danger" onClick={() => rejectOperation.mutate(op.id)}>Rechazar</Button>}
                       </div>
                     </div>
-                    <div className="mt-2 flex flex-wrap gap-1 text-xs text-slate-500">
+                    <div className="mt-2 flex flex-wrap gap-1 text-xs text-slate-500 dark:text-slate-400">
                       {op.payments.map((p) => <Badge key={p.id} variant="default">{p.studentName}: {p.obligationDescription} · {money(p.totalAmount, op.currency)}{p.isPartial ? ' (parcial)' : ''}</Badge>)}
                     </div>
                   </div>
@@ -554,7 +554,7 @@ export function EducativaFinancePage() {
               </label>
               <Button variant="primary" loading={runGeneration.isPending} onClick={() => runGeneration.mutate()}>Ejecutar generación</Button>
             </div>
-            <p className="mt-2 text-xs text-slate-500">La generación es idempotente: no duplica cuotas por reintentos o ejecuciones simultáneas.</p>
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">La generación es idempotente: no duplica cuotas por reintentos o ejecuciones simultáneas.</p>
           </Card>
 
           <Card className="overflow-hidden">
@@ -565,7 +565,7 @@ export function EducativaFinancePage() {
                   <div key={g.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                     <div>
                       <p className="font-bold text-slate-800 dark:text-slate-100">{g.trigger}{g.includeHistorical ? ' · histórico' : ''}</p>
-                      <p className="text-xs text-slate-500">{fmtDate(g.asOfUtc)} · creadas {g.created} · omitidas {g.skipped}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{fmtDate(g.asOfUtc)} · creadas {g.created} · omitidas {g.skipped}</p>
                     </div>
                     <Badge variant={g.created > 0 ? 'success' : 'default'}>{g.created} cuotas</Badge>
                   </div>
@@ -629,7 +629,7 @@ export function EducativaFinancePage() {
                 <div key={b.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                   <div>
                     <p className="font-bold text-slate-800 dark:text-slate-100">{b.name}</p>
-                    <p className="text-xs text-slate-500">{b.type} · {b.scope} · {b.type === 'FixedAmount' ? money(b.value) : `${b.value}%`}{b.maxAmount ? ` · tope ${money(b.maxAmount)}` : ''}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{b.type} · {b.scope} · {b.type === 'FixedAmount' ? money(b.value) : `${b.value}%`}{b.maxAmount ? ` · tope ${money(b.maxAmount)}` : ''}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge variant={b.isActive ? 'success' : 'default'}>{b.isActive ? 'Activo' : 'Inactivo'}</Badge>
@@ -657,7 +657,7 @@ export function EducativaFinancePage() {
                 <Button size="sm" variant="primary" disabled={!moraObligationId || !moraWaiveAmount} loading={waiveMora.isPending} onClick={() => waiveMora.mutate()}>Condonar</Button>
               </div>
             </div>
-            <p className="mt-2 text-xs text-slate-500">La mora no bloquea automáticamente el acceso académico.</p>
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">La mora no bloquea automáticamente el acceso académico.</p>
             {moraObligationId && (
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" onClick={() => suspendMora.mutate(moraObligationId)}>Suspender mora 30 días</Button>
@@ -680,7 +680,7 @@ export function EducativaFinancePage() {
                 <div key={o.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                   <div>
                     <p className="font-bold text-slate-800 dark:text-slate-100">{o.studentName} · {o.description}</p>
-                    <p className="text-xs text-slate-500">Vence {fmtDate(o.dueDateUtc)} · total {money(o.totalToPay, o.currency)}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">Vence {fmtDate(o.dueDateUtc)} · total {money(o.totalToPay, o.currency)}</p>
                   </div>
                   <Badge variant="warning">Mora {money(o.moraAmount, o.currency)}</Badge>
                 </div>
@@ -715,7 +715,7 @@ export function EducativaFinancePage() {
                 <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                   <div>
                     <p className="font-bold text-slate-800 dark:text-slate-100">{r.studentName} · {money(r.amount, r.currency)}</p>
-                    <p className="text-xs text-slate-500">{r.type} · {r.reason} · {fmtDate(r.requestedAtUtc)}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{r.type} · {r.reason} · {fmtDate(r.requestedAtUtc)}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     {statusBadge(r.status)}
@@ -752,9 +752,9 @@ export function EducativaFinancePage() {
             </div>
             {creditAccount && (
               <div className="mt-4 rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-                <p className="text-xs text-slate-500">Saldo a favor de {creditAccount.studentName}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Saldo a favor de {creditAccount.studentName}</p>
                 <p className="text-2xl font-black text-slate-900 dark:text-white">{money(creditAccount.balance, creditAccount.currency)}</p>
-                <div className="mt-2 space-y-1 text-xs text-slate-500">
+                <div className="mt-2 space-y-1 text-xs text-slate-500 dark:text-slate-400">
                   {creditAccount.movements.slice(0, 10).map((m) => (
                     <p key={m.id}>{fmtDate(m.createdAtUtc)} · {m.type} · {money(m.amount, creditAccount.currency)} · saldo {money(m.balanceAfter, creditAccount.currency)}</p>
                   ))}
@@ -784,7 +784,7 @@ export function EducativaFinancePage() {
                     <thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900/60"><tr><th className="px-4 py-3">Concepto</th><th className="px-4 py-3">Devengado</th><th className="px-4 py-3">Cobrado</th><th className="px-4 py-3">Pendiente</th><th className="px-4 py-3">Vencido</th><th className="px-4 py-3">Mora</th></tr></thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                       {((rows as ReportRow[] | undefined) ?? []).map((r) => (
-                        <tr key={r.key}><td className="px-4 py-3 font-semibold">{r.label}</td><td className="px-4 py-3">{money(r.billed)}</td><td className="px-4 py-3">{money(r.collected)}</td><td className="px-4 py-3">{money(r.pending)}</td><td className="px-4 py-3 text-rose-600">{money(r.overdue)}</td><td className="px-4 py-3">{money(r.mora)}</td></tr>
+                        <tr key={r.key}><td className="px-4 py-3 font-semibold">{r.label}</td><td className="px-4 py-3">{money(r.billed)}</td><td className="px-4 py-3">{money(r.collected)}</td><td className="px-4 py-3">{money(r.pending)}</td><td className="px-4 py-3 text-rose-700">{money(r.overdue)}</td><td className="px-4 py-3">{money(r.mora)}</td></tr>
                       ))}
                     </tbody>
                   </table>
@@ -799,22 +799,22 @@ export function EducativaFinancePage() {
           {dueError && <div className="rounded-lg bg-rose-50 p-2 text-xs text-rose-700 dark:bg-rose-950/40 dark:text-rose-200">{dueError}</div>}
           <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
             <p className="font-bold">Snapshot económico aplicado</p>
-            <p className="text-xs text-slate-500">Valores congelados al momento de la inscripción. El frontend no recalcula reglas.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Valores congelados al momento de la inscripción. El frontend no recalcula reglas.</p>
             <dl className="mt-2 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
-              <div><dt className="text-slate-500">Modalidad</dt><dd className="font-semibold">{dueObligation?.snapshotPaymentMode === 'single' ? 'Pago único' : dueObligation?.snapshotPaymentMode === 'installments' ? 'En cuotas' : '—'}</dd></div>
-              <div><dt className="text-slate-500">Cuotas</dt><dd className="font-semibold">{dueObligation?.snapshotInstallmentCount ?? '—'}</dd></div>
-              <div><dt className="text-slate-500">Inicio cronograma</dt><dd className="font-semibold">{dueObligation?.snapshotScheduleStartDateUtc ? fmtDate(dueObligation.snapshotScheduleStartDateUtc) : '—'}</dd></div>
-              <div><dt className="text-slate-500">Frecuencia</dt><dd className="font-semibold">{dueObligation?.snapshotInstallmentFrequencyMonths ? `${dueObligation.snapshotInstallmentFrequencyMonths} mes(es)` : '—'}</dd></div>
+              <div><dt className="text-slate-500 dark:text-slate-400">Modalidad</dt><dd className="font-semibold">{dueObligation?.snapshotPaymentMode === 'single' ? 'Pago único' : dueObligation?.snapshotPaymentMode === 'installments' ? 'En cuotas' : '—'}</dd></div>
+              <div><dt className="text-slate-500 dark:text-slate-400">Cuotas</dt><dd className="font-semibold">{dueObligation?.snapshotInstallmentCount ?? '—'}</dd></div>
+              <div><dt className="text-slate-500 dark:text-slate-400">Inicio cronograma</dt><dd className="font-semibold">{dueObligation?.snapshotScheduleStartDateUtc ? fmtDate(dueObligation.snapshotScheduleStartDateUtc) : '—'}</dd></div>
+              <div><dt className="text-slate-500 dark:text-slate-400">Frecuencia</dt><dd className="font-semibold">{dueObligation?.snapshotInstallmentFrequencyMonths ? `${dueObligation.snapshotInstallmentFrequencyMonths} mes(es)` : '—'}</dd></div>
             </dl>
           </div>
           <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
             <p className="font-bold">Vencimientos calculados</p>
             <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">{dueObligation?.description}</p>
-            <p className="text-xs text-slate-500">Capital e incrementos del snapshot histórico. La configuración actual no modifica cuotas existentes.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Capital e incrementos del snapshot histórico. La configuración actual no modifica cuotas existentes.</p>
             {dueDatesQuery.isLoading ? <Spinner /> : (
               <div className="mt-2 overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="text-slate-500"><tr><th className="py-1">#</th><th>Vence</th><th>Tipo</th><th>Incremento</th><th>Capital</th><th>Total</th><th>Activo</th></tr></thead>
+                  <thead className="text-slate-500 dark:text-slate-400"><tr><th className="py-1">#</th><th>Vence</th><th>Tipo</th><th>Incremento</th><th>Capital</th><th>Total</th><th>Activo</th></tr></thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {(dueDatesQuery.data?.dueDates ?? []).map((d) => (
                       <tr key={d.id} className={d.isActive ? '' : 'opacity-50'}>
@@ -827,7 +827,7 @@ export function EducativaFinancePage() {
                         <td>{d.isActive ? 'Sí' : 'No'}</td>
                       </tr>
                     ))}
-                    {(dueDatesQuery.data?.dueDates ?? []).length === 0 && <tr><td colSpan={7} className="py-2 text-slate-500">Sin vencimientos configurados; se usa el vencimiento histórico.</td></tr>}
+                    {(dueDatesQuery.data?.dueDates ?? []).length === 0 && <tr><td colSpan={7} className="py-2 text-slate-500 dark:text-slate-400">Sin vencimientos configurados; se usa el vencimiento histórico.</td></tr>}
                   </tbody>
                 </table>
               </div>
@@ -835,7 +835,7 @@ export function EducativaFinancePage() {
             {dueDatesQuery.data?.payable && (
               <p className="mt-2 text-xs">
                 Exigible hoy: <strong>{money(dueDatesQuery.data.payable.amount, dueObligation?.currency)}</strong>
-                {dueDatesQuery.data.payable.requiresAdminReview && <span className="ml-2 font-bold text-rose-600">Vencida — Requiere revisión administrativa</span>}
+                {dueDatesQuery.data.payable.requiresAdminReview && <span className="ml-2 font-bold text-rose-700">Vencida — Requiere revisión administrativa</span>}
               </p>
             )}
           </div>
@@ -849,7 +849,7 @@ export function EducativaFinancePage() {
               </Select>
               <Button size="sm" loading={applyDueTemplate.isPending} disabled={!dueTemplateId} onClick={() => applyDueTemplate.mutate()}>Aplicar</Button>
             </div>
-            <p className="mt-1 text-xs text-slate-500">Sólo se aplica si la cuota no tiene pagos aprobados.</p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Sólo se aplica si la cuota no tiene pagos aprobados.</p>
           </div>
 
           <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
@@ -860,7 +860,7 @@ export function EducativaFinancePage() {
               <DatePicker value={dueNewDate} onChange={setDueNewDate} />
               <Button size="sm" variant="primary" loading={resolveDue.isPending} disabled={!dueReason.trim() || !dueFinalAmount} onClick={() => resolveDue.mutate()}>Resolver</Button>
             </div>
-            <p className="mt-1 text-xs text-slate-500">Un vencimiento excepcional rehabilita el pago online. Resolver no marca la cuota como pagada.</p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Un vencimiento excepcional rehabilita el pago online. Resolver no marca la cuota como pagada.</p>
           </div>
 
           <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
@@ -868,13 +868,13 @@ export function EducativaFinancePage() {
               <p className="font-bold">Beneficios aplicados</p>
               <Button size="sm" variant="outline" loading={applyBenefits.isPending} onClick={() => applyBenefits.mutate()}>Aplicar beneficios</Button>
             </div>
-            <p className="mt-1 text-xs text-slate-500">El cálculo lo resuelve el backend con las reglas vigentes; acá sólo se muestran los importes resultantes.</p>
-            {benefitApplicationsQuery.isLoading ? <div className="mt-2 flex justify-center"><Spinner /></div> : (benefitApplicationsQuery.data ?? []).length === 0 ? <p className="mt-2 text-xs text-slate-500">Sin beneficios aplicados.</p> : (
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">El cálculo lo resuelve el backend con las reglas vigentes; acá sólo se muestran los importes resultantes.</p>
+            {benefitApplicationsQuery.isLoading ? <div className="mt-2 flex justify-center"><Spinner /></div> : (benefitApplicationsQuery.data ?? []).length === 0 ? <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Sin beneficios aplicados.</p> : (
               <div className="mt-2 divide-y divide-slate-100 text-xs dark:divide-slate-800">
                 {(benefitApplicationsQuery.data ?? []).map((b) => (
                   <div key={b.id} className="flex flex-wrap items-center justify-between gap-2 py-1">
                     <span className="font-semibold">{b.benefitName}{b.type === 'Percentage' && b.percentage != null ? ` (${b.percentage}%)` : ''}</span>
-                    <span className="text-slate-500">{money(b.originalAmount, dueObligation?.currency)} → <strong>{money(b.resultingAmount, dueObligation?.currency)}</strong> · desc. {money(b.amount, dueObligation?.currency)}</span>
+                    <span className="text-slate-500 dark:text-slate-400">{money(b.originalAmount, dueObligation?.currency)} → <strong>{money(b.resultingAmount, dueObligation?.currency)}</strong> · desc. {money(b.amount, dueObligation?.currency)}</span>
                   </div>
                 ))}
               </div>
@@ -883,12 +883,12 @@ export function EducativaFinancePage() {
 
           <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
             <p className="font-bold">Historial de ajustes</p>
-            {(dueReviewsQuery.data ?? []).length === 0 ? <p className="text-xs text-slate-500">Sin resoluciones previas.</p> : (
+            {(dueReviewsQuery.data ?? []).length === 0 ? <p className="text-xs text-slate-500 dark:text-slate-400">Sin resoluciones previas.</p> : (
               <div className="mt-2 divide-y divide-slate-100 text-xs dark:divide-slate-800">
                 {(dueReviewsQuery.data ?? []).map((r) => (
                   <div key={r.id} className="py-1">
                     <p>{fmtDate(r.createdAtUtc)} · {money(r.previousAmount, dueObligation?.currency)} → <strong>{money(r.finalAmount, dueObligation?.currency)}</strong></p>
-                    <p className="text-slate-500">{r.reason}{r.newDueDateUtc ? ` · nuevo vencimiento ${fmtDate(r.newDueDateUtc)}` : ''}</p>
+                    <p className="text-slate-500 dark:text-slate-400">{r.reason}{r.newDueDateUtc ? ` · nuevo vencimiento ${fmtDate(r.newDueDateUtc)}` : ''}</p>
                   </div>
                 ))}
               </div>
@@ -921,7 +921,7 @@ export function EducativaFinancePage() {
         <div className="space-y-4 px-5 py-4 text-sm sm:px-6">
           {refundError && <div className="rounded-lg bg-rose-50 p-2 text-xs text-rose-700 dark:bg-rose-950/40 dark:text-rose-200">{refundError}</div>}
           <div className="rounded-lg bg-slate-50 p-3 text-xs dark:bg-slate-800/60">
-            <p className="text-slate-500">Importe total a devolver</p>
+            <p className="text-slate-500 dark:text-slate-400">Importe total a devolver</p>
             <p className="text-xl font-black text-slate-900 dark:text-white">{money(refundTarget?.amount ?? 0, refundTarget?.currency)}</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -960,7 +960,7 @@ export function EducativaFinancePage() {
                     : `Excede el total en ${money(Math.abs(refundRemaining), refundTarget?.currency)}.`}
               </span>
             </div>
-            <p className="mt-1 text-slate-500">La suma de ambos importes debe coincidir con el total para poder confirmar.</p>
+            <p className="mt-1 text-slate-500 dark:text-slate-400">La suma de ambos importes debe coincidir con el total para poder confirmar.</p>
           </div>
         </div>
       </Modal>

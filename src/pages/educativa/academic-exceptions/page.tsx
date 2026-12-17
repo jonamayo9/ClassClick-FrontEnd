@@ -143,7 +143,7 @@ export function EducativaAcademicExceptionsPage() {
             Registrar excepción
           </Button>
         </div>
-        <p className="mt-2 text-xs text-slate-500">La fecha de vigencia es opcional. Sin fecha, la excepción queda vigente hasta su revocación.</p>
+        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">La fecha de vigencia es opcional. Sin fecha, la excepción queda vigente hasta su revocación.</p>
       </Card>
 
       <Card className="overflow-hidden">
@@ -160,11 +160,11 @@ export function EducativaAcademicExceptionsPage() {
               <div key={row.id} className="flex flex-wrap items-start justify-between gap-3 p-4">
                 <div>
                   <p className="font-bold text-slate-800 dark:text-slate-100">{row.studentName}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {row.studyPlanSubjectName ?? 'Requisito general'} · {row.scope} · {row.requirementType}
                   </p>
                   <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{row.reason}</p>
-                  <p className="mt-1 text-xs text-slate-500">Otorgada {date(row.grantedAtUtc)} · Vence {date(row.validUntilUtc)}</p>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Otorgada {date(row.grantedAtUtc)} · Vence {date(row.validUntilUtc)}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant={row.isActive ? 'success' : 'default'}>{row.isActive ? 'Vigente' : 'Revocada'}</Badge>

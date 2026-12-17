@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { EmptyState } from '@/components/ui/empty-state'
+import { Pin } from 'lucide-react'
 import { ToastProvider, useToast } from '@/components/ui/toast'
 import type { EducativaCommission, PagedResult } from '../types'
 
@@ -124,7 +125,7 @@ function AulaInner() {
       <div>
         <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Educativa · Académico</p>
         <h1 className="text-2xl font-black text-slate-800 dark:text-white">Aula virtual</h1>
-        <p className="text-sm text-slate-500">Unidades, contenidos, cuestionarios, foro, chat y clases sobre la comisión existente.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Unidades, contenidos, cuestionarios, foro, chat y clases sobre la comisión existente.</p>
       </div>
 
       <Card className="p-4">
@@ -157,11 +158,11 @@ function AulaInner() {
                           <p className="font-bold">{u.sortOrder}. {u.title}</p>
                           <Badge variant={u.isPublished ? 'success' : 'default'}>{u.isPublished ? 'Publicada' : 'Borrador'}</Badge>
                         </div>
-                        {u.description && <p className="text-xs text-slate-500">{u.description}</p>}
+                        {u.description && <p className="text-xs text-slate-500 dark:text-slate-400">{u.description}</p>}
                         <div className="mt-2 space-y-1">
                           {u.contents.map((c) => (
                             <div key={c.id} className="flex items-center justify-between gap-2 rounded bg-slate-50 px-2 py-1 text-sm dark:bg-slate-800/60">
-                              <span>{c.title} <span className="text-xs text-slate-400">{c.kind}</span></span>
+                              <span>{c.title} <span className="text-xs text-slate-500 dark:text-slate-400">{c.kind}</span></span>
                               <Badge variant={c.isPublished ? 'success' : 'default'}>{c.isPublished ? 'Visible' : 'Oculto'}</Badge>
                             </div>
                           ))}
@@ -179,7 +180,7 @@ function AulaInner() {
                   <div className="mt-3 divide-y dark:divide-slate-800">
                     {classroom?.assignments.map((a) => (
                       <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                        <div><p className="font-bold">{a.title}</p><p className="text-xs text-slate-500">{a.submissionCount} entregas · vence {a.dueDateUtc ? new Date(a.dueDateUtc).toLocaleDateString('es-AR') : 'sin fecha'}</p></div>
+                        <div><p className="font-bold">{a.title}</p><p className="text-xs text-slate-500 dark:text-slate-400">{a.submissionCount} entregas · vence {a.dueDateUtc ? new Date(a.dueDateUtc).toLocaleDateString('es-AR') : 'sin fecha'}</p></div>
                         <div className="flex items-center gap-2"><Badge variant={a.status === 'Published' ? 'success' : 'default'}>{a.status}</Badge><a href={`/educativa/${slug}/tareas`}><Button size="sm" variant="outline">Gestionar</Button></a></div>
                       </div>
                     ))}
@@ -222,7 +223,7 @@ function AulaInner() {
                 <div className="divide-y dark:divide-slate-800">
                   {classroom?.quizzes.map((q) => (
                     <div key={q.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
-                      <div><p className="font-bold">{q.title}</p><p className="text-xs text-slate-500">{q.description ?? 'Sin descripción'}</p></div>
+                      <div><p className="font-bold">{q.title}</p><p className="text-xs text-slate-500 dark:text-slate-400">{q.description ?? 'Sin descripción'}</p></div>
                       <div className="flex items-center gap-2">
                         <Badge variant={q.status === 'Published' ? 'success' : 'warning'}>{q.status}</Badge>
                         {q.status !== 'Published' && <Button size="sm" onClick={() => run(() => apiService.post(`/api/educativa/${slug}/classroom/quizzes/${q.id}/publish`, {}), 'Cuestionario publicado.')}>Publicar</Button>}
@@ -240,7 +241,7 @@ function AulaInner() {
                 <h2 className="font-black">Foro</h2>
                 {classroom?.threads.length === 0 ? <EmptyState title="Sin hilos" description="Creá el primer tema." /> : classroom?.threads.map((t) => (
                   <div key={t.id} className="mt-3 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-                    <p className="font-bold">{t.isPinned ? '📌 ' : ''}{t.title}</p>
+                    <p className="font-bold">{t.isPinned && <Pin className="mr-1 inline h-3.5 w-3.5 text-blue-600 dark:text-blue-400" aria-label="Fijado" />}{t.title}</p>
                     <p className="text-sm text-slate-600 dark:text-slate-300">{t.body}</p>
                     <div className="mt-2 space-y-1">
                       {t.posts.map((p) => <p key={p.id} className="rounded bg-slate-50 px-2 py-1 text-sm dark:bg-slate-800/60">{p.authorUser ? `${p.authorUser.firstName} ${p.authorUser.lastName}: ` : ''}{p.body}</p>)}
@@ -265,8 +266,8 @@ function AulaInner() {
             <Card className="p-4">
               <h2 className="font-black">Chat del aula</h2>
               <div className="mt-3 max-h-80 space-y-2 overflow-y-auto rounded border border-slate-200 p-2 dark:border-slate-700">
-                {chat.length === 0 ? <p className="text-sm text-slate-500">Sin mensajes.</p> : chat.map((m) => (
-                  <div key={m.id} className="text-sm"><b>{m.sender}</b> <span className="text-xs text-slate-400">{new Date(m.createdAtUtc).toLocaleTimeString('es-AR')}</span><p>{m.body}</p></div>
+                {chat.length === 0 ? <p className="text-sm text-slate-500 dark:text-slate-400">Sin mensajes.</p> : chat.map((m) => (
+                  <div key={m.id} className="text-sm"><b>{m.sender}</b> <span className="text-xs text-slate-500 dark:text-slate-400">{new Date(m.createdAtUtc).toLocaleTimeString('es-AR')}</span><p>{m.body}</p></div>
                 ))}
               </div>
               <div className="mt-2 flex gap-2">
@@ -289,7 +290,7 @@ function AulaInner() {
                     const internalJoinPath = s.joinUrl && s.joinUrl.startsWith('/') ? s.joinUrl : null
                     return (
                       <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                        <div><p className="font-bold">{s.title}</p><p className="text-xs text-slate-500">{new Date(s.startsAtUtc).toLocaleString('es-AR')} → {new Date(s.endsAtUtc).toLocaleTimeString('es-AR')}</p></div>
+                        <div><p className="font-bold">{s.title}</p><p className="text-xs text-slate-500 dark:text-slate-400">{new Date(s.startsAtUtc).toLocaleString('es-AR')} → {new Date(s.endsAtUtc).toLocaleTimeString('es-AR')}</p></div>
                         <div className="flex items-center gap-2">
                           <Badge variant="info">{s.status}</Badge>
                           {sessionRoomId ? (

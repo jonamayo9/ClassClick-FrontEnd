@@ -42,7 +42,7 @@ function EventCard({ event }: { event: StudentEvent }) {
             </Badge>
           </div>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{formatEventShort(event.startsAtUtc, event.hasStartTime)}</p>
-          {event.location && <p className="mt-0.5 truncate text-xs text-slate-400 dark:text-slate-500">{event.location}</p>}
+          {event.location && <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">{event.location}</p>}
           <p className="mt-1.5 text-sm font-bold text-violet-700 dark:text-violet-300">
             {event.requiresTicket ? `Desde ${money(event.ticketPrice)}` : 'Entrada gratuita'}
           </p>
@@ -67,13 +67,13 @@ function MyTicketsCard({ item, onView }: { item: StudentMyTickets; onView: () =>
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold text-slate-900 dark:text-white">{item.eventTitle}</p>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{formatEventShort(item.startsAtUtc, item.hasStartTime)}</p>
-          {item.location && <p className="mt-0.5 truncate text-xs text-slate-400 dark:text-slate-500">{item.location}</p>}
+          {item.location && <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">{item.location}</p>}
           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
             {item.availableQuantity > 0 && (
               <span className="font-bold text-emerald-700 dark:text-emerald-400">✓ {item.availableQuantity} disponibles</span>
             )}
             {item.pendingQuantity > 0 && (
-              <span className="text-amber-600 dark:text-amber-400">⏳ {item.pendingQuantity} pendientes</span>
+              <span className="text--700 dark:text-amber-400">⏳ {item.pendingQuantity} pendientes</span>
             )}
             {item.usedQuantity > 0 && (
               <span className="text-slate-500 dark:text-slate-400">{item.usedQuantity} utilizadas</span>
@@ -149,7 +149,7 @@ export default function StudentEventsPage() {
               <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 py-14 text-center dark:border-slate-700 dark:bg-slate-800/30">
                 <span className="text-4xl">🎟️</span>
                 <p className="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-300">Todavía no tenés entradas.</p>
-                <p className="mt-1 max-w-xs text-xs text-slate-400 dark:text-slate-500">
+                <p className="mt-1 max-w-xs text-xs text-slate-500 dark:text-slate-400">
                   Cuando reserves o compres entradas para un evento, van a aparecer acá.
                 </p>
                 <Button size="sm" className="mt-4 bg-violet-600 text-white hover:bg-violet-700" onClick={() => setTab('events')}>
@@ -175,7 +175,7 @@ export default function StudentEventsPage() {
                     {historyTickets.length}
                   </span>
                 )}
-                <svg className="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg className="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                 </svg>
               </span>
@@ -194,7 +194,7 @@ export default function StudentEventsPage() {
           <p className="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-300">
             No hay eventos disponibles por el momento.
           </p>
-          <p className="mt-1 max-w-xs text-xs text-slate-400 dark:text-slate-500">
+          <p className="mt-1 max-w-xs text-xs text-slate-500 dark:text-slate-400">
             Cuando tu institución publique uno, vas a poder verlo desde acá.
           </p>
         </div>
@@ -208,7 +208,7 @@ export default function StudentEventsPage() {
           <p className="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-300">
             No hay eventos disponibles por el momento.
           </p>
-          <p className="mt-1 max-w-xs text-xs text-slate-400 dark:text-slate-500">
+          <p className="mt-1 max-w-xs text-xs text-slate-500 dark:text-slate-400">
             Cuando tu institución publique uno, vas a poder verlo desde acá.
           </p>
         </div>

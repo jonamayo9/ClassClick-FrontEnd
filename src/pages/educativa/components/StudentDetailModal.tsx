@@ -10,6 +10,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { Card } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
 import { CollectPaymentModal } from './CollectPaymentModal'
+import { Banknote } from 'lucide-react'
 import { StudentHealthSection } from './StudentHealthSection'
 import { cn } from '@/lib/utils'
 import {
@@ -59,7 +60,7 @@ function paymentBadge(status: string) {
 function Info({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[10px] uppercase tracking-widest text-slate-400">{label}</p>
+      <p className="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">{label}</p>
       <p className="mt-0.5 text-sm font-semibold text-slate-800 dark:text-slate-200">{value || '—'}</p>
     </div>
   )
@@ -68,7 +69,7 @@ function Info({ label, value }: { label: string; value: string }) {
 function Stat({ label, value, tone }: { label: string; value: string; tone?: string }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
-      <p className="text-[10px] uppercase tracking-widest text-slate-400">{label}</p>
+      <p className="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">{label}</p>
       <p className={cn('mt-0.5 text-base font-bold', tone ?? 'text-slate-900 dark:text-white')}>{value}</p>
     </div>
   )
@@ -192,7 +193,7 @@ export function StudentDetailModal({ open, onClose, slug, userId, initialEnrollm
       className="sm:max-w-5xl"
     >
       <div className="space-y-6 px-5 py-4 sm:px-6">
-        {detailQuery.isLoading && <div className="flex justify-center py-12 text-slate-400"><Spinner /></div>}
+        {detailQuery.isLoading && <div className="flex justify-center py-12 text-slate-500 dark:text-slate-400"><Spinner /></div>}
         {detailQuery.isError && (
           <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600 dark:border-red-900 dark:bg-red-950/40 dark:text-red-400">
             No se pudo cargar el detalle del alumno.
@@ -214,7 +215,7 @@ export function StudentDetailModal({ open, onClose, slug, userId, initialEnrollm
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-2">
-                <span className={`inline-block rounded-full px-2.5 py-1 text-xs font-bold ${student.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}`}>
+                <span className={`inline-block rounded-full px-2.5 py-1 text-xs font-bold ${student.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600 dark:text-slate-300'}`}>
                   {student.isActive ? 'Activo' : 'Inactivo'}
                 </span>
                 <span className={`inline-block rounded-full px-2.5 py-1 text-xs font-bold ${student.registrationCompleted ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
@@ -225,7 +226,7 @@ export function StudentDetailModal({ open, onClose, slug, userId, initialEnrollm
 
             {/* Datos personales */}
             <section>
-              <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">Datos personales</h2>
+              <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Datos personales</h2>
               <Card>
                 <div className="grid grid-cols-2 gap-4 p-4 sm:grid-cols-3 lg:grid-cols-4">
                   <Info label="Nombre" value={student.fullName} />
@@ -242,7 +243,7 @@ export function StudentDetailModal({ open, onClose, slug, userId, initialEnrollm
 
             {/* Salud */}
             <section>
-              <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">Salud</h2>
+              <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Salud</h2>
               <Card>
                 <div className="p-4">
                   <StudentHealthSection slug={slug} studentId={userId} />
@@ -252,12 +253,12 @@ export function StudentDetailModal({ open, onClose, slug, userId, initialEnrollm
 
             {/* Inscripciones */}
             <section>
-              <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">
+              <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
                 Inscripciones ({enrollments.length})
               </h2>
               {enrollments.length === 0 && (
                 <Card>
-                  <p className="p-6 text-center text-sm text-slate-400">Este alumno no tiene inscripciones Educativa.</p>
+                  <p className="p-6 text-center text-sm text-slate-500 dark:text-slate-400">Este alumno no tiene inscripciones Educativa.</p>
                 </Card>
               )}
               <div className="space-y-2">
@@ -296,9 +297,9 @@ export function StudentDetailModal({ open, onClose, slug, userId, initialEnrollm
                         <p className="text-slate-500 dark:text-slate-400">Inscripto <span className="font-semibold text-slate-700 dark:text-slate-200">{fmtDate(en.enrolledAtUtc)}</span></p>
                         <p className="text-slate-500 dark:text-slate-400">Comisión <span className="font-semibold text-slate-700 dark:text-slate-200">{fmtDate(en.commissionStartDate)} → {fmtDate(en.commissionEndDate)}</span></p>
                         <p className="text-slate-500 dark:text-slate-400">Total <span className="font-semibold text-slate-700 dark:text-slate-200">{fmtMoney(en.snapshotTotalContractual, en.snapshotCurrency)}</span></p>
-                        <p className="text-slate-500 dark:text-slate-400">Pagado <span className="font-semibold text-emerald-600 dark:text-emerald-400">{fmtMoney(en.totalPaid, en.snapshotCurrency)}</span></p>
-                        <p className="text-slate-500 dark:text-slate-400">Saldo <span className={`font-semibold ${en.balanceDue > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400'}`}>{fmtMoney(en.balanceDue, en.snapshotCurrency)}</span></p>
-                        <p className="text-slate-500 dark:text-slate-400">Cuotas <span className="font-semibold text-slate-700 dark:text-slate-200">{en.paidInstallments}/{en.installmentCount}</span> · Vencidas <span className={`font-semibold ${en.overdueCount > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400'}`}>{en.overdueCount}</span></p>
+                        <p className="text-slate-500 dark:text-slate-400">Pagado <span className="font-semibold text-emerald-700 dark:text-emerald-400">{fmtMoney(en.totalPaid, en.snapshotCurrency)}</span></p>
+                        <p className="text-slate-500 dark:text-slate-400">Saldo <span className={`font-semibold ${en.balanceDue > 0 ? 'text-rose-700 dark:text-rose-400' : 'text-slate-500'}`}>{fmtMoney(en.balanceDue, en.snapshotCurrency)}</span></p>
+                        <p className="text-slate-500 dark:text-slate-400">Cuotas <span className="font-semibold text-slate-700 dark:text-slate-200">{en.paidInstallments}/{en.installmentCount}</span> · Vencidas <span className={`font-semibold ${en.overdueCount > 0 ? 'text-rose-700 dark:text-rose-400' : 'text-slate-500'}`}>{en.overdueCount}</span></p>
                       </div>
                     </button>
                   )
@@ -310,7 +311,7 @@ export function StudentDetailModal({ open, onClose, slug, userId, initialEnrollm
             {selectedEnrollment && (
               <section>
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400">Detalle de inscripción</h2>
+                  <h2 className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Detalle de inscripción</h2>
                   <Link
                     to={`/educativa/${slug}/commissions/${selectedEnrollment.commissionId}/enrollments/${selectedEnrollment.id}`}
                     className="text-xs font-semibold text-blue-600 underline-offset-2 hover:underline dark:text-blue-400"
@@ -326,35 +327,35 @@ export function StudentDetailModal({ open, onClose, slug, userId, initialEnrollm
 
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                   <Stat label="Total contractual" value={fmtMoney(selectedEnrollment.snapshotTotalContractual, selectedEnrollment.snapshotCurrency)} />
-                  <Stat label="Total pagado" value={fmtMoney(selectedEnrollment.totalPaid, selectedEnrollment.snapshotCurrency)} tone="text-emerald-600 dark:text-emerald-400" />
-                  <Stat label="Saldo pendiente" value={fmtMoney(selectedEnrollment.balanceDue, selectedEnrollment.snapshotCurrency)} tone={selectedEnrollment.balanceDue > 0 ? 'text-rose-600 dark:text-rose-400' : undefined} />
+                  <Stat label="Total pagado" value={fmtMoney(selectedEnrollment.totalPaid, selectedEnrollment.snapshotCurrency)} tone="text-emerald-700 dark:text-emerald-400" />
+                  <Stat label="Saldo pendiente" value={fmtMoney(selectedEnrollment.balanceDue, selectedEnrollment.snapshotCurrency)} tone={selectedEnrollment.balanceDue > 0 ? 'text-rose-700 dark:text-rose-400' : undefined} />
                   <Stat label="Cuotas" value={`${selectedEnrollment.paidInstallments}/${selectedEnrollment.installmentCount}`} />
-                  <Stat label="Vencidas" value={String(selectedEnrollment.overdueCount)} tone={selectedEnrollment.overdueCount > 0 ? 'text-rose-600 dark:text-rose-400' : undefined} />
-                  <Stat label="Estado económico" value={selectedEnrollment.economicStatus} tone={selectedEnrollment.economicStatus === 'Al día' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'} />
+                  <Stat label="Vencidas" value={String(selectedEnrollment.overdueCount)} tone={selectedEnrollment.overdueCount > 0 ? 'text-rose-700 dark:text-rose-400' : undefined} />
+                  <Stat label="Estado económico" value={selectedEnrollment.economicStatus} tone={selectedEnrollment.economicStatus === 'Al día' ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'} />
                 </div>
 
                 {/* Snapshot económico */}
                 <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                   <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
                     <div>
-                      <p className="text-[10px] uppercase tracking-widest text-slate-400">Matrícula</p>
+                      <p className="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">Matrícula</p>
                       <p className="text-base font-bold text-slate-900 dark:text-white">{fmtMoney(selectedEnrollment.matriculaAmount, selectedEnrollment.snapshotCurrency)}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase tracking-widest text-slate-400">Cuotas</p>
+                      <p className="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">Cuotas</p>
                       <p className="text-base font-bold text-slate-900 dark:text-white">{selectedEnrollment.paidInstallments}/{selectedEnrollment.installmentCount}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase tracking-widest text-slate-400">Importe cuota</p>
+                      <p className="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">Importe cuota</p>
                       <p className="text-base font-bold text-slate-900 dark:text-white">{fmtMoney(selectedEnrollment.snapshotInstallmentAmount, selectedEnrollment.snapshotCurrency)}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase tracking-widest text-slate-400">Próximo venc.</p>
+                      <p className="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">Próximo venc.</p>
                       <p className="text-base font-bold text-slate-900 dark:text-white">{fmtDate(selectedEnrollment.nextDueDateUtc)}</p>
                     </div>
                     <div className="flex items-end justify-end">
                       <Button size="sm" variant="primary" onClick={() => setCashEnrollment(selectedEnrollment)} disabled={selectedEnrollment.status !== 'Active'}>
-                        💵 Cobrar
+                        <Banknote className="h-4 w-4" aria-hidden="true" /> Cobrar
                       </Button>
                     </div>
                   </div>
@@ -362,19 +363,19 @@ export function StudentDetailModal({ open, onClose, slug, userId, initialEnrollm
 
                 {/* Obligaciones */}
                 <div className="mt-4">
-                  <h3 className="mb-1 text-[11px] font-bold uppercase tracking-widest text-slate-400">Obligaciones</h3>
+                  <h3 className="mb-1 text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Obligaciones</h3>
                   <Card className="p-0">
                     <div className="divide-y divide-slate-100 dark:divide-slate-800">
                       {obligations.map((o) => (
                         <div key={o.id} className="flex flex-col gap-2 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
                           <div className="min-w-0">
                             <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{o.description}</p>
-                            <p className="text-xs text-slate-400">Vence {fmtDate(o.dueDateUtc)} · {fmtMoney(o.amount, o.currency)}</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">Vence {fmtDate(o.dueDateUtc)} · {fmtMoney(o.amount, o.currency)}</p>
                             <div className="mt-1">{obligationBadge(o.status)}</div>
                           </div>
                           {o.status === 'Pending' || o.status === 'Overdue'
-                            ? <p className="text-sm font-semibold text-rose-600 dark:text-rose-400">{fmtMoney(o.totalToPay, o.currency)}</p>
-                            : <p className="text-sm font-semibold text-slate-400">{fmtMoney(o.totalToPay, o.currency)}</p>}
+                            ? <p className="text-sm font-semibold text-rose-700 dark:text-rose-400">{fmtMoney(o.totalToPay, o.currency)}</p>
+                            : <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">{fmtMoney(o.totalToPay, o.currency)}</p>}
                           <div className="flex shrink-0 items-center gap-1.5">
                             {o.status === 'Paid' && receiptByObligation.get(o.id) && (
                               <a href={receiptByObligation.get(o.id)!.receiptUrl!} target="_blank" rel="noreferrer">
@@ -385,7 +386,7 @@ export function StudentDetailModal({ open, onClose, slug, userId, initialEnrollm
                         </div>
                       ))}
                       {obligations.length === 0 && (
-                        <p className="px-5 py-6 text-center text-sm text-slate-400">Sin obligaciones generadas.</p>
+                        <p className="px-5 py-6 text-center text-sm text-slate-500 dark:text-slate-400">Sin obligaciones generadas.</p>
                       )}
                     </div>
                   </Card>
@@ -393,7 +394,7 @@ export function StudentDetailModal({ open, onClose, slug, userId, initialEnrollm
 
                 {/* Pagos realizados */}
                 <div className="mt-4">
-                  <h3 className="mb-1 text-[11px] font-bold uppercase tracking-widest text-slate-400">Pagos realizados</h3>
+                  <h3 className="mb-1 text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Pagos realizados</h3>
                   <Card className="p-0">
                     <div className="divide-y divide-slate-100 dark:divide-slate-800">
                       {payments.map((p) => (
@@ -403,18 +404,18 @@ export function StudentDetailModal({ open, onClose, slug, userId, initialEnrollm
                               <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{p.obligationDescription}</p>
                               {paymentBadge(p.status)}
                             </div>
-                            <p className="mt-0.5 text-xs text-slate-400">
+                            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                               {methodLabels[p.paymentMethod] ?? p.paymentMethod} · {fmtDate(p.createdAtUtc)} · {p.currency}
                             </p>
-                            {p.reviewNote && <p className="mt-0.5 text-xs text-amber-600 dark:text-amber-400">Nota: {p.reviewNote}</p>}
+                            {p.reviewNote && <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-400">Nota: {p.reviewNote}</p>}
                             {p.transferInstructions && p.paymentMethod === 'Transfer' && (
-                              <p className="mt-0.5 text-xs text-slate-400">Dónde transferir: {p.transferInstructions}</p>
+                              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Dónde transferir: {p.transferInstructions}</p>
                             )}
                           </div>
                           <div className="flex items-center gap-3">
                             <div className="text-right">
                               <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">{fmtMoney(p.totalAmount, p.currency)}</p>
-                              <p className="text-[10px] text-slate-400">Capital {fmtMoney(p.capitalAmount, p.currency)} · Mora {fmtMoney(p.moraAmount, p.currency)}</p>
+                              <p className="text-[10px] text-slate-500 dark:text-slate-400">Capital {fmtMoney(p.capitalAmount, p.currency)} · Mora {fmtMoney(p.moraAmount, p.currency)}</p>
                             </div>
                             <div className="flex shrink-0 items-center gap-1.5">
                               {p.latestProofUrl && (
@@ -438,7 +439,7 @@ export function StudentDetailModal({ open, onClose, slug, userId, initialEnrollm
                         </div>
                       ))}
                       {payments.length === 0 && (
-                        <p className="px-5 py-6 text-center text-sm text-slate-400">Sin pagos registrados.</p>
+                        <p className="px-5 py-6 text-center text-sm text-slate-500 dark:text-slate-400">Sin pagos registrados.</p>
                       )}
                     </div>
                   </Card>
@@ -446,15 +447,15 @@ export function StudentDetailModal({ open, onClose, slug, userId, initialEnrollm
 
                 {/* Legajo · Certificados */}
                 {canViewCertificates && <div className="mt-4">
-                  <h3 className="mb-1 text-[11px] font-bold uppercase tracking-widest text-slate-400">Legajo · Certificados emitidos</h3>
+                  <h3 className="mb-1 text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Legajo · Certificados emitidos</h3>
                   <Card className="p-0">
                     <div className="divide-y divide-slate-100 dark:divide-slate-800">
                       {legajo.map((c) => (
                         <div key={c.certificateRequestId} className="flex items-center justify-between gap-3 px-5 py-3">
                           <div className="min-w-0">
                             <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{c.certificateTypeName}</p>
-                            <p className="text-xs text-slate-400">{c.trainingName} · {c.commissionName}</p>
-                            <p className="text-xs text-slate-400">Emitido {c.emittedAtUtc ? fmtDate(c.emittedAtUtc) : '—'}</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">{c.trainingName} · {c.commissionName}</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">Emitido {c.emittedAtUtc ? fmtDate(c.emittedAtUtc) : '—'}</p>
                           </div>
                           {c.finalDocumentUrl && (
                             <a href={c.finalDocumentUrl} target="_blank" rel="noreferrer">
@@ -464,7 +465,7 @@ export function StudentDetailModal({ open, onClose, slug, userId, initialEnrollm
                         </div>
                       ))}
                       {legajo.length === 0 && (
-                        <p className="px-5 py-6 text-center text-sm text-slate-400">Sin certificados emitidos todavía.</p>
+                        <p className="px-5 py-6 text-center text-sm text-slate-500 dark:text-slate-400">Sin certificados emitidos todavía.</p>
                       )}
                     </div>
                   </Card>

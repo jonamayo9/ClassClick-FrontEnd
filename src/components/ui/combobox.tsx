@@ -68,7 +68,7 @@ export function SearchableCombobox({
             'flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-left text-sm outline-none transition',
             'hover:border-slate-300 focus:ring-2 focus:ring-blue-500 disabled:pointer-events-none disabled:opacity-50',
             'dark:border-slate-700 dark:bg-slate-800 dark:hover:border-slate-600',
-            selected ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500',
+            selected ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400',
             className,
           )}
         >
@@ -85,7 +85,7 @@ export function SearchableCombobox({
         >
           {showSearch && (
             <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 dark:border-slate-700 dark:bg-slate-800">
-              <Search className="h-4 w-4 text-slate-400" />
+              <Search className="h-4 w-4 text-slate-500" />
               <input
                 autoFocus
                 value={search}
@@ -94,16 +94,16 @@ export function SearchableCombobox({
                   onSearchChange?.(event.target.value)
                 }}
                 placeholder={searchPlaceholder}
-                className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400"
+                className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-500"
               />
-              {search && <button type="button" onClick={() => { setSearch(''); onSearchChange?.('') }} aria-label="Limpiar búsqueda"><X className="h-4 w-4 text-slate-400" /></button>}
+              {search && <button type="button" onClick={() => { setSearch(''); onSearchChange?.('') }} aria-label="Limpiar búsqueda"><X className="h-4 w-4 text-slate-500" /></button>}
             </div>
           )}
           <div className="mt-1 max-h-64 overflow-y-auto">
             {loading ? (
-              <div className="px-3 py-6 text-center text-sm text-slate-400">Cargando opciones...</div>
+              <div className="px-3 py-6 text-center text-sm text-slate-500">Cargando opciones...</div>
             ) : filtered.length === 0 ? (
-              <div className="px-3 py-6 text-center text-sm text-slate-400">{emptyText}</div>
+              <div className="px-3 py-6 text-center text-sm text-slate-500">{emptyText}</div>
             ) : filtered.map((option) => (
               <button
                 key={option.value}
@@ -117,7 +117,7 @@ export function SearchableCombobox({
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{option.label}</span>
-                  {option.description && <span className="block truncate text-xs text-slate-400">{option.description}</span>}
+                  {option.description && <span className="block truncate text-xs text-slate-500">{option.description}</span>}
                 </span>
               </button>
             ))}
@@ -207,10 +207,10 @@ export function MultiSelect({
             className,
           )}
         >
-          <span className={values.length ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500'}>
+          <span className={values.length ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'}>
             {values.length === 0 ? placeholder : values.length === 1 ? options.find((option) => option.value === values[0])?.label : `${values.length} seleccionados`}
           </span>
-          <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />
+          <ChevronDown className="h-4 w-4 shrink-0 text-slate-500" />
         </button>
       </Popover.Trigger>
       <Popover.Portal>
@@ -222,7 +222,7 @@ export function MultiSelect({
         >
           {showSearch && (
             <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 dark:border-slate-700 dark:bg-slate-800">
-              <Search className="h-4 w-4 text-slate-400" />
+              <Search className="h-4 w-4 text-slate-500" />
               <input
                 value={search}
                 onChange={(event) => {
@@ -246,9 +246,9 @@ export function MultiSelect({
           )}
           <div className="max-h-64 overflow-y-auto pt-1">
             {loading ? (
-              <div className="px-3 py-6 text-center text-sm text-slate-400">Cargando...</div>
+              <div className="px-3 py-6 text-center text-sm text-slate-500">Cargando...</div>
             ) : filtered.length === 0 ? (
-              <div className="px-3 py-6 text-center text-sm text-slate-400">{emptyText}</div>
+              <div className="px-3 py-6 text-center text-sm text-slate-500">{emptyText}</div>
             ) : filtered.map((option) => (
               <button key={option.value} type="button" disabled={option.disabled} onClick={() => toggle(option.value)} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-blue-50 disabled:opacity-40 dark:hover:bg-slate-800">
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded border border-slate-300 dark:border-slate-600">{values.includes(option.value) && <Check className="h-4 w-4 text-blue-600" />}</span>

@@ -90,13 +90,13 @@ function VideollamadasInner() {
       <div>
         <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Educativa · Aula Virtual</p>
         <h1 className="text-2xl font-black text-slate-800 dark:text-white">Videollamadas</h1>
-        <p className="text-sm text-slate-500">Salas propias de ClassClick y enlaces externos.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Salas propias de ClassClick y enlaces externos.</p>
       </div>
 
       {videoDisabled && (
         <Card className="p-4">
           <h2 className="font-black">Video no habilitado</h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             El módulo de videollamadas no está contratado o está deshabilitado para esta institución.
             Un administrador puede habilitarlo desde SuperAdmin → Configuración de video.
           </p>
@@ -116,13 +116,13 @@ function VideollamadasInner() {
       </Card>
 
       <Card className="overflow-hidden p-0">
-        {roomsQuery.isLoading ? <div className="p-6 text-center text-sm text-slate-500">Cargando...</div> : (roomsQuery.data ?? []).length === 0 ? <EmptyState title="Sin salas" description="Creá la primera videollamada." /> : (
+        {roomsQuery.isLoading ? <div className="p-6 text-center text-sm text-slate-500 dark:text-slate-400">Cargando...</div> : (roomsQuery.data ?? []).length === 0 ? <EmptyState title="Sin salas" description="Creá la primera videollamada." /> : (
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {(roomsQuery.data ?? []).map((r) => (
               <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
                 <div>
                   <p className="font-bold">{r.name}</p>
-                  <p className="text-xs text-slate-500">{new Date(r.createdAtUtc).toLocaleString('es-AR')} · máximo {r.maxParticipants} · {r.recordingsEnabled ? 'grabación habilitada' : 'sin grabación'}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{new Date(r.createdAtUtc).toLocaleString('es-AR')} · máximo {r.maxParticipants} · {r.recordingsEnabled ? 'grabación habilitada' : 'sin grabación'}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant={r.status === 'Live' ? 'success' : r.status === 'Ended' ? 'default' : 'info'}>{r.status}</Badge>
@@ -138,20 +138,20 @@ function VideollamadasInner() {
 
       <Card className="p-4">
         <h2 className="font-black">Grabaciones</h2>
-        {(recordingsQuery.data ?? []).length === 0 ? <p className="mt-2 text-sm text-slate-500">Sin grabaciones disponibles.</p> : (
+        {(recordingsQuery.data ?? []).length === 0 ? <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Sin grabaciones disponibles.</p> : (
           <div className="mt-2 divide-y divide-slate-100 text-sm dark:divide-slate-800">
             {(recordingsQuery.data ?? []).map((r) => (
               <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <div>
                   <p className="font-semibold">{new Date(r.createdAtUtc).toLocaleString('es-AR')}</p>
-                  <p className="text-xs text-slate-500">{r.status} · {r.durationSeconds ?? 0}s · {Math.round(((r.sizeBytes ?? 0) / (1024 ** 2)) * 10) / 10} MB</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{r.status} · {r.durationSeconds ?? 0}s · {Math.round(((r.sizeBytes ?? 0) / (1024 ** 2)) * 10) / 10} MB</p>
                 </div>
                 <Button size="sm" variant="outline" onClick={() => playRecording(r)}>Reproducir</Button>
               </div>
             ))}
           </div>
         )}
-        {playbackError && <p className="mt-2 text-xs text-rose-600">{playbackError}</p>}
+        {playbackError && <p className="mt-2 text-xs text-rose-700">{playbackError}</p>}
         {playing && playbackUrl && (
           <video key={playbackUrl} controls playsInline className="mt-3 w-full rounded-lg bg-black" src={playbackUrl}
             onError={() => setPlaybackError('No se pudo reproducir la grabación.')} />

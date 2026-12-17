@@ -151,7 +151,7 @@ function ReinscripcionesInner() {
       <div>
         <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Educativa · Académico</p>
         <h1 className="text-2xl font-black text-slate-800 dark:text-white">Reinscripción por ciclo</h1>
-        <p className="text-sm text-slate-500">Reinscripción administrativa masiva: no es promoción ni cancela deudas históricas.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Reinscripción administrativa masiva: no es promoción ni cancela deudas históricas.</p>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -214,7 +214,7 @@ function ReinscripcionesInner() {
       <Card className="overflow-hidden p-0">
         <div className="border-b border-slate-200 p-4 dark:border-slate-800">
           <h2 className="font-black text-slate-800 dark:text-white">Mapeo de comisiones</h2>
-          <p className="text-xs text-slate-500">Asigná una comisión destino para cada comisión de origen. Sólo se procesan las filas mapeadas.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Asigná una comisión destino para cada comisión de origen. Sólo se procesan las filas mapeadas.</p>
         </div>
         {sourceCommissions.length === 0 ? <EmptyState title="Sin comisiones de origen" description="Ajustá los filtros de ciclo, formación o nivel." /> : (
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -222,7 +222,7 @@ function ReinscripcionesInner() {
               <div key={c.id} className="grid gap-2 p-3 sm:grid-cols-[1fr_1fr]">
                 <div>
                   <p className="text-sm font-bold">{c.name}</p>
-                  <p className="text-xs text-slate-500">{c.trainingName}{c.trainingLevelName ? ` · ${c.trainingLevelName}` : ''}{c.academicCycleName ? ` · ${c.academicCycleName}` : ''}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{c.trainingName}{c.trainingLevelName ? ` · ${c.trainingLevelName}` : ''}{c.academicCycleName ? ` · ${c.academicCycleName}` : ''}</p>
                 </div>
                 <Select value={targets[c.id] ?? ''} onChange={(e) => { setTargets((prev) => ({ ...prev, [c.id]: e.target.value })); setStudents([]) }}>
                   <option value="">Sin reinscripción</option>
@@ -238,7 +238,7 @@ function ReinscripcionesInner() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-black text-slate-800 dark:text-white">Alumnos</h2>
-            <p className="text-xs text-slate-500">Sin selección manual, la ejecución incluye todos los alumnos activos de las comisiones mapeadas.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Sin selección manual, la ejecución incluye todos los alumnos activos de las comisiones mapeadas.</p>
           </div>
           <Button variant="outline" loading={loading === 'students'} disabled={mappings.length === 0} onClick={loadStudents}>Cargar alumnos</Button>
         </div>
@@ -267,9 +267,9 @@ function ReinscripcionesInner() {
           <>
             <div className="flex flex-wrap gap-4 border-b border-slate-200 p-4 text-sm dark:border-slate-800">
               <span>Total: <b>{result.total}</b></span>
-              <span className="text-emerald-600">Elegibles: <b>{result.eligible}</b></span>
+              <span className="text-emerald-700">Elegibles: <b>{result.eligible}</b></span>
               <span className="text-blue-600">Reinscriptos: <b>{result.enrolled}</b></span>
-              <span className="text-amber-600">Omitidos: <b>{result.skipped}</b></span>
+              <span className="text-amber-700">Omitidos: <b>{result.skipped}</b></span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -291,7 +291,7 @@ function ReinscripcionesInner() {
                       <td className="px-4 py-3">{i.targetCommissionName}</td>
                       <td className="px-4 py-3 text-center"><Badge variant={i.eligible ? 'success' : 'warning'}>{i.eligible ? 'Sí' : 'No'}</Badge></td>
                       <td className="px-4 py-3 text-center"><Badge variant={i.enrolled ? 'success' : 'default'}>{i.enrolled ? 'Sí' : 'No'}</Badge></td>
-                      <td className="px-4 py-3 text-slate-500">{i.message ?? '—'}</td>
+                      <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{i.message ?? '—'}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -66,7 +66,7 @@ export function EstudianteLibraryPage() {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="font-bold text-slate-800 dark:text-slate-100">{m.title}</p>
-                  <p className="text-xs text-slate-500">{m.commissionName ?? 'Institucional'}{m.subjectName ? ` · ${m.subjectName}` : ''} · v{m.version}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{m.commissionName ?? 'Institucional'}{m.subjectName ? ` · ${m.subjectName}` : ''} · v{m.version}</p>
                   {m.description && <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{m.description}</p>}
                 </div>
                 <Badge variant={m.kind === 'Link' ? 'info' : 'default'}>{m.kind === 'Link' ? 'Enlace' : 'Archivo'}</Badge>
@@ -76,7 +76,7 @@ export function EstudianteLibraryPage() {
           ))}
         </div>
       )}
-      <div className="flex items-center justify-between text-xs text-slate-500">
+      <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
         <span>{total} materiales</span>
         <div className="flex gap-2">
           <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>Anterior</Button>

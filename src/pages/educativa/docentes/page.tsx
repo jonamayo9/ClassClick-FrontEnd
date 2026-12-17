@@ -151,7 +151,7 @@ function DocentesInner() {
             <h1 className="text-xl font-black sm:text-2xl">Docentes</h1>
             <p className="mt-1 text-sm text-blue-200">Docentes Educativa y sus comisiones asignadas</p>
           </div>
-          <Button size="sm" className="bg-white text-blue-700 hover:bg-blue-50" onClick={() => { setFormError(''); setShowForm(true) }}>+ Nuevo docente</Button>
+          <Button size="sm" variant="inverse" onClick={() => { setFormError(''); setShowForm(true) }}>+ Nuevo docente</Button>
         </div>
       </div>
 
@@ -160,7 +160,7 @@ function DocentesInner() {
           <Input placeholder="Buscar docente..." value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
 
-        {query.isLoading && <div className="flex justify-center py-12 text-slate-400"><Spinner /></div>}
+        {query.isLoading && <div className="flex justify-center py-12 text-slate-500 dark:text-slate-400"><Spinner /></div>}
         {!query.isLoading && docentes.length === 0 && <EmptyState icon="👨‍🏫" title="Sin docentes" description="Creá docentes y asígnalos a comisiones." />}
         {!query.isLoading && docentes.length > 0 && (
           <Card className="overflow-x-auto scrollbar-hide p-0">
@@ -203,7 +203,7 @@ function DocentesInner() {
           {formError && <p className="text-xs font-medium text-red-500">{formError}</p>}
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setShowForm(false)}>Cancelar</Button>
-            <Button loading={saving} className="bg-blue-600 text-white hover:bg-blue-700" onClick={save}>Crear</Button>
+            <Button loading={saving} variant="blue" onClick={save}>Crear</Button>
           </div>
         </div>
       </Modal>
@@ -218,7 +218,7 @@ function DocentesInner() {
           {editError && <p className="text-xs font-medium text-red-500">{editError}</p>}
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setEditing(null)}>Cancelar</Button>
-            <Button loading={editSaving} className="bg-blue-600 text-white hover:bg-blue-700" onClick={saveEdit}>Guardar</Button>
+            <Button loading={editSaving} variant="blue" onClick={saveEdit}>Guardar</Button>
           </div>
         </div>
       </Modal>
@@ -238,7 +238,7 @@ function DocentesInner() {
           {resetError && <p className="text-xs font-medium text-red-500">{resetError}</p>}
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setResetTarget(null)}>Cancelar</Button>
-            <Button loading={resetSaving} className="bg-blue-600 text-white hover:bg-blue-700" onClick={saveReset}>Guardar contraseña</Button>
+            <Button loading={resetSaving} variant="blue" onClick={saveReset}>Guardar contraseña</Button>
           </div>
         </div>
       </Modal>
@@ -262,8 +262,8 @@ function DocenteRow({
   return (
     <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
       <td className="px-4 py-3 font-semibold text-slate-800 dark:text-slate-200">{docente.fullName}</td>
-      <td className="px-4 py-3 text-slate-500">{docente.email}</td>
-      <td className="px-4 py-3 text-slate-500">{count === null ? '…' : count}</td>
+      <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{docente.email}</td>
+      <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{count === null ? '…' : count}</td>
       <td className="px-4 py-3">
         <div className="flex items-center justify-end gap-2">
           <button

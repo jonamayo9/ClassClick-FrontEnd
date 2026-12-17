@@ -127,8 +127,8 @@ export function EducativaEventsAdminPage() {
                     <p className="font-bold text-slate-800 dark:text-slate-100">{e.title}</p>
                     <Badge variant={e.status === 'Cancelled' ? 'danger' : e.isPublished ? 'success' : 'warning'}>{e.status === 'Cancelled' ? 'Cancelado' : e.isPublished ? 'Publicado' : 'Borrador'}</Badge>
                   </div>
-                  <p className="text-xs text-slate-500">{fmt(e.startsAtUtc)}{e.location ? ` · ${e.location}` : ''}</p>
-                  <p className="mt-1 text-xs text-slate-500">{e.registered} inscriptos{e.capacity ? ` / ${e.capacity}` : ''}{e.waitlisted > 0 ? ` · ${e.waitlisted} en espera` : ''}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{fmt(e.startsAtUtc)}{e.location ? ` · ${e.location}` : ''}</p>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{e.registered} inscriptos{e.capacity ? ` / ${e.capacity}` : ''}{e.waitlisted > 0 ? ` · ${e.waitlisted} en espera` : ''}</p>
                 </button>
               ))}
             </div>
@@ -149,7 +149,7 @@ export function EducativaEventsAdminPage() {
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 p-4 dark:border-slate-800">
                 <div>
                   <h2 className="font-black text-slate-900 dark:text-white">{detailQuery.data.title}</h2>
-                  <p className="text-xs text-slate-500">{fmt(detailQuery.data.startsAtUtc)} · {detailQuery.data.location ?? 'Sin lugar'}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{fmt(detailQuery.data.startsAtUtc)} · {detailQuery.data.location ?? 'Sin lugar'}</p>
                 </div>
                 <div className="flex gap-2">
                   <Button size="sm" variant="outline" onClick={() => publish.mutate({ id: detailQuery.data!.id, publish: !detailQuery.data!.isPublished })}>
@@ -164,7 +164,7 @@ export function EducativaEventsAdminPage() {
                     <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                       <div>
                         <p className="font-bold text-slate-800 dark:text-slate-100">{r.userName}</p>
-                        <p className="text-xs text-slate-500">{r.status} · {fmt(r.registeredAtUtc)}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{r.status} · {fmt(r.registeredAtUtc)}</p>
                       </div>
                       <Button size="sm" variant={r.attendedAtUtc ? 'outline' : 'primary'} onClick={() => attendance.mutate({ id: r.id, attended: !r.attendedAtUtc })}>
                         {r.attendedAtUtc ? 'Quitar asistencia' : 'Marcar asistencia'}

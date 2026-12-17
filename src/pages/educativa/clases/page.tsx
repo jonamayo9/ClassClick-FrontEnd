@@ -28,7 +28,7 @@ export function EducativaClasesPage() {
         <p className="mt-1 text-sm text-blue-200">Clases recurrentes de todas las comisiones</p>
       </div>
 
-      {query.isLoading && <div className="flex justify-center py-12 text-slate-400"><Spinner /></div>}
+      {query.isLoading && <div className="flex justify-center py-12 text-slate-500 dark:text-slate-400"><Spinner /></div>}
       {!query.isLoading && items.length === 0 && <EmptyState icon="📅" title="Sin clases" description="Agregá horarios recurrentes desde una comisión." />}
       {!query.isLoading && items.length > 0 && (
         <Card className="overflow-x-auto scrollbar-hide p-0">
@@ -46,8 +46,8 @@ export function EducativaClasesPage() {
               {items.map((c) => (
                 <tr key={c.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
                   <td className="px-4 py-3 font-semibold text-slate-800 dark:text-slate-200">{c.dayLabel}</td>
-                  <td className="px-4 py-3 text-slate-500">{c.timeLabel}</td>
-                  <td className="px-4 py-3 text-slate-500">{c.commissionName}</td>
+                  <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{c.timeLabel}</td>
+                  <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{c.commissionName}</td>
                   <td className="px-4 py-3">{c.isActive ? <Badge variant="success">Activa</Badge> : <Badge variant="default">Inactiva</Badge>}</td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end">

@@ -179,11 +179,11 @@ export function CertificacionesPanel({ enrollmentId }: { enrollmentId?: string }
 
   return (
     <div className="space-y-5">
-      {availableQuery.isLoading && <div className="flex justify-center py-8 text-slate-400"><Spinner /></div>}
+      {availableQuery.isLoading && <div className="flex justify-center py-8 text-slate-500 dark:text-slate-400"><Spinner /></div>}
 
       {/* Selección de certificados */}
       <section>
-        <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">Certificados disponibles</h2>
+        <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Certificados disponibles</h2>
         {!showSelection && !availableQuery.isLoading && (
           <Card>
             <EmptyState icon="🎖️" title="Sin certificados por solicitar" description="Ya solicitaste los certificados disponibles para esta cursada." />
@@ -198,7 +198,7 @@ export function CertificacionesPanel({ enrollmentId }: { enrollmentId?: string }
                   <p className="mt-0.5 text-amber-700 dark:text-amber-400">{debtMessage}</p>
                 </div>
                 <Link to="/estudiante/pagos" className="shrink-0">
-                  <Button size="sm" className="bg-amber-600 text-white hover:bg-amber-700">Ir a pagar</Button>
+                  <Button size="sm" variant="warning">Ir a pagar</Button>
                 </Link>
               </div>
             )}
@@ -219,7 +219,7 @@ export function CertificacionesPanel({ enrollmentId }: { enrollmentId?: string }
                           <p className="text-sm font-bold text-slate-900 dark:text-white">{a.certificateTypeName}</p>
                           {a.isRequired && <Badge variant="info">Obligatorio</Badge>}
                         </div>
-                        <p className="text-xs text-slate-400">{a.trainingName} · {a.commissionName}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{a.trainingName} · {a.commissionName}</p>
                         <p className={`mt-1 text-sm font-semibold ${a.priceToDefine ? 'text-violet-600 dark:text-violet-400' : 'text-slate-700 dark:text-slate-300'}`}>{certPriceLabel(a)}</p>
                       </div>
                       <Button size="sm" variant={isSelected ? 'primary' : 'outline'} disabled={!canSelect} onClick={() => toggle(a.certificateTypeId, a.isRequired)}>
@@ -227,7 +227,7 @@ export function CertificacionesPanel({ enrollmentId }: { enrollmentId?: string }
                       </Button>
                     </div>
                     {!a.isRequired && !hasRequiredSelected && !hasDebt && (
-                      <p className="mt-2 text-[10px] text-slate-400">Primero seleccioná el certificado obligatorio.</p>
+                      <p className="mt-2 text-[10px] text-slate-500 dark:text-slate-400">Primero seleccioná el certificado obligatorio.</p>
                     )}
                   </Card>
                 )
@@ -244,9 +244,9 @@ export function CertificacionesPanel({ enrollmentId }: { enrollmentId?: string }
 
       {/* Mis solicitudes */}
       <section>
-        <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">Mis solicitudes</h2>
+        <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Mis solicitudes</h2>
         {mine.length === 0 && !mineQuery.isLoading && (
-          <p className="text-sm text-slate-400">Todavía no solicitaste certificados para esta cursada.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">Todavía no solicitaste certificados para esta cursada.</p>
         )}
         <div className="space-y-3">
           {[...mine].sort((a, b) => Number(b.isRequired) - Number(a.isRequired)).map((m) => {
@@ -262,7 +262,7 @@ export function CertificacionesPanel({ enrollmentId }: { enrollmentId?: string }
                     {m.isRequired && <Badge variant="info">Obligatorio</Badge>}
                     {certStatusBadge(m.status)}
                   </div>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {m.trainingName} · Solicitada {fmtDate(m.createdAtUtc)} · Importe {requestPriceLabel(m)}
                   </p>
                   <div className="mt-1 flex flex-wrap gap-1.5">
@@ -270,7 +270,7 @@ export function CertificacionesPanel({ enrollmentId }: { enrollmentId?: string }
                     {paymentBadge(m.paymentStatus)}
                   </div>
                   {blockReason && (
-                    <p className="mt-1 text-[10px] font-medium text-amber-600 dark:text-amber-400">{m.payBlockReason}</p>
+                    <p className="mt-1 text-[10px] font-medium text-amber-700 dark:text-amber-400">{m.payBlockReason}</p>
                   )}
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-1.5">
@@ -305,17 +305,17 @@ export function CertificacionesPanel({ enrollmentId }: { enrollmentId?: string }
               <p className="text-xs text-slate-500 dark:text-slate-400">{payTarget.payment.transferInstructions}</p>
             )}
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-slate-700 dark:bg-slate-900">
-              {payTarget.payment.transferAlias && <p className="flex justify-between"><span className="text-slate-400">Alias</span><span className="font-semibold">{payTarget.payment.transferAlias}</span></p>}
-              {payTarget.payment.transferCbu && <p className="flex justify-between"><span className="text-slate-400">CBU</span><span className="font-semibold">{payTarget.payment.transferCbu}</span></p>}
-              {payTarget.payment.transferHolder && <p className="flex justify-between"><span className="text-slate-400">Titular</span><span className="font-semibold">{payTarget.payment.transferHolder}</span></p>}
-              {payTarget.payment.transferBank && <p className="flex justify-between"><span className="text-slate-400">Banco</span><span className="font-semibold">{payTarget.payment.transferBank}</span></p>}
+              {payTarget.payment.transferAlias && <p className="flex justify-between"><span className="text-slate-500 dark:text-slate-400">Alias</span><span className="font-semibold">{payTarget.payment.transferAlias}</span></p>}
+              {payTarget.payment.transferCbu && <p className="flex justify-between"><span className="text-slate-500 dark:text-slate-400">CBU</span><span className="font-semibold">{payTarget.payment.transferCbu}</span></p>}
+              {payTarget.payment.transferHolder && <p className="flex justify-between"><span className="text-slate-500 dark:text-slate-400">Titular</span><span className="font-semibold">{payTarget.payment.transferHolder}</span></p>}
+              {payTarget.payment.transferBank && <p className="flex justify-between"><span className="text-slate-500 dark:text-slate-400">Banco</span><span className="font-semibold">{payTarget.payment.transferBank}</span></p>}
             </div>
             <div>
               <p className="mb-1 text-xs font-semibold text-slate-500 dark:text-slate-400">Adjuntá el comprobante de transferencia:</p>
               <input ref={fileRef} type="file" accept=".png,.jpg,.jpeg,.pdf" className="block w-full text-sm text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-violet-100 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-violet-700 dark:file:bg-violet-900/40 dark:file:text-violet-300"
                 onChange={(e) => { if (e.target.files?.[0]) uploadProof(e.target.files[0]) }} />
             </div>
-            {uploading && <p className="text-xs text-slate-400">Subiendo comprobante...</p>}
+            {uploading && <p className="text-xs text-slate-500 dark:text-slate-400">Subiendo comprobante...</p>}
           </div>
         )}
       </Modal>

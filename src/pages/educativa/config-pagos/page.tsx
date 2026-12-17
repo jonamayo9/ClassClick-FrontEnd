@@ -228,8 +228,8 @@ function LateFeesTab({ slug }: { slug: string }) {
     <div className="grid gap-4 lg:grid-cols-2">
       <Card className="p-5 sm:p-6">
         <h2 className="text-lg font-black">Mora</h2>
-        <p className="mb-4 text-sm text-slate-500">Recargos por obligaciones vencidas (EnrollmentMoraPolicy)</p>
-        {moraQuery.isLoading && <div className="flex justify-center py-8 text-slate-400"><Spinner /></div>}
+        <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">Recargos por obligaciones vencidas (EnrollmentMoraPolicy)</p>
+        {moraQuery.isLoading && <div className="flex justify-center py-8 text-slate-500 dark:text-slate-400"><Spinner /></div>}
         {form && (
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="sm:col-span-2">
@@ -259,9 +259,9 @@ function LateFeesTab({ slug }: { slug: string }) {
 
       <Card className="p-5 sm:p-6">
         <h2 className="text-lg font-black">Vencimientos por formación</h2>
-        <p className="mb-4 text-sm text-slate-500">Día de vencimiento, frecuencia y cantidad de cuotas de cada formación</p>
-        {trainingsQuery.isLoading && <div className="flex justify-center py-8 text-slate-400"><Spinner /></div>}
-        {!trainingsQuery.isLoading && trainings.length === 0 && <p className="text-sm text-slate-400">Sin formaciones.</p>}
+        <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">Día de vencimiento, frecuencia y cantidad de cuotas de cada formación</p>
+        {trainingsQuery.isLoading && <div className="flex justify-center py-8 text-slate-500 dark:text-slate-400"><Spinner /></div>}
+        {!trainingsQuery.isLoading && trainings.length === 0 && <p className="text-sm text-slate-500 dark:text-slate-400">Sin formaciones.</p>}
         {!trainingsQuery.isLoading && trainings.length > 0 && (
           <div className="space-y-3">
             {trainings.map((t) => {
@@ -270,9 +270,9 @@ function LateFeesTab({ slug }: { slug: string }) {
                 <div key={t.id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
                   <p className="text-sm font-bold text-slate-800 dark:text-slate-200">{t.name}</p>
                   {countries.length === 0 ? (
-                    <p className="mt-1 text-xs text-slate-400">Sin configuración económica.</p>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Sin configuración económica.</p>
                   ) : (
-                    <ul className="mt-1 space-y-1 text-xs text-slate-500">
+                    <ul className="mt-1 space-y-1 text-xs text-slate-500 dark:text-slate-400">
                       {countries.map((c) => (
                         <li key={c.id}>
                           Modalidad <b>{PAYMENT_MODE_LABELS[c.paymentMode] ?? c.paymentMode}</b>
@@ -386,7 +386,7 @@ function PaymentsTab({ slug }: { slug: string }) {
       </div>
 
       {methodsQuery.isLoading && (
-        <div className="flex justify-center py-12 text-slate-400 dark:text-slate-500"><Spinner /></div>
+        <div className="flex justify-center py-12 text-slate-500 dark:text-slate-400"><Spinner /></div>
       )}
       {!methodsQuery.isLoading && methods.length === 0 && (
         <Card className="p-6 text-sm text-slate-500 dark:text-slate-400">No hay medios de pago habilitados para esta institución.</Card>
@@ -584,7 +584,7 @@ function MethodModal({ slug, method, mp, onClose, onSave }: {
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Conexión</p>
+                <p className="text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Conexión</p>
                 <p className="mt-0.5 text-sm font-bold text-slate-900 dark:text-white">
                   {connected ? 'Cuenta conectada' : 'No conectado'}
                 </p>
@@ -596,7 +596,7 @@ function MethodModal({ slug, method, mp, onClose, onSave }: {
                 )}
               </div>
               {connected ? (
-                <Button variant="outline" size="sm" className="border-rose-300 text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
+                <Button variant="outline" size="sm" className="border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
                   loading={mpDisconnecting} onClick={disconnectMp}>Desconectar</Button>
               ) : (
                 <Button size="sm" loading={mpConnecting} onClick={connectMp}>Conectar</Button>
@@ -623,7 +623,7 @@ function MethodModal({ slug, method, mp, onClose, onSave }: {
                 {method.mercadoPagoOnlinePaymentsEnabledBySuperAdmin ? (
                   <p className="text-xs text-slate-500 dark:text-slate-400">Habilitá el checkout online de Mercado Pago.</p>
                 ) : (
-                  <p className="text-xs text-amber-600 dark:text-amber-300">El SuperAdmin aún no habilitó los pagos online con Mercado Pago.</p>
+                  <p className="text-xs text-amber-700 dark:text-amber-300">El SuperAdmin aún no habilitó los pagos online con Mercado Pago.</p>
                 )}
               </div>
               <Switch

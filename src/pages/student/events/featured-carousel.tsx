@@ -28,7 +28,7 @@ function FeaturedEventCard({ event }: { event: StudentEvent }) {
       <div className="flex min-w-0 flex-1 flex-col p-3">
         <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{event.title}</p>
         <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{formatEventShort(event.startsAtUtc, event.hasStartTime)}</p>
-        {event.location && <p className="mt-0.5 truncate text-xs text-slate-400 dark:text-slate-500">{event.location}</p>}
+        {event.location && <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">{event.location}</p>}
         <div className="mt-auto">
           <div className="my-2 h-px bg-slate-200 dark:bg-slate-700" />
           <div className="flex items-center justify-between gap-2">
@@ -74,7 +74,7 @@ export function StudentEventsCarousel({ events }: { events: StudentEvent[] }) {
   return (
     <section>
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Próximos eventos</h2>
+        <h2 className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Próximos eventos</h2>
         <button onClick={() => navigate('/student/events')} className="text-xs font-semibold text-slate-700 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white">Ver todos →</button>
       </div>
 

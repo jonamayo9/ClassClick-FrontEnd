@@ -154,7 +154,7 @@ function ConfigCuotasInner() {
         </div>
       </div>
 
-      {trainingsQuery.isLoading && <div className="flex justify-center py-12 text-slate-400"><Spinner /></div>}
+      {trainingsQuery.isLoading && <div className="flex justify-center py-12 text-slate-500 dark:text-slate-400"><Spinner /></div>}
 
       {!trainingsQuery.isLoading && tab === 'types' && (
         <div className="space-y-4">
@@ -165,7 +165,7 @@ function ConfigCuotasInner() {
                 Generá una obligación independiente por alumno con concepto, importe, período y vencimiento propios. No altera el plan contractual y no se regenera automáticamente.
               </p>
             </div>
-            <Button className="shrink-0 bg-blue-600 text-white hover:bg-blue-500" onClick={() => setCustomOpen(true)}>
+            <Button variant="primary" className="shrink-0" onClick={() => setCustomOpen(true)}>
               + Generar cuota custom
             </Button>
           </Card>
@@ -200,7 +200,7 @@ function ConfigCuotasInner() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <p className="text-sm font-bold text-slate-800 dark:text-slate-200">{t.name}</p>
-                        <p className="text-xs text-slate-400">{t.trainingTypeName ?? ''}{configs.length === 0 ? ' · Sin economía (AR)' : ''}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{t.trainingTypeName ?? ''}{configs.length === 0 ? ' · Sin economía (AR)' : ''}</p>
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5">
                         {configs.flatMap((c) => deriveTypes(c)).map((dt, i) => (
@@ -227,7 +227,7 @@ function ConfigCuotasInner() {
                             </div>
                             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{dt.detail}</p>
                             {dt.frequencyMonths != null && dt.key !== 'Cuota' && (
-                              <p className="text-xs text-slate-400">Cada {dt.frequencyMonths} mes(es)</p>
+                              <p className="text-xs text-slate-500 dark:text-slate-400">Cada {dt.frequencyMonths} mes(es)</p>
                             )}
                           </div>
                         ))}
@@ -277,8 +277,8 @@ interface GenerationSettings {
 function GenerationSettingsRow({ label, value, tone }: { label: string; value: string; tone?: 'ok' | 'muted' }) {
   return (
     <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-      <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">{label}</p>
-      <p className={`mt-1 text-sm font-semibold ${tone === 'ok' ? 'text-emerald-600 dark:text-emerald-400' : tone === 'muted' ? 'text-slate-500 dark:text-slate-400' : 'text-slate-800 dark:text-slate-200'}`}>{value}</p>
+      <p className="text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">{label}</p>
+      <p className={`mt-1 text-sm font-semibold ${tone === 'ok' ? 'text-emerald-700 dark:text-emerald-400' : tone === 'muted' ? 'text-slate-500 dark:text-slate-400' : 'text-slate-800 dark:text-slate-200'}`}>{value}</p>
     </div>
   )
 }
@@ -405,13 +405,13 @@ function GenerationTab({ slug }: { slug: string }) {
               <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Día de generación</label>
               <Input type="number" min={1} max={31} value={form.generationDayOfMonth ?? ''}
                 onChange={(e) => setForm({ ...form, generationDayOfMonth: e.target.value === '' ? null : Number(e.target.value) })} />
-              <p className="mt-1 text-xs text-slate-400">Día del mes del período en que se crea la cuota.</p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Día del mes del período en que se crea la cuota.</p>
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Hora de generación (Argentina)</label>
               <TimePicker value={hourValue}
                 onChange={(v) => setForm({ ...form, generationHour: v ? Number(v.slice(0, 2)) : 9 })} />
-              <p className="mt-1 text-xs text-slate-400">El job genera a partir de esta hora local de Argentina dentro de la ventana.</p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">El job genera a partir de esta hora local de Argentina dentro de la ventana.</p>
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Ventana de reintento · desde día</label>
@@ -422,7 +422,7 @@ function GenerationTab({ slug }: { slug: string }) {
               <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Ventana de reintento · hasta día</label>
               <Input type="number" min={1} max={31} value={form.generationWindowEndDay ?? ''}
                 onChange={(e) => setForm({ ...form, generationWindowEndDay: e.target.value === '' ? null : Number(e.target.value) })} />
-              <p className="mt-1 text-xs text-slate-400">Reintento si no se generó el día principal. No genera cuotas futuras.</p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Reintento si no se generó el día principal. No genera cuotas futuras.</p>
             </div>
           </div>
 
@@ -474,7 +474,7 @@ function InvoiceTab({ companyName, logoUrl }: { companyName?: string; logoUrl?: 
               {logoUrl && <img src={logoUrl} alt="Logo" className="h-10 w-10 rounded-full object-cover" />}
               <div>
                 <div className="font-black text-slate-900 dark:text-white">{companyName || 'Mi Empresa'}</div>
-                <div className="text-xs text-slate-500">Recibo de pago - Educativa</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400">Recibo de pago - Educativa</div>
               </div>
             </div>
             <div className="space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
@@ -668,7 +668,7 @@ function CustomObligationModal({ slug, trainings, open, onClose, onCreated }: Cu
               placeholder="Seleccionar alumnos..."
               searchPlaceholder="Buscar alumno..."
             />
-            <p className="mt-1 text-xs text-slate-400">Podés seleccionar uno, varios o todos los alumnos activos de la comisión.</p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Podés seleccionar uno, varios o todos los alumnos activos de la comisión.</p>
           </div>
         </div>
 
@@ -695,7 +695,7 @@ function CustomObligationModal({ slug, trainings, open, onClose, onCreated }: Cu
 
         <div className="flex justify-end gap-2 pt-1">
           <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button onClick={handleConfirm} loading={submitting} className="bg-blue-600 text-white hover:bg-blue-500">
+          <Button onClick={handleConfirm} loading={submitting} variant="primary">
             Confirmar y generar
           </Button>
         </div>

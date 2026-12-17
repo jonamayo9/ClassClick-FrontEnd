@@ -5,6 +5,8 @@ const e2ePort = e2eBaseUrl ? new URL(e2eBaseUrl).port || '4173' : ''
 
 export default defineConfig({
   testDir: './e2e',
+  // Evita que Playwright limpie la carpeta de evidencia test-results/.
+  outputDir: './test-results/_playwright-artifacts',
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: 0,

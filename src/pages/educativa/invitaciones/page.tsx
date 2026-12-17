@@ -160,10 +160,10 @@ export function EducativaInvitationsPage() {
               <div key={inv.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <div>
                   <p className="font-bold text-slate-800 dark:text-slate-100">{inv.email}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {roleLabel[inv.role] ?? inv.role} · vence {date(inv.expiresAtUtc)} · creada {date(inv.createdAtUtc)}
                   </p>
-                  {inv.studentUserId && <p className="text-[10px] text-slate-400">Alumno: {inv.studentUserId}</p>}
+                  {inv.studentUserId && <p className="text-[10px] text-slate-500 dark:text-slate-400">Alumno: {inv.studentUserId}</p>}
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant={statusVariant(inv.status)}>{inv.status}</Badge>

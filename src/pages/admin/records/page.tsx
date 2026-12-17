@@ -128,7 +128,7 @@ export default function RecordsPage() {
         <Card className="p-4 sm:p-5">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
               <Input className="pl-10" placeholder="Buscar alumno por nombre, apellido, DNI o email..."
                 value={searchInput} onChange={(e) => onSearchChange(e.target.value)} />
             </div>
@@ -185,11 +185,11 @@ export default function RecordsPage() {
         {isLoading ? (
           <Card className="p-6"><div className="space-y-3">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-14 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />)}</div></Card>
         ) : error ? (
-          <Card className="p-6 text-center text-sm text-rose-600 dark:text-rose-400">No se pudieron cargar los legajos. Intentá nuevamente.</Card>
+          <Card className="p-6 text-center text-sm text--700 dark:text-rose-400">No se pudieron cargar los legajos. Intentá nuevamente.</Card>
         ) : students.length === 0 ? (
           <Card className="p-12 text-center">
             <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">Sin resultados</p>
-            <p className="mt-1 text-xs text-slate-400">Probá cambiando los filtros o limpialos.</p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Probá cambiando los filtros o limpialos.</p>
           </Card>
         ) : (
           <Card className="overflow-hidden p-0">
@@ -197,7 +197,7 @@ export default function RecordsPage() {
             <div className="hidden md:block">
               <table className="w-full text-left">
                 <thead>
-                  <tr className="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-[0.4px] text-slate-400 dark:border-slate-800">
+                  <tr className="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-[0.4px] text-slate-500 dark:border-slate-800">
                     <th className="px-4 py-3">Alumno</th>
                     <th className="px-4 py-3">{isEducativa ? 'Formación' : 'Curso'}</th>
                     <th className="px-4 py-3">Documentación</th>
@@ -217,7 +217,7 @@ export default function RecordsPage() {
                             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">{initials(s.fullName)}</div>
                             <div className="min-w-0">
                               <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{s.fullName || '-'}</p>
-                              <p className="truncate text-xs text-slate-400">{s.memberNumber || s.dni || s.email || '-'}</p>
+                              <p className="truncate text-xs text-slate-500">{s.memberNumber || s.dni || s.email || '-'}</p>
                             </div>
                           </div>
                         </td>
@@ -260,17 +260,17 @@ export default function RecordsPage() {
                       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">{initials(s.fullName)}</div>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{s.fullName || '-'}</p>
-                        <p className="truncate text-xs text-slate-400">{s.memberNumber || s.dni || s.email || '-'}</p>
+                        <p className="truncate text-xs text-slate-500">{s.memberNumber || s.dni || s.email || '-'}</p>
                       </div>
-                      <ChevronRight className="h-5 w-5 shrink-0 text-slate-300 dark:text-slate-600" />
+                      <ChevronRight className="h-5 w-5 shrink-0 text-slate-500 dark:text-slate-600" />
                     </div>
                     <div className="mt-3 flex items-center gap-2">
                       <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${st.cls}`}>{st.label}</span>
-                      {s.courseName && <span className="truncate text-[11px] text-slate-400">{s.courseName}</span>}
+                      {s.courseName && <span className="truncate text-[11px] text-slate-500">{s.courseName}</span>}
                     </div>
                     <div className="mt-2 flex items-center gap-2">
                       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} /></div>
-                      <span className="text-[11px] text-slate-400">{s.approvedCount}/{requiredDocCount}</span>
+                      <span className="text-[11px] text-slate-500">{s.approvedCount}/{requiredDocCount}</span>
                     </div>
                   </div>
                 )
@@ -424,9 +424,9 @@ function RecordsKpis({ summary }: { summary: RecordsSummary | undefined }) {
 
   const tones: Record<string, { icon: string; bar: string }> = {
     violet: { icon: 'bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400', bar: 'bg-violet-500' },
-    green: { icon: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400', bar: 'bg-emerald-500' },
-    amber: { icon: 'bg-amber-100 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400', bar: 'bg-amber-500' },
-    red: { icon: 'bg-rose-100 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400', bar: 'bg-rose-500' },
+    green: { icon: 'bg-emerald-100 text--700 dark:bg-emerald-500/15 dark:text-emerald-400', bar: 'bg-emerald-500' },
+    amber: { icon: 'bg-amber-100 text--700 dark:bg-amber-500/15 dark:text-amber-400', bar: 'bg-amber-500' },
+    red: { icon: 'bg-rose-100 text--700 dark:bg-rose-500/15 dark:text-rose-400', bar: 'bg-rose-500' },
   }
 
   if (!summary) {
@@ -458,7 +458,7 @@ function RecordsKpis({ summary }: { summary: RecordsSummary | undefined }) {
                 <p className="text-2xl font-bold leading-tight text-slate-900 dark:text-white">{it.value}</p>
               </div>
             </div>
-            <p className="mt-2 truncate text-[11px] text-slate-400">{it.desc}{it.percent != null ? ` · ${it.percent}%` : ''}</p>
+            <p className="mt-2 truncate text-[11px] text-slate-500">{it.desc}{it.percent != null ? ` · ${it.percent}%` : ''}</p>
             {it.percent != null && (
               <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                 <div className={`h-full rounded-full ${t.bar}`} style={{ width: `${it.percent}%` }} />
@@ -473,14 +473,14 @@ function RecordsKpis({ summary }: { summary: RecordsSummary | undefined }) {
 
 function EconTile({ label, value, tone }: { label: string; value: string; tone: 'rose' | 'emerald' | 'amber' | 'blue' }) {
   const tones: Record<string, string> = {
-    rose: 'text-rose-600 dark:text-rose-400',
-    emerald: 'text-emerald-600 dark:text-emerald-400',
-    amber: 'text-amber-600 dark:text-amber-400',
+    rose: 'text--700 dark:text-rose-400',
+    emerald: 'text--700 dark:text-emerald-400',
+    amber: 'text--700 dark:text-amber-400',
     blue: 'text-blue-600 dark:text-blue-400',
   }
   return (
     <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/40">
-      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{label}</p>
+      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</p>
       <p className={`mt-1 text-base font-bold tabular-nums ${tones[tone]}`}>{value}</p>
     </div>
   )
@@ -501,7 +501,7 @@ function fmtMoney(value: number, currency: string | null) {
 function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
     <button type="button" title={label} aria-label={label} onClick={onClick}
-      className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200">
+      className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200">
       {children}
     </button>
   )
@@ -536,7 +536,7 @@ function ModalShell({ children, onClose, title, subtitle }: { children: React.Re
             {subtitle && <p className="mt-0.5 text-xs text-slate-500 sm:text-sm dark:text-slate-400">{subtitle}</p>}
           </div>
           <button onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-400 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-500 dark:hover:bg-slate-800">
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-400 dark:hover:bg-slate-800">
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -619,7 +619,7 @@ function RequestModal({ documentTypes, students, isSubmitting, serverError, onSu
                     <div key={id} className="flex items-center justify-between border-b border-slate-100 px-3 py-2.5 last:border-b-0 dark:border-slate-700">
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium text-slate-900 dark:text-white">{s.fullName}</p>
-                        <p className="text-xs text-slate-400">{s.email}{s.dni ? ` · DNI ${s.dni}` : ''}</p>
+                        <p className="text-xs text-slate-500">{s.email}{s.dni ? ` · DNI ${s.dni}` : ''}</p>
                       </div>
                       <button type="button" onClick={() => toggleModalSelect(id)}
                         className={`ml-2 shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
@@ -636,23 +636,23 @@ function RequestModal({ documentTypes, students, isSubmitting, serverError, onSu
             )}
 
             {searchQuery.trim() && searchResults.length === 0 && (
-              <p className="text-sm text-slate-400 dark:text-slate-500">Sin resultados</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">Sin resultados</p>
             )}
 
             <div>
               <p className="mb-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">Seleccionados ({modalSelectedIds.size})</p>
               {modalSelectedIds.size === 0 ? (
-                <p className="text-sm text-slate-400 dark:text-slate-500">Ningún alumno seleccionado</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">Ningún alumno seleccionado</p>
               ) : (
                 <div className="space-y-1.5">
                   {students.filter((s) => modalSelectedIds.has(s.studentId)).map((s) => (
                     <div key={s.studentId} className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-700 dark:bg-slate-800">
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium text-slate-900 dark:text-white">{s.fullName}</p>
-                        <p className="text-xs text-slate-400">{s.courseName}</p>
+                        <p className="text-xs text-slate-500">{s.courseName}</p>
                       </div>
                       <button type="button" onClick={() => toggleModalSelect(s.studentId)}
-                        className="ml-2 shrink-0 rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30">
+                        className="ml-2 shrink-0 rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-semibold text--700 transition hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30">
                         Quitar
                       </button>
                     </div>
@@ -674,7 +674,7 @@ function RequestModal({ documentTypes, students, isSubmitting, serverError, onSu
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Fecha de vencimiento del documento</label>
             <DatePicker value={expirationDate} onChange={setExpirationDate} placeholder="El alumno la informa al subir" title="Vencimiento" />
-            <p className="mt-0.5 text-[10px] text-slate-400">Opcional. Si no se informa, el alumno deberá ingresarla.</p>
+            <p className="mt-0.5 text-[10px] text-slate-500">Opcional. Si no se informa, el alumno deberá ingresarla.</p>
           </div>
         )}
         <div>
@@ -823,7 +823,7 @@ function MainDocumentsView({ courses, documentTypes, toast }: {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-bold">Documentos</h2>
-          <p className="text-xs text-slate-400 mt-0.5">{totalCount} documento{totalCount !== 1 ? 's' : ''}</p>
+          <p className="text-xs text-slate-500 mt-0.5">{totalCount} documento{totalCount !== 1 ? 's' : ''}</p>
         </div>
         <Button variant="outline" size="sm" onClick={handleDownloadZip} loading={zipLoading} disabled={totalCount === 0}>
           Descargar todos los documentos
@@ -866,7 +866,7 @@ function MainDocumentsView({ courses, documentTypes, toast }: {
       {isLoading ? (
         <div className="space-y-2 py-8">{Array.from({ length: 5 }).map((_, i) => <div key={i} className="h-12 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />)}</div>
       ) : documents.length === 0 ? (
-        <p className="py-8 text-center text-sm text-slate-400">Sin documentos.</p>
+        <p className="py-8 text-center text-sm text-slate-500">Sin documentos.</p>
       ) : (
         <>
           {/* MOBILE CARDS */}
@@ -881,9 +881,9 @@ function MainDocumentsView({ courses, documentTypes, toast }: {
                       <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{d.studentName}</p>
                       <span className={`shrink-0 inline-block rounded-full px-2 py-0.5 text-[9px] font-bold ${statusClass}`}>{statusLabel}</span>
                     </div>
-                    <p className="text-[11px] text-slate-400 mt-0.5">{d.documentTypeName}{d.dni ? ` · ${d.dni}` : ''}</p>
-                    {d.fileName && <p className="text-[11px] text-slate-400 truncate" title={d.fileName}>{d.fileName}</p>}
-                    <p className="text-[11px] text-slate-400">{formatDateSafe(getBestDate(d))}</p>
+                    <p className="text-[11px] text-slate-500 mt-0.5">{d.documentTypeName}{d.dni ? ` · ${d.dni}` : ''}</p>
+                    {d.fileName && <p className="text-[11px] text-slate-500 truncate" title={d.fileName}>{d.fileName}</p>}
+                    <p className="text-[11px] text-slate-500">{formatDateSafe(getBestDate(d))}</p>
                   </div>
                   <div className="shrink-0 flex gap-1.5">
                     {d.fileId || d.sourceFileCount > 0 ? (<>
@@ -896,7 +896,7 @@ function MainDocumentsView({ courses, documentTypes, toast }: {
                         Descargar
                       </button>
                     </>) : (
-                      <span className="text-xs text-slate-400 px-2">—</span>
+                      <span className="text-xs text-slate-500 px-2">—</span>
                     )}
                   </div>
                 </div>
@@ -926,14 +926,14 @@ function MainDocumentsView({ courses, documentTypes, toast }: {
                     <tr key={rowKey} className="hover:bg-slate-50 dark:hover:bg-slate-800/30">
                       <td className="px-3 py-3 w-[30%] min-w-[220px]">
                         <p className="font-semibold text-slate-900 dark:text-white whitespace-nowrap truncate">{d.studentName}</p>
-                        <p className="text-xs text-slate-400">{d.dni || d.courseName || '-'}</p>
+                        <p className="text-xs text-slate-500">{d.dni || d.courseName || '-'}</p>
                       </td>
                       <td className="px-3 py-3 w-[18%] min-w-[140px] max-w-[220px]">
                         <div className="flex items-center gap-2">
                           <p className="font-semibold text-slate-900 dark:text-white truncate" title={d.documentTypeName}>{d.documentTypeName}</p>
                           {d.version != null && <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-400">v{d.version}</span>}
                         </div>
-                        {d.fileName && <p className="text-xs text-slate-400 truncate max-w-[200px]" title={d.fileName}>{d.fileName}</p>}
+                        {d.fileName && <p className="text-xs text-slate-500 truncate max-w-[200px]" title={d.fileName}>{d.fileName}</p>}
                       </td>
                       <td className="px-3 py-3 w-[14%]">
                         <span className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold ${statusClass}`}>{statusLabel}</span>
@@ -956,7 +956,7 @@ function MainDocumentsView({ courses, documentTypes, toast }: {
                             </button>
                           </div>
                         ) : (
-                          <span className="text-xs text-slate-400">—</span>
+                          <span className="text-xs text-slate-500">—</span>
                         )}
                       </td>
                     </tr>
@@ -989,7 +989,7 @@ function MainDocumentsView({ courses, documentTypes, toast }: {
           <div className="relative z-10 flex max-h-[85vh] w-full flex-col rounded-t-2xl bg-white shadow-2xl sm:max-w-4xl sm:rounded-2xl dark:bg-slate-900" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between gap-4 border-b border-slate-200 px-5 py-4 dark:border-slate-700">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">{viewFileData.fileName}</h3>
-              <button onClick={() => setViewFileData(null)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-400 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-500 dark:hover:bg-slate-800">
+              <button onClick={() => setViewFileData(null)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-400 dark:hover:bg-slate-800">
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
@@ -998,7 +998,7 @@ function MainDocumentsView({ courses, documentTypes, toast }: {
             ) : viewFileData.url ? (
               <>
                 <div className="flex justify-end border-b border-slate-200 px-5 py-3 dark:border-slate-700">
-                  <span className="text-xs text-slate-400">Vista previa</span>
+                  <span className="text-xs text-slate-500">Vista previa</span>
                 </div>
                 <div className="bg-slate-100 p-4 dark:bg-slate-800 flex-1 overflow-auto">
                   {viewFileData.isImage ? (
@@ -1008,13 +1008,13 @@ function MainDocumentsView({ courses, documentTypes, toast }: {
                   ) : (
                     <div className="flex flex-col items-center gap-4 py-16">
                       <p className="text-sm text-slate-500">No se puede previsualizar este archivo.</p>
-                      <span className="text-xs text-slate-400">Usá el botón Descargar.</span>
+                      <span className="text-xs text-slate-500">Usá el botón Descargar.</span>
                     </div>
                   )}
                 </div>
               </>
             ) : (
-              <div className="py-12 text-center text-sm text-slate-400">No se pudo cargar el archivo.</div>
+              <div className="py-12 text-center text-sm text-slate-500">No se pudo cargar el archivo.</div>
             )}
           </div>
         </div>
@@ -1036,7 +1036,7 @@ function DocumentosTab({ detail, documentTypes, toast }: {
   const [viewFileData, setViewFileData] = useState<{ url: string; fileName: string; isImage: boolean; isPdf: boolean } | null>(null)
   const docDownload = useDownloadFile()
 
-  if (!detail) return <p className="py-12 text-center text-sm text-slate-400">Seleccioná un alumno.</p>
+  if (!detail) return <p className="py-12 text-center text-sm text-slate-500">Seleccioná un alumno.</p>
 
   const filtered = detail.documents.filter((d) => {
     if (!docFilter) return true
@@ -1129,7 +1129,7 @@ function DocumentosTab({ detail, documentTypes, toast }: {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
           <h4 className="text-base font-bold text-slate-900 dark:text-white">Documentos</h4>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-500">
             {detail.documents.length} documento{detail.documents.length !== 1 ? 's' : ''}
             {selectedFileIds.length > 0 && (
               <span className="ml-2 font-medium text-blue-600 dark:text-blue-400">
@@ -1162,7 +1162,7 @@ function DocumentosTab({ detail, documentTypes, toast }: {
 
       {/* Table */}
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-400 dark:border-slate-600 dark:bg-slate-800/30 dark:text-slate-500">
+        <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-500 dark:border-slate-600 dark:bg-slate-800/30 dark:text-slate-400">
           {docFilter ? 'Sin documentos que coincidan con el filtro.' : 'Sin documentos.'}
         </div>
       ) : (
@@ -1203,9 +1203,9 @@ function DocumentosTab({ detail, documentTypes, toast }: {
                     <td className="px-3 py-3 hidden md:table-cell text-slate-500 whitespace-nowrap">{bestDate ? formatDateOnly(bestDate) : '—'}</td>
                     <td className="px-3 py-3 text-right">
                       {doc.currentFileId ? (
-                        <span className="text-[11px] text-slate-400">{doc.files?.length ?? 0} archivo{(doc.files?.length ?? 0) !== 1 ? 's' : ''}</span>
+                        <span className="text-[11px] text-slate-500">{doc.files?.length ?? 0} archivo{(doc.files?.length ?? 0) !== 1 ? 's' : ''}</span>
                       ) : (
-                        <span className="text-xs text-slate-400">—</span>
+                        <span className="text-xs text-slate-500">—</span>
                       )}
                     </td>
                   </tr>
@@ -1254,7 +1254,7 @@ function DocumentosTab({ detail, documentTypes, toast }: {
           <div className="relative z-10 flex max-h-[85vh] w-full flex-col rounded-t-2xl bg-white shadow-2xl sm:max-w-4xl sm:rounded-2xl dark:bg-slate-900" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between gap-4 border-b border-slate-200 px-5 py-4 dark:border-slate-700">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">{viewFileData.fileName}</h3>
-              <button onClick={() => setViewFileData(null)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-400 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-500 dark:hover:bg-slate-800">
+              <button onClick={() => setViewFileData(null)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-400 dark:hover:bg-slate-800">
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
@@ -1285,7 +1285,7 @@ function DocumentosTab({ detail, documentTypes, toast }: {
                 </div>
               </>
             ) : (
-              <div className="py-12 text-center text-sm text-slate-400">No se pudo cargar el archivo.</div>
+              <div className="py-12 text-center text-sm text-slate-500">No se pudo cargar el archivo.</div>
             )}
           </div>
         </div>
@@ -1486,14 +1486,14 @@ function DetailDrawer({ detail, isLoading, documentTypes, isEducativa, canEconom
               </div>
             </div>
             <button onClick={handleClose} aria-label="Cerrar"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-400 transition hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
             </button>
           </div>
           {detail && (
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <span className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${aggStatus.cls}`}>{aggStatus.label}</span>
-              <span className="text-[11px] text-slate-400">{docs.filter((d) => normalizeStatus(d.status) === 'Aprobado').length} aprobado(s) · {docs.length} en total</span>
+              <span className="text-[11px] text-slate-500">{docs.filter((d) => normalizeStatus(d.status) === 'Aprobado').length} aprobado(s) · {docs.length} en total</span>
             </div>
           )}
           {detail && (
@@ -1510,14 +1510,14 @@ function DetailDrawer({ detail, isLoading, documentTypes, isEducativa, canEconom
 
         <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-6">
           {isLoading && (<div className="space-y-3">{Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-20 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />)}</div>)}
-          {!isLoading && !detail && <p className="py-12 text-center text-sm text-slate-400">Seleccioná un alumno para ver su legajo.</p>}
+          {!isLoading && !detail && <p className="py-12 text-center text-sm text-slate-500">Seleccioná un alumno para ver su legajo.</p>}
 
           {!isLoading && detail && tab === 'summary' && (
             <div className="space-y-3">
               {/* Datos personales */}
               <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-800/40">
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Datos personales</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Datos personales</p>
                   <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${detail.isActive ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400' : 'bg-slate-100 text-slate-500 dark:bg-slate-700/60 dark:text-slate-400'}`}>{detail.isActive ? 'Activo' : 'Inactivo'}</span>
                 </div>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
@@ -1532,10 +1532,10 @@ function DetailDrawer({ detail, isLoading, documentTypes, isEducativa, canEconom
               <button type="button" onClick={() => setTab('docs')}
                 className="w-full rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-800/40 dark:hover:bg-slate-800">
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Documentación</p>
-                  <ChevronRight className="h-4 w-4 text-slate-400" />
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Documentación</p>
+                  <ChevronRight className="h-4 w-4 text-slate-500" />
                 </div>
-                <p className="text-sm text-slate-500 dark:text-slate-400">Requeridos: <b className="text-slate-700 dark:text-slate-200">{requiredTotal}</b> · Aprobados: <b className="text-emerald-600 dark:text-emerald-400">{docCounts.approved}</b></p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">Requeridos: <b className="text-slate-700 dark:text-slate-200">{requiredTotal}</b> · Aprobados: <b className="text--700 dark:text-emerald-400">{docCounts.approved}</b></p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   <MiniStat label="Pendientes" value={docCounts.pending} cls="bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400" />
                   <MiniStat label="Rechazados" value={docCounts.rejected} cls="bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400" />
@@ -1548,8 +1548,8 @@ function DetailDrawer({ detail, isLoading, documentTypes, isEducativa, canEconom
               <button type="button" onClick={() => setTab('courses')}
                 className="w-full rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-800/40 dark:hover:bg-slate-800">
                 <div className="mb-1 flex items-center justify-between gap-2">
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-400">{isEducativa ? 'Formaciones' : 'Cursos e inscripciones'}</p>
-                  <ChevronRight className="h-4 w-4 text-slate-400" />
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{isEducativa ? 'Formaciones' : 'Cursos e inscripciones'}</p>
+                  <ChevronRight className="h-4 w-4 text-slate-500" />
                 </div>
                 <p className="text-sm text-slate-500 dark:text-slate-400">Cantidad: <b className="text-slate-700 dark:text-slate-200">{coursesCount}</b></p>
               </button>
@@ -1559,19 +1559,19 @@ function DetailDrawer({ detail, isLoading, documentTypes, isEducativa, canEconom
                 <button type="button" onClick={() => setTab('economic')}
                   className="w-full rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-800/40 dark:hover:bg-slate-800">
                   <div className="mb-2 flex items-center justify-between gap-2">
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Situación económica</p>
-                    <ChevronRight className="h-4 w-4 text-slate-400" />
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Situación económica</p>
+                    <ChevronRight className="h-4 w-4 text-slate-500" />
                   </div>
                   {econ.isLoading ? (
                     <div className="h-5 w-32 animate-pulse rounded bg-slate-100 dark:bg-slate-800" />
                   ) : econ.isError || (isEducativa && !econ.visible) ? (
-                    <p className="text-xs text-slate-400">No disponible.</p>
+                    <p className="text-xs text-slate-500">No disponible.</p>
                   ) : (
                     <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
-                      <span>Deuda: <b className="text-rose-600 dark:text-rose-400">{fmtMoney(econ.totalDebt, econ.currency)}</b></span>
-                      <span>Pagado: <b className="text-emerald-600 dark:text-emerald-400">{fmtMoney(econ.totalPaid, econ.currency)}</b></span>
+                      <span>Deuda: <b className="text--700 dark:text-rose-400">{fmtMoney(econ.totalDebt, econ.currency)}</b></span>
+                      <span>Pagado: <b className="text--700 dark:text-emerald-400">{fmtMoney(econ.totalPaid, econ.currency)}</b></span>
                       <span>Cuotas pendientes: <b className="text-slate-700 dark:text-slate-200">{econ.pendingCharges}</b></span>
-                      <span>Cuotas vencidas: <b className="text-rose-600 dark:text-rose-400">{econ.overdueCharges}</b></span>
+                      <span>Cuotas vencidas: <b className="text--700 dark:text-rose-400">{econ.overdueCharges}</b></span>
                     </div>
                   )}
                 </button>
@@ -1604,7 +1604,7 @@ function DetailDrawer({ detail, isLoading, documentTypes, isEducativa, canEconom
               ) : (
                 <>
                   {docs.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-400 dark:border-slate-700 dark:bg-slate-800/30">Sin documentación asignada.</div>
+                    <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-800/30">Sin documentación asignada.</div>
                   ) : docs.map((doc) => (
                     <DocumentCard key={doc.assignmentId} doc={doc} onReview={() => onReview(doc)}
                       onHistory={() => setHistoryDoc(doc)}
@@ -1642,7 +1642,7 @@ function DetailDrawer({ detail, isLoading, documentTypes, isEducativa, canEconom
                         className="h-11 shrink-0 bg-blue-600 text-white hover:bg-blue-500 sm:h-10">Subir</Button>
                     </div>
                     {uploadFile && <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Archivo: {uploadFile.name} ({(uploadFile.size / 1024 / 1024).toFixed(1)} MB)</p>}
-                    {toastMsg && <p className={`mt-2 text-xs font-medium ${toastMsg.type === 'error' ? 'text-rose-600' : 'text-emerald-600'}`}>{toastMsg.text}</p>}
+                    {toastMsg && <p className={`mt-2 text-xs font-medium ${toastMsg.type === 'error' ? 'text--700' : 'text--700'}`}>{toastMsg.text}</p>}
                   </div>
                 </>
               )}
@@ -1655,14 +1655,14 @@ function DetailDrawer({ detail, isLoading, documentTypes, isEducativa, canEconom
                 legajoQ.isLoading ? (
                   <div className="h-20 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />
                 ) : (legajoQ.data?.enrollments?.length ?? 0) === 0 ? (
-                  <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-400 dark:border-slate-700 dark:bg-slate-800/30">Sin formaciones asociadas.</div>
+                  <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-800/30">Sin formaciones asociadas.</div>
                 ) : legajoQ.data!.enrollments.map((e) => (
                   <div key={e.id} className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-800/40">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{e.trainingName || e.commissionName}</p>
                         <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{e.commissionName}{e.categoryName ? ` · ${e.categoryName}` : ''}</p>
-                        <p className="mt-1 text-[11px] text-slate-400">Inscripción: {formatDateOnly(e.enrolledAtUtc)}</p>
+                        <p className="mt-1 text-[11px] text-slate-500">Inscripción: {formatDateOnly(e.enrolledAtUtc)}</p>
                       </div>
                       {e.academicSituation && <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600 dark:bg-slate-700/60 dark:text-slate-300">{e.academicSituation}</span>}
                     </div>
@@ -1671,14 +1671,14 @@ function DetailDrawer({ detail, isLoading, documentTypes, isEducativa, canEconom
               ) : coursesQ.isLoading ? (
                 <div className="h-20 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />
               ) : (coursesQ.data?.length ?? 0) === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-400 dark:border-slate-700 dark:bg-slate-800/30">Sin cursos asociados.</div>
+                <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-800/30">Sin cursos asociados.</div>
               ) : coursesQ.data!.map((c) => (
                 <div key={c.courseId} className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-800/40">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{c.courseName}</p>
                       <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{c.teacherName ? `Prof. ${c.teacherName}` : 'Sin profesor asignado'} · {c.classesPerWeek} clase(s)/semana</p>
-                      <p className="mt-1 text-[11px] text-slate-400">Inscripción: {formatDateOnly(c.enrolledAtUtc)}</p>
+                      <p className="mt-1 text-[11px] text-slate-500">Inscripción: {formatDateOnly(c.enrolledAtUtc)}</p>
                     </div>
                     <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${c.isActive ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400' : 'bg-slate-100 text-slate-500 dark:bg-slate-700/60 dark:text-slate-400'}`}>{c.isActive ? 'Activo' : 'Inactivo'}</span>
                   </div>
@@ -1692,7 +1692,7 @@ function DetailDrawer({ detail, isLoading, documentTypes, isEducativa, canEconom
               {econ.isLoading ? (
                 <div className="space-y-2">{Array.from({ length: 2 }).map((_, i) => <div key={i} className="h-20 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />)}</div>
               ) : econ.isError || (isEducativa && !econ.visible) ? (
-                <p className="text-xs text-slate-400">No se pudo cargar la situación económica.</p>
+                <p className="text-xs text-slate-500">No se pudo cargar la situación económica.</p>
               ) : (
                 <>
                   {econ.currency !== null && (
@@ -1709,15 +1709,15 @@ function DetailDrawer({ detail, isLoading, documentTypes, isEducativa, canEconom
                         <div key={i} className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-800/40">
                           <div className="flex items-center justify-between gap-2">
                             <p className="truncate text-xs font-semibold text-slate-800 dark:text-slate-200">{g.label}</p>
-                            <span className="shrink-0 text-xs font-semibold tabular-nums text-rose-600 dark:text-rose-400">{fmtMoney(g.debt, g.currency)}</span>
+                            <span className="shrink-0 text-xs font-semibold tabular-nums text--700 dark:text-rose-400">{fmtMoney(g.debt, g.currency)}</span>
                           </div>
-                          {g.nextDueDate && <p className="mt-1 text-[11px] text-slate-400">Próximo vencimiento: {formatDateOnly(g.nextDueDate)}</p>}
+                          {g.nextDueDate && <p className="mt-1 text-[11px] text-slate-500">Próximo vencimiento: {formatDateOnly(g.nextDueDate)}</p>}
                         </div>
                       ))}
                     </div>
                   )}
                   {econ.currency !== null && econ.totalDebt === 0 && econ.totalPaid === 0 && econ.groups.length === 0 && (
-                    <p className="text-xs text-slate-400">Sin obligaciones económicas.</p>
+                    <p className="text-xs text-slate-500">Sin obligaciones económicas.</p>
                   )}
                 </>
               )}
@@ -1734,10 +1734,10 @@ function DetailDrawer({ detail, isLoading, documentTypes, isEducativa, canEconom
               <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 dark:border-slate-700">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{historyDoc.documentTypeName}</p>
-                  <p className="text-xs text-slate-400">Historial de versiones</p>
+                  <p className="text-xs text-slate-500">Historial de versiones</p>
                 </div>
                 <button onClick={() => setHistoryDoc(null)} aria-label="Cerrar"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-400 hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-800">
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-800">
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
               </div>
@@ -1761,7 +1761,7 @@ function DetailDrawer({ detail, isLoading, documentTypes, isEducativa, canEconom
                   const lastIdx = presentations.length - 1
 
                   if (presentations.length === 0) {
-                    return <p className="text-xs text-slate-400">Sin presentaciones registradas.</p>
+                    return <p className="text-xs text-slate-500">Sin presentaciones registradas.</p>
                   }
 
                   return presentations.map((p, i) => {
@@ -1770,12 +1770,12 @@ function DetailDrawer({ detail, isLoading, documentTypes, isEducativa, canEconom
                       <div key={p.at} className={`rounded-xl border p-3 ${isCurrent ? 'border-blue-300 bg-blue-50/40 dark:border-blue-700 dark:bg-blue-950/20' : 'border-slate-200 dark:border-slate-700'}`}>
                         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                           <span className="text-xs font-bold text-slate-700 dark:text-slate-200">Versión {i + 1}{isCurrent ? ' · vigente' : ''}</span>
-                          <span className="text-[11px] text-slate-400">Cargado: {formatDateOnly(p.at)}</span>
+                          <span className="text-[11px] text-slate-500">Cargado: {formatDateOnly(p.at)}</span>
                         </div>
                         {isCurrent && (
                           <div className="mb-2 flex flex-wrap items-center gap-2">
                             <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${getStatusBadgeClass(historyDoc.status)}`}>{normalizeStatus(historyDoc.status)}</span>
-                            <span className="text-[11px] text-slate-400">Enviado: {formatDateOnly(historyDoc.submittedAtUtc)} · Revisado: {formatDateOnly(historyDoc.reviewedAtUtc)} · Vence: {formatDateOnly(historyDoc.expirationDateUtc)}</span>
+                            <span className="text-[11px] text-slate-500">Enviado: {formatDateOnly(historyDoc.submittedAtUtc)} · Revisado: {formatDateOnly(historyDoc.reviewedAtUtc)} · Vence: {formatDateOnly(historyDoc.expirationDateUtc)}</span>
                           </div>
                         )}
                         {p.files.map((f) => (
@@ -1817,7 +1817,7 @@ function DocumentCard({ doc, onReview, onHistory, onDelete }: {
             <span className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${getStatusBadgeClass(doc.status)}`}>{status}</span>
             {onDelete && (
               <button type="button" onClick={onDelete}
-                className="ml-auto flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-400 hover:bg-red-50 hover:text-red-500 dark:border-slate-600 dark:hover:bg-red-950/30"
+                className="ml-auto flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-red-50 hover:text-red-500 dark:border-slate-600 dark:hover:bg-red-950/30"
                 aria-label="Eliminar solicitud" title="Eliminar solicitud">
                 <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
               </button>
@@ -1831,7 +1831,7 @@ function DocumentCard({ doc, onReview, onHistory, onDelete }: {
             <span><b className="font-semibold text-slate-600 dark:text-slate-400">Revisado:</b> {formatDateOnly(doc.reviewedAtUtc)}</span>
             <span><b className="font-semibold text-slate-600 dark:text-slate-400">Vence:</b> {formatDateOnly(doc.expirationDateUtc)}</span>
           </div>
-          <p className="text-xs text-slate-400">{fileCount} archivo{fileCount !== 1 ? 's' : ''}</p>
+          <p className="text-xs text-slate-500">{fileCount} archivo{fileCount !== 1 ? 's' : ''}</p>
 
           {doc.requestNote && (
             <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-600 dark:bg-slate-800">

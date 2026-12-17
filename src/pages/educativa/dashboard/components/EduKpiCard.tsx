@@ -100,7 +100,7 @@ export function EduKpiCard({
           {value}
         </p>
         {variation !== null && variation !== undefined && (
-          <p className={cn('mt-1.5 flex items-center gap-1 text-[11px] font-semibold', isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400')}>
+          <p className={cn('mt-1.5 flex items-center gap-1 text-[11px] font-semibold', isPositive ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400')}>
             <span className="tabular-nums">{isPositive ? '↑' : '↓'} {variation}</span>
             {variationLabel && <span className={cn('font-normal', muted)}>{variationLabel}</span>}
           </p>

@@ -633,7 +633,7 @@ function DocumentsPageInner() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{d.title || 'Documento'}</p>
-                  <p className="text-xs text-slate-400 mt-0.5">
+                  <p className="text-xs text-slate-500 mt-0.5">
                     {d.isRequired ? 'Obligatorio' : 'Opcional'} · {d.statusLabel}
                     {d.maxFiles > 1 && <span className="ml-1">({d.uploadedCount}/{d.maxFiles})</span>}
                   </p>
@@ -644,10 +644,10 @@ function DocumentsPageInner() {
                 <p className="text-xs text-slate-500 bg-slate-50 rounded-xl p-2.5 dark:bg-slate-800/50 line-clamp-2">{d.notes}</p>
               )}
               {d.rejectionReason && (
-                <p className="text-xs text-amber-600 bg-amber-50 rounded-xl p-2.5 dark:bg-amber-950/30 line-clamp-2">{d.rejectionReason}</p>
+                <p className="text-xs text--700 bg-amber-50 rounded-xl p-2.5 dark:bg-amber-950/30 line-clamp-2">{d.rejectionReason}</p>
               )}
               {d.files.length > 0 && (
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
                   {d.files.map((f) => (
                     <span key={f.id} className="truncate max-w-[200px]">Archivo: {f.fileName}</span>
                   ))}
@@ -655,7 +655,7 @@ function DocumentsPageInner() {
                 </div>
               )}
               {!d.files.length && d.dueDate && (
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
                   <span>Vence: {formatDateSafe(d.dueDate)}</span>
                 </div>
               )}
@@ -683,7 +683,7 @@ function DocumentsPageInner() {
         <Card className="p-4 space-y-3">
           <div>
             <h2 className="text-sm font-bold text-slate-900 dark:text-white">Documentos e historial</h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               Todos tus archivos, incluidos los de presentaciones anteriores.
             </p>
           </div>
@@ -697,7 +697,7 @@ function DocumentsPageInner() {
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{group.documentTypeName}</p>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-500">
                     {group.totalFiles} archivo(s) · {group.currentFiles} vigente(s) · {group.historicalFiles} histórico(s)
                   </p>
                 </div>
@@ -734,7 +734,7 @@ function DocumentsPageInner() {
             {/* Rejection */}
             {selected.rejectionReason && (
               <div className="rounded-xl bg-amber-50 p-3 dark:bg-amber-950/30">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-1">Motivo de rechazo</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text--700 dark:text-amber-400 mb-1">Motivo de rechazo</p>
                 <p className="text-sm text-amber-700 dark:text-amber-300">{selected.rejectionReason}</p>
               </div>
             )}
@@ -765,7 +765,7 @@ function DocumentsPageInner() {
                   <div key={f.id} className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/50 flex items-center justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{f.fileName}</p>
-                      <p className="text-xs text-slate-400">{formatDateSafe(f.uploadedAtUtc)}</p>
+                      <p className="text-xs text-slate-500">{formatDateSafe(f.uploadedAtUtc)}</p>
                     </div>
                     <div className="flex gap-2 shrink-0">
                       <Button variant="outline" size="sm"
@@ -818,7 +818,7 @@ function DocumentsPageInner() {
                       <>
                         <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Fecha de vencimiento *</label>
                         <DatePicker value={uploadExpiration} onChange={setUploadExpiration} placeholder="Seleccionar fecha" title="Vencimiento" />
-                        <p className="mt-0.5 text-[10px] text-slate-400">Ingresá la fecha que figura en el documento.</p>
+                        <p className="mt-0.5 text-[10px] text-slate-500">Ingresá la fecha que figura en el documento.</p>
                       </>
                     )}
                   </div>
@@ -848,7 +848,7 @@ function DocumentsPageInner() {
                         <div key={i} className="flex items-center justify-between gap-2 rounded-lg bg-white/70 px-3 py-1.5 text-xs text-slate-700 dark:bg-slate-800/60 dark:text-slate-300">
                           <span className="min-w-0 truncate">{f.name} ({(f.size / 1024 / 1024).toFixed(1)} MB)</span>
                           <button type="button" onClick={() => setUploadFiles((prev) => prev.filter((_, j) => j !== i))}
-                            className="shrink-0 rounded px-1.5 py-0.5 font-bold text-slate-400 transition hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 dark:hover:text-red-400">
+                            className="shrink-0 rounded px-1.5 py-0.5 font-bold text-slate-500 transition hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 dark:hover:text-red-400">
                             ✕
                           </button>
                         </div>
@@ -858,7 +858,7 @@ function DocumentsPageInner() {
                 )}
 
                 {selected.remaining > 0 && (
-                  <p className="mt-1 text-[10px] text-slate-400">
+                  <p className="mt-1 text-[10px] text-slate-500">
                     {selected.statusLabel.toLowerCase() === 'rechazado'
                       ? `La nueva presentación reemplaza los archivos anteriores (hasta ${selected.maxFiles} archivo(s)).`
                       : `Podés agregar hasta ${selected.maxSelectable} archivo(s) más.`}
@@ -873,7 +873,7 @@ function DocumentsPageInner() {
                     {uploading ? 'Subiendo...' : 'Subir documento'}
                   </Button>
                 </div>
-                <p className="mt-2 text-[10px] text-slate-400">
+                <p className="mt-2 text-[10px] text-slate-500">
                   {extensionsToAccept(selected.allowedExtensions).split(',').join(' ').toUpperCase()}. Máx {selected.maxFileSizeMb} MB por archivo.
                 </p>
               </div>
@@ -932,7 +932,7 @@ function DocumentsPageInner() {
                   onChange={handleVoluntaryFileChange}
                   className="block w-full rounded-xl border border-dashed border-violet-300 bg-violet-50/40 p-3 text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-violet-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white dark:border-violet-900/60 dark:bg-violet-950/20 dark:text-slate-300"
                 />
-                <p className="text-[10px] text-slate-400">
+                <p className="text-[10px] text-slate-500">
                   Máximo {voluntaryType.maxFileSizeMb} MB por archivo. Formatos reales validados por el servidor.
                 </p>
               </div>
@@ -947,7 +947,7 @@ function DocumentsPageInner() {
                     <button
                       type="button"
                       onClick={() => setVoluntaryFiles((prev) => prev.filter((_, i) => i !== index))}
-                      className="shrink-0 rounded px-1.5 py-0.5 font-bold text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
+                      className="shrink-0 rounded px-1.5 py-0.5 font-bold text-slate-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
                     >
                       ✕
                     </button>
@@ -965,7 +965,7 @@ function DocumentsPageInner() {
                   placeholder="Seleccionar fecha"
                   title="Vencimiento"
                 />
-                <p className="mt-0.5 text-[10px] text-slate-400">
+                <p className="mt-0.5 text-[10px] text-slate-500">
                   No puede ser anterior a hoy ni superar la vigencia máxima configurada.
                 </p>
               </div>
@@ -1018,10 +1018,10 @@ function DocumentsPageInner() {
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{file.fileName}</p>
-                          <p className="text-xs text-slate-400">
+                          <p className="text-xs text-slate-500">
                             {formatDateSafe(file.uploadedAtUtc)} · {formatBytes(file.sizeBytes)} · v{file.version}
                           </p>
-                          <p className="text-xs text-slate-400">
+                          <p className="text-xs text-slate-500">
                             {file.status} · {originLabel(file.origin)}
                           </p>
                         </div>
@@ -1050,7 +1050,7 @@ function DocumentsPageInner() {
               </div>
             )}
             {!historyLoading && (historyData?.items.length ?? 0) === 0 && (
-              <p className="py-8 text-center text-sm text-slate-400">Sin archivos para este tipo.</p>
+              <p className="py-8 text-center text-sm text-slate-500">Sin archivos para este tipo.</p>
             )}
           </div>
         </Modal>

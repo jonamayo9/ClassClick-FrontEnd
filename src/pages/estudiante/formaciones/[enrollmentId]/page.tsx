@@ -1,3 +1,4 @@
+import { Lock } from 'lucide-react'
 import { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -44,8 +45,8 @@ export function EstudianteFormacionDetailPage() {
   const isCompleted = e?.status === 'Completed'
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5 sm:space-y-6">
-      {enrollmentQuery.isLoading && <div className="flex justify-center py-12 text-slate-400"><Spinner /></div>}
+    <div className="w-full max-w-none space-y-5 sm:space-y-6">
+      {enrollmentQuery.isLoading && <div className="flex justify-center py-12 text-slate-500 dark:text-slate-400"><Spinner /></div>}
       {enrollmentQuery.isError && (
         <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600 dark:border-red-900 dark:bg-red-950/40 dark:text-red-400">No se pudo cargar la formación.</p>
       )}
@@ -78,10 +79,10 @@ export function EstudianteFormacionDetailPage() {
             <button
               onClick={() => isCompleted && setTab('certificaciones')}
               disabled={!isCompleted}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${tab === 'certificaciones' ? 'bg-violet-600 text-white' : isCompleted ? 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800' : 'cursor-not-allowed text-slate-300 dark:text-slate-600'}`}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${tab === 'certificaciones' ? 'bg-violet-600 text-white' : isCompleted ? 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800' : 'cursor-not-allowed text-slate-500 dark:text-slate-600'}`}
               title={isCompleted ? 'Certificaciones' : 'Disponible al finalizar la cursada'}
             >
-              Certificaciones {isCompleted ? '' : '🔒'}
+              Certificaciones {!isCompleted && <Lock className="ml-1 inline h-3.5 w-3.5" aria-hidden="true" />}
             </button>
           </div>
 
@@ -89,9 +90,9 @@ export function EstudianteFormacionDetailPage() {
             <>
               {/* Acceso (backend es autoridad) */}
               <Card>
-                <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400">Situación de acceso</h2>
+                <h2 className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Situación de acceso</h2>
                 {e.hasAccess ? (
-                  <p className="mt-2 text-sm font-semibold text-emerald-600 dark:text-emerald-400">Acceso habilitado.</p>
+                  <p className="mt-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400">Acceso habilitado.</p>
                 ) : (
                   <div className="mt-2 space-y-1">
                     <p className="text-sm font-semibold text-red-600 dark:text-red-400">{e.blockMessage ?? 'Acceso bloqueado.'}</p>
@@ -104,22 +105,22 @@ export function EstudianteFormacionDetailPage() {
 
               {/* Situación económica */}
               <Card>
-                <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400">Situación económica</h2>
+                <h2 className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Situación económica</h2>
                 <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <div>
-                    <p className="text-[10px] uppercase tracking-widest text-slate-400">Total contractual</p>
+                    <p className="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">Total contractual</p>
                     <p className="text-base font-bold text-slate-900 dark:text-white">{fmtMoney(e.snapshotTotalContractual, e.snapshotCurrency)}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] uppercase tracking-widest text-slate-400">Pagado</p>
-                    <p className="text-base font-bold text-emerald-600 dark:text-emerald-400">{fmtMoney(e.totalPaid, e.snapshotCurrency)}</p>
+                    <p className="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">Pagado</p>
+                    <p className="text-base font-bold text-emerald-700 dark:text-emerald-400">{fmtMoney(e.totalPaid, e.snapshotCurrency)}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] uppercase tracking-widest text-slate-400">Saldo</p>
+                    <p className="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">Saldo</p>
                     <p className={`text-base font-bold ${e.balanceDue > 0 ? 'text-red-600 dark:text-red-400' : ''}`}>{fmtMoney(e.balanceDue, e.snapshotCurrency)}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] uppercase tracking-widest text-slate-400">Cuotas</p>
+                    <p className="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">Cuotas</p>
                     <p className="text-base font-bold text-slate-900 dark:text-white">{e.paidInstallments}/{e.installmentCount}</p>
                   </div>
                 </div>
@@ -128,14 +129,14 @@ export function EstudianteFormacionDetailPage() {
               {/* Obligaciones */}
               <Card className="p-0">
                 <div className="border-b border-slate-200 px-5 py-3 dark:border-slate-700">
-                  <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400">Obligaciones</h2>
+                  <h2 className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Obligaciones</h2>
                 </div>
                 <div className="divide-y divide-slate-100 dark:divide-slate-800">
                   {obligations.map((o) => (
                     <div key={o.id} className="flex items-center justify-between gap-3 px-5 py-3">
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{o.description}</p>
-                        <p className="text-xs text-slate-400">Vence {fmtDateOnly(o.dueDateUtc)}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">Vence {fmtDateOnly(o.dueDateUtc)}</p>
                         <div className="mt-1">{obligationBadge(o.status)}</div>
                       </div>
                       <div className="text-right">
@@ -144,12 +145,12 @@ export function EstudianteFormacionDetailPage() {
                           <p className="text-[10px] text-red-500">Mora {fmtMoney(o.moraAmount, o.currency)}</p>
                         )}
                         {o.status === 'Pending' && (
-                          <p className="text-[10px] text-slate-400">Total hoy {fmtMoney(o.totalToPay, o.currency)}</p>
+                          <p className="text-[10px] text-slate-500 dark:text-slate-400">Total hoy {fmtMoney(o.totalToPay, o.currency)}</p>
                         )}
                       </div>
                     </div>
                   ))}
-                  {obligations.length === 0 && <p className="px-5 py-6 text-center text-sm text-slate-400">Sin obligaciones generadas.</p>}
+                  {obligations.length === 0 && <p className="px-5 py-6 text-center text-sm text-slate-500 dark:text-slate-400">Sin obligaciones generadas.</p>}
                 </div>
               </Card>
             </>

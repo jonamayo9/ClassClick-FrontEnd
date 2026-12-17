@@ -36,7 +36,7 @@ type KpiTone = 'blue' | 'green' | 'slate' | 'violet'
 
 const kpiTones: Record<KpiTone, { icon: string; text: string }> = {
   blue: { icon: 'bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400', text: 'text-blue-600 dark:text-blue-400' },
-  green: { icon: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400', text: 'text-emerald-600 dark:text-emerald-400' },
+  green: { icon: 'bg-emerald-100 text--700 dark:bg-emerald-500/15 dark:text-emerald-400', text: 'text--700 dark:text-emerald-400' },
   slate: { icon: 'bg-slate-100 text-slate-500 dark:bg-slate-500/15 dark:text-slate-300', text: 'text-slate-500 dark:text-slate-300' },
   violet: { icon: 'bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400', text: 'text-violet-600 dark:text-violet-400' },
 }
@@ -164,7 +164,7 @@ function AnnouncementsPageInner() {
       <Card className="p-4 sm:p-5">
         <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
           <div className="relative min-w-0 lg:flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <Input
               value={searchInput}
               onChange={(e) => { setSearchInput(e.target.value); debouncedSearch(e.target.value) }}
@@ -212,7 +212,7 @@ function AnnouncementsPageInner() {
           <ListSkeleton />
         ) : listQuery.isError ? (
           <div className="py-12 text-center">
-            <AlertCircle className="mx-auto h-8 w-8 text-slate-300 dark:text-slate-600" />
+            <AlertCircle className="mx-auto h-8 w-8 text-slate-500 dark:text-slate-600" />
             <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">No se pudieron cargar las novedades.</p>
             <Button variant="outline" size="sm" className="mt-3" onClick={() => listQuery.refetch()}>
               <RotateCcw className="h-3.5 w-3.5" /> Reintentar
@@ -366,7 +366,7 @@ function AnnouncementThumb({ item }: { item: Announcement }) {
     )
   }
   return (
-    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
       <ImageIcon className="h-4 w-4" />
     </div>
   )
@@ -385,7 +385,7 @@ function AnnouncementTable({ items, onOpen, onEdit, onToggle, onDelete }: {
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full min-w-[820px] text-sm">
           <thead>
-            <tr className="border-b border-slate-200 text-left text-[11px] font-semibold uppercase tracking-[0.4px] text-slate-400 dark:border-slate-800">
+            <tr className="border-b border-slate-200 text-left text-[11px] font-semibold uppercase tracking-[0.4px] text-slate-500 dark:border-slate-800">
               <th className="px-3 py-3 font-semibold">Novedad</th>
               <th className="px-3 py-3 font-semibold">Imagen</th>
               <th className="px-3 py-3 font-semibold">Alcance</th>
@@ -403,7 +403,7 @@ function AnnouncementTable({ items, onOpen, onEdit, onToggle, onDelete }: {
               >
                 <td className="px-3 py-3">
                   <p className="font-semibold text-slate-900 transition group-hover:text-blue-600 dark:text-white">{item.title || 'Sin título'}</p>
-                  <p className="mt-0.5 line-clamp-2 max-w-[420px] text-xs text-slate-400">{previewText(item)}</p>
+                  <p className="mt-0.5 line-clamp-2 max-w-[420px] text-xs text-slate-500">{previewText(item)}</p>
                 </td>
                 <td className="px-3 py-3"><AnnouncementThumb item={item} /></td>
                 <td className="px-3 py-3"><ScopeBadge item={item} /></td>
@@ -442,7 +442,7 @@ function AnnouncementTable({ items, onOpen, onEdit, onToggle, onDelete }: {
               <AnnouncementThumb item={item} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{item.title || 'Sin título'}</p>
-                <p className="line-clamp-2 text-xs text-slate-400">{previewText(item)}</p>
+                <p className="line-clamp-2 text-xs text-slate-500">{previewText(item)}</p>
               </div>
               <Badge variant={item.isActive ? 'success' : 'default'}>{item.isActive ? 'Activa' : 'Inactiva'}</Badge>
             </div>
@@ -472,7 +472,7 @@ function IconButton({ label, onClick, children }: { label: string; onClick: () =
       title={label}
       aria-label={label}
       onClick={onClick}
-      className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+      className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
     >
       {children}
     </button>
@@ -541,7 +541,7 @@ function AnnouncementDrawer({ open, item, onClose, onEdit, onToggle, onDelete }:
           <button
             onClick={onClose}
             aria-label="Cerrar"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-400 transition hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
           >
             <X className="h-4 w-4" />
           </button>
@@ -549,7 +549,7 @@ function AnnouncementDrawer({ open, item, onClose, onEdit, onToggle, onDelete }:
 
         <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-6">
           {!item ? (
-            <p className="py-12 text-center text-sm text-slate-400">Novedad no encontrada.</p>
+            <p className="py-12 text-center text-sm text-slate-500">Novedad no encontrada.</p>
           ) : (
             <div className="space-y-4">
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/40">
@@ -559,7 +559,7 @@ function AnnouncementDrawer({ open, item, onClose, onEdit, onToggle, onDelete }:
                   <InfoRow label="Alcance" value={item.isGlobal ? 'Todos los alumnos' : 'Cursos seleccionados'} />
                   {!item.isGlobal && (item.courseNames?.length ?? 0) > 0 && (
                     <div>
-                      <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Cursos</dt>
+                      <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Cursos</dt>
                       <dd className="mt-1 flex flex-wrap gap-1.5">
                         {(item.courseNames ?? []).map((name) => (
                           <span key={name} className="inline-flex items-center rounded-lg bg-white px-2 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700">
@@ -574,16 +574,16 @@ function AnnouncementDrawer({ open, item, onClose, onEdit, onToggle, onDelete }:
 
               {item.text?.trim() && (
                 <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Contenido</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Contenido</p>
                   <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-700 dark:text-slate-200">{item.text}</p>
                 </div>
               )}
 
               {src && (
                 <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Imagen</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Imagen</p>
                   {imageError ? (
-                    <p className="mt-2 text-xs text-slate-400">No se pudo cargar la imagen.</p>
+                    <p className="mt-2 text-xs text-slate-500">No se pudo cargar la imagen.</p>
                   ) : (
                     <img src={src} alt="" onError={() => setImageError(true)} className="mt-2 w-full rounded-xl object-cover" />
                   )}
@@ -591,7 +591,7 @@ function AnnouncementDrawer({ open, item, onClose, onEdit, onToggle, onDelete }:
               )}
 
               {!item.text?.trim() && !src && (
-                <p className="text-sm text-slate-400">Esta novedad no tiene contenido adicional.</p>
+                <p className="text-sm text-slate-500">Esta novedad no tiene contenido adicional.</p>
               )}
             </div>
           )}
@@ -622,7 +622,7 @@ function AnnouncementDrawer({ open, item, onClose, onEdit, onToggle, onDelete }:
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-start justify-between gap-3">
-      <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{label}</dt>
+      <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</dt>
       <dd className="max-w-[62%] text-right text-sm font-semibold text-slate-700 dark:text-slate-200">{value}</dd>
     </div>
   )
@@ -759,7 +759,7 @@ function AnnouncementModal({ mode, item, courses, onClose }: {
           {scope === 'courses' && (
             <div className={`mt-2 rounded-xl border p-3 ${errors.courses ? 'border-red-400 dark:border-red-500/70' : 'border-slate-200 dark:border-slate-700'}`}>
               {courses.length === 0 ? (
-                <p className="text-xs text-slate-400">No hay cursos disponibles.</p>
+                <p className="text-xs text-slate-500">No hay cursos disponibles.</p>
               ) : (
                 <div className="flex flex-wrap gap-2">
                   {courses.map((c) => (
@@ -788,28 +788,28 @@ function AnnouncementModal({ mode, item, courses, onClose }: {
             type="file"
             accept="image/jpeg,image/png,image/webp"
             onChange={(e) => { setImage(e.target.files?.[0] ?? null); setRemoveImage(false) }}
-            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-xs file:font-medium file:text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:file:bg-slate-700 dark:file:text-slate-300"
+            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-xs file:font-medium file:text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:file:bg-slate-700 dark:file:text-slate-500"
           />
-          <p className="mt-1 text-xs text-slate-400">JPG, PNG o WEBP. Máx 5 MB.</p>
+          <p className="mt-1 text-xs text-slate-500">JPG, PNG o WEBP. Máx 5 MB.</p>
         </Field>
 
         {imagePreview && (
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800">
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Vista previa</p>
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Vista previa</p>
             <img src={imagePreview} alt="" className="max-h-44 w-full rounded-xl object-cover" />
           </div>
         )}
 
         {showExistingImage && (
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800">
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Imagen actual</p>
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Imagen actual</p>
             <img src={existingImage ?? undefined} alt="" className="max-h-44 w-full rounded-xl object-cover" />
             <label className="mt-2 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
               <input
                 type="checkbox"
                 checked={removeImage}
                 onChange={(e) => setRemoveImage(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500"
+                className="h-4 w-4 rounded border-slate-300 text--700 focus:ring-rose-500"
               />
               Eliminar imagen actual
             </label>

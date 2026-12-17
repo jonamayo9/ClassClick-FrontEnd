@@ -266,7 +266,7 @@ function ConfigFinanzasInner() {
       <div>
         <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Educativa · Finanzas</p>
         <h1 className="text-2xl font-black text-slate-800 dark:text-white">Configuración financiera</h1>
-        <p className="text-sm text-slate-500">Pagos parciales, acumulación de beneficios, topes y vencimientos.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Pagos parciales, acumulación de beneficios, topes y vencimientos.</p>
       </div>
 
       <Card className="space-y-4 p-4">
@@ -295,7 +295,7 @@ function ConfigFinanzasInner() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-bold">Plantillas de vencimientos</h2>
-            <p className="text-xs text-slate-500">La plantilla aplicada a una cuota queda congelada como snapshot histórico.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">La plantilla aplicada a una cuota queda congelada como snapshot histórico.</p>
           </div>
           <Button variant="outline" size="sm" onClick={resetTemplate}>{editingId ? 'Nueva plantilla' : 'Limpiar'}</Button>
         </div>
@@ -326,45 +326,45 @@ function ConfigFinanzasInner() {
         </div>
 
         <div>
-          <p className="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Vista previa sobre capital de $50.000</p>
+          <p className="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Vista previa sobre capital de $50.000</p>
           <SchemaPreview rows={rows} base={50000} />
         </div>
 
         <div className="divide-y divide-slate-200 dark:divide-slate-700">
           {(templatesQuery.data ?? []).map((t) => (
             <div key={t.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-              <div><p className="font-semibold">{t.name}</p><p className="text-xs text-slate-500">{t.items.length} vencimiento(s){t.isActive ? '' : ' · inactiva'}</p></div>
+              <div><p className="font-semibold">{t.name}</p><p className="text-xs text-slate-500 dark:text-slate-400">{t.items.length} vencimiento(s){t.isActive ? '' : ' · inactiva'}</p></div>
               <Button variant="outline" size="sm" onClick={() => loadTemplate(t)}>Editar</Button>
             </div>
           ))}
-          {(templatesQuery.data ?? []).length === 0 && <p className="py-2 text-sm text-slate-500">Sin plantillas configuradas.</p>}
+          {(templatesQuery.data ?? []).length === 0 && <p className="py-2 text-sm text-slate-500 dark:text-slate-400">Sin plantillas configuradas.</p>}
         </div>
       </Card>
 
       <Card className="space-y-4 p-4">
         <div>
           <h2 className="font-bold">Recordatorios financieros</h2>
-          <p className="text-xs text-slate-500">Historial por obligación y ejecución manual por regla. La ejecución no envía correos reales en entornos de prueba.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Historial por obligación y ejecución manual por regla. La ejecución no envía correos reales en entornos de prueba.</p>
         </div>
 
         <div>
-          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Reglas</p>
+          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Reglas</p>
           {reminderRulesQuery.isLoading ? (
             <div className="flex justify-center py-4"><Spinner /></div>
           ) : reminderRulesQuery.isError ? (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-600 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+            <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
               <p>No se pudieron cargar las reglas.</p>
               <Button size="sm" variant="outline" className="mt-2" onClick={() => reminderRulesQuery.refetch()}>Reintentar</Button>
             </div>
           ) : reminderRules.length === 0 ? (
-            <p className="text-sm text-slate-500">No hay reglas configuradas. Creá una en Recordatorios de pago.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">No hay reglas configuradas. Creá una en Recordatorios de pago.</p>
           ) : (
             <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 dark:divide-slate-700 dark:border-slate-700">
               {reminderRules.map((rule) => (
                 <div key={rule.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
                   <div className="min-w-0">
                     <p className="break-words text-sm font-semibold">{rule.name}</p>
-                    <p className="text-xs text-slate-500">{rule.isEnabled ? 'Regla activa' : 'Regla inactiva'}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{rule.isEnabled ? 'Regla activa' : 'Regla inactiva'}</p>
                   </div>
                   <Button
                     size="sm"
@@ -412,7 +412,7 @@ function ConfigFinanzasInner() {
           </label>
         </div>
         {!canViewObligations && (
-          <p className="text-xs text-slate-500">Para filtrar por obligación necesitás el permiso de Gestión de Cuotas.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Para filtrar por obligación necesitás el permiso de Gestión de Cuotas.</p>
         )}
         {selectedObligation && (
           <div className="rounded-xl bg-slate-50 p-3 text-xs text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
@@ -423,11 +423,11 @@ function ConfigFinanzasInner() {
         )}
 
         <div>
-          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Historial de envíos</p>
+          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Historial de envíos</p>
           {remindersQuery.isLoading ? (
             <div className="flex justify-center py-6"><Spinner /></div>
           ) : remindersQuery.isError ? (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-600 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+            <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
               <p>No se pudo cargar el historial.</p>
               <Button size="sm" variant="outline" className="mt-2" onClick={() => remindersQuery.refetch()}>Reintentar</Button>
             </div>
@@ -444,19 +444,19 @@ function ConfigFinanzasInner() {
                         <p className="break-words text-sm font-bold text-slate-800 dark:text-slate-100">
                           {delivery.studentName} → {delivery.recipientName}
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
                           {delivery.milestone} · {delivery.channels} · {new Date(delivery.createdAtUtc).toLocaleString('es-AR')}
                         </p>
                         {obligation && (
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
                             Obligación: {obligation.description} · {obligation.trainingName ?? '—'}
                           </p>
                         )}
                       </div>
                       {deliveryBadge(delivery.status)}
                     </div>
-                    <p className="mt-1 break-words text-xs text-slate-500">{delivery.title}</p>
-                    {delivery.error && <p className="mt-1 break-words text-xs text-rose-600 dark:text-rose-300">{delivery.error}</p>}
+                    <p className="mt-1 break-words text-xs text-slate-500 dark:text-slate-400">{delivery.title}</p>
+                    {delivery.error && <p className="mt-1 break-words text-xs text-rose-700 dark:text-rose-300">{delivery.error}</p>}
                   </div>
                 )
               })}

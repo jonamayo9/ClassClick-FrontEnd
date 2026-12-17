@@ -173,7 +173,7 @@ function SponsorDetailModal({ sponsor, onClose }: { sponsor: Sponsor; onClose: (
 
           {(sponsor.websiteUrl || sponsor.instagramUrl || sponsor.facebookUrl || whatsApp) && (
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
-              <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Contacto</p>
+              <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Contacto</p>
               <div className="space-y-2">
                 {sponsor.websiteUrl && (
                   <a href={sponsor.websiteUrl} target="_blank" rel="noopener noreferrer"

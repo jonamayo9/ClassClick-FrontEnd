@@ -414,7 +414,7 @@ export function AdminDashboard() {
     { key: 'studentName', header: 'Alumno', render: (r: any) => (
       <div>
         <p className="font-semibold text-slate-800 dark:text-slate-200">{r.studentName}</p>
-        <p className="text-xs text-slate-400">{r.email}</p>
+        <p className="text-xs text-slate-500">{r.email}</p>
       </div>
     ) },
     { key: 'dni', header: 'DNI', render: (r: any) => r.dni ?? '—' },
@@ -427,7 +427,7 @@ export function AdminDashboard() {
     { key: 'studentName', header: 'Alumno', render: (r: any) => (
       <div>
         <p className="font-semibold text-slate-800 dark:text-slate-200">{r.studentName}</p>
-        <p className="text-xs text-slate-400">{r.email}</p>
+        <p className="text-xs text-slate-500">{r.email}</p>
       </div>
     ) },
     { key: 'dni', header: 'DNI', render: (r: any) => r.dni ?? '—' },
@@ -443,7 +443,7 @@ export function AdminDashboard() {
     { key: 'dueDateUtc', header: 'Vencimiento', render: (r: any) => fmtDateUtc(r.dueDateUtc) },
     { key: 'status', header: 'Estado', render: (r: any) => chargeStatusBadge(r.status) },
     { key: 'amount', header: 'Importe', align: 'right', render: (r: any) => money(r.amount) },
-    { key: 'currency', header: 'Moneda', render: () => <span className="text-xs text-slate-400">ARS</span> },
+    { key: 'currency', header: 'Moneda', render: () => <span className="text-xs text-slate-500">ARS</span> },
     { key: 'balance', header: 'Saldo', align: 'right', render: (r: any) => <span className="font-semibold text-slate-900 dark:text-white">{money(r.balance)}</span> },
   ]
 
@@ -451,14 +451,14 @@ export function AdminDashboard() {
     { key: 'studentName', header: 'Alumno / Origen', render: (r: any) => (
       <div>
         <p className="font-semibold text-slate-800 dark:text-slate-200">{r.studentName ?? r.payerName ?? '—'}</p>
-        <p className="text-xs text-slate-400">{r.concept}</p>
+        <p className="text-xs text-slate-500">{r.concept}</p>
       </div>
     ) },
     { key: 'period', header: 'Período', render: (r: any) => r.period || '—' },
     { key: 'paidAtUtc', header: 'Fecha', render: (r: any) => fmtDateUtc(r.paidAtUtc) },
     { key: 'paymentMethod', header: 'Medio de pago', render: (r: any) => paymentMethodLabel(r.paymentMethod) },
     { key: 'amount', header: 'Importe', align: 'right', render: (r: any) => money(r.amount) },
-    { key: 'currency', header: 'Moneda', render: () => <span className="text-xs text-slate-400">ARS</span> },
+    { key: 'currency', header: 'Moneda', render: () => <span className="text-xs text-slate-500">ARS</span> },
     { key: 'status', header: 'Estado', render: (r: any) => paymentStatusBadge(r.status) },
   ]
 
@@ -738,7 +738,7 @@ export function AdminDashboard() {
           isSport={isSport}
         />
         <KpiCard
-          icon={isSport ? <CircleDollarSign className="h-5 w-5 text-emerald-600 dark:text-emerald-400" /> : <svg className="h-5 w-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
+          icon={isSport ? <CircleDollarSign className="h-5 w-5 text--700 dark:text-emerald-400" /> : <svg className="h-5 w-5 text--700" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
           label="Ingresos del mes"
           value={`$${(k?.monthlyIncome ?? 0).toLocaleString('es-AR')}`}
           variation={incomeVar}
@@ -749,7 +749,7 @@ export function AdminDashboard() {
           isSport={isSport}
         />
         <KpiCard
-          icon={isSport ? <Receipt className="h-5 w-5 text-rose-600 dark:text-rose-400" /> : <svg className="h-5 w-5 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2zM10 8.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" /></svg>}
+          icon={isSport ? <Receipt className="h-5 w-5 text--700 dark:text-rose-400" /> : <svg className="h-5 w-5 text--700" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2zM10 8.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" /></svg>}
           label="Deuda pendiente"
           value={`$${(k?.totalDebt ?? 0).toLocaleString('es-AR')}`}
           color="rose"
@@ -779,7 +779,7 @@ export function AdminDashboard() {
         )}
         {hasDocumentData && (
           <KpiCard
-            icon={isSport ? <FileText className="h-5 w-5 text-amber-600 dark:text-amber-400" /> : <svg className="h-5 w-5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>}
+            icon={isSport ? <FileText className="h-5 w-5 text--700 dark:text-amber-400" /> : <svg className="h-5 w-5 text--700" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>}
             label="Documentación"
             value={`${k?.documentCompliance ?? 0}%`}
             color="amber"
@@ -831,7 +831,7 @@ export function AdminDashboard() {
                 ? 'border-slate-200 bg-white font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-[rgba(120,150,200,0.25)] dark:bg-[#0B1220] dark:text-slate-200 dark:hover:border-[rgba(150,180,235,0.45)]'
                 : 'border-slate-200 bg-white font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
             )}>
-            {isSport && <FileSpreadsheet className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
+            {isSport && <FileSpreadsheet className="h-4 w-4 text--700 dark:text-emerald-400" />}
             <span>{exporting === 'excel' ? 'Exportando...' : 'Exportar Excel'}</span>
           </button>
           <button type="button" onClick={() => handleExport('pdf')} disabled={exporting !== null}
@@ -841,7 +841,7 @@ export function AdminDashboard() {
                 ? 'border-slate-200 bg-white font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-[rgba(120,150,200,0.25)] dark:bg-[#0B1220] dark:text-slate-200 dark:hover:border-[rgba(150,180,235,0.45)]'
                 : 'border-slate-200 bg-white font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
             )}>
-            {isSport && <FileDown className="h-4 w-4 text-rose-600 dark:text-rose-400" />}
+            {isSport && <FileDown className="h-4 w-4 text--700 dark:text-rose-400" />}
             <span>{exporting === 'pdf' ? 'Exportando...' : 'Exportar PDF'}</span>
           </button>
         </div>
@@ -863,7 +863,7 @@ export function AdminDashboard() {
             onSegmentClick={() => openStudents()}
             onRowClick={() => openStudents()}
             onSeeAll={openStudents}
-            isSport={isSport} icon={isSport ? <Users className="h-[18px] w-[18px] text-emerald-600 dark:text-emerald-400" /> : undefined}
+            isSport={isSport} icon={isSport ? <Users className="h-[18px] w-[18px] text--700 dark:text-emerald-400" /> : undefined}
             sportColors={['#22c55e', '#f59e0b']} />
         </DeferredChart>
         <DeferredChart>
@@ -871,7 +871,7 @@ export function AdminDashboard() {
             breakdown={chargesDist.data?.byType ?? []}
             onGeneralClick={() => openCharges()}
             onSegmentClick={(seg) => openCharges({ title: `Cuotas · ${seg.label}`, value: seg.count, status: CUOTA_SEGMENT_STATUS[seg.label] })}
-            isSport={isSport} icon={isSport ? <CircleDollarSign className="h-[18px] w-[18px] text-amber-600 dark:text-amber-400" /> : undefined}
+            isSport={isSport} icon={isSport ? <CircleDollarSign className="h-[18px] w-[18px] text--700 dark:text-amber-400" /> : undefined}
             sportColors={['#f59e0b', '#3b82f6']} />
         </DeferredChart>
         {hasDocumentData && (

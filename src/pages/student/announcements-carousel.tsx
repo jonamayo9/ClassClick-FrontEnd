@@ -55,7 +55,7 @@ export function AnnouncementsSection() {
             <img src={latest.imageUrl} alt="" className="h-20 w-20 shrink-0 rounded-xl border border-slate-200 object-cover dark:border-slate-700 sm:h-24 sm:w-24" />
           )}
           <div className="min-w-0 flex-1">
-            <p className="text-xs text-slate-400 dark:text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               {latest.createdAtUtc ? new Date(latest.createdAtUtc).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' }) : ''}
             </p>
             <p className="mt-0.5 font-bold text-slate-900 dark:text-white">{latest.title || 'Novedad'}</p>
@@ -63,7 +63,7 @@ export function AnnouncementsSection() {
               <p className="mt-1 line-clamp-2 text-sm text-slate-600 dark:text-slate-400">{latest.text}</p>
             )}
             {!latest.text && !latest.imageUrl && (
-              <p className="mt-1 text-sm text-slate-400">Abrir para ver detalle</p>
+              <p className="mt-1 text-sm text-slate-500">Abrir para ver detalle</p>
             )}
           </div>
         </div>
@@ -105,13 +105,13 @@ function AnnouncementDetailModal({ announcement, onClose }: { announcement: Anno
               <div className="min-w-0">
                 <h3 className="text-lg font-bold text-slate-900 dark:text-white">{announcement.title || 'Novedad'}</h3>
                 {announcement.createdAtUtc && (
-                  <p className="text-xs text-slate-400 dark:text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {new Date(announcement.createdAtUtc).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' })}
                   </p>
                 )}
               </div>
               <button onClick={onClose}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-400 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-500 dark:hover:bg-slate-800">
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-400 dark:hover:bg-slate-800">
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -122,7 +122,7 @@ function AnnouncementDetailModal({ announcement, onClose }: { announcement: Anno
             <div>
               <h3 className="text-lg font-bold text-slate-900 dark:text-white">{announcement.title || 'Novedad'}</h3>
               {announcement.createdAtUtc && (
-                <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                   {new Date(announcement.createdAtUtc).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' })}
                 </p>
               )}
@@ -131,7 +131,7 @@ function AnnouncementDetailModal({ announcement, onClose }: { announcement: Anno
           {announcement.text ? (
             <p className="whitespace-pre-line text-sm leading-7 text-slate-600 dark:text-slate-400">{announcement.text}</p>
           ) : (
-            <p className="text-sm text-slate-400 dark:text-slate-500">Esta novedad no tiene texto.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">Esta novedad no tiene texto.</p>
           )}
         </div>
         <div className="border-t border-slate-200 px-5 py-4 sm:px-6 dark:border-slate-700">
@@ -155,7 +155,7 @@ function AllAnnouncementsModal({ announcements, onSelect, onClose }: {
             <p className="text-xs text-slate-500 sm:text-sm dark:text-slate-400">Todas las novedades publicadas.</p>
           </div>
           <button onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-400 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-500 dark:hover:bg-slate-800">
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-400 dark:hover:bg-slate-800">
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -170,8 +170,8 @@ function AllAnnouncementsModal({ announcements, onSelect, onClose }: {
               )}
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-slate-900 dark:text-white">{a.title || 'Sin título'}</p>
-                <p className="line-clamp-1 text-xs text-slate-400">{a.text || 'Sin texto'}</p>
-                <p className="mt-0.5 text-[11px] text-slate-400">
+                <p className="line-clamp-1 text-xs text-slate-500">{a.text || 'Sin texto'}</p>
+                <p className="mt-0.5 text-[11px] text-slate-500">
                   {a.createdAtUtc ? new Date(a.createdAtUtc).toLocaleDateString('es-AR') : ''}
                 </p>
               </div>

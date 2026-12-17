@@ -141,7 +141,7 @@ function CourseDetailInner() {
   }
 
   if (isLoading) return <div className="flex items-center justify-center py-24"><Spinner className="h-8 w-8 text-violet-600" /></div>
-  if (!course) return <div className="py-24 text-center text-sm text-slate-400">Curso no encontrado.</div>
+  if (!course) return <div className="py-24 text-center text-sm text-slate-500">Curso no encontrado.</div>
 
   const tabs = [
     { key: 'info' as const, label: 'Información' },
@@ -163,7 +163,7 @@ function CourseDetailInner() {
       <div className="flex gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
         {tabs.map((t) => (
           <button key={t.key} onClick={() => setTab(t.key)}
-            className={`flex-1 rounded-lg py-2.5 text-sm font-bold transition ${tab === t.key ? 'bg-white shadow-sm dark:bg-slate-700' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>
+            className={`flex-1 rounded-lg py-2.5 text-sm font-bold transition ${tab === t.key ? 'bg-white shadow-sm dark:bg-slate-700' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-500'}`}>
             {t.label}
           </button>
         ))}
@@ -174,22 +174,22 @@ function CourseDetailInner() {
           <h2 className="text-base font-bold">Información del curso</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Nombre</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Nombre</p>
               <p className="mt-1 font-semibold">{course.name}</p>
             </div>
             {course.description && (
               <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Descripción</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Descripción</p>
                 <p className="mt-1 text-sm">{course.description}</p>
               </div>
             )}
             <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Estado</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Estado</p>
               <p className="mt-1 font-semibold">{course.isActive ? 'Activo' : 'Inactivo'}</p>
             </div>
             {course.teacherName && (
               <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Profesor</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Profesor</p>
                 <p className="mt-1 font-semibold">{course.teacherName}</p>
               </div>
             )}
@@ -206,7 +206,7 @@ function CourseDetailInner() {
               {/* Search */}
               <Card className="p-4">
                 <div className="flex items-center gap-3">
-                  <svg className="h-5 w-5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                  <svg className="h-5 w-5 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
                   <Input value={studentSearch} onChange={(e) => setStudentSearch(e.target.value)} placeholder="Buscar alumnos por nombre o email..." className="flex-1" />
                 </div>
               </Card>
@@ -226,7 +226,7 @@ function CourseDetailInner() {
                     {allStudents.filter((s: any) => s.isAssigned && (!studentSearch || s.fullName.toLowerCase().includes(studentSearch.toLowerCase()) || s.email.toLowerCase().includes(studentSearch.toLowerCase()))).length === 0 ? (
                       <div className="px-5 py-8 text-center">
                         <p className="text-3xl mb-2">👤</p>
-                        <p className="text-sm text-slate-400">No hay alumnos asignados</p>
+                        <p className="text-sm text-slate-500">No hay alumnos asignados</p>
                       </div>
                     ) : allStudents.filter((s: any) => s.isAssigned && (!studentSearch || s.fullName.toLowerCase().includes(studentSearch.toLowerCase()) || s.email.toLowerCase().includes(studentSearch.toLowerCase()))).map((student: any) => (
                       <div key={student.studentId} className="flex items-center gap-3 px-5 py-3 hover:bg-slate-50 transition dark:hover:bg-slate-800/50">
@@ -235,7 +235,7 @@ function CourseDetailInner() {
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{student.fullName}</p>
-                          <p className="text-xs text-slate-400 truncate">{student.email}</p>
+                          <p className="text-xs text-slate-500 truncate">{student.email}</p>
                         </div>
                         <div className="text-xs text-slate-500 shrink-0">
                           {student.classesPerWeek}x/sem
@@ -266,7 +266,7 @@ function CourseDetailInner() {
                     {allStudents.filter((s: any) => !s.isAssigned && (!studentSearch || s.fullName.toLowerCase().includes(studentSearch.toLowerCase()) || s.email.toLowerCase().includes(studentSearch.toLowerCase()))).length === 0 ? (
                       <div className="px-5 py-8 text-center">
                         <p className="text-3xl mb-2">🎉</p>
-                        <p className="text-sm text-slate-400">Todos los alumnos están asignados</p>
+                        <p className="text-sm text-slate-500">Todos los alumnos están asignados</p>
                       </div>
                     ) : allStudents.filter((s: any) => !s.isAssigned && (!studentSearch || s.fullName.toLowerCase().includes(studentSearch.toLowerCase()) || s.email.toLowerCase().includes(studentSearch.toLowerCase()))).map((student: any) => (
                       <div key={student.studentId} className="flex items-center gap-3 px-5 py-3 hover:bg-slate-50 transition dark:hover:bg-slate-800/50">
@@ -275,7 +275,7 @@ function CourseDetailInner() {
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{student.fullName}</p>
-                          <p className="text-xs text-slate-400 truncate">{student.email}</p>
+                          <p className="text-xs text-slate-500 truncate">{student.email}</p>
                         </div>
                         <button onClick={() => setAssignModal({ studentId: student.studentId, name: student.fullName })}
                           className="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-700 transition shrink-0">
@@ -304,7 +304,7 @@ function CourseDetailInner() {
                 <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Archivo</label>
                 <input ref={fileRef} type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" onChange={(e) => setUploadFile(e.target.files?.[0] ?? null)}
                   className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-xs file:font-medium dark:border-slate-700 dark:bg-slate-800 dark:file:bg-slate-700" />
-                <p className="mt-1 text-xs text-slate-400">JPG, PNG, WEBP o PDF. Máx 25 MB.</p>
+                <p className="mt-1 text-xs text-slate-500">JPG, PNG, WEBP o PDF. Máx 25 MB.</p>
               </div>
               <Button type="submit" loading={uploadMutation.isPending} className="w-full bg-violet-600 text-white hover:bg-violet-700">Subir</Button>
             </form>
@@ -315,14 +315,14 @@ function CourseDetailInner() {
             {docsLoading ? (
               <div className="flex justify-center py-8"><Spinner className="h-6 w-6 text-violet-600" /></div>
             ) : documents.length === 0 ? (
-              <p className="py-8 text-center text-sm text-slate-400">Sin documentos aún.</p>
+              <p className="py-8 text-center text-sm text-slate-500">Sin documentos aún.</p>
             ) : (
               <div className="space-y-2">
                 {documents.map((doc) => (
                   <div key={doc.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
                     <div className="min-w-0">
                       <p className="text-sm font-semibold truncate">{doc.title}</p>
-                      <p className="text-xs text-slate-400">{doc.fileName} · {formatDate(doc.uploadedAtUtc)}</p>
+                      <p className="text-xs text-slate-500">{doc.fileName} · {formatDate(doc.uploadedAtUtc)}</p>
                     </div>
                     <div className="flex gap-2 shrink-0">
                       <button onClick={() => setPreviewDoc(doc)}

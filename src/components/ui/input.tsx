@@ -10,9 +10,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({ className, erro
     ref={ref}
     className={cn(
       'w-full rounded-xl border bg-white px-4 py-3 text-sm text-slate-900',
-      'placeholder:text-slate-400',
+      'placeholder:text-slate-500 dark:placeholder:text-slate-500',
       'focus:outline-none focus:ring-2 focus:border-transparent',
-      'dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500',
+      'dark:bg-slate-800 dark:text-white',
       error
         ? 'border-red-400 dark:border-red-500/70 focus:ring-red-500'
         : 'border-slate-200 dark:border-slate-700 focus:ring-blue-500',

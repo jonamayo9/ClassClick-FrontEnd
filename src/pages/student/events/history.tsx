@@ -27,7 +27,7 @@ function HistoryCard({ item }: { item: StudentMyTickets }) {
             <Badge variant={item.isCancelled ? 'danger' : 'default'} className="shrink-0">{statusLabel}</Badge>
           </div>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{formatEventShort(item.startsAtUtc, item.hasStartTime)}</p>
-          {item.location && <p className="mt-0.5 truncate text-xs text-slate-400 dark:text-slate-500">{item.location}</p>}
+          {item.location && <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">{item.location}</p>}
           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
             {item.confirmedQuantity > 0 && (
               <span className="font-bold text-emerald-700 dark:text-emerald-400">{item.confirmedQuantity} confirmadas</span>
@@ -36,7 +36,7 @@ function HistoryCard({ item }: { item: StudentMyTickets }) {
               <span className="text-slate-500 dark:text-slate-400">{item.usedQuantity} utilizadas</span>
             )}
             {item.pendingQuantity > 0 && (
-              <span className="text-amber-600 dark:text-amber-400">{item.pendingQuantity} pendientes</span>
+              <span className="text--700 dark:text-amber-400">{item.pendingQuantity} pendientes</span>
             )}
           </div>
         </div>
@@ -84,7 +84,7 @@ export default function StudentEventsHistoryPage() {
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 py-14 text-center dark:border-slate-700 dark:bg-slate-800/30">
           <span className="text-4xl">📜</span>
           <p className="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-300">No tenés eventos anteriores.</p>
-          <p className="mt-1 max-w-xs text-xs text-slate-400 dark:text-slate-500">
+          <p className="mt-1 max-w-xs text-xs text-slate-500 dark:text-slate-400">
             Cuando un evento en el que participaste finalice, lo vas a poder consultar desde acá.
           </p>
           <Button size="sm" className="mt-4 bg-violet-600 text-white hover:bg-violet-700" onClick={() => navigate('/student/events')}>

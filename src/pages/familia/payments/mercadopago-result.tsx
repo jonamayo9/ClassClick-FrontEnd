@@ -50,7 +50,7 @@ export function FamiliaMercadoPagoResultPage() {
         <h1 className="mt-1 text-2xl font-black tracking-tight">Resultado del pago agrupado</h1>
       </section>
 
-      {statusQuery.isLoading && <div className="flex justify-center py-12 text-slate-400"><Spinner /></div>}
+      {statusQuery.isLoading && <div className="flex justify-center py-12 text-slate-500 dark:text-slate-400"><Spinner /></div>}
 
       {!statusQuery.isLoading && s && (
         <Card className="p-6">
@@ -58,7 +58,7 @@ export function FamiliaMercadoPagoResultPage() {
             {s.isPaid ? 'Pago aprobado' : s.status === 'Error' ? 'Pago en revisión administrativa' : 'Pago pendiente de confirmación'}
           </div>
           <p className="mt-3 text-center text-sm text-slate-600 dark:text-slate-300">{s.message ?? 'Estamos confirmando el pago.'}</p>
-          {s.paymentReference && <p className="mt-2 text-center text-xs text-slate-400">Referencia: {s.paymentReference}</p>}
+          {s.paymentReference && <p className="mt-2 text-center text-xs text-slate-500 dark:text-slate-400">Referencia: {s.paymentReference}</p>}
           {!s.isPaid && (
             <div className="mt-4 flex justify-center">
               <Button variant="outline" onClick={validateStatus} loading={validateBusy}>Consultar nuevamente</Button>
@@ -68,7 +68,7 @@ export function FamiliaMercadoPagoResultPage() {
       )}
 
       {!statusQuery.isLoading && statusQuery.isError && (
-        <Card className="p-6 text-center text-sm text-slate-500">No se pudo consultar el estado del pago. Revisá tus pagos en unos minutos.</Card>
+        <Card className="p-6 text-center text-sm text-slate-500 dark:text-slate-400">No se pudo consultar el estado del pago. Revisá tus pagos en unos minutos.</Card>
       )}
 
       <div className="text-center">

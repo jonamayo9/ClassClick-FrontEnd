@@ -379,11 +379,11 @@ export function EducativaVideoRoomPage() {
           >
             {STATUS_LABEL[status]}
           </Badge>
-          <p className="mt-3 text-sm text-slate-500">
+          <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
             {STATUS_DESCRIPTION[status]}
           </p>
           {status === 'waiting' && (
-            <p className="mt-1 text-xs text-slate-400">Esperá la habilitación del docente o de la institución.</p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Esperá la habilitación del docente o de la institución.</p>
           )}
           <Button className="mt-4" variant="outline" onClick={() => navigate(-1)}>Volver</Button>
         </Card>
@@ -399,11 +399,11 @@ export function EducativaVideoRoomPage() {
                 <Card key={r.sid} className="relative overflow-hidden p-0">
                   <TrackView track={r.video} />
                   {r.audio && <VideoAudio track={r.audio} />}
-                  <span className="absolute bottom-2 left-2 rounded bg-black/60 px-2 py-0.5 text-xs text-white">{r.name}{r.raised ? ' ✋' : ''}</span>
+                  <span className="absolute bottom-2 left-2 rounded bg-black/60 px-2 py-0.5 text-xs text-white">{r.name}{r.raised && <span className="ml-1 inline-block h-2 w-2 rounded-full bg-amber-400" aria-label="Mano levantada" />}</span>
                   {isModerator && <Button size="sm" variant="danger" className="absolute right-2 top-2" onClick={() => removeParticipant(r.identity)}>Expulsar</Button>}
                 </Card>
               ))}
-              {remotes.length === 0 && <Card className="flex min-h-[180px] items-center justify-center text-sm text-slate-500">Esperando participantes...</Card>}
+              {remotes.length === 0 && <Card className="flex min-h-[180px] items-center justify-center text-sm text-slate-500 dark:text-slate-400">Esperando participantes...</Card>}
             </div>
 
             <Card className="flex flex-wrap items-center gap-2 p-3">
@@ -421,11 +421,11 @@ export function EducativaVideoRoomPage() {
             <div className="mt-2 flex-1 space-y-2 overflow-y-auto text-sm">
               {messages.map((m, idx) => (
                 <div key={idx} className="rounded bg-slate-50 p-2 dark:bg-slate-800/60">
-                  <p className="text-xs font-bold text-slate-500">{m.from} · {new Date(m.at).toLocaleTimeString('es-AR')}</p>
+                  <p className="text-xs font-bold text-slate-500 dark:text-slate-400">{m.from} · {new Date(m.at).toLocaleTimeString('es-AR')}</p>
                   <p>{m.text}</p>
                 </div>
               ))}
-              {messages.length === 0 && <p className="text-xs text-slate-500">Sin mensajes.</p>}
+              {messages.length === 0 && <p className="text-xs text-slate-500 dark:text-slate-400">Sin mensajes.</p>}
             </div>
             <div className="mt-2 flex gap-2">
               <Input value={chat} onChange={(e) => setChat(e.target.value)} placeholder="Mensaje" onKeyDown={(e) => { if (e.key === 'Enter') sendChat() }} />

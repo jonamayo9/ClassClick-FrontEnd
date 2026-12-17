@@ -94,10 +94,10 @@ export function EstudianteAssignmentsPage() {
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className="font-bold text-slate-800 dark:text-slate-100">{a.title}</p>
-                    <p className="text-xs text-slate-500">{a.commissionName}{a.subjectName ? ` · ${a.subjectName}` : ''} · vence {a.dueDateUtc ? new Date(a.dueDateUtc).toLocaleString('es-AR') : '—'}{a.maxScore ? ` · nota máxima ${a.maxScore}` : ''}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{a.commissionName}{a.subjectName ? ` · ${a.subjectName}` : ''} · vence {a.dueDateUtc ? new Date(a.dueDateUtc).toLocaleString('es-AR') : '—'}{a.maxScore ? ` · nota máxima ${a.maxScore}` : ''}</p>
                     {a.instructions && <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{a.instructions}</p>}
                     {a.submission && (
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         Entrega {new Date(a.submission.submittedAtUtc).toLocaleString('es-AR')}{a.submission.isLate ? ' (tarde)' : ''}
                         {a.submission.score != null ? ` · nota ${a.submission.score}` : ''}
                         {a.submission.feedback ? ` · ${a.submission.feedback}` : ''}
@@ -115,7 +115,7 @@ export function EstudianteAssignmentsPage() {
                   )}
                   {canSubmit && (
                     <>
-                      <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" onChange={(e) => setFiles((prev) => ({ ...prev, [a.id]: e.target.files?.[0] ?? null }))} className="text-xs text-slate-500" />
+                      <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" onChange={(e) => setFiles((prev) => ({ ...prev, [a.id]: e.target.files?.[0] ?? null }))} className="text-xs text-slate-500 dark:text-slate-400" />
                       <Button size="sm" variant="primary" disabled={!files[a.id]} loading={submit.isPending} onClick={() => submit.mutate(a)}>Entregar</Button>
                     </>
                   )}
@@ -125,7 +125,7 @@ export function EstudianteAssignmentsPage() {
           })}
         </div>
       )}
-      <div className="flex items-center justify-between text-xs text-slate-500">
+      <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
         <span>{total} tareas</span>
         <div className="flex gap-2">
           <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>Anterior</Button>

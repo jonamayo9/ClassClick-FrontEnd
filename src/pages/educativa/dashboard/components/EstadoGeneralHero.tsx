@@ -30,7 +30,7 @@ const SEVERITY_STYLE: Record<string, { color: string; label: string; box: string
     color: '#10b981',
     label: 'Buen estado',
     box: 'bg-emerald-500/[0.07] dark:bg-emerald-500/10 border-emerald-200/70 dark:border-emerald-500/20',
-    iconBox: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+    iconBox: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
     icon: TrendingUp,
     message: 'La institución se encuentra en un buen estado general.',
   },
@@ -38,7 +38,7 @@ const SEVERITY_STYLE: Record<string, { color: string; label: string; box: string
     color: '#f59e0b',
     label: 'Requiere atención',
     box: 'bg-amber-500/[0.07] dark:bg-amber-500/10 border-amber-200/70 dark:border-amber-500/20',
-    iconBox: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
+    iconBox: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
     icon: TriangleAlert,
     message: 'La institución presenta situaciones que requieren atención.',
   },
@@ -46,7 +46,7 @@ const SEVERITY_STYLE: Record<string, { color: string; label: string; box: string
     color: '#ef4444',
     label: 'Crítico',
     box: 'bg-rose-500/[0.07] dark:bg-rose-500/10 border-rose-200/70 dark:border-rose-500/20',
-    iconBox: 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
+    iconBox: 'bg-rose-500/10 text-rose-700 dark:text-rose-400',
     icon: CircleAlert,
     message: 'Se requieren acciones urgentes en la institución.',
   },
@@ -107,7 +107,7 @@ function ScoreRing({ state }: { state: GeneralStateData | undefined }) {
             <>
               <span className="text-[34px] font-black leading-none tracking-tight text-slate-900 tabular-nums dark:text-white">
                 {state.score}
-                <span className="text-lg font-bold text-slate-400 dark:text-slate-500">%</span>
+                <span className="text-lg font-bold text-slate-500 dark:text-slate-400">%</span>
               </span>
               <span className="mt-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">{s.label}</span>
             </>
@@ -151,7 +151,7 @@ function Indicator({
         <span className="shrink-0 text-sm font-black tabular-nums text-slate-900 dark:text-white">
           {hasData
             ? `${Math.round(value)}%`
-            : <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">Sin datos</span>}
+            : <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Sin datos</span>}
         </span>
       </div>
       <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/70 dark:bg-white/[0.08]">
@@ -271,7 +271,7 @@ export function EstadoGeneralHero({
         Visión global del rendimiento académico, financiero y operativo.
       </p>
       {hasData && (
-        <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-500">Score de salud institucional (0-100)</p>
+        <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Score de salud institucional (0-100)</p>
       )}
     </div>
   )

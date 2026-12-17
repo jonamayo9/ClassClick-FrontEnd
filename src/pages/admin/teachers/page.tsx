@@ -238,7 +238,7 @@ function TeachersPageInner() {
       <Card className="p-4 sm:p-5">
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
           <div className="relative min-w-0 sm:flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <Input className="pl-10" placeholder="Buscar por nombre, apellido, email o teléfono..." value={searchInput} onChange={(e) => onSearchChange(e.target.value)} />
           </div>
           <div className="sm:w-44">
@@ -273,7 +273,7 @@ function TeachersPageInner() {
         ) : teachers.length === 0 ? (
           <div className="py-12 text-center">
             <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">{hasFilters ? 'Sin resultados' : 'Sin personal registrado'}</p>
-            <p className="mt-1 text-xs text-slate-400">{hasFilters ? 'Probá ajustar o limpiar los filtros.' : 'Creá el primer profesor o delegado con “Nuevo personal”.'}</p>
+            <p className="mt-1 text-xs text-slate-500">{hasFilters ? 'Probá ajustar o limpiar los filtros.' : 'Creá el primer profesor o delegado con “Nuevo personal”.'}</p>
           </div>
         ) : (
           <>
@@ -281,7 +281,7 @@ function TeachersPageInner() {
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[820px] text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 text-left text-[11px] font-semibold uppercase tracking-[0.4px] text-slate-400 dark:border-slate-800">
+                  <tr className="border-b border-slate-200 text-left text-[11px] font-semibold uppercase tracking-[0.4px] text-slate-500 dark:border-slate-800">
                     <th className="px-3 py-3 font-semibold">Personal</th>
                     <th className="px-3 py-3 font-semibold">Rol</th>
                     <th className="px-3 py-3 font-semibold">Email</th>
@@ -299,7 +299,7 @@ function TeachersPageInner() {
                           <TeacherAvatar teacher={t} />
                           <div className="min-w-0">
                             <p className="truncate font-semibold text-slate-900 transition group-hover:text-blue-600 dark:text-white">{fullName(t)}</p>
-                            <p className="truncate text-xs text-slate-400">{t.email}</p>
+                            <p className="truncate text-xs text-slate-500">{t.email}</p>
                           </div>
                         </div>
                       </td>
@@ -326,7 +326,7 @@ function TeachersPageInner() {
                   <TeacherAvatar teacher={t} className="h-11 w-11" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{fullName(t)}</p>
-                    <p className="truncate text-xs text-slate-400">{t.email}</p>
+                    <p className="truncate text-xs text-slate-500">{t.email}</p>
                     <div className="mt-1 flex items-center gap-1.5"><RoleBadges teacher={t} /><StatusBadge active={t.isActive} /></div>
                   </div>
                   <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
@@ -427,7 +427,7 @@ function TeachersPageInner() {
             ) : (
               <div className="max-h-72 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700">
                 {filteredCourses.length === 0 ? (
-                  <p className="px-4 py-8 text-center text-sm text-slate-400">Sin resultados</p>
+                  <p className="px-4 py-8 text-center text-sm text-slate-500">Sin resultados</p>
                 ) : filteredCourses.map((c) => (
                   <label key={c.id}
                     className={`flex cursor-pointer items-center gap-3 border-b border-slate-100 px-3 py-2.5 text-sm last:border-0 dark:border-slate-800 ${c.isActive ? '' : 'opacity-60'}`}>
@@ -440,7 +440,7 @@ function TeachersPageInner() {
                 ))}
               </div>
             )}
-            <p className="text-xs text-slate-400">Los cursos inactivos ya asociados se conservan y no se pueden modificar.</p>
+            <p className="text-xs text-slate-500">Los cursos inactivos ya asociados se conservan y no se pueden modificar.</p>
             <div className="flex justify-end gap-3 pt-2">
               <Button variant="outline" onClick={() => setAssociateTeacher(null)}>Cancelar</Button>
               <Button loading={associateMutation.isPending} className="bg-blue-600 text-white hover:bg-blue-500"
@@ -461,8 +461,8 @@ type KpiTone = 'violet' | 'blue' | 'emerald' | 'amber'
 const kpiTones: Record<KpiTone, { icon: string }> = {
   violet: { icon: 'bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400' },
   blue: { icon: 'bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400' },
-  emerald: { icon: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400' },
-  amber: { icon: 'bg-amber-100 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400' },
+  emerald: { icon: 'bg-emerald-100 text--700 dark:bg-emerald-500/15 dark:text-emerald-400' },
+  amber: { icon: 'bg-amber-100 text--700 dark:bg-amber-500/15 dark:text-amber-400' },
 }
 function KpiCard({ icon: Icon, tone, value, label }: {
   icon: React.ComponentType<{ className?: string }>; tone: KpiTone; value?: number; label: string
@@ -511,7 +511,7 @@ function Field({ label, error, children }: { label: string; error?: string; chil
 }
 
 function RowDetail({ label, value }: { label: string; value: string | null | undefined }) {
-  return <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800"><p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">{label}</p><p className="mt-0.5 text-sm font-semibold text-slate-800 dark:text-slate-200">{value || '—'}</p></div>
+  return <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800"><p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">{label}</p><p className="mt-0.5 text-sm font-semibold text-slate-800 dark:text-slate-200">{value || '—'}</p></div>
 }
 
 function DetailPanel({ teacher, onClose, onEdit, onToggle, onResetPw, onDelete, onAssociateCourses }: {
@@ -551,7 +551,7 @@ function DetailPanel({ teacher, onClose, onEdit, onToggle, onResetPw, onDelete, 
               </div>
             </div>
             <button onClick={close} aria-label="Cerrar"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-400 transition hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
             </button>
           </div>
@@ -559,7 +559,7 @@ function DetailPanel({ teacher, onClose, onEdit, onToggle, onResetPw, onDelete, 
 
         <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4 sm:px-6">
           <div>
-            <h3 className="mb-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">Información personal</h3>
+            <h3 className="mb-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">Información personal</h3>
             <div className="grid grid-cols-2 gap-2">
               <RowDetail label="Nombre" value={teacher.firstName} />
               <RowDetail label="Apellido" value={teacher.lastName} />
@@ -569,7 +569,7 @@ function DetailPanel({ teacher, onClose, onEdit, onToggle, onResetPw, onDelete, 
           </div>
 
           <div className="border-t border-slate-200 pt-4 dark:border-slate-800">
-            <h3 className="mb-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">Información administrativa</h3>
+            <h3 className="mb-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">Información administrativa</h3>
             <div className="grid grid-cols-2 gap-2">
               <RowDetail label="Rol" value={teacherRoles(teacher).map((r) => roleLabel[r] ?? r).join(' / ')} />
               <RowDetail label="Estado" value={teacher.isActive ? 'Activo' : 'Inactivo'} />
@@ -577,7 +577,7 @@ function DetailPanel({ teacher, onClose, onEdit, onToggle, onResetPw, onDelete, 
           </div>
 
           <div className="border-t border-slate-200 pt-4 dark:border-slate-800">
-            <h3 className="mb-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">Acciones</h3>
+            <h3 className="mb-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">Acciones</h3>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <Button variant="outline" className="justify-start" onClick={() => onEdit(teacher)}>Editar</Button>
               <Button variant="outline" className="justify-start" onClick={() => onToggle(teacher)}>{teacher.isActive ? 'Desactivar' : 'Activar'}</Button>

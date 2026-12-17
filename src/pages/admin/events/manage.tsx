@@ -195,7 +195,7 @@ export default function AdminEventManagementPage() {
                     ? 'text-violet-700 dark:text-violet-300'
                     : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}>
-                <Icon className={`h-5 w-5 ${active ? 'text-violet-600 dark:text-violet-400' : 'text-slate-400 dark:text-slate-500'}`} strokeWidth={active ? 2.2 : 1.7} aria-hidden="true" />
+                <Icon className={`h-5 w-5 ${active ? 'text-violet-600 dark:text-violet-400' : 'text-slate-500 dark:text-slate-400'}`} strokeWidth={active ? 2.2 : 1.7} aria-hidden="true" />
                 <span className={`max-w-full truncate text-[10px] uppercase tracking-wide sm:text-[11px] ${active ? 'font-bold' : 'font-medium'}`}>
                   {label}
                 </span>
@@ -361,11 +361,11 @@ function SummaryTab({ summary, loading, onOpenCheckIn, canCheckIn }: {
 }
 
 function Metric({ label, value, tone = 'default' }: { label: string; value: string; tone?: 'default' | 'ok' | 'money' }) {
-  const color = tone === 'ok' ? 'text-emerald-600 dark:text-emerald-400' : tone === 'money' ? 'text-violet-700 dark:text-violet-300' : 'text-slate-900 dark:text-white'
+  const color = tone === 'ok' ? 'text--700 dark:text-emerald-400' : tone === 'money' ? 'text-violet-700 dark:text-violet-300' : 'text-slate-900 dark:text-white'
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
       <p className={`text-2xl font-black ${color}`}>{value}</p>
-      <p className="mt-0.5 text-[11px] font-bold uppercase tracking-widest text-slate-400">{label}</p>
+      <p className="mt-0.5 text-[11px] font-bold uppercase tracking-widest text-slate-500">{label}</p>
     </div>
   )
 }
@@ -408,7 +408,7 @@ function SettingsTab({ event, onEdit, onPublish, onCancel, onFinish, onDelete }:
         className="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800">
         <div>
           <p className="text-sm font-bold text-slate-900 dark:text-white">Editar evento</p>
-          <p className="text-xs text-slate-400">Precio, cupos, fechas, imagen, condiciones y opciones de venta.</p>
+          <p className="text-xs text-slate-500">Precio, cupos, fechas, imagen, condiciones y opciones de venta.</p>
         </div>
         <span className="text-sm font-semibold text-violet-600 dark:text-violet-400">Editar →</span>
       </button>
@@ -429,7 +429,7 @@ function SettingsTab({ event, onEdit, onPublish, onCancel, onFinish, onDelete }:
           className="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800">
           <div>
             <p className="text-sm font-bold text-slate-900 dark:text-white">Finalizar evento</p>
-            <p className="text-xs text-slate-400">Cierra la operación: sin nuevos ingresos ni ventas.</p>
+            <p className="text-xs text-slate-500">Cierra la operación: sin nuevos ingresos ni ventas.</p>
           </div>
           <span className="text-sm font-semibold text-blue-700 dark:text-blue-400">Finalizar →</span>
         </button>
@@ -486,22 +486,22 @@ function CancelEventModal({ title, summary, reason, setReason, loading, onCancel
         <div className="grid grid-cols-3 gap-2">
           <div className="rounded-xl bg-slate-50 p-3 text-center dark:bg-slate-800">
             <p className="text-xl font-black text-slate-900 dark:text-white">{confirmed}</p>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Confirmadas</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Confirmadas</p>
           </div>
           <div className="rounded-xl bg-slate-50 p-3 text-center dark:bg-slate-800">
             <p className="text-xl font-black text-slate-900 dark:text-white">{pending}</p>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Pendientes</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Pendientes</p>
           </div>
           <div className="rounded-xl bg-slate-50 p-3 text-center dark:bg-slate-800">
             <p className="text-xl font-black text-slate-900 dark:text-white">{buyers}</p>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Entradas</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Entradas</p>
           </div>
         </div>
 
         <div>
           <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Motivo de cancelación (opcional)</label>
           <Textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} placeholder="Ej: falta de autorización municipal" />
-          <p className="mt-1 text-[11px] text-slate-400">Se informa a los compradores externos. El QR queda inutilizable para nuevos ingresos.</p>
+          <p className="mt-1 text-[11px] text-slate-500">Se informa a los compradores externos. El QR queda inutilizable para nuevos ingresos.</p>
         </div>
 
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -552,14 +552,14 @@ function FinishEventModal({ title, summary, loading, onCancel, onConfirm }: {
 }
 
 function Stat({ label, value, tone }: { label: string; value: number | string; tone?: 'ok' | 'warn' | 'money' }) {
-  const color = tone === 'ok' ? 'text-emerald-600 dark:text-emerald-400'
-    : tone === 'warn' ? 'text-amber-600 dark:text-amber-400'
+  const color = tone === 'ok' ? 'text--700 dark:text-emerald-400'
+    : tone === 'warn' ? 'text--700 dark:text-amber-400'
       : tone === 'money' ? 'text-violet-700 dark:text-violet-300'
         : 'text-slate-900 dark:text-white'
   return (
     <div className="rounded-xl bg-slate-50 p-3 text-center dark:bg-slate-800">
       <p className={`text-xl font-black ${color}`}>{value}</p>
-      <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">{label}</p>
+      <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">{label}</p>
     </div>
   )
 }
@@ -589,7 +589,7 @@ function CorrectUsageModal({ usage, onClose, onSubmit, submitting }: {
           <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Cantidad correcta (0 a {effective})</label>
           <Input type="number" min={0} max={effective} value={correct}
             onChange={(e) => setCorrect(Math.min(effective, Math.max(0, Number(e.target.value) || 0)))} />
-          <p className="mt-1 text-[11px] text-slate-400">Solo se puede reducir. Se registra un ajuste auditado; el ingreso original queda intacto.</p>
+          <p className="mt-1 text-[11px] text-slate-500">Solo se puede reducir. Se registra un ajuste auditado; el ingreso original queda intacto.</p>
         </div>
 
         <div>
@@ -661,7 +661,7 @@ function OperatorsTab({ eventId, onManage, toast }: {
       {isLoading ? (
         <div className="space-y-2">{Array.from({ length: 2 }).map((_, i) => <div key={i} className="h-16 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />)}</div>
       ) : assigned.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 py-10 text-center text-sm text-slate-400 dark:border-slate-700 dark:bg-slate-800/30 dark:text-slate-500">
+        <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 py-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-800/30 dark:text-slate-400">
           Todavía no hay operadores asignados a este evento.
         </div>
       ) : (
@@ -672,7 +672,7 @@ function OperatorsTab({ eventId, onManage, toast }: {
               <div key={op.userId} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
                 <div>
                   <p className="text-sm font-bold text-slate-900 dark:text-white">{op.firstName} {op.lastName}</p>
-                  <p className="text-xs text-slate-400">{op.email}</p>
+                  <p className="text-xs text-slate-500">{op.email}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="flex flex-wrap gap-1">
@@ -693,7 +693,7 @@ function OperatorsTab({ eventId, onManage, toast }: {
         <Modal open onClose={() => setAdding(false)} title="Agregar operador" description="Elegí un operador existente para asignarlo a este evento.">
           <div className="space-y-3 p-5">
             {operators.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 py-8 text-center text-sm text-slate-400 dark:border-slate-700">
+              <div className="rounded-xl border border-dashed border-slate-200 py-8 text-center text-sm text-slate-500 dark:border-slate-700">
                 No hay operadores creados. <button onClick={onManage} className="font-bold text-violet-600 hover:underline dark:text-violet-400">Gestionar operadores →</button>
               </div>
             ) : (
@@ -705,7 +705,7 @@ function OperatorsTab({ eventId, onManage, toast }: {
                       onClick={() => { setPicking(op); setPerms({ canCheckIn: true, canSellAtDoor: false }); setError('') }}
                       className={`flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-left text-sm transition ${already ? 'cursor-not-allowed border-slate-100 opacity-50 dark:border-slate-800' : 'border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800'}`}>
                       <span className="font-semibold text-slate-900 dark:text-white">{op.firstName} {op.lastName}</span>
-                      <span className="text-xs text-slate-400">{already ? 'Asignado' : 'Asignar'}</span>
+                      <span className="text-xs text-slate-500">{already ? 'Asignado' : 'Asignar'}</span>
                     </button>
                   )
                 })}
@@ -748,5 +748,5 @@ function PermCheck({ label }: { label: string }) {
   return <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">✓ {label}</span>
 }
 function PermDash({ label }: { label: string }) {
-  return <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-400 dark:bg-slate-800 dark:text-slate-500">— {label}</span>
+  return <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-400">— {label}</span>
 }

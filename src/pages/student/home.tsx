@@ -195,7 +195,7 @@ export function StudentHome() {
       {/* ─── Tu próximo evento (recordatorio, debajo de biometría) ─── */}
       {reminderEvent && (
         <section className="space-y-3">
-          <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Tu próximo evento</h2>
+          <h2 className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Tu próximo evento</h2>
           <div className="relative min-h-[150px] overflow-hidden rounded-2xl border border-teal-200 bg-teal-50/60 p-4 shadow-sm dark:border-teal-900/50 dark:bg-slate-900 sm:min-h-[165px]">
             <div className="relative flex items-stretch gap-3">
               <div className="flex w-[100px] shrink-0 flex-col items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm dark:bg-teal-700 sm:w-[110px]">
@@ -221,7 +221,7 @@ export function StudentHome() {
                     : formatEventShort(reminderEvent.startsAtUtc, reminderEvent.hasStartTime)}
                 </p>
                 {reminderEvent.location && (
-                  <p className="mt-0.5 truncate text-xs text-slate-400 dark:text-slate-500">{reminderEvent.location}</p>
+                  <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">{reminderEvent.location}</p>
                 )}
                 <div className="my-2.5 h-px bg-slate-200 dark:bg-slate-700" />
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -260,7 +260,7 @@ export function StudentHome() {
                   <svg className="h-4 w-4 shrink-0 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
                 </button>
                 <button onClick={(e) => { e.stopPropagation(); const n = [...dismissedAlerts, c.chargeId]; setDismissedAlerts(n); sessionStorage.setItem('dismissed_payment_alerts', JSON.stringify(n)) }}
-                  className="absolute right-0 top-0 flex h-5 w-5 items-center justify-center rounded-full bg-white border border-slate-200 text-slate-400 shadow-sm hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800">
+                  className="absolute right-0 top-0 flex h-5 w-5 items-center justify-center rounded-full bg-white border border-slate-200 text-slate-500 shadow-sm hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800">
                   <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
               </div>
@@ -272,14 +272,14 @@ export function StudentHome() {
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-base dark:bg-amber-900/40">🟡</span>
                   <div className="min-w-0 flex-1 text-left">
                     <p className="text-xs font-black text-amber-800 dark:text-amber-200">Próximo vencimiento</p>
-                    <p className="text-[10px] text-amber-600 dark:text-amber-400">
+                    <p className="text-[10px] text--700 dark:text-amber-400">
                       {c.studentFullName ? `${c.studentFullName} · ` : ""}{c.courseName} · {ARS(c.finalAmount)}
                     </p>
                   </div>
                   <svg className="h-4 w-4 shrink-0 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
                 </button>
                 <button onClick={(e) => { e.stopPropagation(); const n = [...dismissedAlerts, c.chargeId]; setDismissedAlerts(n); sessionStorage.setItem('dismissed_payment_alerts', JSON.stringify(n)) }}
-                  className="absolute right-0 top-0 flex h-5 w-5 items-center justify-center rounded-full bg-white border border-slate-200 text-slate-400 shadow-sm hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800">
+                  className="absolute right-0 top-0 flex h-5 w-5 items-center justify-center rounded-full bg-white border border-slate-200 text-slate-500 shadow-sm hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800">
                   <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
               </div>
@@ -297,7 +297,7 @@ export function StudentHome() {
       {/* hasModule('matches') && (
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Partidos</h2>
+            <h2 className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Partidos</h2>
             <button onClick={() => setMatchesModalOpen(true)} className="text-xs font-semibold text-slate-700 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white">Ver todos</button>
           </div>
           {upcomingMatches.length > 0 ? (
@@ -313,7 +313,7 @@ export function StudentHome() {
                       </div>
                       <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">{companyName}</p>
                     </div>
-                    <div className="flex shrink-0 items-center justify-center pt-5 text-sm font-bold tracking-wide text-slate-400">VS</div>
+                    <div className="flex shrink-0 items-center justify-center pt-5 text-sm font-bold tracking-wide text-slate-500">VS</div>
                     <div className="flex min-w-0 flex-1 flex-col items-center text-center">
                       <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
                         {m.opponentLogoUrl ? <img src={imgUrl(m.opponentLogoUrl) ?? ''} alt="" className="h-full w-full object-cover" /> : <span className="text-lg">⚽</span>}
@@ -342,7 +342,7 @@ export function StudentHome() {
       {(latestAnnouncement || historicalAnnouncements.length > 0) && (
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Novedades</h2>
+            <h2 className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Novedades</h2>
             {historicalAnnouncements.length > 0 && <button onClick={() => setShowAllNews(true)} className="text-xs font-semibold text-slate-700 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white">Ver todas</button>}
           </div>
           {latestAnnouncement ? (
@@ -350,7 +350,7 @@ export function StudentHome() {
               className="flex w-full gap-4 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:shadow-md dark:border-slate-700 dark:bg-slate-900">
               {latestAnnouncement.imageUrl && <img src={imgUrl(latestAnnouncement.imageUrl) ?? ''} alt="" className="h-20 w-20 shrink-0 rounded-xl border border-slate-200 object-cover dark:border-slate-700" />}
               <div className="min-w-0 flex-1">
-                <p className="text-xs text-slate-400">{latestAnnouncement.createdAtUtc ? formatDate(latestAnnouncement.createdAtUtc) : ''}</p>
+                <p className="text-xs text-slate-500">{latestAnnouncement.createdAtUtc ? formatDate(latestAnnouncement.createdAtUtc) : ''}</p>
                 <p className="mt-0.5 text-sm font-bold text-slate-900 dark:text-white line-clamp-2">{latestAnnouncement.title}</p>
                 {latestAnnouncement.text && <p className="mt-1 line-clamp-2 text-xs text-slate-500">{latestAnnouncement.text}</p>}
               </div>
@@ -366,7 +366,7 @@ export function StudentHome() {
       {/* ─── Sponsors (full-width cards) ─── */}
       {sponsors.length > 0 && (
         <section>
-          <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Sponsors</h2>
+          <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Sponsors</h2>
           <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 scrollbar-none"
             onScroll={(e) => {
               const el = e.currentTarget
@@ -423,7 +423,7 @@ export function StudentHome() {
             <div className="relative z-10 w-full max-w-4xl animate-slide-up rounded-[28px] border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-900 max-h-[80vh] overflow-y-auto">
               <div className="flex items-start justify-between gap-4 mb-6">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400">Partidos</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Partidos</p>
                 </div>
                 <button onClick={() => setMatchesModalOpen(false)}
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-300 text-slate-700 transition hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800">
@@ -445,7 +445,7 @@ export function StudentHome() {
           <div className="relative z-10 w-full max-w-2xl animate-slide-up rounded-[28px] bg-white p-5 shadow-2xl dark:bg-slate-900 max-h-[85vh] overflow-y-auto">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400">Partido</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Partido</p>
                 <h3 className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">{companyName} vs {selectedMatch.opponentName || 'Rival'}</h3>
               </div>
               <button onClick={() => setSelectedMatch(null)}
@@ -461,7 +461,7 @@ export function StudentHome() {
                 </div>
                 <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">{companyName}</p>
               </div>
-              <div className="flex shrink-0 items-center justify-center pt-5 text-sm font-bold tracking-wide text-slate-400">VS</div>
+              <div className="flex shrink-0 items-center justify-center pt-5 text-sm font-bold tracking-wide text-slate-500">VS</div>
               <div className="flex min-w-0 flex-1 flex-col items-center text-center">
                 <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
                   {selectedMatch.opponentLogoUrl ? <img src={imgUrl(selectedMatch.opponentLogoUrl) ?? ''} alt="" className="h-full w-full object-cover" /> : <span className="text-lg">⚽</span>}
@@ -472,7 +472,7 @@ export function StudentHome() {
 
             <div className="mt-5 space-y-3">
               <div className="rounded-2xl bg-slate-50 px-4 py-3 dark:bg-slate-800">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Fecha y lugar</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Fecha y lugar</p>
                 {selectedMatch.matchDateUtc && <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{formatDate(selectedMatch.matchDateUtc)} · {formatTime(selectedMatch.matchDateUtc)}</p>}
                 {selectedMatch.locationName && <p className="mt-1 text-base font-semibold text-slate-900 dark:text-white">{selectedMatch.locationName}</p>}
                 {selectedMatch.address && <p className="mt-1 text-sm text-slate-500">{selectedMatch.address}</p>}
@@ -480,13 +480,13 @@ export function StudentHome() {
 
               {selectedMatch.hasTicketSale && (
                 <div className="rounded-2xl bg-amber-50 px-4 py-3 dark:bg-amber-950/30">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-600">Entrada</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text--700">Entrada</p>
                   <p className="mt-1 text-base font-bold text-amber-700 dark:text-amber-300">${Number(selectedMatch.ticketPrice || 0).toLocaleString('es-AR')}</p>
                 </div>
               )}
 
               <div className="rounded-2xl bg-slate-50 px-4 py-3 dark:bg-slate-800">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Alcance</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Alcance</p>
                 <p className="mt-1 text-base font-bold text-slate-700 dark:text-slate-200">
                   {selectedMatch.isGlobal ? 'Global' : (selectedMatch.courseNames || []).join(', ') || 'Por curso'}
                 </p>
@@ -494,14 +494,14 @@ export function StudentHome() {
 
               {selectedMatch.ticketInfo && (
                 <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-900">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Información de entrada</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Información de entrada</p>
                   <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">{selectedMatch.ticketInfo}</p>
                 </div>
               )}
 
               {selectedMatch.notes && (
                 <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-900">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Notas</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Notas</p>
                   <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400 whitespace-pre-line">{selectedMatch.notes}</p>
                 </div>
               )}
@@ -536,7 +536,7 @@ export function StudentHome() {
           <div className="p-5 space-y-4">
             <div>
               <h3 className="text-lg font-bold text-slate-900 dark:text-white">{selectedAnnouncement.title || 'Novedad'}</h3>
-              {selectedAnnouncement.createdAtUtc && <p className="mt-0.5 text-xs text-slate-400">{formatDate(selectedAnnouncement.createdAtUtc)}</p>}
+              {selectedAnnouncement.createdAtUtc && <p className="mt-0.5 text-xs text-slate-500">{formatDate(selectedAnnouncement.createdAtUtc)}</p>}
             </div>
             {selectedAnnouncement.text && <p className="whitespace-pre-line text-sm leading-7 text-slate-600 dark:text-slate-400">{selectedAnnouncement.text}</p>}
           </div>
@@ -553,12 +553,12 @@ export function StudentHome() {
                 {a.imageUrl && <img src={imgUrl(a.imageUrl) ?? ''} alt="" className="h-14 w-14 shrink-0 rounded-lg border border-slate-200 object-cover dark:border-slate-700" />}
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-slate-900 dark:text-white">{a.title || 'Sin título'}</p>
-                  <p className="line-clamp-1 text-xs text-slate-400">{a.text || 'Sin texto'}</p>
-                  <p className="mt-0.5 text-[11px] text-slate-400">{a.createdAtUtc ? formatDate(a.createdAtUtc) : ''}</p>
+                  <p className="line-clamp-1 text-xs text-slate-500">{a.text || 'Sin texto'}</p>
+                  <p className="mt-0.5 text-[11px] text-slate-500">{a.createdAtUtc ? formatDate(a.createdAtUtc) : ''}</p>
                 </div>
               </button>
             ))}
-            {historicalAnnouncements.length === 0 && <p className="py-8 text-center text-sm text-slate-400">Sin novedades históricas.</p>}
+            {historicalAnnouncements.length === 0 && <p className="py-8 text-center text-sm text-slate-500">Sin novedades históricas.</p>}
           </div>
         </Modal>
       )}
@@ -588,7 +588,7 @@ export function StudentHome() {
             )}
             {(selectedSponsor.websiteUrl || selectedSponsor.instagramUrl || selectedSponsor.facebookUrl || selectedSponsor.whatsApp) && (
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
-                <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Contacto</p>
+                <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Contacto</p>
                 <div className="space-y-2">
                   {selectedSponsor.websiteUrl && (
                     <a href={selectedSponsor.websiteUrl} target="_blank" rel="noopener noreferrer"
@@ -614,7 +614,7 @@ export function StudentHome() {
                   {selectedSponsor.whatsApp && (
                     <a href={`https://wa.me/${selectedSponsor.whatsApp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer"
                       className="flex items-center gap-3 rounded-lg bg-white px-3 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-100 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-100 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-300">💬</span>
+                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-100 text--700 dark:bg-emerald-900/50 dark:text-emerald-300">💬</span>
                       <span className="truncate">{selectedSponsor.whatsApp}</span>
                     </a>
                   )}
@@ -648,7 +648,7 @@ function MatchesSection({ title, matches, emptyText, companyLogo, companyName, o
               </div>
               <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">{companyName}</p>
             </div>
-            <div className="flex shrink-0 items-center justify-center pt-5 text-sm font-bold tracking-wide text-slate-400">VS</div>
+            <div className="flex shrink-0 items-center justify-center pt-5 text-sm font-bold tracking-wide text-slate-500">VS</div>
             <div className="flex min-w-0 flex-1 flex-col items-center text-center">
               <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
                 {m.opponentLogoUrl ? <img src={imgUrl(m.opponentLogoUrl) ?? ''} alt="" className="h-full w-full object-cover" /> : <span className="text-lg">⚽</span>}

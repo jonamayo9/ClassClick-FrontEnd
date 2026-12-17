@@ -239,17 +239,17 @@ function Toggle({ checked, onChange, label, description, disabled }: { checked: 
       <input type="checkbox" checked={checked} disabled={disabled} onChange={(event) => onChange(event.target.checked)} className="mt-0.5 rounded border-slate-300 text-slate-800 focus:ring-slate-500" />
       <span>
         <span className="block text-sm font-semibold">{label}</span>
-        {description && <span className="mt-0.5 block text-xs text-slate-400">{description}</span>}
+        {description && <span className="mt-0.5 block text-xs text-slate-500">{description}</span>}
       </span>
     </label>
   )
 }
 
 function Stat({ label, value, tone = 'default' }: { label: string; value: number | string; tone?: 'default' | 'success' | 'danger' | 'warning' }) {
-  const color = tone === 'success' ? 'text-emerald-600' : tone === 'danger' ? 'text-red-600' : tone === 'warning' ? 'text-amber-600' : 'text-slate-900 dark:text-white'
+  const color = tone === 'success' ? 'text--700' : tone === 'danger' ? 'text-red-600' : tone === 'warning' ? 'text--700' : 'text-slate-900 dark:text-white'
   return (
     <Card className="p-4">
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{label}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p>
       <p className={`mt-2 text-2xl font-black ${color}`}>{value}</p>
     </Card>
   )
@@ -374,7 +374,7 @@ function SettingsTab({ slug }: { slug: string }) {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-bold">Deuda y cupos</h2>
-            <p className="mt-1 text-xs text-slate-400">La evaluación se aplica en el backend. La configuración no modifica los flujos de cobro.</p>
+            <p className="mt-1 text-xs text-slate-500">La evaluación se aplica en el backend. La configuración no modifica los flujos de cobro.</p>
           </div>
           <Badge variant={data?.isModuleEnabled ? 'success' : 'danger'}>{data?.isModuleEnabled ? 'Módulo habilitado' : 'Módulo deshabilitado'}</Badge>
         </div>
@@ -413,7 +413,7 @@ function SettingsTab({ slug }: { slug: string }) {
 
       <Card className="space-y-3">
         <h2 className="text-base font-bold">Excepciones autorizadas</h2>
-        <p className="text-xs text-slate-400">Requieren permiso explícito por usuario, motivo obligatorio y quedan auditadas.</p>
+        <p className="text-xs text-slate-500">Requieren permiso explícito por usuario, motivo obligatorio y quedan auditadas.</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <Toggle checked={form.allowDebtOverride} onChange={(value) => setForm({ ...form, allowDebtOverride: value })} label="Permitir excepción de deuda" />
           <Toggle checked={form.allowQuotaOverride} onChange={(value) => setForm({ ...form, allowQuotaOverride: value })} label="Permitir excepción de cupo" description="Un Warn no habilita cupo inexistente; esta excepción sí puede autorizarlo." />
@@ -428,11 +428,11 @@ function SettingsTab({ slug }: { slug: string }) {
 }
 
 function LogsTable({ logs, compact = false }: { logs: AccessLog[]; compact?: boolean }) {
-  if (logs.length === 0) return <p className="py-6 text-center text-sm text-slate-400">Sin registros.</p>
+  if (logs.length === 0) return <p className="py-6 text-center text-sm text-slate-500">Sin registros.</p>
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[720px] text-left text-xs">
-        <thead className="border-b border-slate-200 text-slate-400 dark:border-slate-700">
+        <thead className="border-b border-slate-200 text-slate-500 dark:border-slate-700">
           <tr>
             <th className="py-2 pr-3">Fecha</th>
             <th className="py-2 pr-3">Alumno</th>
@@ -449,14 +449,14 @@ function LogsTable({ logs, compact = false }: { logs: AccessLog[]; compact?: boo
               <td className="py-2 pr-3 text-slate-500">{formatDate(log.occurredAtUtc)}</td>
               <td className="py-2 pr-3">
                 <span className="font-semibold">{log.studentName}</span>
-                {log.memberNumber && <span className="ml-1 text-slate-400">#{log.memberNumber}</span>}
+                {log.memberNumber && <span className="ml-1 text-slate-500">#{log.memberNumber}</span>}
               </td>
               <td className="py-2 pr-3">{log.mode}</td>
               <td className="py-2 pr-3">{decisionBadge(log)}</td>
               {!compact && (
                 <td className="py-2 pr-3">
                   <span>{log.quotaPeriodSource}</span>
-                  <span className="ml-1 text-slate-400">{log.quotaUsedAfter}/{log.quotaLimit ?? '∞'}</span>
+                  <span className="ml-1 text-slate-500">{log.quotaUsedAfter}/{log.quotaLimit ?? '∞'}</span>
                 </td>
               )}
               {!compact && <td className="py-2 pr-3">{log.deviceName || 'Recepción'}</td>}
@@ -563,35 +563,35 @@ function StudentPolicyModal({ slug, studentId, onClose }: { slug: string; studen
         <div className="space-y-5 p-5">
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
-              <p className="text-[11px] uppercase text-slate-400">Cupo efectivo</p>
+              <p className="text-[11px] uppercase text-slate-500">Cupo efectivo</p>
               <p className="text-lg font-black">{data.effectiveMonthlyLimit ?? 'Ilimitado'}</p>
             </div>
             <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
-              <p className="text-[11px] uppercase text-slate-400">Usado este mes</p>
+              <p className="text-[11px] uppercase text-slate-500">Usado este mes</p>
               <p className="text-lg font-black">{data.currentMonthUsed}</p>
             </div>
             <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
-              <p className="text-[11px] uppercase text-slate-400">Saldo anterior en gracia</p>
+              <p className="text-[11px] uppercase text-slate-500">Saldo anterior en gracia</p>
               <p className="text-lg font-black">{data.previousMonthQuotaRemaining ?? '—'}</p>
             </div>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-700">
-              <p className="text-xs font-semibold text-slate-400">Cuota actual</p>
+              <p className="text-xs font-semibold text-slate-500">Cuota actual</p>
               <p className="mt-1 font-bold">{data.currentQuotaState}</p>
-              <p className="text-xs text-slate-400">Vence: {formatDate(data.currentQuotaDueDateUtc)}</p>
+              <p className="text-xs text-slate-500">Vence: {formatDate(data.currentQuotaDueDateUtc)}</p>
             </div>
             <div className="rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-700">
-              <p className="text-xs font-semibold text-slate-400">Deuda</p>
-              <p className={`mt-1 font-bold ${data.hasDebt ? 'text-red-600' : 'text-emerald-600'}`}>{data.hasDebt ? `$${data.debtAmount}` : 'Sin deuda'}</p>
-              <p className="text-xs text-slate-400">{data.debtDescription || '—'}</p>
+              <p className="text-xs font-semibold text-slate-500">Deuda</p>
+              <p className={`mt-1 font-bold ${data.hasDebt ? 'text-red-600' : 'text--700'}`}>{data.hasDebt ? `$${data.debtAmount}` : 'Sin deuda'}</p>
+              <p className="text-xs text-slate-500">{data.debtDescription || '—'}</p>
             </div>
           </div>
 
           <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
             <h3 className="text-sm font-bold">Cupo individual</h3>
-            <p className="mt-1 text-xs text-slate-400">Vacío = ilimitado. Los límites positivos cuentan ingresos autorizados del mes.</p>
+            <p className="mt-1 text-xs text-slate-500">Vacío = ilimitado. Los límites positivos cuentan ingresos autorizados del mes.</p>
             <div className="mt-3 flex gap-2">
               <Input type="number" min={1} value={limit} onChange={(event) => setLimit(event.target.value)} placeholder="Vacío = ilimitado" />
               <Button variant="primary" onClick={() => savePolicy.mutate()} loading={savePolicy.isPending}>Guardar</Button>
@@ -600,7 +600,7 @@ function StudentPolicyModal({ slug, studentId, onClose }: { slug: string; studen
 
           <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
             <h3 className="text-sm font-bold">Ajuste manual de cupo</h3>
-            <p className="mt-1 text-xs text-slate-400">ManualCredit reduce consumo; ManualDebit aumenta consumo. Motivo obligatorio y auditoría.</p>
+            <p className="mt-1 text-xs text-slate-500">ManualCredit reduce consumo; ManualDebit aumenta consumo. Motivo obligatorio y auditoría.</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               <Select value={adjustment.type} onChange={(event) => setAdjustment({ ...adjustment, type: event.target.value })}>
                 <option value="ManualCredit">Crédito manual</option>
@@ -644,7 +644,7 @@ function StudentsTab({ slug }: { slug: string }) {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-xs">
-              <thead className="border-b border-slate-200 text-slate-400 dark:border-slate-700">
+              <thead className="border-b border-slate-200 text-slate-500 dark:border-slate-700">
                 <tr>
                   <th className="px-4 py-3">Alumno</th>
                   <th className="px-4 py-3">DNI</th>
@@ -671,7 +671,7 @@ function StudentsTab({ slug }: { slug: string }) {
                 ))}
               </tbody>
             </table>
-            {(data?.items ?? []).length === 0 && <p className="py-10 text-center text-sm text-slate-400">Sin alumnos.</p>}
+            {(data?.items ?? []).length === 0 && <p className="py-10 text-center text-sm text-slate-500">Sin alumnos.</p>}
           </div>
         )}
       </Card>
@@ -775,7 +775,7 @@ function LogsTab({ slug }: { slug: string }) {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[980px] text-left text-xs">
-              <thead className="border-b border-slate-200 text-slate-400 dark:border-slate-700">
+              <thead className="border-b border-slate-200 text-slate-500 dark:border-slate-700">
                 <tr>
                   <th className="px-4 py-3">Fecha</th>
                   <th className="px-4 py-3">Alumno</th>
@@ -804,7 +804,7 @@ function LogsTab({ slug }: { slug: string }) {
                 ))}
               </tbody>
             </table>
-            {(data?.items ?? []).length === 0 && <p className="py-10 text-center text-sm text-slate-400">Sin ingresos.</p>}
+            {(data?.items ?? []).length === 0 && <p className="py-10 text-center text-sm text-slate-500">Sin ingresos.</p>}
           </div>
         )}
       </Card>
@@ -817,7 +817,7 @@ function LogsTab({ slug }: { slug: string }) {
         </div>
       }>
         <div className="space-y-3 p-5">
-          <p className="text-xs text-slate-400">El reintegro se aplica al período de cupo efectivamente consumido, no al mes de ocurrencia.</p>
+          <p className="text-xs text-slate-500">El reintegro se aplica al período de cupo efectivamente consumido, no al mes de ocurrencia.</p>
           <Input value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Motivo obligatorio" />
         </div>
       </Modal>
@@ -919,7 +919,7 @@ function DevicesTab({ slug }: { slug: string }) {
         {isLoading ? <div className="flex justify-center py-16"><Spinner className="h-8 w-8 text-slate-600" /></div> : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-left text-xs">
-              <thead className="border-b border-slate-200 text-slate-400 dark:border-slate-700">
+              <thead className="border-b border-slate-200 text-slate-500 dark:border-slate-700">
                 <tr><th className="px-4 py-3">Dispositivo</th><th className="px-4 py-3">Modo</th><th className="px-4 py-3">Estado</th><th className="px-4 py-3">Última conexión</th><th className="px-4 py-3"></th></tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -927,7 +927,7 @@ function DevicesTab({ slug }: { slug: string }) {
                   <tr key={device.id}>
                     <td className="px-4 py-3">
                       <div className="font-semibold">{device.name}</div>
-                      <div className="text-[11px] text-slate-400">{device.keyPrefix}</div>
+                      <div className="text-[11px] text-slate-500">{device.keyPrefix}</div>
                       <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
                         Institución: {device.companyName || '—'} · Sede: {device.location || 'Sin sede'}
                       </div>
@@ -948,7 +948,7 @@ function DevicesTab({ slug }: { slug: string }) {
                 ))}
               </tbody>
             </table>
-            {devices.length === 0 && <p className="py-10 text-center text-sm text-slate-400">Sin dispositivos.</p>}
+            {devices.length === 0 && <p className="py-10 text-center text-sm text-slate-500">Sin dispositivos.</p>}
           </div>
         )}
       </Card>
@@ -1010,7 +1010,7 @@ function DevicesTab({ slug }: { slug: string }) {
           {secretDevice?.key && (
             <>
               <pre className="overflow-x-auto rounded-xl bg-slate-900 p-4 text-xs text-emerald-300">{secretDevice.key}</pre>
-              <p className="text-xs text-slate-400">El lector firma cada request con HMAC-SHA256. No compartas esta clave.</p>
+              <p className="text-xs text-slate-500">El lector firma cada request con HMAC-SHA256. No compartas esta clave.</p>
             </>
           )}
         </div>
@@ -1018,7 +1018,7 @@ function DevicesTab({ slug }: { slug: string }) {
 
       <Modal open={!!readingsDevice} onClose={() => setReadingsDevice(null)} title={`Lecturas · ${readingsDevice?.name ?? ''}`} className="sm:max-w-4xl">
         <div className="max-h-[60vh] overflow-x-auto overflow-y-auto p-5">
-          {readings.length === 0 ? <p className="text-sm text-slate-400">Sin lecturas.</p> : (
+          {readings.length === 0 ? <p className="text-sm text-slate-500">Sin lecturas.</p> : (
             <table className="w-full text-left text-xs">
               <thead><tr><th className="py-2">Fecha</th><th className="py-2">Tipo</th><th className="py-2">Resultado</th><th className="py-2">Alumno</th><th className="py-2">Mensaje</th></tr></thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -1055,7 +1055,7 @@ function InstallationTab({ slug, onOpenDevices }: { slug: string; onOpenDevices:
   })
 
   if (isLoading) return <div className="flex justify-center py-16"><Spinner className="h-8 w-8 text-slate-600" /></div>
-  if (!data) return <Card><p className="text-sm text-slate-400">No se pudo cargar el catálogo de instaladores.</p></Card>
+  if (!data) return <Card><p className="text-sm text-slate-500">No se pudo cargar el catálogo de instaladores.</p></Card>
 
   return (
     <div className="space-y-5">
@@ -1063,7 +1063,7 @@ function InstallationTab({ slug, onOpenDevices }: { slug: string; onOpenDevices:
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-bold">Instalación de clientes Access</h2>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-500">
               Descargá el cliente correspondiente, instalalo y vinculalo a {data.companyName} desde la pestaña Dispositivos.
             </p>
           </div>
@@ -1086,9 +1086,9 @@ function InstallationTab({ slug, onOpenDevices }: { slug: string; onOpenDevices:
           <Card key={platform.key} className="flex flex-col gap-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{platform.platform}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{platform.platform}</p>
                 <h3 className="text-base font-bold">{platform.name}</h3>
-                <p className="text-xs text-slate-400">Versión {platform.version}</p>
+                <p className="text-xs text-slate-500">Versión {platform.version}</p>
               </div>
               <div className="flex flex-col items-end gap-1">
                 <Badge variant={platform.available ? 'success' : 'warning'}>
@@ -1110,7 +1110,7 @@ function InstallationTab({ slug, onOpenDevices }: { slug: string; onOpenDevices:
                 >
                   Descargar {platform.platform}
                 </a>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                   Tamaño: {formatBytes(platform.sizeBytes)}
                   {platform.sha256 && <span className="ml-2 break-all font-mono">SHA-256: {platform.sha256}</span>}
                 </p>
@@ -1123,14 +1123,14 @@ function InstallationTab({ slug, onOpenDevices }: { slug: string; onOpenDevices:
             )}
 
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wide text-slate-400">Requisitos</h4>
+              <h4 className="text-xs font-bold uppercase tracking-wide text-slate-500">Requisitos</h4>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-slate-600 dark:text-slate-300">
                 {platform.requirements.map((item) => <li key={item}>{item}</li>)}
               </ul>
             </div>
 
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wide text-slate-400">Instalación y vinculación</h4>
+              <h4 className="text-xs font-bold uppercase tracking-wide text-slate-500">Instalación y vinculación</h4>
               <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs text-slate-600 dark:text-slate-300">
                 {platform.installSteps.map((item) => <li key={item}>{item}</li>)}
               </ol>
@@ -1245,7 +1245,7 @@ function CredentialsTab({ slug }: { slug: string }) {
         {isLoading ? <div className="flex justify-center py-16"><Spinner className="h-8 w-8 text-slate-600" /></div> : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px] text-left text-xs">
-              <thead className="border-b border-slate-200 text-slate-400 dark:border-slate-700">
+              <thead className="border-b border-slate-200 text-slate-500 dark:border-slate-700">
                 <tr><th className="px-4 py-3">Alumno</th><th className="px-4 py-3">Código</th><th className="px-4 py-3">Tipo</th><th className="px-4 py-3">Estado</th><th className="px-4 py-3">Último uso</th><th className="px-4 py-3">Contador</th><th className="px-4 py-3"></th></tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -1279,7 +1279,7 @@ function CredentialsTab({ slug }: { slug: string }) {
                 ))}
               </tbody>
             </table>
-            {credentials.length === 0 && <p className="py-10 text-center text-sm text-slate-400">Sin credenciales.</p>}
+            {credentials.length === 0 && <p className="py-10 text-center text-sm text-slate-500">Sin credenciales.</p>}
           </div>
         )}
       </Card>
@@ -1295,7 +1295,7 @@ function CredentialsTab({ slug }: { slug: string }) {
           </Select>
           <Input value={form.label} onChange={(event) => setForm({ ...form, label: event.target.value })} placeholder="Etiqueta opcional" />
           <DatePicker value={form.validUntil} onChange={(value) => setForm({ ...form, validUntil: value })} />
-          <p className="text-xs text-slate-400">Las credenciales NFC seguras requieren un lector autenticado. La PWA de recepción solo acepta credenciales QR de respaldo.</p>
+          <p className="text-xs text-slate-500">Las credenciales NFC seguras requieren un lector autenticado. La PWA de recepción solo acepta credenciales QR de respaldo.</p>
           <div className="flex justify-end"><Button variant="primary" onClick={() => issue.mutate()} loading={issue.isPending}>Emitir</Button></div>
         </div>
       </Modal>
@@ -1309,14 +1309,14 @@ function CredentialsTab({ slug }: { slug: string }) {
 
       <Modal open={!!auditTarget} onClose={() => setAuditTarget(null)} title="Auditoría de credencial" description={auditTarget?.studentName}>
         <div className="max-h-[60vh] overflow-y-auto p-5">
-          {auditRows.length === 0 ? <p className="text-sm text-slate-400">Sin eventos.</p> : (
+          {auditRows.length === 0 ? <p className="text-sm text-slate-500">Sin eventos.</p> : (
             <div className="space-y-2">
               {auditRows.map((row) => (
                 <div key={row.id} className="rounded-xl border border-slate-200 p-3 text-xs dark:border-slate-700">
-                  <div className="flex items-center justify-between"><span className="font-bold">{row.action}</span><span className="text-slate-400">{formatDate(row.createdAtUtc)}</span></div>
+                  <div className="flex items-center justify-between"><span className="font-bold">{row.action}</span><span className="text-slate-500">{formatDate(row.createdAtUtc)}</span></div>
                   <p className="mt-1 text-slate-500">{row.reason || 'Sin motivo'}</p>
-                  <p className="mt-1 text-slate-400">{row.replacedCredentialCode ? `Reemplazada: ${row.replacedCredentialCode}` : ''} {row.newCredentialCode ? `Nueva: ${row.newCredentialCode}` : ''}</p>
-                  <p className="text-slate-400">Actor: {row.actorName || '—'}</p>
+                  <p className="mt-1 text-slate-500">{row.replacedCredentialCode ? `Reemplazada: ${row.replacedCredentialCode}` : ''} {row.newCredentialCode ? `Nueva: ${row.newCredentialCode}` : ''}</p>
+                  <p className="text-slate-500">Actor: {row.actorName || '—'}</p>
                 </div>
               ))}
             </div>
@@ -1328,14 +1328,14 @@ function CredentialsTab({ slug }: { slug: string }) {
         <div className="space-y-3 p-5">
           <p className="text-sm font-semibold">{issued?.name}</p>
           <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
-            <p className="text-[11px] uppercase text-slate-400">Código de credencial</p>
+            <p className="text-[11px] uppercase text-slate-500">Código de credencial</p>
             <p className="font-mono text-sm">{issued?.code}</p>
           </div>
           <div className="rounded-xl bg-slate-900 p-3 text-emerald-300">
-            <p className="text-[11px] uppercase text-slate-400">Secreto</p>
+            <p className="text-[11px] uppercase text-slate-500">Secreto</p>
             <p className="break-all font-mono text-xs">{issued?.secret}</p>
           </div>
-          <p className="text-xs text-slate-400">Para NFC seguro, grabá el código y el secreto en el lector/tag mediante el proceso de provisioning. No uses el UID como identidad.</p>
+          <p className="text-xs text-slate-500">Para NFC seguro, grabá el código y el secreto en el lector/tag mediante el proceso de provisioning. No uses el UID como identidad.</p>
         </div>
       </Modal>
     </div>
@@ -1386,13 +1386,13 @@ function OperatorsTab({ slug }: { slug: string }) {
         {isLoading ? <div className="flex justify-center py-16"><Spinner className="h-8 w-8 text-slate-600" /></div> : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-xs">
-              <thead className="border-b border-slate-200 text-slate-400 dark:border-slate-700">
+              <thead className="border-b border-slate-200 text-slate-500 dark:border-slate-700">
                 <tr><th className="px-4 py-3">Usuario</th><th className="px-4 py-3">Rol</th><th className="px-4 py-3">Operar</th><th className="px-4 py-3">Monitor</th><th className="px-4 py-3">Excepciones</th><th className="px-4 py-3"></th></tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {users.map((user) => (
                   <tr key={user.userId}>
-                    <td className="px-4 py-3"><span className="font-semibold">{user.fullName}</span><div className="text-[11px] text-slate-400">{user.email}</div></td>
+                    <td className="px-4 py-3"><span className="font-semibold">{user.fullName}</span><div className="text-[11px] text-slate-500">{user.email}</div></td>
                     <td className="px-4 py-3">{user.role}</td>
                     <td className="px-4 py-3">{user.canOperate ? 'Sí' : 'No'}</td>
                     <td className="px-4 py-3">{user.canMonitor ? 'Sí' : 'No'}</td>
@@ -1402,7 +1402,7 @@ function OperatorsTab({ slug }: { slug: string }) {
                 ))}
               </tbody>
             </table>
-            {users.length === 0 && <p className="py-10 text-center text-sm text-slate-400">Sin usuarios.</p>}
+            {users.length === 0 && <p className="py-10 text-center text-sm text-slate-500">Sin usuarios.</p>}
           </div>
         )}
       </Card>
@@ -1433,7 +1433,7 @@ function AccessAdminInner() {
     <div className="space-y-5">
       <div className="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-700 p-5 text-white sm:p-6">
         <h1 className="text-xl font-black sm:text-2xl">ClassClick Access</h1>
-        <p className="mt-1 text-sm text-slate-300">Recepción, cupos, credenciales, dispositivos y operadores.</p>
+        <p className="mt-1 text-sm text-slate-500">Recepción, cupos, credenciales, dispositivos y operadores.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <a href={`/access/reception/${slug}`} target="_blank" rel="noreferrer" className="rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold hover:bg-white/10">Abrir recepción</a>
           <a href={`/access/monitor/${slug}`} target="_blank" rel="noreferrer" className="rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold hover:bg-white/10">Abrir monitor</a>

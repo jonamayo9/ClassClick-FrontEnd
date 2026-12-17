@@ -86,7 +86,7 @@ export function DocenteMisClasesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5 sm:space-y-6">
+    <div className="w-full max-w-none space-y-5 sm:space-y-6">
       <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-violet-600 via-purple-700 to-indigo-800 px-5 py-6 text-white shadow-lg sm:px-8 sm:py-8">
         <div className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/5 blur-3xl" />
         <div className="relative">
@@ -98,7 +98,7 @@ export function DocenteMisClasesPage() {
 
       <div className="flex flex-wrap items-center gap-2">
         <Input type="date" className="max-w-[170px]" value={date} onChange={(e) => { setDate(e.target.value); resetDrafts() }} />
-        <span className="text-xs text-slate-400">Se muestran solo las clases del día según el horario recurrente.</span>
+        <span className="text-xs text-slate-500 dark:text-slate-400">Se muestran solo las clases del día según el horario recurrente.</span>
       </div>
 
       {message && (
@@ -107,7 +107,7 @@ export function DocenteMisClasesPage() {
         </p>
       )}
 
-      {query.isLoading && <div className="flex justify-center py-12 text-slate-400"><Spinner /></div>}
+      {query.isLoading && <div className="flex justify-center py-12 text-slate-500 dark:text-slate-400"><Spinner /></div>}
       {query.isError && <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600 dark:border-red-900 dark:bg-red-950/40 dark:text-red-400">No se pudieron cargar tus clases.</p>}
       {!query.isLoading && !query.isError && groups.length === 0 && (
         <Card><EmptyState icon="🗓️" title="Sin clases" description="No tenés clases este día dentro del período de tus comisiones." /></Card>
@@ -120,7 +120,7 @@ export function DocenteMisClasesPage() {
               <span className="rounded-lg bg-violet-50 px-3 py-1.5 text-sm font-bold text-violet-700 dark:bg-violet-950 dark:text-violet-300">{group.dayLabel}</span>
               <span className="text-lg font-black text-slate-800 dark:text-white">{group.timeSlotLabel}</span>
             </div>
-            <span className="text-xs text-slate-400">{group.items.length} comisión(es)</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">{group.items.length} comisión(es)</span>
           </div>
 
           <div className="space-y-4 p-4">
@@ -129,13 +129,13 @@ export function DocenteMisClasesPage() {
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="text-sm font-bold text-slate-800 dark:text-slate-200">{item.commissionName}</p>
-                    <p className="text-xs text-slate-400">{item.trainingName}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{item.trainingName}</p>
                   </div>
                   <Badge variant="info">Comisión</Badge>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[480px] text-left text-sm">
-                    <thead className="text-xs uppercase tracking-wide text-slate-400">
+                    <thead className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
                       <tr>
                         <th className="py-1.5 pr-2">Alumno</th>
                         <th className="py-1.5 pr-2">Comisión</th>
@@ -146,7 +146,7 @@ export function DocenteMisClasesPage() {
                       {item.students.map((s) => (
                         <tr key={s.commissionEnrollmentId}>
                           <td className="py-2 pr-2 font-medium text-slate-700 dark:text-slate-300">{s.studentName}</td>
-                          <td className="py-2 pr-2 text-xs text-slate-400">{item.commissionName}</td>
+                          <td className="py-2 pr-2 text-xs text-slate-500 dark:text-slate-400">{item.commissionName}</td>
                           <td className="py-2">
                             <select
                               className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"

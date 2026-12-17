@@ -265,7 +265,7 @@ export function DocentePortalPage() {
                   {(dashboard?.upcomingClasses ?? []).map((c, i) => (
                     <div key={`${c.commissionName}-${i}`} className="px-4 py-3">
                       <p className="font-bold text-slate-800 dark:text-slate-100">{c.commissionName}</p>
-                      <p className="text-xs text-slate-500">{dayNames[c.dayOfWeek]} {c.startTime} - {c.endTime}{c.subjectName ? ` · ${c.subjectName}` : ''}{c.roomName ? ` · ${c.roomName}` : ''}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{dayNames[c.dayOfWeek]} {c.startTime} - {c.endTime}{c.subjectName ? ` · ${c.subjectName}` : ''}{c.roomName ? ` · ${c.roomName}` : ''}</p>
                     </div>
                   ))}
                 </div>
@@ -278,8 +278,8 @@ export function DocentePortalPage() {
                 <div className="divide-y divide-slate-100 dark:divide-slate-800">
                   {(dashboard?.notifications ?? []).map((n) => (
                     <div key={n.id} className="px-4 py-3">
-                      <div className="flex justify-between gap-2"><p className="font-bold text-slate-800 dark:text-slate-100">{n.title}</p><span className="text-xs text-slate-400">{dateLabel(n.createdAtUtc)}</span></div>
-                      <p className="text-xs text-slate-500">{n.message}</p>
+                      <div className="flex justify-between gap-2"><p className="font-bold text-slate-800 dark:text-slate-100">{n.title}</p><span className="text-xs text-slate-500">{dateLabel(n.createdAtUtc)}</span></div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{n.message}</p>
                     </div>
                   ))}
                 </div>
@@ -297,19 +297,19 @@ export function DocentePortalPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 p-4 dark:border-slate-800">
                   <div>
                     <p className="text-lg font-black text-slate-900 dark:text-white">{c.name}</p>
-                    <p className="text-xs text-slate-500">{c.trainingName}{c.siteName ? ` · ${c.siteName}` : ''} · {c.studentCount} alumnos · {dateLabel(c.startDate)} → {dateLabel(c.endDate)}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{c.trainingName}{c.siteName ? ` · ${c.siteName}` : ''} · {c.studentCount} alumnos · {dateLabel(c.startDate)} → {dateLabel(c.endDate)}</p>
                   </div>
                   <Button size="sm" variant="outline" onClick={() => { setCommissionId(c.id); setTab('grades') }}>Cargar notas</Button>
                 </div>
                 <div className="grid gap-4 p-4 md:grid-cols-2">
                   <div>
-                    <p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-400">Materias</p>
+                    <p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Materias</p>
                     <div className="flex flex-wrap gap-2">
                       {c.subjects.map((s) => <Badge key={s.id} variant="violet">{s.name}{s.weeklyHours ? ` · ${s.weeklyHours}h` : ''}</Badge>)}
                     </div>
                   </div>
                   <div>
-                    <p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-400">Horarios</p>
+                    <p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Horarios</p>
                     <div className="space-y-1 text-xs text-slate-600 dark:text-slate-300">
                       {c.schedule.map((s) => <p key={s.id}>{dayNames[s.dayOfWeek]} {s.startTime}-{s.endTime} · {s.subjectName ?? 'Materia'}{s.roomName ? ` · ${s.roomName}` : ''}</p>)}
                     </div>
@@ -330,7 +330,7 @@ export function DocentePortalPage() {
                 <div key={`${s.classId}-${s.date}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                   <div>
                     <p className="font-bold text-slate-800 dark:text-slate-100">{s.commissionName} · {s.subjectName ?? 'Materia'}</p>
-                    <p className="text-xs text-slate-500">{dateLabel(s.date)} · {s.startTime} - {s.endTime}{s.roomName ? ` · ${s.roomName}` : ''}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{dateLabel(s.date)} · {s.startTime} - {s.endTime}{s.roomName ? ` · ${s.roomName}` : ''}</p>
                   </div>
                   <div className="flex gap-2">{statusBadge(s.status)}<Badge variant="info">{s.modality}</Badge></div>
                 </div>
@@ -383,8 +383,8 @@ export function DocentePortalPage() {
               <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 {(topicsQuery.data ?? []).map((t) => (
                   <div key={t.id} className="px-4 py-3">
-                    <div className="flex justify-between gap-2"><p className="font-bold text-slate-800 dark:text-slate-100">{t.topic}</p><span className="text-xs text-slate-400">{dateLabel(t.date)}</span></div>
-                    <p className="text-xs text-slate-500">{t.subjectName}{t.actualProgressPercent != null ? ` · ${t.actualProgressPercent}%` : ''}</p>
+                    <div className="flex justify-between gap-2"><p className="font-bold text-slate-800 dark:text-slate-100">{t.topic}</p><span className="text-xs text-slate-500">{dateLabel(t.date)}</span></div>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t.subjectName}{t.actualProgressPercent != null ? ` · ${t.actualProgressPercent}%` : ''}</p>
                   </div>
                 ))}
               </div>
@@ -427,7 +427,7 @@ export function DocentePortalPage() {
                   <div key={g.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                     <div>
                       <p className="font-bold text-slate-800 dark:text-slate-100">{g.studentName ?? 'Alumno'} · {g.subjectName}</p>
-                      <p className="text-xs text-slate-500">{g.assessmentName} · {g.conceptualValue ?? `${g.score}/${g.maxScore}`}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{g.assessmentName} · {g.conceptualValue ?? `${g.score}/${g.maxScore}`}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       {statusBadge(g.status)}
@@ -450,7 +450,7 @@ export function DocentePortalPage() {
                 <div key={e.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                   <div>
                     <p className="font-bold text-slate-800 dark:text-slate-100">{e.boardName} · {e.subjectName ?? 'Materia'}</p>
-                    <p className="text-xs text-slate-500">{dateLabel(e.date)} · {e.startTime}-{e.endTime}{e.siteName ? ` · ${e.siteName}` : ''}{e.roomName ? ` · ${e.roomName}` : ''} · {e.registrationCount} inscriptos</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{dateLabel(e.date)} · {e.startTime}-{e.endTime}{e.siteName ? ` · ${e.siteName}` : ''}{e.roomName ? ` · ${e.roomName}` : ''} · {e.registrationCount} inscriptos</p>
                   </div>
                   {statusBadge(e.status)}
                 </div>

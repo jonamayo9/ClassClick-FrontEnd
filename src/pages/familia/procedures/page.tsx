@@ -90,9 +90,9 @@ export function FamiliaProceduresPage() {
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="font-bold text-slate-800 dark:text-slate-100">{p.title}</p>
-                  <p className="text-xs text-slate-500">{p.type} · {date(p.createdAtUtc)}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{p.type} · {date(p.createdAtUtc)}</p>
                   {p.description && <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{p.description}</p>}
-                  {p.resolutionNote && <p className="mt-1 text-xs text-slate-500">Resolución: {p.resolutionNote}</p>}
+                  {p.resolutionNote && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Resolución: {p.resolutionNote}</p>}
                 </div>
                 {badge(p.status)}
               </div>

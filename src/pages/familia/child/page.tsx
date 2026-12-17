@@ -384,7 +384,7 @@ export function FamiliaChildPage() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Card className="p-4">
           <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Saldo pendiente</p>
-          <p className={`mt-1 text-xl font-black ${summary.totalBalanceDue > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+          <p className={`mt-1 text-xl font-black ${summary.totalBalanceDue > 0 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
             {summary.canViewPayments ? money(summary.totalBalanceDue) : '—'}
           </p>
         </Card>
@@ -435,7 +435,7 @@ export function FamiliaChildPage() {
                       <p className="text-sm text-slate-500 dark:text-slate-400">
                         {enrollment.commissionName}{enrollment.siteName ? ` · ${enrollment.siteName}` : ''}
                       </p>
-                      <p className="mt-1 text-xs text-slate-400">{date(enrollment.startDate)} → {date(enrollment.endDate)}</p>
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{date(enrollment.startDate)} → {date(enrollment.endDate)}</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       {statusBadge(enrollment.status)}
@@ -445,21 +445,21 @@ export function FamiliaChildPage() {
                   {summary.canViewPayments && (
                     <div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
                       <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/70">
-                        <p className="text-slate-500">Contractual</p>
+                        <p className="text-slate-500 dark:text-slate-400">Contractual</p>
                         <p className="font-bold text-slate-900 dark:text-white">{money(enrollment.totalContractual, enrollment.currency)}</p>
                       </div>
                       <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/70">
-                        <p className="text-slate-500">Pagado</p>
-                        <p className="font-bold text-emerald-600 dark:text-emerald-400">{money(enrollment.totalPaid, enrollment.currency)}</p>
+                        <p className="text-slate-500 dark:text-slate-400">Pagado</p>
+                        <p className="font-bold text-emerald-700 dark:text-emerald-400">{money(enrollment.totalPaid, enrollment.currency)}</p>
                       </div>
                       <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/70">
-                        <p className="text-slate-500">Saldo</p>
-                        <p className={`font-bold ${enrollment.balanceDue > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                        <p className="text-slate-500 dark:text-slate-400">Saldo</p>
+                        <p className={`font-bold ${enrollment.balanceDue > 0 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                           {money(enrollment.balanceDue, enrollment.currency)}
                         </p>
                       </div>
                       <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/70">
-                        <p className="text-slate-500">Próximo vencimiento</p>
+                        <p className="text-slate-500 dark:text-slate-400">Próximo vencimiento</p>
                         <p className="font-bold text-slate-900 dark:text-white">{date(enrollment.nextDueDateUtc)}</p>
                       </div>
                     </div>
@@ -524,12 +524,12 @@ export function FamiliaChildPage() {
                       <tr key={grade.id}>
                         <td className="px-4 py-3">
                           <p className="font-bold text-slate-800 dark:text-slate-100">{grade.trainingName}</p>
-                          <p className="text-xs text-slate-500">{grade.commissionName}</p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">{grade.commissionName}</p>
                         </td>
                         <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{grade.subjectName}</td>
                         <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{grade.assessmentName}</td>
                         <td className="px-4 py-3 font-black text-slate-900 dark:text-white">{grade.score}/{grade.maxScore}</td>
-                        <td className="px-4 py-3 text-xs text-slate-500">{date(grade.publishedAtUtc)}</td>
+                        <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{date(grade.publishedAtUtc)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -548,15 +548,15 @@ export function FamiliaChildPage() {
                 {(academicQuery.data?.enrollments ?? []).map((e) => (
                   <div key={e.enrollmentId} className="p-4">
                     <p className="font-black text-slate-900 dark:text-white">{e.trainingName ?? 'Formación'} · {e.commissionName}</p>
-                    <p className="text-xs text-slate-500">{e.siteName ?? 'Sin sede'}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{e.siteName ?? 'Sin sede'}</p>
                     <div className="mt-2 space-y-2">
                       {e.subjects.map((s) => (
                         <div key={s.id} className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
                           <div className="flex flex-wrap justify-between gap-2">
                             <p className="font-bold text-slate-800 dark:text-slate-100">{s.name}</p>
-                            <span className="text-xs text-slate-500">{s.teacherName ?? 'Docente a asignar'}{s.weeklyHours ? ` · ${s.weeklyHours} h/sem` : ''}</span>
+                            <span className="text-xs text-slate-500 dark:text-slate-400">{s.teacherName ?? 'Docente a asignar'}{s.weeklyHours ? ` · ${s.weeklyHours} h/sem` : ''}</span>
                           </div>
-                          <div className="mt-1 flex flex-wrap gap-1 text-xs text-slate-500">
+                          <div className="mt-1 flex flex-wrap gap-1 text-xs text-slate-500 dark:text-slate-400">
                             {s.schedule.map((c, i) => <span key={i} className="rounded bg-white px-2 py-0.5 dark:bg-slate-900">{c.dayOfWeek} {c.startTime}-{c.endTime}{c.roomName ? ` · ${c.roomName}` : ''}</span>)}
                             {s.schedule.length === 0 && <span>Sin horario asignado.</span>}
                           </div>
@@ -579,8 +579,8 @@ export function FamiliaChildPage() {
                       <p className="font-bold text-slate-800 dark:text-slate-100">{r.subjectName}</p>
                       <Badge variant={r.eligible ? 'success' : 'warning'}>{r.eligible ? 'Cumple' : 'Pendiente'}</Badge>
                     </div>
-                    <p className="text-xs text-slate-500">{r.commissionName}</p>
-                    {r.pending.length > 0 && <ul className="mt-1 list-disc pl-5 text-xs text-rose-600 dark:text-rose-400">{r.pending.map((p, i) => <li key={i}>{p.message}</li>)}</ul>}
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{r.commissionName}</p>
+                    {r.pending.length > 0 && <ul className="mt-1 list-disc pl-5 text-xs text-rose-700 dark:text-rose-400">{r.pending.map((p, i) => <li key={i}>{p.message}</li>)}</ul>}
                   </div>
                 ))}
               </div>
@@ -603,7 +603,7 @@ export function FamiliaChildPage() {
                   <div key={obligation.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                     <div>
                       <p className="font-bold text-slate-900 dark:text-white">{obligation.description}</p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
                         {obligation.periodLabel ? `${obligation.periodLabel} · ` : ''}Vence {date(obligation.dueDateUtc)}
                       </p>
                     </div>
@@ -620,7 +620,7 @@ export function FamiliaChildPage() {
                           type="file"
                           accept=".pdf,.jpg,.jpeg,.png"
                           onChange={(e) => setPayFiles((prev) => ({ ...prev, [obligation.id]: e.target.files?.[0] ?? null }))}
-                          className="max-w-[220px] text-[11px] text-slate-500"
+                          className="max-w-[220px] text-[11px] text-slate-500 dark:text-slate-400"
                         />
                         <Button
                           size="sm"
@@ -651,7 +651,7 @@ export function FamiliaChildPage() {
                   <div key={payment.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                     <div>
                       <p className="font-bold text-slate-900 dark:text-white">{payment.obligationDescription}</p>
-                      <p className="text-xs text-slate-500">{date(payment.createdAtUtc)} · {payment.paymentMethod}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{date(payment.createdAtUtc)} · {payment.paymentMethod}</p>
                     </div>
                     <div className="flex items-center gap-3">
                       {statusBadge(payment.status)}
@@ -678,7 +678,7 @@ export function FamiliaChildPage() {
                 <div key={document.assignmentId} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                   <div>
                     <p className="font-bold text-slate-900 dark:text-white">{document.documentTypeName}</p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       {document.fileName ?? 'Sin archivo'}{document.dueDateUtc ? ` · Vence ${date(document.dueDateUtc)}` : ''}
                     </p>
                   </div>
@@ -711,7 +711,7 @@ export function FamiliaChildPage() {
           </div>
 
           {markCommunicationRead.isError && (
-            <Card className="border border-rose-200 p-4 text-sm text-rose-600 dark:border-rose-900 dark:text-rose-300">
+            <Card className="border border-rose-200 p-4 text-sm text-rose-700 dark:border-rose-900 dark:text-rose-300">
               No se pudo marcar la lectura. Volvé a abrir el comunicado para reintentar.
             </Card>
           )}
@@ -719,7 +719,7 @@ export function FamiliaChildPage() {
           {communicationsQuery.isLoading ? (
             <div className="flex justify-center p-10"><Spinner /></div>
           ) : communicationsQuery.isError ? (
-            <Card className="p-5 text-sm text-rose-600 dark:text-rose-300">
+            <Card className="p-5 text-sm text-rose-700 dark:text-rose-300">
               <p>No se pudieron cargar las comunicaciones.</p>
               <Button size="sm" variant="outline" className="mt-2" onClick={() => communicationsQuery.refetch()}>Reintentar</Button>
             </Card>
@@ -747,7 +747,7 @@ export function FamiliaChildPage() {
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="break-words font-black text-slate-900 dark:text-white">{item.title}</p>
-                        <span className="text-xs text-slate-400">{new Date(item.createdAtUtc).toLocaleString('es-AR')}</span>
+                        <span className="text-xs text-slate-500 dark:text-slate-400">{new Date(item.createdAtUtc).toLocaleString('es-AR')}</span>
                       </div>
                       {isInstitutional && (
                         <Badge variant={item.isRead ? 'success' : 'warning'}>{item.isRead ? 'Leído' : 'Sin leer'}</Badge>
@@ -780,7 +780,7 @@ export function FamiliaChildPage() {
                   <div>
                     <p className="font-black text-slate-900 dark:text-white">{authorization.title}</p>
                     {authorization.description && <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{authorization.description}</p>}
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                       {authorization.dueDateUtc ? `Vence ${date(authorization.dueDateUtc)}` : 'Sin vencimiento'}
                       {authorization.respondedAtUtc ? ` · Respondida ${date(authorization.respondedAtUtc)}` : ''}
                     </p>
@@ -809,7 +809,7 @@ export function FamiliaChildPage() {
                   </div>
                 )}
                 {!summary.canAuthorize && authorization.status === 'Pending' && (
-                  <p className="mt-2 text-xs text-slate-500">No tenés permiso para responder esta autorización.</p>
+                  <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">No tenés permiso para responder esta autorización.</p>
                 )}
               </Card>
             ))

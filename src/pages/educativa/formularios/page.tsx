@@ -295,7 +295,7 @@ function SubmissionsModal({
             </div>
           )}
           {detailQuery.isError && (
-            <p className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-600 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+            <p className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
               No se pudo cargar el detalle del envío.
             </p>
           )}
@@ -371,7 +371,7 @@ function SubmissionsModal({
           </div>
         )}
         {submissionsQuery.isError && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-600 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+          <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
             <p>No se pudieron cargar los envíos.</p>
             <Button size="sm" variant="outline" className="mt-3" onClick={() => { void submissionsQuery.refetch() }}>
               Reintentar
@@ -663,7 +663,7 @@ function FormulariosInner() {
         )}
 
         {formsQuery.isError && (
-          <div className="p-6 text-sm text-rose-600 dark:text-rose-300">
+          <div className="p-6 text-sm text-rose-700 dark:text-rose-300">
             <p>No se pudieron cargar los formularios.</p>
             <Button size="sm" variant="outline" className="mt-3" onClick={() => { void formsQuery.refetch() }}>
               Reintentar
@@ -788,31 +788,31 @@ function FormulariosInner() {
                   </div>
                   <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
                     <div>
-                      <dt className="text-slate-400">Target</dt>
+                      <dt className="text-slate-500 dark:text-slate-400">Target</dt>
                       <dd className="font-semibold text-slate-700 dark:text-slate-200">
                         {TARGET_LABELS[form.target]}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-slate-400">Obligatorio</dt>
+                      <dt className="text-slate-500 dark:text-slate-400">Obligatorio</dt>
                       <dd className="font-semibold text-slate-700 dark:text-slate-200">
                         {form.isRequired ? 'Sí' : 'No'}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-slate-400">Vencimiento</dt>
+                      <dt className="text-slate-500 dark:text-slate-400">Vencimiento</dt>
                       <dd className="font-semibold text-slate-700 dark:text-slate-200">
                         {fmtDate(form.dueDateUtc)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-slate-400">Envíos</dt>
+                      <dt className="text-slate-500 dark:text-slate-400">Envíos</dt>
                       <dd className="font-semibold text-slate-700 dark:text-slate-200">
                         {form.submissionCount}
                       </dd>
                     </div>
                     <div className="col-span-2">
-                      <dt className="text-slate-400">Alcance</dt>
+                      <dt className="text-slate-500 dark:text-slate-400">Alcance</dt>
                       <dd className="font-semibold text-slate-700 dark:text-slate-200">
                         {scopeLabel(form)}
                       </dd>
@@ -854,7 +854,7 @@ function FormulariosInner() {
             </div>
           )}
           {editingId && editQuery.isError && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-600 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+            <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
               No se pudo cargar el formulario para editar.
               <Button
                 size="sm"
@@ -880,7 +880,7 @@ function FormulariosInner() {
                     onChange={(e) => setDraft({ ...draft, name: e.target.value })}
                     placeholder="Ej: Ficha médica anual"
                   />
-                  {errors.name && <span className="mt-1 block text-xs text-rose-600 dark:text-rose-400">{errors.name}</span>}
+                  {errors.name && <span className="mt-1 block text-xs text-rose-700 dark:text-rose-400">{errors.name}</span>}
                 </label>
 
                 <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 sm:col-span-2">
@@ -1020,7 +1020,7 @@ function FormulariosInner() {
                 </div>
 
                 {errors.fields && (
-                  <p className="mt-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-600 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+                  <p className="mt-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
                     {errors.fields}
                   </p>
                 )}
@@ -1032,7 +1032,7 @@ function FormulariosInner() {
                       className="rounded-xl border border-slate-200 p-3 dark:border-slate-700"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                           Campo {index + 1}
                         </p>
                         <div className="flex items-center gap-1">
@@ -1063,7 +1063,7 @@ function FormulariosInner() {
                             aria-label={`Quitar campo ${index + 1}`}
                             disabled={draft.fields.length === 1}
                             onClick={() => removeField(field.key)}
-                            className="text-rose-600 dark:text-rose-400"
+                            className="text-rose-700 dark:text-rose-400"
                           >
                             ✕
                           </Button>
@@ -1102,7 +1102,7 @@ function FormulariosInner() {
                       </div>
 
                       {errors.fieldErrors?.[field.key] && (
-                        <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+                        <p className="mt-1 text-xs text-rose-700 dark:text-rose-400">
                           {errors.fieldErrors[field.key]}
                         </p>
                       )}

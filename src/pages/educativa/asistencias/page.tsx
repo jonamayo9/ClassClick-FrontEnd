@@ -10,6 +10,7 @@ import { Select } from '@/components/ui/select'
 import { DatePicker } from '@/components/ui/date-picker'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Spinner } from '@/components/ui/spinner'
+import { Download } from 'lucide-react'
 import { Pagination } from '@/components/ui/pagination'
 import { DonutChart } from '@/pages/admin/dashboard/components/DonutChart'
 import type { DonutSegment } from '@/types/dashboard'
@@ -115,7 +116,7 @@ const [status, setStatus] = useState('')
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 sm:space-y-6">
+    <div className="w-full max-w-none space-y-5 sm:space-y-6">
 <div className="rounded-2xl bg-gradient-to-br from-blue-600 to-blue-800 p-5 text-white sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -173,9 +174,9 @@ const [status, setStatus] = useState('')
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-<Button variant="outline" size="sm" onClick={() => exportFile('xlsx')}>⬇ Exportar Excel</Button>
-        <Button variant="outline" size="sm" onClick={() => exportFile('pdf')}>⬇ Exportar PDF</Button>
-        <span className="text-xs text-slate-400">Se exporta el conjunto completo filtrado (no solo la página).</span>
+<Button variant="outline" size="sm" onClick={() => exportFile('xlsx')}><Download className="h-3.5 w-3.5" aria-hidden="true" /> Exportar Excel</Button>
+        <Button variant="outline" size="sm" onClick={() => exportFile('pdf')}><Download className="h-3.5 w-3.5" aria-hidden="true" /> Exportar PDF</Button>
+        <span className="text-xs text-slate-500 dark:text-slate-400">Se exporta el conjunto completo filtrado (no solo la página).</span>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -184,7 +185,7 @@ const [status, setStatus] = useState('')
         </div>
         <div className="lg:col-span-2">
           <Card className="overflow-x-auto scrollbar-hide p-0">
-            {query.isLoading && <div className="flex justify-center py-10 text-slate-400"><Spinner /></div>}
+            {query.isLoading && <div className="flex justify-center py-10 text-slate-500 dark:text-slate-400"><Spinner /></div>}
             {!query.isLoading && items.length === 0 && (
               <EmptyState icon="🗓️" title="Sin datos" description="No hay asistencias para el período y filtros seleccionados." />
             )}
@@ -209,17 +210,17 @@ const [status, setStatus] = useState('')
                     <tr key={`${r.commissionClassId}-${r.date}`} className="cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-950/30" onClick={() => openDetail(r)}>
                       <td className="px-4 py-3">
                         <p className="font-semibold text-slate-800 dark:text-slate-200">{r.commissionName}</p>
-                        <p className="text-xs text-slate-400">{r.trainingName}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{r.trainingName}</p>
                       </td>
-                      <td className="px-4 py-3 text-slate-500">{r.docenteName || '—'}</td>
-                      <td className="px-4 py-3 text-slate-500">{r.dayLabel} {r.timeLabel}</td>
-                      <td className="px-4 py-3 text-slate-500">{r.date}</td>
+                      <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{r.docenteName || '—'}</td>
+                      <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{r.dayLabel} {r.timeLabel}</td>
+                      <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{r.date}</td>
                       <td className="px-4 py-3 font-semibold text-slate-700 dark:text-slate-300">{r.totalAlumnos}</td>
-                      <td className="px-4 py-3 text-emerald-600 dark:text-emerald-400">{r.presentes}</td>
+                      <td className="px-4 py-3 text-emerald-700 dark:text-emerald-400">{r.presentes}</td>
                       <td className="px-4 py-3 text-red-500">{r.ausentes}</td>
                       <td className="px-4 py-3 text-amber-500">{r.tardes}</td>
                       <td className="px-4 py-3 text-blue-500">{r.justificados}</td>
-                      <td className="px-4 py-3 text-slate-400">{r.sinRegistrar}</td>
+                      <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{r.sinRegistrar}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -244,7 +245,7 @@ const [status, setStatus] = useState('')
             <Badge variant="info">Justificados {detail?.justificados}</Badge>
             <Badge variant="default">Sin registrar {detail?.sinRegistrar}</Badge>
           </div>
-          {detailLoading && <div className="flex justify-center py-8 text-slate-400"><Spinner /></div>}
+          {detailLoading && <div className="flex justify-center py-8 text-slate-500 dark:text-slate-400"><Spinner /></div>}
           {!detailLoading && (
             <div className="overflow-x-auto scrollbar-hide">
 <table className="w-full min-w-[520px] text-left text-sm">
@@ -260,13 +261,13 @@ const [status, setStatus] = useState('')
                   {detailRows.map((d) => (
                     <tr key={d.commissionEnrollmentId}>
                       <td className="px-3 py-2 font-medium text-slate-800 dark:text-slate-200">{d.studentName}</td>
-                      <td className="px-3 py-2 text-slate-500">{d.commissionName}</td>
+                      <td className="px-3 py-2 text-slate-500 dark:text-slate-400">{d.commissionName}</td>
                       <td className="px-3 py-2">
                         {d.status
                           ? <Badge variant={d.status === 'Presente' ? 'success' : d.status === 'Ausente' ? 'danger' : d.status === 'Tarde' ? 'warning' : 'info'}>{d.status}</Badge>
                           : <Badge variant="default">Sin registrar</Badge>}
                       </td>
-                      <td className="px-3 py-2 text-slate-500">{d.observation || '—'}</td>
+                      <td className="px-3 py-2 text-slate-500 dark:text-slate-400">{d.observation || '—'}</td>
                     </tr>
                   ))}
                 </tbody>

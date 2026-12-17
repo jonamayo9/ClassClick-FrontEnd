@@ -100,7 +100,7 @@ export function DonutChart({ data, title, centerLabel, centerValue, loading, err
           {error ? (
             <p className="text-xs text-rose-500">No se pudieron cargar los datos.</p>
           ) : (
-            <p className="text-xs text-slate-400">Sin datos</p>
+            <p className="text-xs text-slate-500">Sin datos</p>
           )}
         </div>
       </div>
@@ -174,7 +174,7 @@ export function DonutChart({ data, title, centerLabel, centerValue, loading, err
               <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: d.color }} />
               <span className="flex-1 truncate text-slate-500 dark:text-slate-400">{d.label}</span>
               <span className="font-bold text-slate-800 dark:text-white">{d.count}</span>
-              <span className="w-9 text-right text-slate-400 dark:text-slate-500">({d.percentage.toFixed(0)}%)</span>
+              <span className="w-9 text-right text-slate-500 dark:text-slate-400">({d.percentage.toFixed(0)}%)</span>
             </div>
           ))}
         </div>
@@ -200,7 +200,7 @@ export function DonutChart({ data, title, centerLabel, centerValue, loading, err
                 <span className="truncate text-slate-500 dark:text-slate-400">{r.name}</span>
                 <span className="flex shrink-0 items-center gap-2">
                   <span className="font-bold text-slate-800 dark:text-white">{r.value}</span>
-                  <span className="w-9 text-right text-slate-400 dark:text-slate-500">({Math.round(r.percentage)}%)</span>
+                  <span className="w-9 text-right text-slate-500 dark:text-slate-400">({Math.round(r.percentage)}%)</span>
                 </span>
               </div>
             ))}
@@ -265,7 +265,7 @@ export function DonutChart({ data, title, centerLabel, centerValue, loading, err
             <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: d.color }} />
             <span className="flex-1 text-slate-600 dark:text-slate-300">{d.label}</span>
             <span className="font-semibold text-slate-800 dark:text-slate-200">{d.count}</span>
-            <span className="text-slate-400 dark:text-slate-500 w-10 text-right">({d.percentage.toFixed(0)}%)</span>
+            <span className="text-slate-500 dark:text-slate-400 w-10 text-right">({d.percentage.toFixed(0)}%)</span>
           </div>
         ))}
       </div>
@@ -291,7 +291,7 @@ export function DonutChart({ data, title, centerLabel, centerValue, loading, err
               <span className="truncate text-slate-500 dark:text-slate-400">{r.name}</span>
               <span className="flex shrink-0 items-center gap-2">
                 <span className="font-semibold text-slate-800 dark:text-slate-200">{r.value}</span>
-                <span className="w-10 text-right text-slate-400 dark:text-slate-500">({Math.round(r.percentage)}%)</span>
+                <span className="w-10 text-right text-slate-500 dark:text-slate-400">({Math.round(r.percentage)}%)</span>
               </span>
             </div>
           ))}
