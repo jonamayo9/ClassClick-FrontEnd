@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { PageHero } from '@/components/ui/page-hero'
+import { PageHeader } from '@/components/ui/page-header'
 import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { Boxes, Package, Settings, Shirt, Tags, Truck, type LucideIcon } from 'lucide-react'
@@ -44,7 +44,7 @@ export default function ClothingPage() {
 
   return (
     <div className="w-full max-w-none space-y-5 sm:space-y-6">
-      <PageHero
+      <PageHeader
         label="Tienda"
         title="Gestión de la tienda"
         description="Productos, pedidos, pagos, entregas y configuración."

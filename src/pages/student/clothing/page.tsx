@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Modal } from '@/components/ui/modal'
-import { PageHero } from '@/components/ui/page-hero'
+import { PageHeader } from '@/components/ui/page-header'
 import { apiService, getApiError } from '@/lib/api'
 import { imgUrl } from '@/lib/media'
 import { clothingCompanySlug, studentClothingOrdersPath, studentClothingOrderPath } from '@/lib/clothing-context'
@@ -243,7 +243,7 @@ function CatalogInner() {
 
   return (
     <div className="space-y-5 pb-44">
-      <PageHero
+      <PageHeader
         label="Indumentaria"
         title="Tienda del club"
         description="Productos oficiales y personalizados."

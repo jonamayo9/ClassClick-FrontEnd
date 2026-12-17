@@ -349,21 +349,21 @@ function CommissionsInner() {
 
   return (
     <div className="space-y-5 pb-8">
-      <div className="rounded-2xl bg-gradient-to-br from-blue-600 to-blue-800 p-5 text-white sm:p-6">
+      <div className="rounded-2xl rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white p-5 sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-blue-200">Académico</p>
+            <p className="text-xs uppercase tracking-[0.3em] text-violet-600 dark:text-violet-400">Académico</p>
             <h1 className="mt-1 text-xl font-black sm:text-2xl">Comisiones</h1>
-            <p className="mt-1 text-sm text-blue-200">Cursadas con horarios recurrentes, cupo, docente y compensación.</p>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Cursadas con horarios recurrentes, cupo, docente y compensación.</p>
           </div>
           <div className="flex gap-2">
-            <Button size="sm" variant="inverse" onClick={openCreate}>
+            <Button size="sm" variant="blue" onClick={openCreate}>
               <svg className="mr-1 h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 5v14M5 12h14" />
               </svg>
               Nueva comisión
             </Button>
-            <Button size="sm" variant="glass" loading={exporting} onClick={exportExcel}>Exportar</Button>
+            <Button size="sm" variant="outline" loading={exporting} onClick={exportExcel}>Exportar</Button>
           </div>
         </div>
         <div className="mt-4 grid grid-cols-3 gap-3">
@@ -686,9 +686,9 @@ function CompensationFields({ form, onChange }: {
 
 function MiniStat({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="rounded-xl bg-white/15 p-3 backdrop-blur-sm">
+    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/60">
       <div className="text-2xl font-black">{value}</div>
-      <div className="text-xs text-blue-200">{label}</div>
+      <div className="text-xs text-slate-500 dark:text-slate-400">{label}</div>
     </div>
   )
 }

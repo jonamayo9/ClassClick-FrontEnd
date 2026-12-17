@@ -66,11 +66,11 @@ function ConfigPagosInner() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl bg-gradient-to-br from-blue-600 to-blue-800 p-5 text-white sm:p-6">
+      <div className="rounded-2xl rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white p-5 sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-xl font-black sm:text-2xl">Configuración de pagos</h1>
-            <p className="mt-1 text-sm text-blue-200">Vencimientos, moras y medios de pago de la institución</p>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Vencimientos, moras y medios de pago de la institución</p>
           </div>
         </div>
       </div>
@@ -610,7 +610,7 @@ function MethodModal({ slug, method, mp, onClose, onSave }: {
                 <button type="button" className="mt-2 text-xs font-bold text-blue-600 dark:text-blue-400"
                   onClick={() => setShowOtherAccountHelp((v) => !v)}>Quiero conectar otra cuenta</button>
                 {showOtherAccountHelp && (
-                  <p className="mt-1.5 text-xs text-blue-800 dark:text-blue-200">
+                  <p className="mt-1.5 text-xs text-blue-800 dark:text-slate-500 dark:text-slate-400">
                     Para vincular una cuenta diferente, cerrá sesión en Mercado Pago y luego continuá con la conexión.
                   </p>
                 )}

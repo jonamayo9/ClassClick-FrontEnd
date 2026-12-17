@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { ToastProvider, useToast } from '@/components/ui/toast'
-import { PageHero } from '@/components/ui/page-hero'
+import { PageHeader } from '@/components/ui/page-header'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -173,8 +173,8 @@ function CompanyPageInner() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5 sm:space-y-6">
-      <PageHero
+    <div className="w-full max-w-none space-y-5 sm:space-y-6">
+      <PageHeader
         label="Configuración"
         title="Mi empresa"
         description="Administrá la información de tu institución."

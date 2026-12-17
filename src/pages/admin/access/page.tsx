@@ -1431,12 +1431,12 @@ function AccessAdminInner() {
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-700 p-5 text-white sm:p-6">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white sm:p-6">
         <h1 className="text-xl font-black sm:text-2xl">ClassClick Access</h1>
-        <p className="mt-1 text-sm text-slate-500">Recepción, cupos, credenciales, dispositivos y operadores.</p>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Recepción, cupos, credenciales, dispositivos y operadores.</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <a href={`/access/reception/${slug}`} target="_blank" rel="noreferrer" className="rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold hover:bg-white/10">Abrir recepción</a>
-          <a href={`/access/monitor/${slug}`} target="_blank" rel="noreferrer" className="rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold hover:bg-white/10">Abrir monitor</a>
+          <a href={`/access/reception/${slug}`} target="_blank" rel="noreferrer" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Abrir recepción</a>
+          <a href={`/access/monitor/${slug}`} target="_blank" rel="noreferrer" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Abrir monitor</a>
         </div>
       </div>
 

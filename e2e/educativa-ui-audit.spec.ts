@@ -13,7 +13,9 @@ import { scanContrastDetailed } from './support/contrast'
  */
 
 const LABEL = process.env.AUDIT_LABEL || 'before'
-const OUT = path.resolve('test-results/20261217-homologacion-educativa', LABEL)
+const OUT = process.env.AUDIT_OUT
+  ? path.resolve(process.env.AUDIT_OUT)
+  : path.resolve('test-results/20261217-homologacion-educativa', LABEL)
 const SLUG = 'educativa-e2e'
 const API_MOCK: SessionOptions = { role: 'admin', vertical: 'Educativa', slug: SLUG }
 

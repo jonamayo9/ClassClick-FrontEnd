@@ -203,15 +203,15 @@ export function StudentDetailModal({ open, onClose, slug, userId, initialEnrollm
         {student && (
           <>
             {/* Cabecera */}
-            <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-gradient-to-br from-blue-600 to-blue-800 p-4 text-white sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white sm:flex-row sm:items-center sm:justify-between sm:p-5">
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/20 text-lg font-black">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-100 text-lg font-black text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
                   {student.firstName?.[0] ?? ''}{student.lastName?.[0] ?? ''}
                 </div>
                 <div className="min-w-0">
                   <p className="truncate text-lg font-black">{student.fullName}</p>
-                  <p className="truncate text-sm text-blue-100">{student.email}</p>
-                  <p className="mt-0.5 text-[11px] text-blue-200">{student.dni ? `DNI ${student.dni}` : 'Sin DNI'}</p>
+                  <p className="truncate text-sm text-slate-500 dark:text-slate-400">{student.email}</p>
+                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{student.dni ? `DNI ${student.dni}` : 'Sin DNI'}</p>
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-2">

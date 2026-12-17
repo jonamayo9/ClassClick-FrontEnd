@@ -45,9 +45,9 @@ function ProfileInner() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl bg-gradient-to-br from-indigo-600 to-indigo-800 p-5 text-white sm:p-6">
+      <div className="rounded-2xl rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white p-5 sm:p-6">
         <h1 className="text-xl font-black sm:text-2xl">Mi perfil</h1>
-        <p className="mt-1 text-sm text-indigo-200">Datos de usuario y preferencias</p>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Datos de usuario y preferencias</p>
       </div>
 
       <Card className="p-5 sm:p-6 space-y-4">

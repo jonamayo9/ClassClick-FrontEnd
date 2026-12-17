@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
 import { ToastProvider, useToast } from '@/components/ui/toast'
-import { PageHero } from '@/components/ui/page-hero'
+import { PageHeader } from '@/components/ui/page-header'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -213,7 +213,7 @@ function ProfilePageInner() {
 
   return (
     <div className="space-y-5 pb-8">
-      <PageHero
+      <PageHeader
         label="Perfil"
         title="Mi perfil"
         description="Tus datos personales, tutores y preferencias."

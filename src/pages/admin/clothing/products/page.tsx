@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ToastProvider, useToast } from '@/components/ui/toast'
 import { BackButton } from '@/components/ui/back-button'
-import { PageHero } from '@/components/ui/page-hero'
+import { PageHeader } from '@/components/ui/page-header'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -255,9 +255,9 @@ function ProductsPageInner() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-5 sm:space-y-6">
+    <div className="w-full max-w-none space-y-5 sm:space-y-6">
       <BackButton to="/admin/clothing" label="Volver a Indumentaria" />
-      <PageHero
+      <PageHeader
         label="Productos"
         title="Catálogo de indumentaria"
         description="Administrá productos, variantes, stock base, señas, personalización e imágenes."

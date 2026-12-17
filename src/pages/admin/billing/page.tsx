@@ -111,14 +111,14 @@ function BillingInner() {
 
   return (
     <div className="space-y-5 pb-8">
-      <div className="rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 p-5 text-white sm:p-6">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white sm:p-6">
         <h1 className="text-xl font-black sm:text-2xl">Plan y facturación</h1>
-        <p className="mt-1 text-sm text-slate-500">Cargo mensual de ClassClick hacia tu institución</p>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Cargo mensual de ClassClick hacia tu institución</p>
       </div>
 
       {!hasAnyInvoice ? (
         <Card className="p-6">
-          <p className="text-center text-sm text-slate-500">Todavía no hay cargos emitidos para tu institución.</p>
+          <p className="text-center text-sm text-slate-500 dark:text-slate-400">Todavía no hay cargos emitidos para tu institución.</p>
         </Card>
       ) : current ? (
         <>

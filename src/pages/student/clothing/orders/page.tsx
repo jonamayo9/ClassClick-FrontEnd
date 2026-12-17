@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ToastProvider } from '@/components/ui/toast'
 import { Spinner } from '@/components/ui/spinner'
 import { EmptyState } from '@/components/ui/empty-state'
-import { PageHero } from '@/components/ui/page-hero'
+import { PageHeader } from '@/components/ui/page-header'
 import { Button } from '@/components/ui/button'
 import { apiService, getApiError } from '@/lib/api'
 import { clothingCompanySlug, studentClothingHomePath, studentClothingOrderPath } from '@/lib/clothing-context'
@@ -98,8 +98,8 @@ function OrdersInner() {
   const completedOrders = orders.filter((o) => isTerminalStatus(o))
 
   return (
-    <div className="max-w-2xl mx-auto space-y-5 pb-8">
-      <PageHero
+    <div className="w-full max-w-none space-y-5 pb-8">
+      <PageHeader
         label="Tienda"
         title="Mis pedidos"
         description="Seguí el estado de tus compras."

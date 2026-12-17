@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ToastProvider, useToast } from '@/components/ui/toast'
 import { BackButton } from '@/components/ui/back-button'
-import { PageHero } from '@/components/ui/page-hero'
+import { PageHeader } from '@/components/ui/page-header'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -108,7 +108,7 @@ function DeliveryZonesInner() {
   return (
     <div className="mx-auto max-w-5xl space-y-5 sm:space-y-6">
       <BackButton to="/admin/clothing" label="Volver a Indumentaria" />
-      <PageHero
+      <PageHeader
         label="Envíos"
         title="Zonas de entrega"
         description="Precio de envío por localidad y/o código postal. El comprador nunca elige la tarifa; el backend la determina automáticamente."

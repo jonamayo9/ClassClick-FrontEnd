@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ToastProvider, useToast } from '@/components/ui/toast'
 import { BackButton } from '@/components/ui/back-button'
-import { PageHero } from '@/components/ui/page-hero'
+import { PageHeader } from '@/components/ui/page-header'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -182,9 +182,9 @@ function OrdersPageInner() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-5 sm:space-y-6">
+    <div className="w-full max-w-none space-y-5 sm:space-y-6">
       <BackButton to="/admin/clothing" label="Volver a la tienda" />
-      <PageHero
+      <PageHeader
         label="Pedidos"
         title="Pedidos de la tienda"
         description="Pagos, comprobantes, preparación y entregas."

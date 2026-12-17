@@ -87,12 +87,12 @@ export function DocenteMisClasesPage() {
 
   return (
     <div className="w-full max-w-none space-y-5 sm:space-y-6">
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-violet-600 via-purple-700 to-indigo-800 px-5 py-6 text-white shadow-lg sm:px-8 sm:py-8">
+      <section className="relative overflow-hidden rounded-2xl rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white px-5 py-6 sm:px-8 sm:py-8">
         <div className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/5 blur-3xl" />
         <div className="relative">
-          <p className="text-xs uppercase tracking-[0.3em] text-violet-200">Portal docente</p>
+          <p className="text-xs uppercase tracking-[0.3em] text-violet-600 dark:text-violet-400">Portal docente</p>
           <h1 className="mt-1 text-2xl font-black tracking-tight sm:text-4xl">Mis clases</h1>
-          <p className="mt-1 text-sm text-violet-200">Tomá asistencia de todas tus comisiones agrupadas por horario.</p>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Tomá asistencia de todas tus comisiones agrupadas por horario.</p>
         </div>
       </section>
 

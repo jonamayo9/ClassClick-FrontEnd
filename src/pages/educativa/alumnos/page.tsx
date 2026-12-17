@@ -206,13 +206,13 @@ function AlumnosInner() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl bg-gradient-to-br from-blue-600 to-blue-800 p-5 text-white sm:p-6">
+      <div className="rounded-2xl rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white p-5 sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-xl font-black sm:text-2xl">Alumnos</h1>
-            <p className="mt-1 text-sm text-blue-200">Alta individual, alta masiva y gestión de alumnos</p>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Alta individual, alta masiva y gestión de alumnos</p>
           </div>
-          <Button size="sm" variant="inverse" onClick={openCreate}>+ Nuevo alumno</Button>
+          <Button size="sm" variant="blue" onClick={openCreate}>+ Nuevo alumno</Button>
         </div>
       </div>
 
