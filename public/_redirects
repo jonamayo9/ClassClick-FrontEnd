@@ -23,41 +23,41 @@
 
 # Rutas internas de la SPA. No se usa un catch-all global para que las URLs
 # públicas inexistentes respondan 404 real en Cloudflare Pages/Netlify.
-/admin /index.html 200
-/admin/* /index.html 200
-/student /index.html 200
-/student/* /index.html 200
-/teacher /index.html 200
-/teacher/* /index.html 200
-/docente /index.html 200
-/docente/* /index.html 200
-/delegate /index.html 200
-/delegate/* /index.html 200
-/familia /index.html 200
-/familia/* /index.html 200
-/estudiante /index.html 200
-/estudiante/* /index.html 200
-/group-admin /index.html 200
-/group-admin/* /index.html 200
-/superadmin /index.html 200
-/superadmin/* /index.html 200
-/event-operator /index.html 200
-/event-operator/* /index.html 200
-/access-reception /index.html 200
-/access-reception/* /index.html 200
-/app /index.html 200
-/app/* /index.html 200
-/login /index.html 200
-/register /index.html 200
-/forgot-password /index.html 200
-/reset-password /index.html 200
-/home /index.html 200
-/validar-certificado/* /index.html 200
-/registro/educativa/* /index.html 200
-/src/pages/* /index.html 200
+/admin / 200
+/admin/* / 200
+/student / 200
+/student/* / 200
+/teacher / 200
+/teacher/* / 200
+/docente / 200
+/docente/* / 200
+/delegate / 200
+/delegate/* / 200
+/familia / 200
+/familia/* / 200
+/estudiante / 200
+/estudiante/* / 200
+/group-admin / 200
+/group-admin/* / 200
+/superadmin / 200
+/superadmin/* / 200
+/event-operator / 200
+/event-operator/* / 200
+/access-reception / 200
+/access-reception/* / 200
+/app / 200
+/app/* / 200
+/login / 200
+/register / 200
+/forgot-password / 200
+/reset-password / 200
+/home / 200
+/validar-certificado/* / 200
+/registro/educativa/* / 200
+/src/pages/* / 200
 
 # Rutas internas por institución. Las landings /deportiva, /educativa,
 # /fitness y /natatorios son archivos prerenderizados y tienen prioridad.
-/fitness/* /index.html 200
-/natatorios/* /index.html 200
-/educativa/* /index.html 200
+/fitness/* / 200
+/natatorios/* / 200
+/educativa/* / 200

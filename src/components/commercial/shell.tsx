@@ -85,6 +85,9 @@ export function CommercialLayout({
           </nav>
 
           <div className="c-header__actions">
+            <Link className="c-btn c-btn--quiet c-btn--sm" to="/login">
+              Iniciar sesión
+            </Link>
             <Link className="c-btn c-btn--quiet c-btn--sm" to="/contacto">
               Contacto
             </Link>
@@ -116,6 +119,7 @@ export function CommercialLayout({
               </a>
             ),
           )}
+          <Link to="/login" onClick={() => setOpen(false)}>Iniciar sesión</Link>
           <Link to="/contacto">Contacto</Link>
         </div>
       </header>
