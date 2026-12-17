@@ -569,15 +569,14 @@ export function EducativaFormacionesPage() {
 
   return (
     <div className="w-full max-w-none space-y-5 sm:space-y-6">
-      <div className="rounded-2xl rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white p-5 sm:p-6">
+      <div className="rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white p-5 sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-violet-600 dark:text-violet-400">Educativa · Académico</p>
-            <h1 className="mt-1 text-xl font-black sm:text-2xl">Formaciones</h1>
+            <h1 className="text-xl font-black sm:text-2xl">Formaciones</h1>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Carreras y cursos con duración, modalidad y configuración económica.</p>
           </div>
           <div className="flex gap-2">
-            <Button size="sm" variant="blue" onClick={() => { setCatError(''); setCategoriesOpen(true) }}>Categorías</Button>
+            <Button size="sm" variant="outline" onClick={() => { setCatError(''); setCategoriesOpen(true) }}>Categorías</Button>
             <Button size="sm" variant="blue" onClick={openCreate}>+ Nueva formación</Button>
           </div>
         </div>

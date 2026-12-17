@@ -175,9 +175,9 @@ export function EducativaManagementPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-black text-slate-900 dark:text-white">Trámites, certificados y relaciones</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">Gestión administrativa de solicitudes, emisión, revocación y catálogo familiar.</p>
+      <div className="rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white p-5 sm:p-6">
+        <h1 className="text-xl font-black sm:text-2xl">Trámites, certificados y relaciones</h1>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Gestión administrativa de solicitudes, emisión, revocación y catálogo familiar.</p>
       </div>
       <div className="flex gap-2 overflow-x-auto pb-1">
         {([['procedures', 'Trámites'], ['certificates', 'Certificados'], ['relationships', 'Relaciones familiares'], ['authorizations', 'Autorizaciones']] as [Tab, string][]).map(([id, label]) => (

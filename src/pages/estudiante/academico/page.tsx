@@ -83,8 +83,7 @@ export function EstudianteAcademicoPage() {
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-600 dark:text-violet-300">Mi académico</p>
-        <h1 className="mt-1 text-2xl font-black text-slate-900 dark:text-white">Materias, notas y exámenes</h1>
+        <h1 className="text-2xl font-black text-slate-900 dark:text-white">Materias, notas y exámenes</h1>
       </div>
 
       <div className="flex gap-2 overflow-x-auto pb-1">

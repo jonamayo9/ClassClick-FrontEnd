@@ -357,9 +357,8 @@ export function EducativaVideoRoomPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Aula Virtual · Videollamada</p>
-        <h1 className="text-2xl font-black text-slate-800 dark:text-white">Sala {roomId}</h1>
+      <div className="rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white p-5 sm:p-6">
+        <h1 className="text-xl font-black sm:text-2xl">Sala {roomId}</h1>
       </div>
 
       {error && <Card className="border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">{error}</Card>}

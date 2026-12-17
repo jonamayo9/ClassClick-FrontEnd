@@ -439,9 +439,9 @@ export function EducativaCalendarPage({
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-black text-slate-900 dark:text-white">{title}</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">Clases, exámenes, tareas, eventos y fechas institucionales.</p>
+      <div className="rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white p-5 sm:p-6">
+        <h1 className="text-xl font-black sm:text-2xl">{title}</h1>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Clases, exámenes, tareas, eventos y fechas institucionales.</p>
         {mode === 'admin' && (
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Editá el horario recurrente o una fecha puntual sin alterar el historial de asistencias.

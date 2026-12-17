@@ -757,7 +757,7 @@ export function ClickWidget({
                   ? <>¡Hola, {greetingName}! <span aria-hidden="true">👋</span> Soy Clicky.</>
                   : <>¡Hola! <span aria-hidden="true">👋</span> Soy Clicky.</>}
               </p>
-              <p className="mt-1 text-xs font-medium leading-relaxed text-[#7185A5] sm:text-sm">
+              <p className="mt-1 text-xs font-medium leading-relaxed text-[#5B6B85] sm:text-sm">
                 {isAdminWelcome
                   ? '¿Te doy una mano con la gestión de tu institución?'
                   : verticalHint
@@ -775,7 +775,7 @@ export function ClickWidget({
                   event.stopPropagation()
                   dismissBubble()
                 }}
-                className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full text-[#7185A5] transition hover:bg-[#EDF3FC] hover:text-[#1762FF]"
+                className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full text-[#5B6B85] transition hover:bg-[#EDF3FC] hover:text-[#1762FF]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>

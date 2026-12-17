@@ -191,15 +191,15 @@ export function EducativaPermissionsPage() {
 
   return (
     <div className="w-full max-w-none space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white sm:p-6">
         <div>
-          <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">Roles y Permisos</h1>
-          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+          <h1 className="text-xl font-black sm:text-2xl">Roles y Permisos</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Asigná el acceso de cada administrador por módulo. Comisiones incluye automáticamente el acceso a Clases.
           </p>
         </div>
         {canCreateAdmins && (
-          <Button onClick={openCreate}>
+          <Button variant="blue" onClick={openCreate}>
             <UserPlus className="h-4 w-4" aria-hidden="true" />
             Agregar administrador
           </Button>

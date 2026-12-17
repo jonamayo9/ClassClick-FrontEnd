@@ -148,10 +148,9 @@ function ReinscripcionesInner() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Educativa · Académico</p>
-        <h1 className="text-2xl font-black text-slate-800 dark:text-white">Reinscripción por ciclo</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">Reinscripción administrativa masiva: no es promoción ni cancela deudas históricas.</p>
+      <div className="rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white p-5 sm:p-6">
+        <h1 className="text-xl font-black sm:text-2xl">Reinscripción por ciclo</h1>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Reinscripción administrativa masiva: no es promoción ni cancela deudas históricas.</p>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">

@@ -46,11 +46,11 @@ export function EducativaExpedientePage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white sm:p-6">
         <div>
           <Link className="text-xs font-bold text-violet-600 hover:underline dark:text-violet-400" to={`/educativa/${slug}/alumnos`}>← Alumnos</Link>
-          <h1 className="text-2xl font-black text-slate-800 dark:text-white">{d.fullName}</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">{d.dni ?? 'Sin DNI'} · {d.email ?? 'Sin email'}</p>
+          <h1 className="mt-1 text-xl font-black sm:text-2xl">{d.fullName}</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{d.dni ?? 'Sin DNI'} · {d.email ?? 'Sin email'}</p>
         </div>
         <Badge variant={access.isActive ? 'success' : 'danger'}>{access.isActive ? 'Acceso activo' : 'Acceso inactivo'}</Badge>
       </div>

@@ -23,7 +23,7 @@ export function EducativaClasesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white p-5 sm:p-6">
+      <div className="rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white p-5 sm:p-6">
         <h1 className="text-xl font-black sm:text-2xl">Clases</h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Clases recurrentes de todas las comisiones</p>
       </div>

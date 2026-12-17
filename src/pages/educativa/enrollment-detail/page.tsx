@@ -138,7 +138,7 @@ export function EducativaEnrollmentDetailPage() {
 
       {data && (
         <>
-          <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white sm:p-6">
             
             <div className="relative">
               <Link to={`/educativa/${slug}/commissions/${commission}/enrollments`} className="text-xs font-semibold text-blue-600 underline-offset-2 hover:underline dark:text-blue-400">
@@ -146,8 +146,8 @@ export function EducativaEnrollmentDetailPage() {
               </Link>
               <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h1 className="text-2xl font-black tracking-tight sm:text-3xl">{data.studentName}</h1>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">{data.studentEmail}</p>
+                  <h1 className="text-xl font-black sm:text-2xl">{data.studentName}</h1>
+                  <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{data.studentEmail}</p>
                 </div>
                 {data.status === 'Active' ? <Badge variant="success" className="self-start">Inscripción activa</Badge>
                   : data.status === 'Cancelled' ? <Badge variant="default" className="self-start">Cancelada</Badge>

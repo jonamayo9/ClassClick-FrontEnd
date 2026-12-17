@@ -230,9 +230,9 @@ export function EducativaCommunicationsPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-black text-slate-900 dark:text-white">Comunicaciones y mensajería</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">Comunicados, conversaciones internas y preferencias de notificación.</p>
+      <div className="rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white p-5 sm:p-6">
+        <h1 className="text-xl font-black sm:text-2xl">Comunicaciones y mensajería</h1>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Comunicados, conversaciones internas y preferencias de notificación.</p>
       </div>
 
       <div className="flex gap-2 overflow-x-auto pb-1">

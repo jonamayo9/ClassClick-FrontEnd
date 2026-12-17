@@ -46,9 +46,8 @@ export function EstudianteMercadoPagoResultPage() {
 
   return (
     <div className="mx-auto max-w-lg space-y-4 p-5">
-      <section className="rounded-2xl rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white px-5 py-6 sm:px-8">
-        <p className="text-xs uppercase tracking-[0.3em] text-violet-600 dark:text-violet-400">Portal del alumno</p>
-        <h1 className="mt-1 text-2xl font-black tracking-tight">Resultado del pago</h1>
+      <section className="rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white px-5 py-6 sm:px-8">
+        <h1 className="text-2xl font-black tracking-tight">Resultado del pago</h1>
       </section>
 
       {statusQuery.isLoading && <div className="flex justify-center py-12 text-slate-500 dark:text-slate-400"><Spinner /></div>}

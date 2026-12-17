@@ -640,17 +640,14 @@ function FormulariosInner() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white sm:p-6">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
-            Educativa · Administración
-          </p>
-          <h1 className="text-2xl font-black text-slate-800 dark:text-white">Formularios dinámicos</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <h1 className="text-xl font-black sm:text-2xl">Formularios dinámicos</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Creá formularios para alumnos, responsables o inscripciones, con alcance por formación, nivel, ciclo o sede.
           </p>
         </div>
-        <Button variant="violet" onClick={openCreate}>
+        <Button variant="blue" onClick={openCreate}>
           + Nuevo formulario
         </Button>
       </div>

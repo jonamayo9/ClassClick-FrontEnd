@@ -114,23 +114,21 @@ export function EducativaCommissionClassesPage() {
 
   return (
     <div className="w-full max-w-none space-y-5 sm:space-y-6">
-      <section className="relative overflow-hidden rounded-2xl rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white px-5 py-6 sm:px-8 sm:py-8">
-        <div className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/5 blur-3xl" />
-        <div className="relative flex flex-wrap items-end justify-between gap-3">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white sm:p-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-violet-600 dark:text-violet-400">Educativa · Clases recurrentes</p>
-            <h1 className="mt-1 text-2xl font-black tracking-tight sm:text-4xl">{comm?.name ?? 'Comisión'}</h1>
+            <h1 className="text-xl font-black sm:text-2xl">{comm?.name ?? 'Comisión'}</h1>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
               Horarios semanales (NO se generan ocurrencias). Vigentes dentro del período de la comisión.
             </p>
           </div>
           <Button size="sm" variant="blue" onClick={openCreate}>+ Agregar horario</Button>
         </div>
-      </section>
+      </div>
 
       <div className="flex items-center gap-2 text-sm">
         <Link to={`/educativa/${slug}/commissions`} className="text-blue-600 hover:underline dark:text-blue-400">← Comisiones</Link>
-        <span className="text-slate-500 dark:text-slate-600">·</span>
+        <span className="text-slate-500 dark:text-slate-400">·</span>
         <Link to={`/educativa/${slug}/commissions/${commission}/enrollments`} className="text-blue-600 hover:underline dark:text-blue-400">Alumnos</Link>
       </div>
 

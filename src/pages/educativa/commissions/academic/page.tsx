@@ -169,15 +169,17 @@ export function EducativaCommissionAcademicPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <Link to={`/educativa/${slug}/commissions`} className="text-xs font-bold text-violet-600 hover:underline dark:text-violet-300">
-            ← Volver a comisiones
-          </Link>
-          <h1 className="mt-1 text-2xl font-black text-slate-900 dark:text-white">Académico</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            {commissionQuery.data ? `${commissionQuery.data.trainingName} · ${commissionQuery.data.name}` : 'Comisión'}
-          </p>
+      <div className="rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <Link to={`/educativa/${slug}/commissions`} className="text-xs font-bold text-violet-600 hover:underline dark:text-violet-300">
+              ← Volver a comisiones
+            </Link>
+            <h1 className="mt-1 text-xl font-black sm:text-2xl">Académico</h1>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              {commissionQuery.data ? `${commissionQuery.data.trainingName} · ${commissionQuery.data.name}` : 'Comisión'}
+            </p>
+          </div>
         </div>
       </div>
 

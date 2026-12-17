@@ -97,9 +97,9 @@ export function EducativaAcademicExceptionsPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-black text-slate-900 dark:text-white">Excepciones de correlatividad y requisitos</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">Las excepciones son explícitas, auditadas y revocables. No modifican el historial académico.</p>
+      <div className="rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white p-5 sm:p-6">
+        <h1 className="text-xl font-black sm:text-2xl">Excepciones de correlatividad y requisitos</h1>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Las excepciones son explícitas, auditadas y revocables. No modifican el historial académico.</p>
       </div>
 
       {message && <Card className="p-4 text-sm text-violet-700 dark:text-violet-300">{message}</Card>}

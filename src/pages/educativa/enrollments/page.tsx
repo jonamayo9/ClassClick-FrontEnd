@@ -100,15 +100,14 @@ export function EducativaEnrollmentsPage() {
 
   return (
     <div className="w-full max-w-none space-y-5 sm:space-y-6">
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white sm:p-6">
         
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <Link to={`/educativa/${slug}/commissions`} className="text-xs font-semibold text-blue-600 underline-offset-2 hover:underline dark:text-blue-400">
               ← Comisiones
             </Link>
-            <p className="mt-1 text-xs font-bold uppercase text-blue-600 dark:text-blue-300">Educativa · Alumnos</p>
-            <h1 className="mt-1 text-2xl font-black tracking-tight sm:text-3xl">{commissionData?.name ?? 'Comisión'}</h1>
+            <h1 className="mt-1 text-xl font-black sm:text-2xl">{commissionData?.name ?? 'Comisión'}</h1>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
               {commissionData ? `${commissionData.trainingName} · ${fmtDate(commissionData.startDate)} → ${fmtDate(commissionData.endDate)}` : ''}
             </p>

@@ -53,7 +53,7 @@ export function EstudianteFormacionDetailPage() {
 
       {e && (
         <>
-          <section className="relative overflow-hidden rounded-2xl rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white px-5 py-6 sm:px-8 sm:py-8">
+          <section className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white px-5 py-6 sm:px-8 sm:py-8">
             <div className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/5 blur-3xl" />
             <div className="relative">
               <Link to="/estudiante/formaciones" className="text-xs text-violet-600 dark:text-violet-400 underline-offset-2 hover:underline">← Mis formaciones</Link>

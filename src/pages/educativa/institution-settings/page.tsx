@@ -68,9 +68,9 @@ export function EducativaInstitutionSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-black text-slate-800 dark:text-white">Configuración institucional</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+      <div className="rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white p-5 sm:p-6">
+        <h1 className="text-xl font-black sm:text-2xl">Configuración institucional</h1>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Datos legales, país, moneda, zona horaria y parámetros base.
         </p>
         <p className="mt-1 text-xs font-bold uppercase tracking-wide text-violet-600">

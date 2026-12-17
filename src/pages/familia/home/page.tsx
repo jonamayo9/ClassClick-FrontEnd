@@ -44,8 +44,7 @@ export function FamiliaHomePage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-600 dark:text-violet-300">Portal de familias</p>
-        <h1 className="mt-1 text-2xl font-black text-slate-900 dark:text-white">Mis alumnos</h1>
+        <h1 className="text-2xl font-black text-slate-900 dark:text-white">Mis alumnos</h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Elegí un alumno para consultar su información académica, asistencias, calificaciones, pagos y documentación.
         </p>

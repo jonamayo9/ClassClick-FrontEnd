@@ -99,9 +99,9 @@ export function EducativaTrajectoryPage({
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-black text-slate-900 dark:text-white">Trayectoria académica</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">{data.studentName} · Estado {data.academicStatus}</p>
+      <div className="rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white p-5 sm:p-6">
+        <h1 className="text-xl font-black sm:text-2xl">Trayectoria académica</h1>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{data.studentName} · Estado {data.academicStatus}</p>
       </div>
 
       {(data.plans ?? []).length === 0 ? <Card><EmptyState icon="📘" title="Sin plan de estudios" description="La comisión no tiene un plan asociado." /></Card> : (data.plans ?? []).map((plan) => (

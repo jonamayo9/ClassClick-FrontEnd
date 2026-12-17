@@ -103,10 +103,9 @@ function RequisitosInner() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Educativa · Documentación</p>
-        <h1 className="text-2xl font-black text-slate-800 dark:text-white">Requisitos documentales</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">Matriz por formación, nivel y ciclo. Se refleja en el legajo del alumno.</p>
+      <div className="rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white p-5 sm:p-6">
+        <h1 className="text-xl font-black sm:text-2xl">Requisitos documentales</h1>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Matriz por formación, nivel y ciclo. Se refleja en el legajo del alumno.</p>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">

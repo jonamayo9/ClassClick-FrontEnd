@@ -1,4 +1,6 @@
+import type { ReactNode } from 'react'
 import { useEffect, useMemo, useState } from 'react'
+import { ClipboardList, CircleCheckBig, Users } from 'lucide-react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ToastProvider, useToast } from '@/components/ui/toast'
@@ -349,28 +351,23 @@ function CommissionsInner() {
 
   return (
     <div className="space-y-5 pb-8">
-      <div className="rounded-2xl rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white p-5 sm:p-6">
+      <div className="rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white p-5 sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-violet-600 dark:text-violet-400">Académico</p>
-            <h1 className="mt-1 text-xl font-black sm:text-2xl">Comisiones</h1>
+            <h1 className="text-xl font-black sm:text-2xl">Comisiones</h1>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Cursadas con horarios recurrentes, cupo, docente y compensación.</p>
           </div>
-          <div className="flex gap-2">
-            <Button size="sm" variant="blue" onClick={openCreate}>
-              <svg className="mr-1 h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 5v14M5 12h14" />
-              </svg>
-              Nueva comisión
-            </Button>
+          <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" loading={exporting} onClick={exportExcel}>Exportar</Button>
+            <Button size="sm" variant="blue" onClick={openCreate}>+ Nueva comisión</Button>
           </div>
         </div>
-        <div className="mt-4 grid grid-cols-3 gap-3">
-          <MiniStat label="Total" value={String(total)} />
-          <MiniStat label="Activas" value={String(items.filter((c) => c.isActive).length)} />
-          <MiniStat label="Cupo" value={items.reduce((a, c) => a + (c.capacity ?? 0), 0) === 0 ? 'Sin límite' : `${items.reduce((a, c) => a + c.activeEnrollments, 0)}/${items.reduce((a, c) => a + (c.capacity ?? 0), 0)}`} />
-        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <KpiCard icon={<ClipboardList className="h-4 w-4" />} label="Total" value={String(total)} color="blue" />
+        <KpiCard icon={<CircleCheckBig className="h-4 w-4" />} label="Activas" value={String(items.filter((c) => c.isActive).length)} color="emerald" />
+        <KpiCard icon={<Users className="h-4 w-4" />} label="Cupo" value={items.reduce((a, c) => a + (c.capacity ?? 0), 0) === 0 ? 'Sin límite' : `${items.reduce((a, c) => a + c.activeEnrollments, 0)}/${items.reduce((a, c) => a + (c.capacity ?? 0), 0)}`} color="amber" />
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -684,11 +681,22 @@ function CompensationFields({ form, onChange }: {
   )
 }
 
-function MiniStat({ label, value }: { label: string; value: string | number }) {
+const kpiColors = {
+  blue: { bar: 'bg-blue-500', bg: 'bg-blue-50 dark:bg-blue-950/20', iconBg: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' },
+  amber: { bar: 'bg-amber-500', bg: 'bg-amber-50 dark:bg-amber-950/20', iconBg: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' },
+  emerald: { bar: 'bg-emerald-500', bg: 'bg-emerald-50 dark:bg-emerald-950/20', iconBg: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' },
+} as const
+
+function KpiCard({ icon, label, value, color }: { icon: ReactNode; label: string; value: string; color: keyof typeof kpiColors }) {
+  const c = kpiColors[color]
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/60">
-      <div className="text-2xl font-black">{value}</div>
-      <div className="text-xs text-slate-500 dark:text-slate-400">{label}</div>
+    <div className={`relative flex items-start gap-3 overflow-hidden rounded-2xl border border-slate-200 p-4 shadow-sm dark:border-slate-700 ${c.bg}`}>
+      <div className={`absolute left-0 top-0 h-full w-1 shrink-0 ${c.bar}`} />
+      <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${c.iconBg}`}>{icon}</div>
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <p className="line-clamp-2 text-[11px] font-semibold leading-tight text-slate-600 dark:text-slate-400">{label}</p>
+        <p className="text-xl font-black leading-tight text-slate-900 dark:text-white">{value}</p>
+      </div>
     </div>
   )
 }
