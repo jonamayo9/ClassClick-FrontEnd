@@ -117,6 +117,34 @@ test('live: dashboard renderiza todos los gráficos y KPIs abren detalle', async
   fs.writeFileSync(path.join(OUT, 'live-report.json'), JSON.stringify({ url: LIVE, pies, areas, kpisChecked: checks.length, errors: [...errors.pageErrors, ...errors.consoleErrors] }, null, 2))
 })
 
+test('live: modal Estado General y tarjeta Ocupación sin iconos gigantes; X cierra', async ({ browser }) => {
+  fs.mkdirSync(OUT, { recursive: true })
+  for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const ctx = await browser.newContext({ viewport: vp, colorScheme: 'light', serviceWorkers: 'block' })
+    const p = await ctx.newPage()
+    const errors = collectErrors(p)
+    await setup(p, [], 'light')
+    // Tarjeta Ocupación: iconos lucide <= 28px
+    const ocup = p.locator('div', { has: p.getByRole('heading', { name: 'Ocupación', exact: true }) }).filter({ hasText: 'La ocupación actual' }).last()
+    const ocupIcons = await ocup.locator('svg.lucide').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) } }))
+    expect(ocupIcons.every((i) => i.w <= 28 && i.h <= 28)).toBe(true)
+    // Modal Estado General
+    await p.getByRole('button', { name: 'Ver detalle del Estado General de la Institución' }).click()
+    const dlg = p.getByRole('dialog')
+    await expect(dlg).toBeVisible()
+    const modalIcons = await dlg.locator('svg.lucide').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) } }))
+    expect(modalIcons.every((i) => i.w <= 28 && i.h <= 28)).toBe(true)
+    await p.screenshot({ path: path.join(OUT, `modal-general-state-light-${vp.width}.png`) })
+    const closeBtn = dlg.getByRole('button', { name: 'Cerrar' }).first()
+    await expect(closeBtn).toBeVisible()
+    await closeBtn.click()
+    await expect(dlg).toBeHidden()
+    expect(errors.pageErrors).toEqual([])
+    expect(errors.consoleErrors).toEqual([])
+    await ctx.close()
+  }
+})
+
 test('live: capturas claro/oscuro y mobile', async ({ browser }) => {
   fs.mkdirSync(OUT, { recursive: true })
   for (const [theme, vp, name] of [
