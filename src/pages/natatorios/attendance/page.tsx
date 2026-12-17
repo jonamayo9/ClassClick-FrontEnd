@@ -345,7 +345,7 @@ export function NatatoriosAttendancePage() {
             {roster && <span className="text-xs font-normal text-slate-400">· {shortDate(roster.date)}</span>}
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-500">{markedCount} marcado(s)</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">{markedCount} marcado(s)</span>
             <Button className="bg-[#3478FF] text-white hover:bg-[#2563EB]" loading={saving} onClick={saveRoster} disabled={(!canAttendance && !canJustify) || !roster || rosterQuery.isFetching}>
               Guardar asistencias
             </Button>
@@ -523,11 +523,11 @@ export function NatatoriosAttendancePage() {
                         <p className="font-semibold text-slate-800 dark:text-slate-100">{item.memberFullName}</p>
                         <p className="text-[11px] text-slate-400">DNI {item.memberDni}</p>
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{shortDate(item.occurrenceDate)}</td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{item.activityName}</td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{item.startTime ? scheduleTimeLabel(item.startTime, item.endTime) : '-'}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{shortDate(item.occurrenceDate)}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{item.activityName}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{item.startTime ? scheduleTimeLabel(item.startTime, item.endTime) : '-'}</td>
                       <td className="px-4 py-3"><Badge variant={ATTENDANCE_TONE[item.status]}>{ATTENDANCE_LABELS[item.status]}</Badge></td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{item.recordedByUserName || '-'}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{item.recordedByUserName || '-'}</td>
                     </tr>
                   ))}
                 </tbody>

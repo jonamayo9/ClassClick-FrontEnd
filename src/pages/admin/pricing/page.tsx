@@ -1708,7 +1708,7 @@ function AssignScholarshipModal({ scholarships, assignMutation, onClose, toast }
           <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Curso donde aplica</label>
           <Input type="text" placeholder="Dejar vacío para beca global (todos sus cursos)" value={courseId}
             onChange={(e) => setCourseId(e.target.value)} />
-          <p className="mt-1 text-xs text-slate-500">Si lo dejás vacío, la beca será global para el alumno.</p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Si lo dejás vacío, la beca será global para el alumno.</p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

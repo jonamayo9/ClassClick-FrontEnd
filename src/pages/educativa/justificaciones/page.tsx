@@ -87,7 +87,7 @@ function JustificacionesInner() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-slate-200 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:border-slate-700">
+                <tr className="border-b border-slate-200 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:border-slate-700 dark:text-slate-400">
                   <th className="px-4 py-3">Alumno</th>
                   <th className="px-4 py-3">Rango</th>
                   <th className="px-4 py-3">Tipo</th>

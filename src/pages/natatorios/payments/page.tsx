@@ -388,13 +388,13 @@ export function NatatoriosPaymentsPage() {
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {payments.map((payment) => (
                   <tr key={payment.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                    <td className="px-3 py-3 text-xs text-slate-500">{dateTime(payment.paidAtUtc ?? payment.createdAtUtc)}</td>
+                    <td className="px-3 py-3 text-xs text-slate-500 dark:text-slate-400">{dateTime(payment.paidAtUtc ?? payment.createdAtUtc)}</td>
                     <td className="px-3 py-3"><p className="font-semibold text-slate-800 dark:text-slate-100">{payment.memberFullName}</p><p className="text-[11px] text-slate-400">DNI {payment.memberDni}</p></td>
                     <td className="px-3 py-3 text-xs">{paymentMethodLabel[payment.paymentMethod]}</td>
                     <td className="px-3 py-3 text-right font-semibold">{money(payment.amount, payment.currency)}</td>
                     <td className="px-3 py-3"><StatusBadge status={payment.status} label={paymentStatusLabel[payment.status]} /></td>
-                    <td className="px-3 py-3 text-xs text-slate-500">{payment.providerPaymentId || payment.providerExternalReference || payment.idempotencyKey || '-'}</td>
-                    <td className="px-3 py-3 text-xs text-slate-500">{payment.allocations.length} cuota(s)</td>
+                    <td className="px-3 py-3 text-xs text-slate-500 dark:text-slate-400">{payment.providerPaymentId || payment.providerExternalReference || payment.idempotencyKey || '-'}</td>
+                    <td className="px-3 py-3 text-xs text-slate-500 dark:text-slate-400">{payment.allocations.length} cuota(s)</td>
                     <td className="px-3 py-3">
                       <div className="flex justify-end gap-1">
                         <Button variant="ghost" size="sm" onClick={() => setDetailId(payment.id)}><Eye className="h-4 w-4" /></Button>
@@ -474,7 +474,7 @@ export function NatatoriosPaymentsPage() {
                   {getApiError(availabilityQuery.error) || 'No se pudieron cargar las cuotas pendientes.'}
                 </p>
               ) : pendingCharges.length === 0 ? (
-                <p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-500 dark:bg-slate-800/50">El socio no tiene cuotas pendientes.</p>
+                <p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-500 dark:bg-slate-800/50 dark:text-slate-400">El socio no tiene cuotas pendientes.</p>
               ) : (
                 <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
                   {pendingCharges.map((charge) => {
@@ -484,7 +484,7 @@ export function NatatoriosPaymentsPage() {
                         <div className="flex items-center justify-between gap-2">
                           <div>
                             <p className="font-semibold text-slate-800 dark:text-slate-100">{charge.periodMonth}/{charge.periodYear} · {charge.planName}</p>
-                            <p className="text-xs text-slate-500">Vence {charge.dueDate} · Saldo {money(charge.outstandingAmount)}</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">Vence {charge.dueDate} · Saldo {money(charge.outstandingAmount)}</p>
                           </div>
                           <Badge variant={selected ? 'success' : 'info'}>{selected ? 'Seleccionada' : 'Pendiente'}</Badge>
                         </div>
@@ -549,7 +549,7 @@ export function NatatoriosPaymentsPage() {
         <div className="space-y-3 p-5 sm:p-6">
           <div><FieldLabel required>Importe</FieldLabel><Input type="number" min="0" step="0.01" value={refundAmount} onChange={(e) => setRefundAmount(e.target.value)} /></div>
           <div><FieldLabel>Motivo</FieldLabel><Textarea rows={2} value={refundReason} onChange={(e) => setRefundReason(e.target.value)} /></div>
-          <p className="text-xs text-slate-500">Máximo reversible: {money((refundTarget?.appliedAmount ?? 0) - (refundTarget?.reversedAmount ?? 0))}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Máximo reversible: {money((refundTarget?.appliedAmount ?? 0) - (refundTarget?.reversedAmount ?? 0))}</p>
         </div>
       </Modal>
     </div>
@@ -565,7 +565,7 @@ function PaymentDetail({ payment }: { payment: NatatoriosPayment }) {
           <StatusBadge status={payment.status} label={paymentStatusLabel[payment.status]} />
           <Badge variant="info">{paymentMethodLabel[payment.paymentMethod]}</Badge>
         </div>
-        <p className="text-xs text-slate-500">DNI {payment.memberDni} · {dateTime(payment.paidAtUtc ?? payment.createdAtUtc)}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">DNI {payment.memberDni} · {dateTime(payment.paidAtUtc ?? payment.createdAtUtc)}</p>
         <div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
           <DetailAmount label="Importe" value={money(payment.amount, payment.currency)} />
           <DetailAmount label="Aplicado" value={money(payment.appliedAmount, payment.currency)} />
@@ -580,7 +580,7 @@ function PaymentDetail({ payment }: { payment: NatatoriosPayment }) {
             {payment.providerRefundId ? ` · ${payment.providerRefundId}` : ''}
           </p>
         )}
-        {payment.notes && <p className="mt-2 text-xs text-slate-500">Observaciones: {payment.notes}</p>}
+        {payment.notes && <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Observaciones: {payment.notes}</p>}
         {payment.reviewNote && <p className="mt-1 text-xs text-rose-500">Revisión: {payment.reviewNote}</p>}
       </div>
 

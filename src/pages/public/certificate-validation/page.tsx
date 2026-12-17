@@ -41,7 +41,7 @@ export function CertificateValidationPage() {
               <Badge variant={query.data.valid ? 'success' : 'danger'}>
                 {query.data.valid ? 'Certificado válido' : query.data.revoked ? 'Certificado revocado' : 'No válido'}
               </Badge>
-              {query.data.certificateNumber && <span className="text-xs text-slate-500">N.º {query.data.certificateNumber}</span>}
+              {query.data.certificateNumber && <span className="text-xs text-slate-500 dark:text-slate-400">N.º {query.data.certificateNumber}</span>}
             </div>
             <p><span className="font-bold">Institución:</span> {query.data.institution ?? '—'}</p>
             <p><span className="font-bold">Alumno:</span> {query.data.studentName ?? '—'}</p>

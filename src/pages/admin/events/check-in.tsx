@@ -308,7 +308,7 @@ export default function EventCheckInPage({ backPath = '/admin/events' }: { backP
               )}
             </div>
 
-            <p className="text-center text-xs text-slate-500">
+            <p className="text-center text-xs text-slate-500 dark:text-slate-400">
               {busy ? 'Procesando...' : 'Alineá el QR del alumno dentro del recuadro'}
             </p>
           </div>
@@ -316,12 +316,12 @@ export default function EventCheckInPage({ backPath = '/admin/events' }: { backP
           {/* Últimos ingresos */}
           {recent.length > 0 && (
             <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-slate-500">Últimos ingresos</h2>
+              <h2 className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Últimos ingresos</h2>
               <div className="mt-2 space-y-2">
                 {recent.map((r, i) => (
                   <div key={i} className="flex items-center justify-between text-sm">
                     <span className="font-medium text-slate-800 dark:text-slate-200">{r.studentName}</span>
-                    <span className="text-xs text-slate-500">
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
                       {r.quantity} {r.quantity === 1 ? 'entrada' : 'entradas'} · {new Date(r.usedAtUtc).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
@@ -641,7 +641,7 @@ function ManualSaleTab({ event, eventId, onCheckInNow }: {
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-        <p className="text-xs font-black uppercase tracking-widest text-slate-500">Venta en puerta</p>
+        <p className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Venta en puerta</p>
 
         {/* Tipo de persona */}
         <div className="mt-3 grid grid-cols-2 gap-2">
@@ -673,7 +673,7 @@ function ManualSaleTab({ event, eventId, onCheckInNow }: {
                 {searching ? (
                   <div className="flex items-center justify-center py-4"><Spinner className="h-5 w-5 text-violet-600" /></div>
                 ) : results.length === 0 ? (
-                  <p className="py-3 text-center text-xs text-slate-500">Sin resultados.</p>
+                  <p className="py-3 text-center text-xs text-slate-500 dark:text-slate-400">Sin resultados.</p>
                 ) : (
                   results.map((r) => (
                     <button key={r.studentId} type="button" onClick={() => setSelected(r)}
@@ -710,7 +710,7 @@ function ManualSaleTab({ event, eventId, onCheckInNow }: {
 
       {/* Cantidad */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-        <p className="text-xs font-black uppercase tracking-widest text-slate-500">Cantidad</p>
+        <p className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Cantidad</p>
         <div className="mt-3 flex items-center justify-center gap-3">
           <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} disabled={quantity <= 1}
             className="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-300 text-xl font-bold text-slate-700 disabled:opacity-30 dark:border-slate-600 dark:text-slate-200">−</button>
@@ -739,7 +739,7 @@ function ManualSaleTab({ event, eventId, onCheckInNow }: {
         {/* Medio de pago */}
         {event.requiresTicket && (
           <div className="mt-4 space-y-2">
-            <p className="text-xs font-black uppercase tracking-widest text-slate-500">Medio de pago</p>
+            <p className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Medio de pago</p>
             <EventMethodOption icon={<EventMethodIcon code="Cash" />} label="Efectivo" description="Cobro presencial" active={method === 'Cash'} onClick={() => setMethod('Cash')} />
             <EventMethodOption icon={<EventMethodIcon code="Transfer" />} label="Transferencia" description="Verificás la transferencia en persona" active={method === 'Transfer'} onClick={() => setMethod('Transfer')} />
             {method === 'Transfer' && (

@@ -177,7 +177,7 @@ function AuditContent() {
           <Button variant="outline" size="sm" onClick={clearFilters}>Limpiar filtros</Button>
         ) : undefined}
       >
-        <label className="min-w-[150px] flex-1 space-y-1 text-xs font-semibold text-slate-500">
+        <label className="min-w-[150px] flex-1 space-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
           Categoría
           <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1) }} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
             <option value="">Todas</option>
@@ -190,7 +190,7 @@ function AuditContent() {
             <option value="System">Sistema</option>
           </select>
         </label>
-        <label className="min-w-[130px] flex-1 space-y-1 text-xs font-semibold text-slate-500">
+        <label className="min-w-[130px] flex-1 space-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
           Severidad
           <select value={severity} onChange={(e) => { setSeverity(e.target.value); setPage(1) }} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
             <option value="">Todas</option>
@@ -199,22 +199,22 @@ function AuditContent() {
             <option value="Critical">Critical</option>
           </select>
         </label>
-        <label className="min-w-[180px] flex-1 space-y-1 text-xs font-semibold text-slate-500">
+        <label className="min-w-[180px] flex-1 space-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
           Empresa
           <select value={companyId} onChange={(e) => { setCompanyId(e.target.value); setPage(1) }} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
             <option value="">Todas / global</option>
             {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </label>
-        <label className="w-36 space-y-1 text-xs font-semibold text-slate-500">
+        <label className="w-36 space-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
           Desde
           <input type="date" value={fromDate} onChange={(e) => { setFromDate(e.target.value); setPage(1) }} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
         </label>
-        <label className="w-36 space-y-1 text-xs font-semibold text-slate-500">
+        <label className="w-36 space-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
           Hasta
           <input type="date" value={toDate} onChange={(e) => { setToDate(e.target.value); setPage(1) }} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
         </label>
-        <label className="min-w-[200px] flex-1 space-y-1 text-xs font-semibold text-slate-500">
+        <label className="min-w-[200px] flex-1 space-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
           Buscar
           <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1) }} placeholder="Acción, resumen, entidad..." className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
         </label>
@@ -225,7 +225,7 @@ function AuditContent() {
       ) : isError ? (
         <Card className="space-y-3 p-6">
           <p className="text-sm font-semibold text-red-600 dark:text-red-400">No se pudo cargar la auditoría.</p>
-          <p className="text-xs text-slate-500">{getApiError(error)}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{getApiError(error)}</p>
           <Button variant="outline" size="sm" onClick={() => void refetch()}>Reintentar</Button>
         </Card>
       ) : (

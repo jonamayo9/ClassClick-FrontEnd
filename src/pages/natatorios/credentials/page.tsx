@@ -154,7 +154,7 @@ export function NatatoriosCredentialsPage() {
                       <td className="px-4 py-3">
                         <Badge className={METHOD_BADGE[item.attendanceMethod]}>{METHOD_LABEL[item.attendanceMethod]}</Badge>
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-500">
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
                         {item.hasActiveCredential ? (
                           <span>{item.credentialType === 'Nfc' ? 'NFC activa' : 'QR activo'}</span>
                         ) : item.attendanceMethod === 'Qr' ? (
@@ -163,8 +163,8 @@ export function NatatoriosCredentialsPage() {
                           <span>No requiere</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{item.issuedAtUtc ? dateTime(item.issuedAtUtc) : '-'}</td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{item.lastUsedAtUtc ? dateTime(item.lastUsedAtUtc) : '-'}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{item.issuedAtUtc ? dateTime(item.issuedAtUtc) : '-'}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{item.lastUsedAtUtc ? dateTime(item.lastUsedAtUtc) : '-'}</td>
                       <td className="px-4 py-3 text-right">
                         <div className="flex justify-end gap-1">
                           <Link to={`/natatorios/${slug}/members/${item.memberId}`}>
@@ -212,7 +212,7 @@ export function NatatoriosCredentialsPage() {
             <FieldLabel>Motivo</FieldLabel>
             <Input value={revokeReason} onChange={(event) => setRevokeReason(event.target.value)} placeholder="Pérdida, reemplazo, seguridad..." />
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             La credencial deja de permitir accesos. El método configurado no cambia; si el socio sigue con QR,
             administración puede volver a generarlo guardando el método en su ficha.
           </p>

@@ -101,7 +101,7 @@ export function OverdueAttendanceModal({
                       <div className="font-bold text-slate-900 dark:text-white">{s.studentName}</div>
                       <ul className="mt-1 space-y-0.5">
                         {s.overdueCharges.map((c, i) => (
-                          <li key={i} className="text-xs text-slate-500">
+                          <li key={i} className="text-xs text-slate-500 dark:text-slate-400">
                             {chargeLine(c.chargeTypeName, c.month, c.year)}
                           </li>
                         ))}

@@ -350,9 +350,9 @@ export function StudentHome() {
               className="flex w-full gap-4 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:shadow-md dark:border-slate-700 dark:bg-slate-900">
               {latestAnnouncement.imageUrl && <img src={imgUrl(latestAnnouncement.imageUrl) ?? ''} alt="" className="h-20 w-20 shrink-0 rounded-xl border border-slate-200 object-cover dark:border-slate-700" />}
               <div className="min-w-0 flex-1">
-                <p className="text-xs text-slate-500">{latestAnnouncement.createdAtUtc ? formatDate(latestAnnouncement.createdAtUtc) : ''}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{latestAnnouncement.createdAtUtc ? formatDate(latestAnnouncement.createdAtUtc) : ''}</p>
                 <p className="mt-0.5 text-sm font-bold text-slate-900 dark:text-white line-clamp-2">{latestAnnouncement.title}</p>
-                {latestAnnouncement.text && <p className="mt-1 line-clamp-2 text-xs text-slate-500">{latestAnnouncement.text}</p>}
+                {latestAnnouncement.text && <p className="mt-1 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">{latestAnnouncement.text}</p>}
               </div>
             </button>
           ) : (
@@ -472,7 +472,7 @@ export function StudentHome() {
 
             <div className="mt-5 space-y-3">
               <div className="rounded-2xl bg-slate-50 px-4 py-3 dark:bg-slate-800">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Fecha y lugar</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Fecha y lugar</p>
                 {selectedMatch.matchDateUtc && <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{formatDate(selectedMatch.matchDateUtc)} · {formatTime(selectedMatch.matchDateUtc)}</p>}
                 {selectedMatch.locationName && <p className="mt-1 text-base font-semibold text-slate-900 dark:text-white">{selectedMatch.locationName}</p>}
                 {selectedMatch.address && <p className="mt-1 text-sm text-slate-500">{selectedMatch.address}</p>}
@@ -486,7 +486,7 @@ export function StudentHome() {
               )}
 
               <div className="rounded-2xl bg-slate-50 px-4 py-3 dark:bg-slate-800">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Alcance</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Alcance</p>
                 <p className="mt-1 text-base font-bold text-slate-700 dark:text-slate-200">
                   {selectedMatch.isGlobal ? 'Global' : (selectedMatch.courseNames || []).join(', ') || 'Por curso'}
                 </p>
@@ -494,14 +494,14 @@ export function StudentHome() {
 
               {selectedMatch.ticketInfo && (
                 <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-900">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Información de entrada</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Información de entrada</p>
                   <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">{selectedMatch.ticketInfo}</p>
                 </div>
               )}
 
               {selectedMatch.notes && (
                 <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-900">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Notas</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Notas</p>
                   <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400 whitespace-pre-line">{selectedMatch.notes}</p>
                 </div>
               )}
@@ -536,7 +536,7 @@ export function StudentHome() {
           <div className="p-5 space-y-4">
             <div>
               <h3 className="text-lg font-bold text-slate-900 dark:text-white">{selectedAnnouncement.title || 'Novedad'}</h3>
-              {selectedAnnouncement.createdAtUtc && <p className="mt-0.5 text-xs text-slate-500">{formatDate(selectedAnnouncement.createdAtUtc)}</p>}
+              {selectedAnnouncement.createdAtUtc && <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{formatDate(selectedAnnouncement.createdAtUtc)}</p>}
             </div>
             {selectedAnnouncement.text && <p className="whitespace-pre-line text-sm leading-7 text-slate-600 dark:text-slate-400">{selectedAnnouncement.text}</p>}
           </div>
@@ -553,7 +553,7 @@ export function StudentHome() {
                 {a.imageUrl && <img src={imgUrl(a.imageUrl) ?? ''} alt="" className="h-14 w-14 shrink-0 rounded-lg border border-slate-200 object-cover dark:border-slate-700" />}
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-slate-900 dark:text-white">{a.title || 'Sin título'}</p>
-                  <p className="line-clamp-1 text-xs text-slate-500">{a.text || 'Sin texto'}</p>
+                  <p className="line-clamp-1 text-xs text-slate-500 dark:text-slate-400">{a.text || 'Sin texto'}</p>
                   <p className="mt-0.5 text-[11px] text-slate-500">{a.createdAtUtc ? formatDate(a.createdAtUtc) : ''}</p>
                 </div>
               </button>

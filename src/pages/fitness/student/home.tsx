@@ -79,7 +79,7 @@ export function FitnessStudentHomePage() {
           <p className="text-2xl font-black text-slate-900 dark:text-white">
             {money(charges.outstandingAmount, charges.currency)}
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             {charges.overdueCount > 0
               ? `${charges.overdueCount} cuota(s) vencida(s)`
               : charges.pendingCount > 0
@@ -93,7 +93,7 @@ export function FitnessStudentHomePage() {
         <Card className="space-y-1">
           <p className="text-xs uppercase tracking-wide text-slate-400">Documentación</p>
           <p className="text-2xl font-black text-slate-900 dark:text-white">{home.pendingDocuments}</p>
-          <p className="text-xs text-slate-500">documento(s) pendiente(s)</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">documento(s) pendiente(s)</p>
           {home.expiredDocuments > 0 && (
             <p className="text-xs text-amber-600">{home.expiredDocuments} documento(s) vencido(s)</p>
           )}
@@ -101,7 +101,7 @@ export function FitnessStudentHomePage() {
         <Card className="space-y-1">
           <p className="text-xs uppercase tracking-wide text-slate-400">Membresías activas</p>
           <p className="text-2xl font-black text-slate-900 dark:text-white">{home.activeMemberships.length}</p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             {home.activeMemberships.map((membership) => membership.planName).join(' · ') || 'Sin membresías activas'}
           </p>
         </Card>
@@ -125,7 +125,7 @@ export function FitnessStudentHomePage() {
                     <CalendarDays className="h-5 w-5 text-violet-500" />
                     <div>
                       <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{schedule.modalityName}</p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
                         {dayLabel(schedule.dayOfWeek)} {scheduleTimeLabel(schedule.startTime, schedule.endTime)}
                         {schedule.instructorName ? ` · ${schedule.instructorName}` : ''}
                       </p>
@@ -157,7 +157,7 @@ export function FitnessStudentHomePage() {
                   {membershipStatusLabel(membership.status)}
                 </Badge>
               </div>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 Desde {localDateLabel(membership.startDate)}
                 {membership.endDate ? ` hasta ${localDateLabel(membership.endDate)}` : ''}
               </p>
@@ -183,7 +183,7 @@ export function FitnessStudentHomePage() {
                   <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{notification.title}</p>
                   {!notification.isRead && <Badge variant="info">Nueva</Badge>}
                 </div>
-                <p className="mt-1 text-xs text-slate-500">{notification.message}</p>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{notification.message}</p>
               </div>
             ))}
           </div>

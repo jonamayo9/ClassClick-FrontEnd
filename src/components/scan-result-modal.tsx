@@ -104,7 +104,7 @@ export function ScanResultModal({ result, onClose }: ScanResultModalProps) {
           }`}>
             {content.title}
           </p>
-          {content.subtitle && <p className="mt-1 text-xs text-slate-500">{content.subtitle}</p>}
+          {content.subtitle && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{content.subtitle}</p>}
         </div>
 
         {student && (
@@ -112,8 +112,8 @@ export function ScanResultModal({ result, onClose }: ScanResultModalProps) {
             <Avatar url={student.profilePhotoUrl} name={student.fullName} />
             <div className="text-center">
               <p className="text-sm font-bold text-slate-900 dark:text-white">{student.fullName}</p>
-              <p className="text-xs text-slate-500">Carnet N.º {student.cardNumber}</p>
-              <p className="text-xs text-slate-500">{student.courseName}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Carnet N.º {student.cardNumber}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{student.courseName}</p>
             </div>
 
             {result.financialStatus && (

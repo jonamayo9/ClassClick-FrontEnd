@@ -163,7 +163,7 @@ function ChargesPageInner() {
                   <div>
                     <div className="font-medium">{c.name}</div>
                     <div className="text-sm font-bold text--700">{ARS.format(c.amount)}</div>
-                    {c.dueDate && <div className="text-xs text-slate-500">Vence: {c.dueDate}</div>}
+                    {c.dueDate && <div className="text-xs text-slate-500 dark:text-slate-400">Vence: {c.dueDate}</div>}
                   </div>
                   <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${c.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
                     {c.isActive ? 'Activa' : 'Inactiva'}

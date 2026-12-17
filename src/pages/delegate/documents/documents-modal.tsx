@@ -45,7 +45,7 @@ function DocCard({
           </div>
         )}
       </div>
-      <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-slate-500">
+      <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">
         <span>Vencimiento: {formatDate(vencimiento)}</span>
         <span>Asignado: {formatDate(doc.assignedAtUtc)}</span>
       </div>

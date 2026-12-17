@@ -418,7 +418,7 @@ export default function LandingPage() {
           <div className="space-y-4 p-5 sm:p-6">
             {modalActivity.description && (
               <div>
-                <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Descripción</h3>
+                <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide dark:text-slate-400">Descripción</h3>
                 <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">{modalActivity.description}</p>
               </div>
             )}
@@ -427,17 +427,17 @@ export default function LandingPage() {
                 {modalActivity.teacherPhoto ? (
                   <img src={modalActivity.teacherPhoto} alt="" className="h-10 w-10 rounded-full object-cover" />
                 ) : (
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-slate-500">{modalActivity.teacherName.charAt(0)}</div>
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-slate-500 dark:text-slate-400">{modalActivity.teacherName.charAt(0)}</div>
                 )}
                 <div>
-                  <p className="text-xs text-slate-500">Profesor</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Profesor</p>
                   <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{modalActivity.teacherName}</p>
                 </div>
               </div>
             )}
             {modalActivity.schedule && modalActivity.schedule.length > 0 && (
               <div>
-                <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Horarios</h3>
+                <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide dark:text-slate-400">Horarios</h3>
                 <div className="mt-1 space-y-1">
                   {modalActivity.schedule.map((s: any, i: number) => (
                     <p key={i} className="text-sm text-slate-700 dark:text-slate-300">

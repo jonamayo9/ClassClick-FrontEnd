@@ -146,7 +146,7 @@ export default function DelegateStudentDetailPage() {
             )}
           </div>
         </div>
-        <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-slate-500">
+        <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">
           <span>Vence: {formatDate(d.expirationDateUtc ?? d.dueDateUtc)}</span>
           <span>Solicitado: {formatDate(d.assignedAtUtc)}</span>
           {d.requestNote && <span>Nota: {d.requestNote}</span>}

@@ -25,7 +25,7 @@ function QrSection() {
     return (
       <div className="flex flex-col items-center gap-2 py-4">
         <div className="flex h-[180px] w-[180px] items-center justify-center rounded-2xl bg-slate-50 dark:bg-slate-800/50">
-          <span className="text-xs text-slate-500">Generando código seguro...</span>
+          <span className="text-xs text-slate-500 dark:text-slate-400">Generando código seguro...</span>
         </div>
       </div>
     )
@@ -35,7 +35,7 @@ function QrSection() {
     return (
       <div className="flex flex-col items-center gap-2 py-4">
         <div className="flex h-[180px] w-[180px] flex-col items-center justify-center gap-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50">
-          <span className="text-xs text-slate-500 text-center px-4">{error}</span>
+          <span className="text-xs text-slate-500 text-center px-4 dark:text-slate-400">{error}</span>
           <button onClick={refresh}
             className="rounded-lg bg-violet-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-violet-700">
             Reintentar

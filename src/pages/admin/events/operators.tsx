@@ -36,7 +36,7 @@ function EventAssignmentEditor({ value, onChange }: { value: SelectedMap; onChan
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{e.title}</p>
-                <p className="text-xs text-slate-500">{formatEventShort(e.startsAt, e.hasStartTime)}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{formatEventShort(e.startsAt, e.hasStartTime)}</p>
               </div>
               <button
                 type="button"
@@ -154,7 +154,7 @@ export default function EventOperatorsPage() {
                     {op.firstName} {op.lastName}
                     {!op.isActive && <Badge variant="default" className="ml-2">Inactivo</Badge>}
                   </p>
-                  <p className="text-xs text-slate-500">{op.email}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{op.email}</p>
                 </div>
                 <div className="flex shrink-0 gap-2">
                   <Button variant="outline" size="sm" onClick={() => { setEditing(op); setError('') }}>Editar asignaciones</Button>
@@ -175,7 +175,7 @@ export default function EventOperatorsPage() {
                   ))}
                 </div>
               ) : (
-                <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500 dark:border-slate-800">Sin eventos asignados.</p>
+                <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">Sin eventos asignados.</p>
               )}
             </div>
           ))}

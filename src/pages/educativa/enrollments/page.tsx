@@ -190,7 +190,7 @@ export function EducativaEnrollmentsPage() {
                   <td className="px-4 py-3">{e.paidInstallments}/{e.installmentCount}</td>
                   <td className="px-4 py-3">{fmtDate(e.nextDueDateUtc)}</td>
                   <td className="px-4 py-3">
-                    {e.overdueCount > 0 ? <Badge variant="danger">{e.overdueCount}</Badge> : <span className="text-slate-500 dark:text-slate-400 dark:text-slate-400 dark:text-slate-400">0</span>}
+                    {e.overdueCount > 0 ? <Badge variant="danger">{e.overdueCount}</Badge> : <span className="text-slate-500 dark:text-slate-400">0</span>}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>

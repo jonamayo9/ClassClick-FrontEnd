@@ -598,7 +598,7 @@ function CourseTable({ courses, onOpen, onOpenFull, onEdit, onToggle, onDelete }
                     <CourseThumb course={course} />
                     <div className="min-w-0">
                       <div className="truncate font-semibold text-slate-900 transition group-hover:text-blue-600 dark:text-white">{course.name}</div>
-                      {course.description && <div className="max-w-[260px] truncate text-xs text-slate-500">{course.description}</div>}
+                      {course.description && <div className="max-w-[260px] truncate text-xs text-slate-500 dark:text-slate-400">{course.description}</div>}
                     </div>
                   </div>
                 </td>
@@ -654,7 +654,7 @@ function CourseTable({ courses, onOpen, onOpenFull, onEdit, onToggle, onDelete }
               <CourseThumb course={course} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{course.name}</p>
-                <p className="truncate text-xs text-slate-500">
+                <p className="truncate text-xs text-slate-500 dark:text-slate-400">
                   {course.description || scheduleDetail(course.schedule) || 'Sin horarios'}
                 </p>
               </div>

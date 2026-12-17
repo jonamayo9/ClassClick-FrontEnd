@@ -136,7 +136,7 @@ function SiblingsPageInner() {
       <Card className="p-5 space-y-4">
         <div>
           <h2 className="text-sm font-bold text-slate-900 dark:text-white">Buscar familiar</h2>
-          <p className="text-xs text-slate-500 mt-1">Ingresá nombre, apellido o DNI del familiar (mínimo 3 caracteres).</p>
+          <p className="text-xs text-slate-500 mt-1 dark:text-slate-400">Ingresá nombre, apellido o DNI del familiar (mínimo 3 caracteres).</p>
         </div>
         <Input value={search} onChange={(e) => doSearch(e.target.value)} placeholder="Buscá por nombre o DNI..." />
 
@@ -209,7 +209,7 @@ function SiblingsPageInner() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">Familiares vinculados</h2>
-              <p className="text-xs text-slate-500">{siblings.length} {siblings.length === 1 ? 'vínculo activo' : 'vínculos activos'}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{siblings.length} {siblings.length === 1 ? 'vínculo activo' : 'vínculos activos'}</p>
             </div>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -220,7 +220,7 @@ function SiblingsPageInner() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{s.fullName}</p>
-                  {s.dni && <p className="text-xs text-slate-500">DNI: {s.dni}</p>}
+                  {s.dni && <p className="text-xs text-slate-500 dark:text-slate-400">DNI: {s.dni}</p>}
                 </div>
                 <Badge variant="success" className="ml-auto">Vinculado</Badge>
               </div>
@@ -235,7 +235,7 @@ function SiblingsPageInner() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">Solicitudes de vínculo</h2>
-              <p className="text-xs text-slate-500">{requests.length} {requests.length === 1 ? 'solicitud' : 'solicitudes'}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{requests.length} {requests.length === 1 ? 'solicitud' : 'solicitudes'}</p>
             </div>
           </div>
           <div className="space-y-2">
@@ -248,8 +248,8 @@ function SiblingsPageInner() {
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold text-slate-900 dark:text-white">{otherName}</p>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-xs text-slate-500">{formatDate(r.createdAtUtc)}</span>
-                      {r.note && <span className="text-xs text-slate-500">• "{r.note}"</span>}
+                      <span className="text-xs text-slate-500 dark:text-slate-400">{formatDate(r.createdAtUtc)}</span>
+                      {r.note && <span className="text-xs text-slate-500 dark:text-slate-400">• "{r.note}"</span>}
                     </div>
                   </div>
                   <Badge variant={sm.variant}>{sm.label}</Badge>

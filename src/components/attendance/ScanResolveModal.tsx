@@ -133,7 +133,7 @@ export function ScanResolveModal({
             <Avatar url={student.profilePhotoUrl} name={student.fullName} />
             <div className="text-center">
               <p className="text-sm font-bold text-slate-900 dark:text-white">{student.fullName}</p>
-              <p className="text-xs text-slate-500">Carnet N.º {student.cardNumber}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Carnet N.º {student.cardNumber}</p>
             </div>
           </div>
         )}
@@ -151,7 +151,7 @@ export function ScanResolveModal({
               <div className="mt-4 rounded-xl bg-slate-50 p-3 text-center dark:bg-slate-800">
                 <p className="text-xs text-slate-400">Clase registrada</p>
                 <p className="text-sm font-bold text-slate-900 dark:text-white">{registeredClass.courseName}</p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   {dayLabel(registeredClass.dayOfWeek)} {formatTime(registeredClass.startTime)}–{formatTime(registeredClass.endTime)}
                 </p>
               </div>
@@ -169,7 +169,7 @@ export function ScanResolveModal({
           <>
             {renderStudentHeader('Asistencia ya registrada', 'warning')}
             {registeredClass && (
-              <p className="mt-3 text-center text-xs text-slate-500">
+              <p className="mt-3 text-center text-xs text-slate-500 dark:text-slate-400">
                 {classLabel(registeredClass)}
               </p>
             )}
@@ -246,7 +246,7 @@ export function ScanResolveModal({
           ¿En qué clase querés registrar la asistencia?
         </p>
         {student && (
-          <p className="mt-1 text-center text-xs text-slate-500">{student.fullName}</p>
+          <p className="mt-1 text-center text-xs text-slate-500 dark:text-slate-400">{student.fullName}</p>
         )}
 
         <div className="mt-4 space-y-2">
@@ -313,7 +313,7 @@ export function ScanResolveModal({
           {title}
         </p>
         {status === 'partial' && registerResult?.message && (
-          <p className="mt-1 text-center text-xs text-slate-500">{registerResult.message}</p>
+          <p className="mt-1 text-center text-xs text-slate-500 dark:text-slate-400">{registerResult.message}</p>
         )}
 
         {registeredIds.length > 0 && (

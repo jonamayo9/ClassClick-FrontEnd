@@ -140,7 +140,7 @@ function PaymentsPageInner() {
                 className={`min-w-0 rounded-lg px-1 py-2.5 text-xs font-bold transition sm:text-sm ${
                   ctx.tab === tab
                     ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white'
-                    : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-500'
+                    : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-400'
                 }`}
               >
                 {label}
@@ -386,7 +386,7 @@ function ChargesTab({ ctx, chargeTypes, exportOpen, setExportOpen, exporting, on
         <Card className="py-12 text-center">
           <p className="text-4xl mb-2">💰</p>
           <p className="text-slate-500 font-medium">No hay cuotas para estos filtros</p>
-          <p className="text-xs text-slate-500 mt-1">Generá cuotas usando el botón superior</p>
+          <p className="text-xs text-slate-500 mt-1 dark:text-slate-400">Generá cuotas usando el botón superior</p>
         </Card>
       ) : (
         <>
@@ -462,7 +462,7 @@ function ChargeRow({ charge, index, onPay, onEdit, onViewProof, onViewDetail }: 
     <tr className={`${index % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-slate-50/50 dark:bg-slate-900/50'} hover:bg-blue-50 dark:hover:bg-slate-800/60 transition-colors`}>
       <td className="px-4 py-2.5">
         <div className="font-medium text-slate-900 dark:text-white">{charge.studentFullName}</div>
-        <div className="text-xs text-slate-500">{charge.studentDni}</div>
+        <div className="text-xs text-slate-500 dark:text-slate-400">{charge.studentDni}</div>
       </td>
       <td className="px-4 py-2.5 text-center">{chargeTypeBadge(charge)}</td>
       <td className="px-4 py-2.5 text-center text-slate-600 dark:text-slate-300">{financingInstallmentLabel(charge)}</td>
@@ -474,7 +474,7 @@ function ChargeRow({ charge, index, onPay, onEdit, onViewProof, onViewDetail }: 
       </td>
       <td className="px-4 py-2.5 text-right">
         <div className="flex flex-col items-end gap-1">
-          <span className="text-xs text-slate-500">Vto: {formatDate(charge.dueDateUtc)}</span>
+          <span className="text-xs text-slate-500 dark:text-slate-400">Vto: {formatDate(charge.dueDateUtc)}</span>
           {paid && (
             <span className="text-[10px] font-medium text--700">Pagado con {payMethodLabel}</span>
           )}
@@ -486,7 +486,7 @@ function ChargeRow({ charge, index, onPay, onEdit, onViewProof, onViewDetail }: 
                 <span className="inline-flex items-center rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-300">Pagada</span>
               )
             ) : cancelled ? (
-              <span className="text-xs font-semibold text-slate-500">Sin acciones</span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Sin acciones</span>
             ) : (
               <Button variant="primary" size="sm" onClick={onPay}>Cobrar</Button>
             )}
@@ -521,7 +521,7 @@ function ChargeCard({ charge, onPay, onEdit, onViewProof, onViewDetail }: {
         <div className="min-w-0 flex-1">
           <div className="font-semibold text-sm truncate text-slate-900 dark:text-white">{charge.studentFullName}</div>
           <div className="flex items-center gap-2 mt-0.5">
-            <span className="text-xs text-slate-500">{formatDisplayName(charge.courseName, 'Curso')}</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">{formatDisplayName(charge.courseName, 'Curso')}</span>
             {chargeTypeBadge(charge)}
             {charge.financingInstallmentNumber && charge.financingInstallmentCount && (
               <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-900 dark:text-indigo-300">
@@ -535,7 +535,7 @@ function ChargeCard({ charge, onPay, onEdit, onViewProof, onViewDetail }: {
 
       <div className="mt-2 flex items-baseline justify-between">
         <div className="text-lg font-bold text-slate-900 dark:text-white">{paid ? money(effectivePaid(charge)) : money(charge.finalAmount)}</div>
-        <div className="text-xs text-slate-500">Vto: {formatDate(charge.dueDateUtc)}</div>
+        <div className="text-xs text-slate-500 dark:text-slate-400">Vto: {formatDate(charge.dueDateUtc)}</div>
       </div>
 
       {paid && (
@@ -564,7 +564,7 @@ function ChargeCard({ charge, onPay, onEdit, onViewProof, onViewDetail }: {
             <span className="inline-flex items-center rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-300">Pagada</span>
           )
         ) : cancelled ? (
-          <span className="inline-flex items-center px-1 py-1 text-xs font-semibold text-slate-500">Sin acciones disponibles</span>
+          <span className="inline-flex items-center px-1 py-1 text-xs font-semibold text-slate-500 dark:text-slate-400">Sin acciones disponibles</span>
         ) : (
           <>
             <Button variant="primary" size="sm" onClick={onPay}>Cobrar</Button>
@@ -831,7 +831,7 @@ function PaymentCard({ payment, onViewDetail }: { payment: Payment; onViewDetail
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <div className="font-semibold text-sm truncate text-slate-900 dark:text-white">{payment.studentFullName}</div>
-          <div className="text-xs text-slate-500 mt-0.5">
+          <div className="text-xs text-slate-500 mt-0.5 dark:text-slate-400">
             {isEvent
               ? `${payment.eventTitle || 'Entradas de evento'}${payment.eventQuantity != null ? ` · ${payment.eventQuantity} entradas` : ''}`
               : `${payment.courseName} · ${payment.month}/${payment.year}`}
@@ -851,13 +851,13 @@ function PaymentCard({ payment, onViewDetail }: { payment: Payment; onViewDetail
       </div>
       <div className="mt-2 flex items-center justify-between">
         <div className="text-lg font-bold text-slate-900 dark:text-white">{money(payment.finalAmount)}</div>
-        <div className="text-xs text-slate-500">{methodLabel}</div>
+        <div className="text-xs text-slate-500 dark:text-slate-400">{methodLabel}</div>
       </div>
       {payment.paymentOrigin != null && (
         <div className="mt-0.5 text-[10px] text-slate-500 italic">{paymentOriginLabel(payment.paymentOrigin)}</div>
       )}
       <div className="mt-2.5 flex justify-between items-center">
-        <span className="text-xs text-slate-500">{formatDate(payment.paidAtUtc)}</span>
+        <span className="text-xs text-slate-500 dark:text-slate-400">{formatDate(payment.paidAtUtc)}</span>
         <Button variant="ghost" size="sm" onClick={onViewDetail}>Detalle</Button>
       </div>
     </Card>
@@ -965,7 +965,7 @@ function GenerateChargesModal({ onClose }: { onClose: () => void }) {
             }))}
           />
           {selectedDueText && (
-            <p className="mt-1 text-xs text-slate-500">{selectedDueText}</p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{selectedDueText}</p>
           )}
         </div>
 
@@ -1344,7 +1344,7 @@ function PaymentDetailModal({ payment, onClose }: { payment: Payment; onClose: (
               <div key={sub.id} className="flex items-center justify-between rounded-lg border border-slate-200 p-3 text-sm dark:border-slate-700">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="truncate font-medium">{sub.fileName}</span>
-                  <span className="shrink-0 text-xs text-slate-500">{formatDateTime(sub.uploadedAtUtc)}</span>
+                  <span className="shrink-0 text-xs text-slate-500 dark:text-slate-400">{formatDateTime(sub.uploadedAtUtc)}</span>
                 </div>
                 <Button variant="ghost" size="sm" onClick={() => setViewingSubmission(sub.id)}>Ver</Button>
               </div>
@@ -1644,7 +1644,7 @@ function ExportPaymentsModal({ ctx, chargeTypes, onClose }: {
               })),
             ]} />
           {enabledMethods.length === 0 && (
-            <p className="mt-1 text-xs text-slate-500">La empresa no tiene métodos de pago habilitados para alumnos.</p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">La empresa no tiene métodos de pago habilitados para alumnos.</p>
           )}
         </div>
 

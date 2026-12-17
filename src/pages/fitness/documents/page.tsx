@@ -407,9 +407,9 @@ export function FitnessDocumentsPage() {
                     <td className="px-3 py-2.5 align-top text-center">
                       <Badge variant={statusVariant(item.status)}>{statusLabel(item.status)}</Badge>
                     </td>
-                    <td className="px-3 py-2.5 align-top text-xs text-slate-500">{item.dueDateUtc ? localDateLabel(item.dueDateUtc.slice(0, 10)) : '—'}</td>
-                    <td className="px-3 py-2.5 align-top text-xs text-slate-500">{item.submittedAtUtc ? dateTimeLabel(item.submittedAtUtc) : '—'}</td>
-                    <td className="px-3 py-2.5 align-top text-xs text-slate-500">{item.expirationDateUtc ? localDateLabel(item.expirationDateUtc.slice(0, 10)) : '—'}</td>
+                    <td className="px-3 py-2.5 align-top text-xs text-slate-500 dark:text-slate-400">{item.dueDateUtc ? localDateLabel(item.dueDateUtc.slice(0, 10)) : '—'}</td>
+                    <td className="px-3 py-2.5 align-top text-xs text-slate-500 dark:text-slate-400">{item.submittedAtUtc ? dateTimeLabel(item.submittedAtUtc) : '—'}</td>
+                    <td className="px-3 py-2.5 align-top text-xs text-slate-500 dark:text-slate-400">{item.expirationDateUtc ? localDateLabel(item.expirationDateUtc.slice(0, 10)) : '—'}</td>
                     <td className="px-3 py-2.5 align-top">
                       <div className="flex justify-end gap-1">
                         {item.fileId && (
@@ -452,7 +452,7 @@ export function FitnessDocumentsPage() {
       <Modal open={requestOpen} onClose={() => setRequestOpen(false)} title="Solicitar documentación" className="sm:max-w-xl">
         <div className="space-y-4 px-5 py-5 sm:px-6">
           <label className="space-y-1">
-            <span className="text-xs font-semibold text-slate-500">Buscar socio</span>
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Buscar socio</span>
             <Input
               value={memberQuery}
               onChange={(event) => {
@@ -489,7 +489,7 @@ export function FitnessDocumentsPage() {
           )}
 
           <label className="space-y-1">
-            <span className="text-xs font-semibold text-slate-500">Tipo documental</span>
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Tipo documental</span>
             <Select
               value={requestForm.documentTypeId}
               onChange={(event) => setRequestForm((current) => ({ ...current, documentTypeId: event.target.value }))}
@@ -502,7 +502,7 @@ export function FitnessDocumentsPage() {
           </label>
 
           <label className="space-y-1">
-            <span className="text-xs font-semibold text-slate-500">Nota</span>
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Nota</span>
             <Input
               value={requestForm.note}
               onChange={(event) => setRequestForm((current) => ({ ...current, note: event.target.value }))}
@@ -512,7 +512,7 @@ export function FitnessDocumentsPage() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1">
-              <span className="text-xs font-semibold text-slate-500">Fecha límite</span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Fecha límite</span>
               <DatePicker
                 value={requestForm.dueDateUtc}
                 onChange={(value) => setRequestForm((current) => ({ ...current, dueDateUtc: value }))}
@@ -521,7 +521,7 @@ export function FitnessDocumentsPage() {
             </div>
             {selectedType?.hasExpiration && (
               <div className="space-y-1">
-                <span className="text-xs font-semibold text-slate-500">Vencimiento</span>
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Vencimiento</span>
                 <DatePicker
                   value={requestForm.expirationDateUtc}
                   onChange={(value) => setRequestForm((current) => ({ ...current, expirationDateUtc: value }))}
@@ -558,12 +558,12 @@ export function FitnessDocumentsPage() {
           </p>
           {reviewAction === 'approve' && (
             <div className="space-y-1">
-              <span className="text-xs font-semibold text-slate-500">Fecha de vencimiento (si corresponde)</span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Fecha de vencimiento (si corresponde)</span>
               <DatePicker value={expirationDate} onChange={setExpirationDate} placeholder="Sin vencimiento" />
             </div>
           )}
           <label className="space-y-1">
-            <span className="text-xs font-semibold text-slate-500">
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               {reviewAction === 'reject' ? 'Motivo del rechazo' : 'Observación (opcional)'}
             </span>
             <Input value={reviewNote} onChange={(event) => setReviewNote(event.target.value)} />

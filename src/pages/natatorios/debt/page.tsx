@@ -58,7 +58,7 @@ export function NatatoriosDebtPage() {
           <Input value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder="Buscar socio o DNI..." className="pl-10" />
         </div>
         {report && (
-          <div className="mt-2 flex items-center gap-2 text-xs text-slate-500">
+          <div className="mt-2 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
             Política actual: <Badge variant={report.policy === 'Block' ? 'danger' : report.policy === 'Warn' ? 'warning' : 'default'}>{debtPolicyLabel[report.policy]}</Badge>
           </div>
         )}
@@ -94,8 +94,8 @@ export function NatatoriosDebtPage() {
                     </td>
                     <td className="px-4 py-3 text-center"><Badge variant={member.overdueCharges > 0 ? 'danger' : 'warning'}>{member.overdueCharges}</Badge></td>
                     <td className="px-4 py-3 text-right font-semibold text-rose-600">{money(member.totalDebt)}</td>
-                    <td className="px-4 py-3 text-xs text-slate-500">{shortDate(member.oldestDueDate)}</td>
-                    <td className="px-4 py-3 text-xs text-slate-500">{member.daysOverdue != null ? `${member.daysOverdue} día(s)` : '-'}</td>
+                    <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{shortDate(member.oldestDueDate)}</td>
+                    <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{member.daysOverdue != null ? `${member.daysOverdue} día(s)` : '-'}</td>
                     <td className="px-4 py-3"><Badge variant={member.policy === 'Block' ? 'danger' : member.policy === 'Warn' ? 'warning' : 'default'}>{debtPolicyLabel[member.policy]}</Badge></td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-1">

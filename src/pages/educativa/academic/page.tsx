@@ -351,7 +351,7 @@ export function EducativaAcademicPage() {
               {subjects.map((s) => (
                 <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                   <div>
-                    <p className="font-bold text-slate-800 dark:text-slate-100">{s.name} {s.code && <span className="text-xs text-slate-500">({s.code})</span>}</p>
+                    <p className="font-bold text-slate-800 dark:text-slate-100">{s.name} {s.code && <span className="text-xs text-slate-500 dark:text-slate-400">({s.code})</span>}</p>
                     <p className="text-xs text-slate-500 dark:text-slate-400">{s.planCount} planes · {s.commissionCount} comisiones</p>
                   </div>
                   {statusBadge(s.isActive ? 'Active' : 'Inactive')}
@@ -383,7 +383,7 @@ export function EducativaAcademicPage() {
               {plans.map((p) => (
                 <button key={p.id} onClick={() => setSelectedPlan(p)} className={`flex w-full items-center justify-between gap-2 px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 ${selectedPlan?.id === p.id ? 'bg-violet-50 dark:bg-violet-950/30' : ''}`}>
                   <div>
-                    <p className="font-bold text-slate-800 dark:text-slate-100">{p.name} <span className="text-xs text-slate-500">v{p.version}</span></p>
+                    <p className="font-bold text-slate-800 dark:text-slate-100">{p.name} <span className="text-xs text-slate-500 dark:text-slate-400">v{p.version}</span></p>
                     <p className="text-xs text-slate-500 dark:text-slate-400">{p.subjectCount} materias{p.trainingName ? ` · ${p.trainingName}` : ''}{p.trainingLevelName ? ` · ${p.trainingLevelName}` : p.levelName ? ` · ${p.levelName}` : ''}</p>
                   </div>
                   {statusBadge(p.status)}
@@ -660,7 +660,7 @@ export function EducativaAcademicPage() {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900/60">
+                  <thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900/60 dark:text-slate-400">
                     <tr><th className="px-4 py-3">Campo</th><th className="px-4 py-3">A</th><th className="px-4 py-3">B</th></tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -700,7 +700,7 @@ export function EducativaAcademicPage() {
           {grades.length === 0 ? <EmptyState icon="📊" title="Sin calificaciones cargadas" description="Buscá una comisión para ver sus notas." /> : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900/60">
+                <thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900/60 dark:text-slate-400">
                   <tr><th className="px-4 py-3">Alumno</th><th className="px-4 py-3">Materia</th><th className="px-4 py-3">Evaluación</th><th className="px-4 py-3">Nota</th><th className="px-4 py-3">Estado</th><th className="px-4 py-3" /></tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -894,7 +894,7 @@ export function EducativaAcademicPage() {
               ['Alumnos', performanceQuery.data?.students?.toString() ?? '—'],
               ['En riesgo', performanceQuery.data?.atRiskStudents?.toString() ?? '—'],
             ].map(([label, value]) => (
-              <Card key={label} className="p-4"><p className="text-xs font-semibold text-slate-500">{label}</p><p className="mt-1 text-xl font-black text-slate-900 dark:text-white">{value}</p></Card>
+              <Card key={label} className="p-4"><p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{label}</p><p className="mt-1 text-xl font-black text-slate-900 dark:text-white">{value}</p></Card>
             ))}
           </div>
 
@@ -903,7 +903,7 @@ export function EducativaAcademicPage() {
             {performanceQuery.isLoading ? <div className="flex justify-center p-8"><Spinner /></div> : (performanceQuery.data?.rows ?? []).length === 0 ? <EmptyState icon="📈" title="Sin datos" description="No hay notas publicadas." /> : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900/60"><tr><th className="px-4 py-3">Alumno</th><th className="px-4 py-3">Comisión</th><th className="px-4 py-3">Materia</th><th className="px-4 py-3">Promedio</th><th className="px-4 py-3">Asistencia</th></tr></thead>
+                  <thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900/60 dark:text-slate-400"><tr><th className="px-4 py-3">Alumno</th><th className="px-4 py-3">Comisión</th><th className="px-4 py-3">Materia</th><th className="px-4 py-3">Promedio</th><th className="px-4 py-3">Asistencia</th></tr></thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {(performanceQuery.data?.rows ?? []).slice(0, 100).map((r, i) => (
                       <tr key={`${r.studentName}-${r.subjectName}-${i}`}>

@@ -108,7 +108,7 @@ export default function DelegateStudentsPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-bold text-slate-900 dark:text-white">{s.fullName}</div>
-                    <div className="truncate text-xs text-slate-500">{s.dni ? `DNI ${s.dni}` : s.email ?? '—'}</div>
+                    <div className="truncate text-xs text-slate-500 dark:text-slate-400">{s.dni ? `DNI ${s.dni}` : s.email ?? '—'}</div>
                   </div>
                 </div>
 

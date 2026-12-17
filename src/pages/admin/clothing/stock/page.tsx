@@ -19,7 +19,7 @@ function StockNumbers({ tracksStock, stockQuantity, reservedQuantity, availableQ
   availableQuantity: number | null
 }) {
   if (!tracksStock) {
-    return <span className="text-xs text-slate-500">Disponible siempre</span>
+    return <span className="text-xs text-slate-500 dark:text-slate-400">Disponible siempre</span>
   }
   return (
     <span className="text-xs text-slate-600 dark:text-slate-300">
@@ -172,7 +172,7 @@ function StockPageInner() {
                       <tr className="bg-white dark:bg-slate-900">
                         <td className="px-4 py-3">
                           <p className="font-semibold text-slate-900 dark:text-white">{p.name}</p>
-                          <p className="text-xs text-slate-500">{p.categoryName ?? ''}</p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">{p.categoryName ?? ''}</p>
                         </td>
                         <td className="px-4 py-3">
                           {p.hasVariants ? (
@@ -208,7 +208,7 @@ function StockPageInner() {
                             <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
                               <p className="mb-2 text-xs font-semibold text-slate-600 dark:text-slate-400">Variantes</p>
                               {(!p.variants || p.variants.length === 0) ? (
-                                <p className="text-xs text-slate-500">Sin variantes</p>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">Sin variantes</p>
                               ) : (
                                 <div className="divide-y divide-slate-100 dark:divide-slate-800">
                                   {p.variants.map((v) => {
@@ -262,7 +262,7 @@ function StockPageInner() {
             <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 dark:border-slate-700">
               <div>
                 <h2 className="text-base font-bold text-slate-900 dark:text-white">Stock: {editProduct.name}</h2>
-                <p className="text-xs text-slate-500">Físico {editProduct.stockQuantity ?? 0} · Reservado {editProduct.reservedQuantity} · Disponible {editProduct.availableQuantity ?? 0}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Físico {editProduct.stockQuantity ?? 0} · Reservado {editProduct.reservedQuantity} · Disponible {editProduct.availableQuantity ?? 0}</p>
               </div>
               <button
                 onClick={() => setEditProduct(null)}
@@ -280,7 +280,7 @@ function StockPageInner() {
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Stock físico</label>
                   <Input type="number" min="0" value={editQuantity} onChange={(e) => setEditQuantity(e.target.value)} />
-                  <p className="mt-1 text-xs text-slate-500">El stock físico no puede quedar menor a lo reservado ({editProduct.reservedQuantity}).</p>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">El stock físico no puede quedar menor a lo reservado ({editProduct.reservedQuantity}).</p>
                 </div>
               )}
               <div className="flex gap-3 pt-1">

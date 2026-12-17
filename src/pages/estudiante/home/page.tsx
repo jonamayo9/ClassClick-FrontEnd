@@ -81,11 +81,11 @@ export function EstudianteHomePage() {
 
       {dashboardQuery.data && (
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <Link to="/estudiante/tareas"><Card className="p-4"><p className="text-xs font-semibold text-slate-500">Tareas pendientes</p><p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{dashboardQuery.data.summary.pendingAssignments}</p></Card></Link>
-          <Link to="/estudiante/documentos"><Card className="p-4"><p className="text-xs font-semibold text-slate-500">Documentos pendientes</p><p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{dashboardQuery.data.summary.pendingDocuments}</p></Card></Link>
-          <Link to="/estudiante/formularios"><Card className="p-4"><p className="text-xs font-semibold text-slate-500">Formularios pendientes</p><p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{formsQuery.data ? pendingForms : '—'}</p></Card></Link>
-          <Link to="/estudiante/mensajes"><Card className="p-4"><p className="text-xs font-semibold text-slate-500">Mensajes sin leer</p><p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{dashboardQuery.data.summary.unreadMessages}</p></Card></Link>
-          <Link to="/estudiante/pagos"><Card className="p-4"><p className="text-xs font-semibold text-slate-500">Saldo pendiente</p><p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{fmtMoney(dashboardQuery.data.summary.pendingTotal, 'ARS')}</p></Card></Link>
+          <Link to="/estudiante/tareas"><Card className="p-4"><p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Tareas pendientes</p><p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{dashboardQuery.data.summary.pendingAssignments}</p></Card></Link>
+          <Link to="/estudiante/documentos"><Card className="p-4"><p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Documentos pendientes</p><p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{dashboardQuery.data.summary.pendingDocuments}</p></Card></Link>
+          <Link to="/estudiante/formularios"><Card className="p-4"><p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Formularios pendientes</p><p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{formsQuery.data ? pendingForms : '—'}</p></Card></Link>
+          <Link to="/estudiante/mensajes"><Card className="p-4"><p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Mensajes sin leer</p><p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{dashboardQuery.data.summary.unreadMessages}</p></Card></Link>
+          <Link to="/estudiante/pagos"><Card className="p-4"><p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Saldo pendiente</p><p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{fmtMoney(dashboardQuery.data.summary.pendingTotal, 'ARS')}</p></Card></Link>
         </section>
       )}
 

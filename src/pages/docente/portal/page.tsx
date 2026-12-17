@@ -253,7 +253,7 @@ export function DocentePortalPage() {
               ['Alumnos', dashboard?.students ?? '—'],
               ['Notas en borrador', dashboard?.draftGrades ?? '—'],
             ].map(([label, value]) => (
-              <Card key={label} className="p-4"><p className="text-xs font-semibold text-slate-500">{label}</p><p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{value}</p></Card>
+              <Card key={label} className="p-4"><p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{label}</p><p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{value}</p></Card>
             ))}
           </div>
 
@@ -278,7 +278,7 @@ export function DocentePortalPage() {
                 <div className="divide-y divide-slate-100 dark:divide-slate-800">
                   {(dashboard?.notifications ?? []).map((n) => (
                     <div key={n.id} className="px-4 py-3">
-                      <div className="flex justify-between gap-2"><p className="font-bold text-slate-800 dark:text-slate-100">{n.title}</p><span className="text-xs text-slate-500">{dateLabel(n.createdAtUtc)}</span></div>
+                      <div className="flex justify-between gap-2"><p className="font-bold text-slate-800 dark:text-slate-100">{n.title}</p><span className="text-xs text-slate-500 dark:text-slate-400">{dateLabel(n.createdAtUtc)}</span></div>
                       <p className="text-xs text-slate-500 dark:text-slate-400">{n.message}</p>
                     </div>
                   ))}
@@ -364,7 +364,7 @@ export function DocentePortalPage() {
                 <div className="divide-y divide-slate-100 dark:divide-slate-800">
                   {(planningQuery.data ?? []).map((p) => (
                     <div key={p.id} className="flex items-center justify-between gap-2 px-4 py-3">
-                      <div><p className="font-bold text-slate-800 dark:text-slate-100">{p.title}</p><p className="text-xs text-slate-500">v{p.version}</p></div>
+                      <div><p className="font-bold text-slate-800 dark:text-slate-100">{p.title}</p><p className="text-xs text-slate-500 dark:text-slate-400">v{p.version}</p></div>
                       {statusBadge(p.status)}
                     </div>
                   ))}
@@ -383,7 +383,7 @@ export function DocentePortalPage() {
               <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 {(topicsQuery.data ?? []).map((t) => (
                   <div key={t.id} className="px-4 py-3">
-                    <div className="flex justify-between gap-2"><p className="font-bold text-slate-800 dark:text-slate-100">{t.topic}</p><span className="text-xs text-slate-500">{dateLabel(t.date)}</span></div>
+                    <div className="flex justify-between gap-2"><p className="font-bold text-slate-800 dark:text-slate-100">{t.topic}</p><span className="text-xs text-slate-500 dark:text-slate-400">{dateLabel(t.date)}</span></div>
                     <p className="text-xs text-slate-500 dark:text-slate-400">{t.subjectName}{t.actualProgressPercent != null ? ` · ${t.actualProgressPercent}%` : ''}</p>
                   </div>
                 ))}
@@ -491,7 +491,7 @@ export function DocentePortalPage() {
             <div className="divide-y divide-slate-100 dark:divide-slate-800">
               {(availabilityQuery.data?.absences ?? []).map((a) => (
                 <div key={a.id} className="flex items-center justify-between gap-2 px-4 py-3">
-                  <div><p className="font-bold text-slate-800 dark:text-slate-100">{a.type}</p><p className="text-xs text-slate-500">{dateLabel(a.startDate)} → {dateLabel(a.endDate)}{a.reason ? ` · ${a.reason}` : ''}</p></div>
+                  <div><p className="font-bold text-slate-800 dark:text-slate-100">{a.type}</p><p className="text-xs text-slate-500 dark:text-slate-400">{dateLabel(a.startDate)} → {dateLabel(a.endDate)}{a.reason ? ` · ${a.reason}` : ''}</p></div>
                   {statusBadge(a.status)}
                 </div>
               ))}

@@ -170,7 +170,7 @@ function AllAnnouncementsModal({ announcements, onSelect, onClose }: {
               )}
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-slate-900 dark:text-white">{a.title || 'Sin título'}</p>
-                <p className="line-clamp-1 text-xs text-slate-500">{a.text || 'Sin texto'}</p>
+                <p className="line-clamp-1 text-xs text-slate-500 dark:text-slate-400">{a.text || 'Sin texto'}</p>
                 <p className="mt-0.5 text-[11px] text-slate-500">
                   {a.createdAtUtc ? new Date(a.createdAtUtc).toLocaleDateString('es-AR') : ''}
                 </p>

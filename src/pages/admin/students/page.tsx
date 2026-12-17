@@ -406,7 +406,7 @@ function StudentsPageInner() {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <h2 className="text-base font-bold text-slate-900 dark:text-white">Listado de alumnos</h2>
-            <span className="text-xs text-slate-500">({totalCount})</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">({totalCount})</span>
           </div>
           <Button variant="outline" size="sm" onClick={handleExport} loading={exporting} disabled={exporting || totalCount === 0}>
             <Download className="h-3.5 w-3.5" /> Exportar
@@ -444,7 +444,7 @@ function StudentsPageInner() {
                           <StudentAvatar student={s} className="h-10 w-10" />
                           <div className="min-w-0">
                             <div className="truncate font-semibold text-slate-900 transition group-hover:text-blue-600 dark:text-white">{fullName(s)}</div>
-                            <div className="truncate text-xs text-slate-500">{s.dni ? `DNI ${s.dni}` : 'Sin DNI'}</div>
+                            <div className="truncate text-xs text-slate-500 dark:text-slate-400">{s.dni ? `DNI ${s.dni}` : 'Sin DNI'}</div>
                           </div>
                         </button>
                       </td>
@@ -486,7 +486,7 @@ function StudentsPageInner() {
                     <StudentAvatar student={s} className="h-11 w-11" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{fullName(s)}</p>
-                      <p className="truncate text-xs text-slate-500">{s.dni ? `DNI ${s.dni}` : s.email}</p>
+                      <p className="truncate text-xs text-slate-500 dark:text-slate-400">{s.dni ? `DNI ${s.dni}` : s.email}</p>
                     </div>
                     <ChevronRight className="h-5 w-5 shrink-0 text-slate-500 dark:text-slate-600" />
                   </div>

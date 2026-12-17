@@ -94,8 +94,8 @@ export function MessagesPage() {
             {(threadsQuery.data?.items ?? []).map((t) => (
               <button key={t.id} onClick={() => setActive(t.id)} className={`w-full px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 ${active === t.id ? 'bg-violet-50 dark:bg-violet-950/30' : ''}`}>
                 <div className="flex justify-between gap-2"><p className="font-bold text-slate-800 dark:text-slate-100">{t.subject}</p>{t.unread > 0 && <Badge variant="warning">{t.unread}</Badge>}</div>
-                <p className="text-xs text-slate-500">{t.participants.map((p) => p.name).join(', ')}</p>
-                {t.lastMessage && <p className="mt-1 line-clamp-1 text-xs text-slate-500">{t.lastMessage.body}</p>}
+                <p className="text-xs text-slate-500 dark:text-slate-400">{t.participants.map((p) => p.name).join(', ')}</p>
+                {t.lastMessage && <p className="mt-1 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">{t.lastMessage.body}</p>}
               </button>
             ))}
           </div>
@@ -107,7 +107,7 @@ export function MessagesPage() {
           <>
             <div className="border-b border-slate-200 p-4 dark:border-slate-800">
               <h2 className="font-black text-slate-900 dark:text-white">{detailQuery.data?.subject}</h2>
-              <p className="text-xs text-slate-500">{detailQuery.data?.participants.map((p) => p.name).join(', ')}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{detailQuery.data?.participants.map((p) => p.name).join(', ')}</p>
             </div>
             <div className="max-h-[440px] space-y-3 overflow-y-auto p-4">
               {(detailQuery.data?.messages ?? []).map((m) => (

@@ -50,7 +50,7 @@ export default function SuperAdminInfrastructurePage() {
         <h1 className="text-xl font-black sm:text-2xl">Infraestructura</h1>
         <Card className="space-y-3 p-6">
           <p className="text-sm font-semibold text-red-600 dark:text-red-400">No se pudo cargar el estado de infraestructura.</p>
-          <p className="text-xs text-slate-500">{getApiError(error)}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{getApiError(error)}</p>
           <Button variant="outline" size="sm" onClick={() => void refetch()}>Reintentar</Button>
         </Card>
       </div>

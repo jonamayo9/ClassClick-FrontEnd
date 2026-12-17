@@ -239,7 +239,7 @@ function Toggle({ checked, onChange, label, description, disabled }: { checked: 
       <input type="checkbox" checked={checked} disabled={disabled} onChange={(event) => onChange(event.target.checked)} className="mt-0.5 rounded border-slate-300 text-slate-800 focus:ring-slate-500" />
       <span>
         <span className="block text-sm font-semibold">{label}</span>
-        {description && <span className="mt-0.5 block text-xs text-slate-500">{description}</span>}
+        {description && <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">{description}</span>}
       </span>
     </label>
   )
@@ -249,7 +249,7 @@ function Stat({ label, value, tone = 'default' }: { label: string; value: number
   const color = tone === 'success' ? 'text--700' : tone === 'danger' ? 'text-red-600' : tone === 'warning' ? 'text--700' : 'text-slate-900 dark:text-white'
   return (
     <Card className="p-4">
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{label}</p>
       <p className={`mt-2 text-2xl font-black ${color}`}>{value}</p>
     </Card>
   )
@@ -374,7 +374,7 @@ function SettingsTab({ slug }: { slug: string }) {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-bold">Deuda y cupos</h2>
-            <p className="mt-1 text-xs text-slate-500">La evaluación se aplica en el backend. La configuración no modifica los flujos de cobro.</p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">La evaluación se aplica en el backend. La configuración no modifica los flujos de cobro.</p>
           </div>
           <Badge variant={data?.isModuleEnabled ? 'success' : 'danger'}>{data?.isModuleEnabled ? 'Módulo habilitado' : 'Módulo deshabilitado'}</Badge>
         </div>
@@ -413,7 +413,7 @@ function SettingsTab({ slug }: { slug: string }) {
 
       <Card className="space-y-3">
         <h2 className="text-base font-bold">Excepciones autorizadas</h2>
-        <p className="text-xs text-slate-500">Requieren permiso explícito por usuario, motivo obligatorio y quedan auditadas.</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">Requieren permiso explícito por usuario, motivo obligatorio y quedan auditadas.</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <Toggle checked={form.allowDebtOverride} onChange={(value) => setForm({ ...form, allowDebtOverride: value })} label="Permitir excepción de deuda" />
           <Toggle checked={form.allowQuotaOverride} onChange={(value) => setForm({ ...form, allowQuotaOverride: value })} label="Permitir excepción de cupo" description="Un Warn no habilita cupo inexistente; esta excepción sí puede autorizarlo." />
@@ -578,20 +578,20 @@ function StudentPolicyModal({ slug, studentId, onClose }: { slug: string; studen
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-700">
-              <p className="text-xs font-semibold text-slate-500">Cuota actual</p>
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Cuota actual</p>
               <p className="mt-1 font-bold">{data.currentQuotaState}</p>
-              <p className="text-xs text-slate-500">Vence: {formatDate(data.currentQuotaDueDateUtc)}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Vence: {formatDate(data.currentQuotaDueDateUtc)}</p>
             </div>
             <div className="rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-700">
-              <p className="text-xs font-semibold text-slate-500">Deuda</p>
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Deuda</p>
               <p className={`mt-1 font-bold ${data.hasDebt ? 'text-red-600' : 'text--700'}`}>{data.hasDebt ? `$${data.debtAmount}` : 'Sin deuda'}</p>
-              <p className="text-xs text-slate-500">{data.debtDescription || '—'}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{data.debtDescription || '—'}</p>
             </div>
           </div>
 
           <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
             <h3 className="text-sm font-bold">Cupo individual</h3>
-            <p className="mt-1 text-xs text-slate-500">Vacío = ilimitado. Los límites positivos cuentan ingresos autorizados del mes.</p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Vacío = ilimitado. Los límites positivos cuentan ingresos autorizados del mes.</p>
             <div className="mt-3 flex gap-2">
               <Input type="number" min={1} value={limit} onChange={(event) => setLimit(event.target.value)} placeholder="Vacío = ilimitado" />
               <Button variant="primary" onClick={() => savePolicy.mutate()} loading={savePolicy.isPending}>Guardar</Button>
@@ -600,7 +600,7 @@ function StudentPolicyModal({ slug, studentId, onClose }: { slug: string; studen
 
           <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
             <h3 className="text-sm font-bold">Ajuste manual de cupo</h3>
-            <p className="mt-1 text-xs text-slate-500">ManualCredit reduce consumo; ManualDebit aumenta consumo. Motivo obligatorio y auditoría.</p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">ManualCredit reduce consumo; ManualDebit aumenta consumo. Motivo obligatorio y auditoría.</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               <Select value={adjustment.type} onChange={(event) => setAdjustment({ ...adjustment, type: event.target.value })}>
                 <option value="ManualCredit">Crédito manual</option>
@@ -817,7 +817,7 @@ function LogsTab({ slug }: { slug: string }) {
         </div>
       }>
         <div className="space-y-3 p-5">
-          <p className="text-xs text-slate-500">El reintegro se aplica al período de cupo efectivamente consumido, no al mes de ocurrencia.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">El reintegro se aplica al período de cupo efectivamente consumido, no al mes de ocurrencia.</p>
           <Input value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Motivo obligatorio" />
         </div>
       </Modal>
@@ -1010,7 +1010,7 @@ function DevicesTab({ slug }: { slug: string }) {
           {secretDevice?.key && (
             <>
               <pre className="overflow-x-auto rounded-xl bg-slate-900 p-4 text-xs text-emerald-300">{secretDevice.key}</pre>
-              <p className="text-xs text-slate-500">El lector firma cada request con HMAC-SHA256. No compartas esta clave.</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">El lector firma cada request con HMAC-SHA256. No compartas esta clave.</p>
             </>
           )}
         </div>
@@ -1063,7 +1063,7 @@ function InstallationTab({ slug, onOpenDevices }: { slug: string; onOpenDevices:
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-bold">Instalación de clientes Access</h2>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               Descargá el cliente correspondiente, instalalo y vinculalo a {data.companyName} desde la pestaña Dispositivos.
             </p>
           </div>
@@ -1088,7 +1088,7 @@ function InstallationTab({ slug, onOpenDevices }: { slug: string; onOpenDevices:
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{platform.platform}</p>
                 <h3 className="text-base font-bold">{platform.name}</h3>
-                <p className="text-xs text-slate-500">Versión {platform.version}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Versión {platform.version}</p>
               </div>
               <div className="flex flex-col items-end gap-1">
                 <Badge variant={platform.available ? 'success' : 'warning'}>
@@ -1110,7 +1110,7 @@ function InstallationTab({ slug, onOpenDevices }: { slug: string; onOpenDevices:
                 >
                   Descargar {platform.platform}
                 </a>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Tamaño: {formatBytes(platform.sizeBytes)}
                   {platform.sha256 && <span className="ml-2 break-all font-mono">SHA-256: {platform.sha256}</span>}
                 </p>
@@ -1123,14 +1123,14 @@ function InstallationTab({ slug, onOpenDevices }: { slug: string; onOpenDevices:
             )}
 
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wide text-slate-500">Requisitos</h4>
+              <h4 className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Requisitos</h4>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-slate-600 dark:text-slate-300">
                 {platform.requirements.map((item) => <li key={item}>{item}</li>)}
               </ul>
             </div>
 
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wide text-slate-500">Instalación y vinculación</h4>
+              <h4 className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Instalación y vinculación</h4>
               <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs text-slate-600 dark:text-slate-300">
                 {platform.installSteps.map((item) => <li key={item}>{item}</li>)}
               </ol>
@@ -1287,7 +1287,7 @@ function CredentialsTab({ slug }: { slug: string }) {
       <Modal open={issueOpen} onClose={() => setIssueOpen(false)} title="Emitir credencial Access">
         <div className="space-y-3 p-5">
           <StudentSearchSelect slug={slug} onSelect={setSelectedStudent} />
-          {selectedStudent && <p className="text-xs text-slate-500">Seleccionado: <strong>{selectedStudent.fullName}</strong></p>}
+          {selectedStudent && <p className="text-xs text-slate-500 dark:text-slate-400">Seleccionado: <strong>{selectedStudent.fullName}</strong></p>}
           <Select value={form.type} onChange={(event) => setForm({ ...form, type: event.target.value })}>
             <option value="QrFallback">QR de respaldo (recepción PWA)</option>
             <option value="NfcSecureTag">Tarjeta/llavero NFC seguro</option>
@@ -1295,7 +1295,7 @@ function CredentialsTab({ slug }: { slug: string }) {
           </Select>
           <Input value={form.label} onChange={(event) => setForm({ ...form, label: event.target.value })} placeholder="Etiqueta opcional" />
           <DatePicker value={form.validUntil} onChange={(value) => setForm({ ...form, validUntil: value })} />
-          <p className="text-xs text-slate-500">Las credenciales NFC seguras requieren un lector autenticado. La PWA de recepción solo acepta credenciales QR de respaldo.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Las credenciales NFC seguras requieren un lector autenticado. La PWA de recepción solo acepta credenciales QR de respaldo.</p>
           <div className="flex justify-end"><Button variant="primary" onClick={() => issue.mutate()} loading={issue.isPending}>Emitir</Button></div>
         </div>
       </Modal>
@@ -1335,7 +1335,7 @@ function CredentialsTab({ slug }: { slug: string }) {
             <p className="text-[11px] uppercase text-slate-500">Secreto</p>
             <p className="break-all font-mono text-xs">{issued?.secret}</p>
           </div>
-          <p className="text-xs text-slate-500">Para NFC seguro, grabá el código y el secreto en el lector/tag mediante el proceso de provisioning. No uses el UID como identidad.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Para NFC seguro, grabá el código y el secreto en el lector/tag mediante el proceso de provisioning. No uses el UID como identidad.</p>
         </div>
       </Modal>
     </div>

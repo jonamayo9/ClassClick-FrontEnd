@@ -38,7 +38,7 @@ export default function TeacherCoursesPage() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white">{c.name}</h3>
-                  {c.description && <p className="mt-1 text-xs text-slate-500 line-clamp-2">{c.description}</p>}
+                  {c.description && <p className="mt-1 text-xs text-slate-500 line-clamp-2 dark:text-slate-400">{c.description}</p>}
                 </div>
                 <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${c.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
                   {c.isActive ? 'Activo' : 'Inactivo'}

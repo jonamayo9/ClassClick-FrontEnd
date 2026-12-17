@@ -111,7 +111,7 @@ export default function PdfViewer({ url, downloadUrl, fileName }: PdfViewerProps
           <button type="button" onClick={() => setZoom((z) => Math.max(0.5, +(z - 0.25).toFixed(2)))}
             className="h-7 w-7 rounded-lg border border-slate-200 font-bold text-slate-600 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800" aria-label="Alejar">−</button>
           <button type="button" onClick={() => setZoom(1)}
-            className="min-w-[3.5rem] rounded-lg px-1 text-center text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Restablecer zoom">{Math.round(zoom * 100)}%</button>
+            className="min-w-[3.5rem] rounded-lg px-1 text-center text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 dark:text-slate-400" aria-label="Restablecer zoom">{Math.round(zoom * 100)}%</button>
           <button type="button" onClick={() => setZoom((z) => Math.min(3, +(z + 0.25).toFixed(2)))}
             className="h-7 w-7 rounded-lg border border-slate-200 font-bold text-slate-600 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800" aria-label="Acercar">+</button>
         </div>

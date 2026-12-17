@@ -69,7 +69,7 @@ export function LandingHero() {
             <CheckPill>Acompañamiento inicial</CheckPill>
           </div>
 
-          <p className="mt-4 text-xs leading-5 text-slate-500">
+          <p className="mt-4 text-xs leading-5 text-slate-500 dark:text-slate-400">
             ClassClick está disponible en Web, como PWA instalable y mediante su app Android para alumnos y socios.
           </p>
         </div>

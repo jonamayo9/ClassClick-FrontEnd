@@ -403,14 +403,14 @@ function DetailInner() {
       {isExpired && (
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center dark:border-slate-700 dark:bg-slate-800">
           <p className="text-sm font-bold text-slate-700 dark:text-slate-300">La reserva venció.</p>
-          <p className="mt-1 text-xs text-slate-500">Los productos vuelven a estar disponibles.</p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Los productos vuelven a estar disponibles.</p>
           <Button className="mt-3 bg-violet-600 text-white hover:bg-violet-700" onClick={() => navigate(studentClothingHomePath())}>Volver a la tienda</Button>
         </div>
       )}
 
       {/* Resumen financiero */}
       <div className="rounded-xl border border-slate-200 overflow-hidden dark:border-slate-700">
-        <div className="bg-slate-50 px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:bg-slate-800">Resumen</div>
+        <div className="bg-slate-50 px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:bg-slate-800 dark:text-slate-400">Resumen</div>
         <div className="divide-y divide-slate-100 dark:divide-slate-800">
           <Row label="Total" value={ARS(fullTotal)} />
           <Row label="Cobrado" value={ARS(totalCharged)} accent />
@@ -429,8 +429,8 @@ function DetailInner() {
             {order.deliveryMethod === 'HomeDelivery' ? 'Envío a domicilio' : 'Retiro en la institución'}
           </p>
           {order.deliveryAddressFormatted && <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">{order.deliveryAddressFormatted}</p>}
-          {order.deliveryZoneSnapshot && <p className="mt-0.5 text-xs text-slate-500">Zona: {order.deliveryZoneSnapshot}</p>}
-          {order.deliveryInstructions && <p className="mt-0.5 text-xs text-slate-500">Nota: {order.deliveryInstructions}</p>}
+          {order.deliveryZoneSnapshot && <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Zona: {order.deliveryZoneSnapshot}</p>}
+          {order.deliveryInstructions && <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Nota: {order.deliveryInstructions}</p>}
         </div>
       )}
 
@@ -544,7 +544,7 @@ function DetailInner() {
           {showPaymentMethodsNotice && (
             <div className="rounded-xl border border-slate-200 bg-white p-4 text-center dark:border-slate-700 dark:bg-slate-800">
               <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">No hay métodos de pago disponibles en este momento.</p>
-              <p className="mt-1 text-xs text-slate-500">La institución va a habilitar el pago en breve.</p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">La institución va a habilitar el pago en breve.</p>
             </div>
           )}
         </div>
@@ -553,13 +553,13 @@ function DetailInner() {
       {/* Productos */}
       {order.items && order.items.length > 0 && (
         <div className="rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
-          <div className="bg-slate-50 px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:bg-slate-800">Productos</div>
+          <div className="bg-slate-50 px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:bg-slate-800 dark:text-slate-400">Productos</div>
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {order.items.map((item, i) => (
               <div key={i} className="flex items-center justify-between gap-3 px-4 py-3">
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-slate-900 dark:text-white">{item.productName}{item.variantName ? ` · ${item.variantName}` : ''}</p>
-                  {item.personalizationText && <p className="text-xs text-slate-500">{item.personalizationText}</p>}
+                  {item.personalizationText && <p className="text-xs text-slate-500 dark:text-slate-400">{item.personalizationText}</p>}
                 </div>
                 <div className="text-right shrink-0">
                   <p className="text-sm font-black text-slate-900 dark:text-white">{ARS(item.subtotal)}</p>
@@ -582,7 +582,7 @@ function DetailInner() {
           <Button onClick={() => navigate(studentClothingHomePath())} className="flex-1 bg-violet-600 text-white hover:bg-violet-700">Volver a la tienda</Button>
         </div>
         {isPending && paid > 0 && (
-          <p className="text-center text-xs text-slate-500">
+          <p className="text-center text-xs text-slate-500 dark:text-slate-400">
             Este pedido tiene pagos realizados. La cancelación puede requerir un reembolso.
           </p>
         )}

@@ -168,7 +168,7 @@ export function EducativaCommissionClassesPage() {
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Editar horario' : 'Agregar horario recurrente'}>
         <div className="space-y-4 px-5 py-4 sm:px-6">
           {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600 dark:bg-red-950/40 dark:text-red-400">{error}</p>}
-          <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500 dark:bg-slate-800">
+          <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500 dark:bg-slate-800 dark:text-slate-400">
             Un solo registro representa la clase TODAS las semanas dentro del período de la comisión. Se permiten varios horarios incluso el mismo día.
           </p>
           <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400">Día *</label>

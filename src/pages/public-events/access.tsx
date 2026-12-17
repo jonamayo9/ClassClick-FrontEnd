@@ -599,7 +599,7 @@ function PaymentMethodOption(props: {
             ref={fileRef}
             type="file"
             accept="image/png,image/jpeg,application/pdf"
-            className="block w-full text-xs text-slate-500 file:mr-2 file:rounded-lg file:border-0 file:bg-violet-600 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white"
+            className="block w-full text-xs text-slate-500 file:mr-2 file:rounded-lg file:border-0 file:bg-violet-600 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white dark:text-slate-400"
             onChange={(e) => props.onPickFile(e.target.files?.[0] ?? null)}
           />
           <p className="mt-1 text-[11px] text-slate-400">Subí el comprobante de la transferencia (máx. 5 MB, imagen o PDF).</p>

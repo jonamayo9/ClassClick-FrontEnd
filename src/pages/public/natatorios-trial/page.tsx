@@ -249,7 +249,7 @@ export function NatatoriosPublicTrialPage() {
                         <p className="font-bold text-slate-900 dark:text-white">{activity.activityName}</p>
                         <Badge variant={activity.isPaid ? 'warning' : 'success'}>{activity.isPaid ? `${activity.currency} ${activity.price}` : 'Gratis'}</Badge>
                       </div>
-                      {activity.description && <p className="mt-1 text-xs text-slate-500">{activity.description}</p>}
+                      {activity.description && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{activity.description}</p>}
                       <p className="mt-2 text-[11px] font-semibold text-cyan-600">{activity.schedules.filter((schedule) => schedule.isAvailable).length} horario(s) disponible(s)</p>
                     </button>
                   ))}
@@ -274,18 +274,18 @@ export function NatatoriosPublicTrialPage() {
             {selectedActivity && selectedSchedule && (
               <Card className="p-5">
                 <h2 className="text-lg font-bold text-slate-900 dark:text-white">Tus datos</h2>
-                <p className="text-xs text-slate-500">No se crea una cuenta ni un socio automáticamente.</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">No se crea una cuenta ni un socio automáticamente.</p>
                 <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div><label className="mb-1 block text-xs font-semibold text-slate-500">Nombre *</label><Input value={form.firstName} onChange={(event) => setForm({ ...form, firstName: event.target.value })} /></div>
-                  <div><label className="mb-1 block text-xs font-semibold text-slate-500">Apellido *</label><Input value={form.lastName} onChange={(event) => setForm({ ...form, lastName: event.target.value })} /></div>
-                  <div><label className="mb-1 block text-xs font-semibold text-slate-500">DNI</label><Input value={form.dni} onChange={(event) => setForm({ ...form, dni: event.target.value })} /></div>
-                  <div><label className="mb-1 block text-xs font-semibold text-slate-500">Teléfono *</label><Input value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} /></div>
-                  <div><label className="mb-1 block text-xs font-semibold text-slate-500">Email</label><Input type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></div>
-                  <div><label className="mb-1 block text-xs font-semibold text-slate-500">Fecha de nacimiento</label><Input type="date" value={form.birthDate} onChange={(event) => setForm({ ...form, birthDate: event.target.value })} /></div>
-                  <div><label className="mb-1 block text-xs font-semibold text-slate-500">Responsable (menores)</label><Input value={form.responsibleName} onChange={(event) => setForm({ ...form, responsibleName: event.target.value })} /></div>
-                  <div><label className="mb-1 block text-xs font-semibold text-slate-500">Teléfono responsable</label><Input value={form.responsiblePhone} onChange={(event) => setForm({ ...form, responsiblePhone: event.target.value })} /></div>
+                  <div><label className="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">Nombre *</label><Input value={form.firstName} onChange={(event) => setForm({ ...form, firstName: event.target.value })} /></div>
+                  <div><label className="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">Apellido *</label><Input value={form.lastName} onChange={(event) => setForm({ ...form, lastName: event.target.value })} /></div>
+                  <div><label className="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">DNI</label><Input value={form.dni} onChange={(event) => setForm({ ...form, dni: event.target.value })} /></div>
+                  <div><label className="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">Teléfono *</label><Input value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} /></div>
+                  <div><label className="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">Email</label><Input type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></div>
+                  <div><label className="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">Fecha de nacimiento</label><Input type="date" value={form.birthDate} onChange={(event) => setForm({ ...form, birthDate: event.target.value })} /></div>
+                  <div><label className="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">Responsable (menores)</label><Input value={form.responsibleName} onChange={(event) => setForm({ ...form, responsibleName: event.target.value })} /></div>
+                  <div><label className="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">Teléfono responsable</label><Input value={form.responsiblePhone} onChange={(event) => setForm({ ...form, responsiblePhone: event.target.value })} /></div>
                 </div>
-                <div className="mt-3"><label className="mb-1 block text-xs font-semibold text-slate-500">Observaciones</label><Textarea rows={2} value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} /></div>
+                <div className="mt-3"><label className="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">Observaciones</label><Textarea rows={2} value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} /></div>
                 {error && <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-600 dark:bg-rose-950/40 dark:text-rose-300">{error}</p>}
                 {selectedActivity.isPaid && (
                   <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs font-medium text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">

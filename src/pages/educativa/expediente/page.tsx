@@ -127,7 +127,7 @@ export function EducativaExpedientePage() {
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-sm">
               <thead><tr className="border-b text-left text-xs uppercase text-slate-500 dark:text-slate-400"><th className="py-2">Formación</th><th>Comisión</th><th>Estado</th><th>Situación</th><th>Alta</th></tr></thead>
-              <tbody>{enrollments.map((e) => <tr key={e.id} className="border-b border-slate-100 dark:border-slate-800"><td className="py-2">{e.trainingName}<div className="text-xs text-slate-500">{e.categoryName}</div></td><td>{e.commissionName}</td><td><Badge variant="info">{e.status}</Badge></td><td>{e.academicSituation}</td><td>{date(e.enrolledAtUtc)}</td></tr>)}</tbody>
+              <tbody>{enrollments.map((e) => <tr key={e.id} className="border-b border-slate-100 dark:border-slate-800"><td className="py-2">{e.trainingName}<div className="text-xs text-slate-500 dark:text-slate-400">{e.categoryName}</div></td><td>{e.commissionName}</td><td><Badge variant="info">{e.status}</Badge></td><td>{e.academicSituation}</td><td>{date(e.enrolledAtUtc)}</td></tr>)}</tbody>
             </table>
           </div>
         )}

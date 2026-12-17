@@ -197,7 +197,7 @@ export function NatatoriosBalancesPage() {
                   <div key={transaction.id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{creditTypeLabel[transaction.transactionType]}</p>
-                      <p className="text-xs text-slate-500">{transaction.reason || 'Sin motivo'} · {dateTime(transaction.createdAtUtc)}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{transaction.reason || 'Sin motivo'} · {dateTime(transaction.createdAtUtc)}</p>
                       {transaction.createdByUserName && <p className="text-[11px] text-slate-400">{transaction.createdByUserName}</p>}
                     </div>
                     <div className="text-right">
@@ -262,7 +262,7 @@ export function NatatoriosBalancesPage() {
             </>
           )}
           <div><FieldLabel>Motivo</FieldLabel><Textarea rows={2} value={reason} onChange={(e) => setReason(e.target.value)} /></div>
-          <p className="text-xs text-slate-500">Saldo disponible: {money(balance?.availableAmount ?? 0)}. Las operaciones quedan auditadas.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Saldo disponible: {money(balance?.availableAmount ?? 0)}. Las operaciones quedan auditadas.</p>
         </div>
       </Modal>
     </div>

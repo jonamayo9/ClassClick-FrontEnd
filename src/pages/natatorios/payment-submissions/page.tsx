@@ -274,12 +274,12 @@ export function NatatoriosPaymentSubmissionsPage() {
                     <Badge variant={STATUS_TONE[item.status]}>{STATUS_LABEL[item.status]}</Badge>
                     {item.familyGroupName && <Badge variant="info">{item.familyGroupName}</Badge>}
                   </div>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {item.memberCount} socio(s) · {item.chargeCount} cuota(s) · Total {money(item.totalAmount)} · Declarado {money(item.declaredAmount)}
                   </p>
                   <p className="text-[11px] text-slate-400">{dateTime(item.createdAtUtc)}</p>
                 </div>
-                <div className="text-right text-xs text-slate-500">
+                <div className="text-right text-xs text-slate-500 dark:text-slate-400">
                   <p>{item.proofCount} comprobante(s)</p>
                   {item.excessAmount > 0 && <p className="text-amber-600">Excedente {money(item.excessAmount)}</p>}
                   {item.receivedAmount != null && <p>Recibido {money(item.receivedAmount)}</p>}
@@ -322,7 +322,7 @@ export function NatatoriosPaymentSubmissionsPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{detail.submittedByUserName}</p>
-                <p className="text-xs text-slate-500">{detail.familyGroupName || 'Sin grupo familiar'} · {dateTime(detail.createdAtUtc)}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{detail.familyGroupName || 'Sin grupo familiar'} · {dateTime(detail.createdAtUtc)}</p>
               </div>
               <Badge variant={STATUS_TONE[detail.status]}>{STATUS_LABEL[detail.status]}</Badge>
             </div>
@@ -341,7 +341,7 @@ export function NatatoriosPaymentSubmissionsPage() {
                   <div key={item.chargeId} className="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-800">
                     <div>
                       <p className="font-semibold text-slate-800 dark:text-slate-100">{item.memberFullName}</p>
-                      <p className="text-xs text-slate-500">Cuota {item.periodMonth}/{item.periodYear}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Cuota {item.periodMonth}/{item.periodYear}</p>
                     </div>
                     <span className="font-semibold">{money(item.amount)}</span>
                   </div>
@@ -391,7 +391,7 @@ export function NatatoriosPaymentSubmissionsPage() {
         <div className="space-y-3 p-5 sm:p-6">
           {formError && <FormError message={formError} />}
           <div><FieldLabel required>Importe recibido</FieldLabel><Input type="number" min="0" step="0.01" value={receivedAmount} onChange={(event) => setReceivedAmount(event.target.value)} /></div>
-          <p className="text-xs text-slate-500">Total de cuotas: {money(detailTotal)} · Excedente calculado: {money(computedExcess)}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Total de cuotas: {money(detailTotal)} · Excedente calculado: {money(computedExcess)}</p>
 
           {computedExcess > 0 && (
             <>
@@ -430,7 +430,7 @@ export function NatatoriosPaymentSubmissionsPage() {
         <div className="space-y-3 p-5 sm:p-6">
           {formError && <FormError message={formError} />}
           <div><FieldLabel required>Motivo</FieldLabel><Textarea rows={3} value={rejectReason} onChange={(event) => setRejectReason(event.target.value)} /></div>
-          <p className="text-xs text-slate-500">Las cuotas permanecerán pendientes y el comprobante se conservará.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Las cuotas permanecerán pendientes y el comprobante se conservará.</p>
         </div>
       </Modal>
     </div>

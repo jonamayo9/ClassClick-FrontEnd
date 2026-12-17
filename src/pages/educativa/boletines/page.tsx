@@ -182,7 +182,7 @@ function BoletinesInner() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-slate-200 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:border-slate-700">
+                <tr className="border-b border-slate-200 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:border-slate-700 dark:text-slate-400">
                   <th className="px-4 py-3">Alumno</th>
                   <th className="px-4 py-3">Comisión</th>
                   <th className="px-4 py-3">Período</th>
@@ -225,7 +225,7 @@ function BoletinesInner() {
             </div>
             <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-700">
               <table className="w-full text-sm">
-                <thead><tr className="bg-slate-50 text-left text-xs uppercase text-slate-500 dark:bg-slate-800"><th className="px-3 py-2">Materia</th><th className="px-3 py-2">Evaluación</th><th className="px-3 py-2 text-center">Nota</th><th className="px-3 py-2 text-center">Máx.</th><th className="px-3 py-2">Estado</th></tr></thead>
+                <thead><tr className="bg-slate-50 text-left text-xs uppercase text-slate-500 dark:bg-slate-800 dark:text-slate-400"><th className="px-3 py-2">Materia</th><th className="px-3 py-2">Evaluación</th><th className="px-3 py-2 text-center">Nota</th><th className="px-3 py-2 text-center">Máx.</th><th className="px-3 py-2">Estado</th></tr></thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {detail.items.map((i, idx) => (
                     <tr key={idx}>

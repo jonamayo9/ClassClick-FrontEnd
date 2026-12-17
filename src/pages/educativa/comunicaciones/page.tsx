@@ -399,7 +399,7 @@ export function EducativaCommunicationsPage() {
               <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 {(settingsQuery.data ?? []).map((s) => (
                   <div key={s.type} className="flex items-center justify-between gap-3 px-4 py-3">
-                    <div><p className="font-bold text-slate-800 dark:text-slate-100">{s.label}</p><p className="text-xs text-slate-500">{s.type}{s.isOperational ? ' · operativa' : ''}</p></div>
+                    <div><p className="font-bold text-slate-800 dark:text-slate-100">{s.label}</p><p className="text-xs text-slate-500 dark:text-slate-400">{s.type}{s.isOperational ? ' · operativa' : ''}</p></div>
                     <Button size="sm" variant={s.isEnabled ? 'outline' : 'primary'} onClick={() => toggleSetting.mutate(s)}>{s.isEnabled ? 'Desactivar' : 'Activar'}</Button>
                   </div>
                 ))}

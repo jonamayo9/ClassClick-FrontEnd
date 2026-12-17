@@ -160,7 +160,7 @@ export default function SponsorsPage() {
                         <tr key={item.id} className={bg}>
                           <td className="px-4 py-3">
                             <p className="font-semibold text-slate-900 dark:text-white">{item.name}</p>
-                            <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">{item.overlayText || 'Sin texto'}</p>
+                            <p className="mt-0.5 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">{item.overlayText || 'Sin texto'}</p>
                           </td>
                           <td className="px-4 py-3">
                             <img src={item.imageUrl} alt={item.name}
@@ -211,7 +211,7 @@ export default function SponsorsPage() {
                         className="h-16 w-24 shrink-0 rounded-xl border border-slate-200 object-cover dark:border-slate-700" />
                       <div className="min-w-0 flex-1">
                         <p className="font-semibold text-slate-900 dark:text-white">{item.name}</p>
-                        <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">{item.overlayText || 'Sin texto'}</p>
+                        <p className="mt-0.5 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">{item.overlayText || 'Sin texto'}</p>
                         <div className="mt-1.5">
                           {item.isActive
                             ? <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">Activo</span>
@@ -222,7 +222,7 @@ export default function SponsorsPage() {
                     </div>
                     <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
                       <div className="flex items-center gap-1">
-                        <span className="text-xs text-slate-500">Orden {item.displayOrder}</span>
+                        <span className="text-xs text-slate-500 dark:text-slate-400">Orden {item.displayOrder}</span>
                         <button type="button" onClick={() => handleMove(item.id, -1)}
                           disabled={index === 0 || movingId === item.id}
                           className="rounded-lg border border-slate-300 p-1 hover:bg-slate-50 disabled:opacity-30 dark:border-slate-600 dark:hover:bg-slate-800">
@@ -382,8 +382,8 @@ function CreateSponsorCard({ sponsors, mutation, toast }: {
         <div>
           <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Imagen</label>
           <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => handleImage(e.target.files)}
-            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-xs file:font-medium file:text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:file:bg-slate-700 dark:file:text-slate-500" />
-          <p className="mt-1 text-xs text-slate-500">JPG, PNG o WEBP. Máx 5 MB.</p>
+            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-xs file:font-medium file:text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:file:bg-slate-700 dark:file:text-slate-400" />
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">JPG, PNG o WEBP. Máx 5 MB.</p>
           {preview && (
             <img src={preview} alt="Preview" className="mt-2 h-20 w-32 rounded-xl border border-slate-200 object-cover dark:border-slate-700" />
           )}
@@ -511,7 +511,7 @@ function EditSponsorModal({ sponsor, sponsors, mutation, toast, onClose }: {
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Cambiar imagen</label>
             <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => handleImage(e.target.files)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-xs file:font-medium file:text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:file:bg-slate-700 dark:file:text-slate-500" />
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-xs file:font-medium file:text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:file:bg-slate-700 dark:file:text-slate-400" />
           </div>
 
           <label className="flex items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 dark:border-slate-700">

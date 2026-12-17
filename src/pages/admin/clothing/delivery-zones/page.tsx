@@ -61,7 +61,7 @@ function ZoneForm({
         <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Precio de envío</label>
         <Input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="3000" inputMode="decimal" />
       </div>
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-slate-500 dark:text-slate-400">
         Al menos un campo (localidad o código postal). Si una dirección coincide con varias reglas, gana el código postal específico.
       </p>
       {error && (

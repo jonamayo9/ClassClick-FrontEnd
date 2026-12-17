@@ -72,7 +72,7 @@ export function BiometricToggle() {
       <div className="flex items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-bold">Biometría</h3>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             {isEnabled
               ? 'Este dispositivo usa huella o rostro para proteger la sesión.'
               : 'Activá el acceso con huella o reconocimiento facial en este dispositivo.'}
@@ -102,14 +102,14 @@ export function BiometricToggle() {
 
       <div className="mt-4 space-y-2">
         <div className="flex items-center justify-between">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
             Dispositivos registrados
           </p>
-          {loadingCredentials && <span className="text-xs text-slate-400">Actualizando...</span>}
+          {loadingCredentials && <span className="text-xs text-slate-500 dark:text-slate-400">Actualizando...</span>}
         </div>
 
         {credentials.length === 0 ? (
-          <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500 dark:bg-slate-800">
+          <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500 dark:bg-slate-800 dark:text-slate-400">
             No hay dispositivos biométricos registrados.
           </p>
         ) : (
@@ -125,7 +125,7 @@ export function BiometricToggle() {
                     {item.deviceName || 'Dispositivo'}
                     {isCurrent && <span className="ml-2 text-xs text-emerald-500">Este</span>}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Último uso: {formatDate(item.lastUsedAtUtc)}
                   </p>
                 </div>

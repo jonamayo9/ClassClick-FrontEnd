@@ -304,7 +304,7 @@ function CompanyDetailContent() {
         </Button>
         <Card className="space-y-3 p-6">
           <p className="text-sm font-semibold text-red-600 dark:text-red-400">No se pudo cargar el detalle de la empresa.</p>
-          <p className="break-words text-xs text-slate-500">{getApiError(detailQuery.error)}</p>
+          <p className="break-words text-xs text-slate-500 dark:text-slate-400">{getApiError(detailQuery.error)}</p>
           <Button variant="outline" size="sm" onClick={() => void detailQuery.refetch()}>Reintentar</Button>
         </Card>
       </div>
@@ -451,7 +451,7 @@ function CompanyDetailContent() {
               </div>
             </div>
             {roleRows.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-slate-200 px-3 py-4 text-center text-xs text-slate-500 dark:border-slate-700">
+              <p className="rounded-xl border border-dashed border-slate-200 px-3 py-4 text-center text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">
                 Sin membresías activas.
               </p>
             ) : (
@@ -598,7 +598,7 @@ function CompanyDetailContent() {
         </div>
 
         {detail.recentInvoices.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-slate-200 px-3 py-4 text-center text-xs text-slate-500 dark:border-slate-700">
+          <p className="rounded-xl border border-dashed border-slate-200 px-3 py-4 text-center text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">
             Esta empresa todavía no tiene facturas registradas.
           </p>
         ) : (

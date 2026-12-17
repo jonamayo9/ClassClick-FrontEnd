@@ -376,14 +376,14 @@ export function NatatoriosInstructorWorkspacePage() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="font-bold text-slate-900 dark:text-white">{occurrence.activityName}</p>
-                      <p className="text-xs text-slate-500">{shortDate(occurrence.date)} · {dayLabel(occurrence.dayOfWeek)} · {scheduleTimeLabel(occurrence.startTime, occurrence.endTime)}</p>
-                      <p className="text-xs text-slate-500">{occurrence.levelName || 'Sin nivel'} · {occurrence.poolName || 'Sin pileta'}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{shortDate(occurrence.date)} · {dayLabel(occurrence.dayOfWeek)} · {scheduleTimeLabel(occurrence.startTime, occurrence.endTime)}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{occurrence.levelName || 'Sin nivel'} · {occurrence.poolName || 'Sin pileta'}</p>
                     </div>
                     <Badge variant={occurrence.status === 'Cancelled' || occurrence.status === 'AbsentCancelled' ? 'danger' : 'success'}>
                       {OCCURRENCE_STATUS_LABELS[occurrence.status] ?? occurrence.status}
                     </Badge>
                   </div>
-                  <p className="mt-2 text-xs text-slate-500">{occurrence.occupied ?? 0}/{occurrence.capacity ?? 'sin cupo'} ocupados</p>
+                  <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{occurrence.occupied ?? 0}/{occurrence.capacity ?? 'sin cupo'} ocupados</p>
                   <div className="mt-3 flex flex-wrap justify-end gap-2">
                     <Button variant="outline" size="sm" onClick={() => openAttendance(occurrence)}><ClipboardList className="h-4 w-4" /> Asistencia</Button>
                     <Button className="bg-[#3478FF] text-white hover:bg-[#2563EB]" size="sm" onClick={() => openAssessment(occurrence)}><Plus className="h-4 w-4" /> Evaluar</Button>
@@ -397,7 +397,7 @@ export function NatatoriosInstructorWorkspacePage() {
               <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Novedades del período</h3>
               <div className="mt-2 space-y-1">
                 {exceptions.map((exception: NatatoriosCalendarException) => (
-                  <p key={exception.id} className="text-xs text-slate-500">
+                  <p key={exception.id} className="text-xs text-slate-500 dark:text-slate-400">
                     {shortDate(exception.date)} · {EXCEPTION_TYPE_LABELS[exception.exceptionType] ?? exception.exceptionType} · {exception.reason}
                   </p>
                 ))}
@@ -465,7 +465,7 @@ export function NatatoriosInstructorWorkspacePage() {
             <div className="divide-y divide-slate-100 dark:divide-slate-800">
               {assessments.map((assessment: NatatoriosAssessment) => (
                 <div key={assessment.id} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div><p className="font-semibold text-slate-800 dark:text-slate-100">{assessment.memberFullName}</p><p className="text-xs text-slate-500">{assessment.activityName} · {shortDate(assessment.assessmentDate)} · Nivel sugerido: {assessment.recommendedLevelName || '-'}</p></div>
+                  <div><p className="font-semibold text-slate-800 dark:text-slate-100">{assessment.memberFullName}</p><p className="text-xs text-slate-500 dark:text-slate-400">{assessment.activityName} · {shortDate(assessment.assessmentDate)} · Nivel sugerido: {assessment.recommendedLevelName || '-'}</p></div>
                   <Badge variant={assessment.status === 'Approved' ? 'success' : assessment.status === 'Rejected' ? 'danger' : 'warning'}>{ASSESSMENT_LABELS[assessment.status]}</Badge>
                 </div>
               ))}
@@ -480,7 +480,7 @@ export function NatatoriosInstructorWorkspacePage() {
             <div className="divide-y divide-slate-100 dark:divide-slate-800">
               {trials.map((booking) => (
                 <div key={booking.id} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div><p className="font-semibold text-slate-800 dark:text-slate-100">{booking.prospectFullName}</p><p className="text-xs text-slate-500">{booking.activityName} · {shortDate(booking.trialDate)} · {scheduleTimeLabel(booking.startTime, booking.endTime)}</p></div>
+                  <div><p className="font-semibold text-slate-800 dark:text-slate-100">{booking.prospectFullName}</p><p className="text-xs text-slate-500 dark:text-slate-400">{booking.activityName} · {shortDate(booking.trialDate)} · {scheduleTimeLabel(booking.startTime, booking.endTime)}</p></div>
                   <div className="flex items-center gap-2">
                     <Badge variant={booking.status === 'Confirmed' ? 'success' : 'warning'}>{TRIAL_LABELS[booking.status]}</Badge>
                     {booking.status === 'Confirmed' && (

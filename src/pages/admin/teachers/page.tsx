@@ -273,7 +273,7 @@ function TeachersPageInner() {
         ) : teachers.length === 0 ? (
           <div className="py-12 text-center">
             <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">{hasFilters ? 'Sin resultados' : 'Sin personal registrado'}</p>
-            <p className="mt-1 text-xs text-slate-500">{hasFilters ? 'Probá ajustar o limpiar los filtros.' : 'Creá el primer profesor o delegado con “Nuevo personal”.'}</p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{hasFilters ? 'Probá ajustar o limpiar los filtros.' : 'Creá el primer profesor o delegado con “Nuevo personal”.'}</p>
           </div>
         ) : (
           <>
@@ -299,7 +299,7 @@ function TeachersPageInner() {
                           <TeacherAvatar teacher={t} />
                           <div className="min-w-0">
                             <p className="truncate font-semibold text-slate-900 transition group-hover:text-blue-600 dark:text-white">{fullName(t)}</p>
-                            <p className="truncate text-xs text-slate-500">{t.email}</p>
+                            <p className="truncate text-xs text-slate-500 dark:text-slate-400">{t.email}</p>
                           </div>
                         </div>
                       </td>
@@ -326,7 +326,7 @@ function TeachersPageInner() {
                   <TeacherAvatar teacher={t} className="h-11 w-11" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{fullName(t)}</p>
-                    <p className="truncate text-xs text-slate-500">{t.email}</p>
+                    <p className="truncate text-xs text-slate-500 dark:text-slate-400">{t.email}</p>
                     <div className="mt-1 flex items-center gap-1.5"><RoleBadges teacher={t} /><StatusBadge active={t.isActive} /></div>
                   </div>
                   <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
@@ -440,7 +440,7 @@ function TeachersPageInner() {
                 ))}
               </div>
             )}
-            <p className="text-xs text-slate-500">Los cursos inactivos ya asociados se conservan y no se pueden modificar.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Los cursos inactivos ya asociados se conservan y no se pueden modificar.</p>
             <div className="flex justify-end gap-3 pt-2">
               <Button variant="outline" onClick={() => setAssociateTeacher(null)}>Cancelar</Button>
               <Button loading={associateMutation.isPending} className="bg-blue-600 text-white hover:bg-blue-500"

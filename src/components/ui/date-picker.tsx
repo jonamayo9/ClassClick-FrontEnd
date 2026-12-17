@@ -298,7 +298,7 @@ export function DatePicker({ value, onChange, placeholder = 'Seleccionar fecha',
           </div>
           {/* Year scroll list */}
           <div className="border-t border-slate-200 pt-3 dark:border-slate-700">
-            <p className="mb-2 text-xs font-semibold text-slate-500">Año</p>
+            <p className="mb-2 text-xs font-semibold text-slate-500 dark:text-slate-400">Año</p>
             <div ref={yearScrollRef} className="flex flex-wrap gap-1.5 max-h-[180px] overflow-y-auto">
               {years.map((y) => {
                 const isCurrent = pickerMonth.getFullYear() === y
@@ -480,11 +480,11 @@ export function TimePicker({ value, onChange, minuteStep = 5, className, placeho
     <PickerSurface open={open} onOpenChange={(next) => { setOpen(next); if (next) { setDraftHour(hour); setDraftMinute(minute) } }} trigger={trigger} title="Elegir horario">
       <div className="flex gap-3">
         <div className="flex-1">
-          <label className="mb-1.5 block text-xs font-semibold text-slate-500">Hora</label>
+          <label className="mb-1.5 block text-xs font-semibold text-slate-500 dark:text-slate-400">Hora</label>
           <SelectField value={draftHour} onValueChange={setDraftHour} options={hours} placeholder="--" contentClassName="min-w-[5rem]" />
         </div>
         <div className="flex-1">
-          <label className="mb-1.5 block text-xs font-semibold text-slate-500">Minutos</label>
+          <label className="mb-1.5 block text-xs font-semibold text-slate-500 dark:text-slate-400">Minutos</label>
           <SelectField value={draftMinute} onValueChange={setDraftMinute} options={minutes} placeholder="--" contentClassName="min-w-[5rem]" />
         </div>
       </div>

@@ -238,8 +238,8 @@ export function NatatoriosMemberDetailPage() {
                     <tr key={enrollment.id}>
                       <td className="px-4 py-3 font-semibold text-slate-800 dark:text-slate-100">{enrollment.activityName}</td>
                       <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{enrollment.levelName || '-'}</td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{enrollment.schedulesSummary || 'Sin horario fijo'}</td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{shortDate(enrollment.startDate)}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{enrollment.schedulesSummary || 'Sin horario fijo'}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{shortDate(enrollment.startDate)}</td>
                       <td className="px-4 py-3"><StatusBadge status={enrollment.status} label={enrollmentStatusLabel[enrollment.status]} /></td>
                     </tr>
                   ))}
@@ -318,7 +318,7 @@ export function NatatoriosMemberDetailPage() {
                   {contractsQuery.data?.items.map((contract) => (
                     <tr key={contract.id}>
                       <td className="px-4 py-3 font-semibold text-slate-800 dark:text-slate-100">{contract.planName}</td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{shortDate(contract.startDate)} — {shortDate(contract.endDate)}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{shortDate(contract.startDate)} — {shortDate(contract.endDate)}</td>
                       <td className="px-4 py-3">{money(contract.monthlyPriceSnapshot, contract.currency)}</td>
                       <td className="px-4 py-3">{money(contract.outstandingAmount, contract.currency)}</td>
                       <td className="px-4 py-3"><StatusBadge status={contract.status} label={contractStatusLabel[contract.status]} /></td>
@@ -336,7 +336,7 @@ export function NatatoriosMemberDetailPage() {
           <Card className="space-y-4 p-5">
             <div>
               <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Método de asistencia</h3>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 SuperAdmin define qué métodos están disponibles para la institución. El administrador elige el del socio.
               </p>
             </div>
@@ -429,7 +429,7 @@ export function NatatoriosMemberDetailPage() {
                         <td className="px-4 py-3">{money(charge.totalAmount, charge.currency)}</td>
                         <td className="px-4 py-3">{money(charge.paidAmount, charge.currency)}</td>
                         <td className="px-4 py-3">{money(charge.outstandingAmount, charge.currency)}</td>
-                        <td className="px-4 py-3 text-xs text-slate-500">{shortDate(charge.dueDate)}</td>
+                        <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{shortDate(charge.dueDate)}</td>
                         <td className="px-4 py-3"><StatusBadge status={charge.status} label={chargeStatusLabel[charge.status]} /></td>
                       </tr>
                     ))}
@@ -459,7 +459,7 @@ export function NatatoriosMemberDetailPage() {
                   <div key={payment.id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <p className="font-semibold text-slate-800 dark:text-slate-100">{money(payment.amount, payment.currency)}</p>
-                      <p className="text-xs text-slate-500">{paymentMethodLabel[payment.paymentMethod]} · {dateTime(payment.paidAtUtc ?? payment.createdAtUtc)}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{paymentMethodLabel[payment.paymentMethod]} · {dateTime(payment.paidAtUtc ?? payment.createdAtUtc)}</p>
                     </div>
                     <StatusBadge status={payment.status} label={paymentStatusLabel[payment.status]} />
                   </div>

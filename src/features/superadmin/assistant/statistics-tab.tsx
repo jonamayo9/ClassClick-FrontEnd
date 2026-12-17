@@ -123,7 +123,7 @@ function UsageBreakdownTable({
 }) {
   return (
     <div>
-      <h4 className="text-xs font-bold text-slate-500">{title}</h4>
+      <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400">{title}</h4>
       <div className="mt-2 space-y-2">
         {rows.length === 0 ? (
           <p className="text-xs text-slate-400">Sin consumo en el período.</p>

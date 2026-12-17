@@ -132,7 +132,7 @@ function CommercialBillingContent() {
         <h1 className="text-xl font-black sm:text-2xl">Configuración comercial</h1>
         <Card className="space-y-3 p-6">
           <p className="text-sm font-semibold text-red-600 dark:text-red-400">No se pudieron cargar las empresas.</p>
-          <p className="text-xs text-slate-500">{getApiError(companiesError)}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{getApiError(companiesError)}</p>
           <Button variant="outline" size="sm" onClick={() => void refetchCompanies()}>Reintentar</Button>
         </Card>
       </div>
@@ -147,7 +147,7 @@ function CommercialBillingContent() {
       </div>
 
       <Card className="p-4">
-        <label className="block space-y-1 text-xs font-semibold text-slate-500">
+        <label className="block space-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
           Empresa
           <Select value={companyId} onChange={(e) => setCompanyId(e.target.value)} className="w-full sm:max-w-md">
             <option value="">Seleccionar empresa</option>
@@ -161,7 +161,7 @@ function CommercialBillingContent() {
       {companyId && settingsQuery.isError && (
         <Card className="space-y-3 p-6">
           <p className="text-sm font-semibold text-red-600">No se pudo cargar la configuración comercial.</p>
-          <p className="text-xs text-slate-500">{getApiError(settingsQuery.error)}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{getApiError(settingsQuery.error)}</p>
           <Button variant="outline" size="sm" onClick={() => void settingsQuery.refetch()}>Reintentar</Button>
         </Card>
       )}
@@ -169,41 +169,41 @@ function CommercialBillingContent() {
       {companyId && settingsQuery.isSuccess && (
         <Card className="space-y-4 p-5">
           <div className="grid gap-4 md:grid-cols-2">
-            <label className="space-y-1 text-xs font-semibold text-slate-500">
+            <label className="space-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
               Modalidad
               <Select value={String(form.billingMode)} onChange={(e) => setForm({ ...form, billingMode: Number(e.target.value) })} className="w-full">
                 {MODES.map((m) => <option key={m.value} value={String(m.value)}>{m.label}</option>)}
               </Select>
             </label>
-            <label className="space-y-1 text-xs font-semibold text-slate-500">
+            <label className="space-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
               Nombre del plan
               <Input value={form.planName} onChange={(e) => setForm({ ...form, planName: e.target.value })} placeholder="Plan mensual" />
             </label>
-            <label className="space-y-1 text-xs font-semibold text-slate-500">
+            <label className="space-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
               Importe mensual
               <Input type="number" min={0} step="0.01" value={form.monthlyAmount} onChange={(e) => setForm({ ...form, monthlyAmount: Number(e.target.value) })} />
             </label>
-            <label className="space-y-1 text-xs font-semibold text-slate-500">
+            <label className="space-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
               Moneda
               <Input value={form.currency} maxLength={3} onChange={(e) => setForm({ ...form, currency: e.target.value.toUpperCase() })} />
             </label>
-            <label className="space-y-1 text-xs font-semibold text-slate-500">
+            <label className="space-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
               Día de generación
               <Input type="number" min={1} max={31} value={form.generationDay} onChange={(e) => setForm({ ...form, generationDay: Number(e.target.value) })} />
             </label>
-            <label className="space-y-1 text-xs font-semibold text-slate-500">
+            <label className="space-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
               Días de gracia
               <Input type="number" min={0} value={form.graceDays} onChange={(e) => setForm({ ...form, graceDays: Number(e.target.value) })} />
             </label>
-            <label className="space-y-1 text-xs font-semibold text-slate-500">
+            <label className="space-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
               Alias transferencia
               <Input value={form.classClickAlias} onChange={(e) => setForm({ ...form, classClickAlias: e.target.value })} />
             </label>
-            <label className="space-y-1 text-xs font-semibold text-slate-500">
+            <label className="space-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
               CBU/CVU
               <Input value={form.classClickCbu} onChange={(e) => setForm({ ...form, classClickCbu: e.target.value })} />
             </label>
-            <label className="space-y-1 text-xs font-semibold text-slate-500 md:col-span-2">
+            <label className="space-y-1 text-xs font-semibold text-slate-500 md:col-span-2 dark:text-slate-400">
               Titular de la cuenta
               <Input value={form.classClickHolder} onChange={(e) => setForm({ ...form, classClickHolder: e.target.value })} />
             </label>
@@ -230,7 +230,7 @@ function CommercialBillingContent() {
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4 dark:border-slate-700">
-            <p className="text-xs text-slate-500">Actualizado: {settingsQuery.data?.updatedAtUtc ? new Date(settingsQuery.data.updatedAtUtc).toLocaleString('es-AR') : 'Sin configurar'}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Actualizado: {settingsQuery.data?.updatedAtUtc ? new Date(settingsQuery.data.updatedAtUtc).toLocaleString('es-AR') : 'Sin configurar'}</p>
             <Button loading={mutation.isPending} onClick={() => mutation.mutate()} className="bg-slate-800 text-white hover:bg-slate-700">
               Guardar configuración
             </Button>

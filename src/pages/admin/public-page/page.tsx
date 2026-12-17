@@ -445,7 +445,7 @@ function PublicPageInner() {  const toast = useToast()
           {isEnabled ? (
             <span className="rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-bold text-emerald-300">Publicada</span>
           ) : (
-            <span className="rounded-full bg-slate-500/20 px-3 py-1 text-xs font-bold text-slate-500">Borrador</span>
+            <span className="rounded-full bg-slate-500/20 px-3 py-1 text-xs font-bold text-slate-500 dark:text-slate-400">Borrador</span>
           )}
         </div>
       </div>
@@ -471,14 +471,14 @@ function PublicPageInner() {  const toast = useToast()
                 <label className="mb-1 block text-xs font-semibold text-slate-600">Título principal</label>
                 <Input value={headline} onChange={(e) => { setHeadline(e.target.value); setDirty(true) }}
                   placeholder="Formando deportistas dentro y fuera de la cancha" maxLength={200} />
-                <p className="mt-1 text-xs text-slate-500">{headline.length}/200</p>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{headline.length}/200</p>
               </div>
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-600">Descripción</label>
                 <textarea value={description} onChange={(e) => { setDescription(e.target.value); setDirty(true) }}
                   className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white" rows={3}
                   placeholder="Contá brevemente qué ofrece tu institución." maxLength={2000} />
-                <p className="mt-1 text-xs text-slate-500">{description.length}/2000</p>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{description.length}/2000</p>
               </div>
             </Card>
           )}
@@ -492,7 +492,7 @@ function PublicPageInner() {  const toast = useToast()
                   {(logoPreview || logoUrl) ? (
                     <img src={logoPreview || logoUrl} alt="Logo" className="h-20 w-20 rounded-xl border border-slate-200 object-cover dark:border-slate-700" />
                   ) : (
-                    <div className="flex h-20 w-20 items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-xs text-slate-500 dark:border-slate-600 dark:bg-slate-800">
+                    <div className="flex h-20 w-20 items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-xs text-slate-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400">
                       Sin logo
                     </div>
                   )}
@@ -509,13 +509,13 @@ function PublicPageInner() {  const toast = useToast()
                   )}
                   <input ref={fileRef} type="file" accept=".png,.jpg,.jpeg,.webp,.svg" className="hidden"
                     onChange={(e) => handleLogoFile(e.target.files?.[0] ?? null)} />
-                  <p className="text-xs text-slate-500">PNG, JPG, WebP o SVG. Máximo 10 MB.</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">PNG, JPG, WebP o SVG. Máximo 10 MB.</p>
                 </div>
               </Card>
 
               <Card className="p-5 space-y-4">
                 <h2 className="text-sm font-bold">Posición del logo</h2>
-                <p className="text-xs text-slate-500">Arrastrá el logo para ubicarlo donde mejor se vea.</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Arrastrá el logo para ubicarlo donde mejor se vea.</p>
                 <div className="grid grid-cols-3 gap-1">
                   {[['Arriba izq.', 15, 20], ['Arriba centro', 50, 20], ['Arriba der.', 85, 20],
                     ['Centro izq.', 15, 50], ['Centro', 50, 50], ['Centro der.', 85, 50],
@@ -527,7 +527,7 @@ function PublicPageInner() {  const toast = useToast()
                   ))}
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-xs text-slate-500">Tamaño:</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">Tamaño:</span>
                   {(['small', 'medium', 'large'] as const).map((s) => (
                     <button key={s} onClick={() => { setLogoSize(s); setDirty(true) }}
                       className={`rounded-lg px-3 py-1 text-xs font-medium transition ${logoSize === s ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400'}`}>
@@ -547,12 +547,12 @@ function PublicPageInner() {  const toast = useToast()
                   </div>
                 </div>
                 <button onClick={() => { setLogoPosX(50); setLogoPosY(50); setLogoSize('medium'); setDirty(true) }}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-500 transition hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">Restablecer posición</button>
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-500 transition hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800 dark:text-slate-400">Restablecer posición</button>
               </Card>
 
               <Card className="p-5 space-y-4">
                 <h2 className="text-sm font-bold">Imagen de portada</h2>
-                <p className="text-xs text-slate-500">Subí una foto horizontal para la cabecera. Recomendado: 1600 × 600 px.</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Subí una foto horizontal para la cabecera. Recomendado: 1600 × 600 px.</p>
                 <div className="flex flex-col items-center gap-3">
                   {(bannerPreview || bannerUrl) ? (
                     <div className="relative w-full overflow-hidden rounded-xl" style={{ aspectRatio: '21/9', maxHeight: 300 }}>
@@ -565,10 +565,10 @@ function PublicPageInner() {  const toast = useToast()
                       </div>
                     </div>
                   ) : (
-                    <div className="flex w-full items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 py-12 text-xs text-slate-500 dark:border-slate-600 dark:bg-slate-800"
+                    <div className="flex w-full items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 py-12 text-xs text-slate-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400"
                       style={{ aspectRatio: '21/9' }}>Sin imagen de portada</div>
                   )}
-                  <p className="text-xs text-slate-500">Mové el punto para elegir qué parte destacar.</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Mové el punto para elegir qué parte destacar.</p>
                   {bannerPreview && bannerPreview !== bannerUrl && (
                     <div className="flex gap-2">
                       <Button size="sm" onClick={handleUploadBanner} loading={bannerUploading} className="bg-indigo-600 text-white">Subir banner</Button>
@@ -599,7 +599,7 @@ function PublicPageInner() {  const toast = useToast()
                         visualStyle === s.id ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950' : 'border-slate-200 dark:border-slate-700'
                       }`}>
                       <p className="font-bold">{s.label}</p>
-                      <p className="text-xs text-slate-500 mt-0.5">{s.desc}</p>
+                      <p className="text-xs text-slate-500 mt-0.5 dark:text-slate-400">{s.desc}</p>
                     </button>
                   ))}
                 </div>
@@ -631,11 +631,11 @@ function PublicPageInner() {  const toast = useToast()
                     className="rounded border-slate-300" />
                   Mostrar actividades en la página pública
                 </label>
-                <p className="text-xs text-slate-500">Los cursos seleccionados se mostrarán en tu página pública.</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Los cursos seleccionados se mostrarán en tu página pública.</p>
                 {showActivities && (
                   <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
                     {allCourses.filter((c: any) => c.isActive).length === 0 && (
-                      <p className="text-xs text-slate-500">No hay cursos creados.</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">No hay cursos creados.</p>
                     )}
                     {allCourses.filter((c: any) => c.isActive).map((c: any) => {
                       const pending = courseCoverFiles[c.id]
@@ -693,11 +693,11 @@ function PublicPageInner() {  const toast = useToast()
                       className="rounded border-slate-300" />
                     Mostrar sponsors en la página pública
                   </label>
-                  <p className="text-xs text-slate-500">Los sponsors activos de tu institución se mostrarán debajo de la galería.</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Los sponsors activos de tu institución se mostrarán debajo de la galería.</p>
                   {activeSponsors.length === 0 ? (
-                    <p className="text-xs text-slate-500">No hay sponsors activos para mostrar.</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">No hay sponsors activos para mostrar.</p>
                   ) : (
-                    <p className="text-xs text-slate-500">{activeSponsors.length} sponsor(s) activo(s).</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{activeSponsors.length} sponsor(s) activo(s).</p>
                   )}
                 </Card>
               )}
@@ -708,7 +708,7 @@ function PublicPageInner() {  const toast = useToast()
           {activeTab === 'galeria' && (
             <Card className="p-5 space-y-4">
               <h2 className="text-sm font-bold">Galería de imágenes</h2>
-              <p className="text-xs text-slate-500">Mostrá fotos de tu institución, eventos o actividades. Máximo 10 imágenes.</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Mostrá fotos de tu institución, eventos o actividades. Máximo 10 imágenes.</p>
               {galleryImages.length > 0 && (
                 <div className="grid grid-cols-3 gap-2">
                   {galleryImages.map((img: any) => (
@@ -773,7 +773,7 @@ function PublicPageInner() {  const toast = useToast()
 
               <Card className="p-5 space-y-4">
                 <h2 className="text-sm font-bold">Formulario de consultas</h2>
-                <p className="text-xs text-slate-500">Configurá los campos del formulario. Los visitantes completan estos campos antes de enviar un WhatsApp.</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Configurá los campos del formulario. Los visitantes completan estos campos antes de enviar un WhatsApp.</p>
 
                 {/* WhatsApp field - always required, always present */}
                 {(() => {
@@ -842,7 +842,7 @@ function PublicPageInner() {  const toast = useToast()
                               <span className="ml-1 text-xs font-semibold text-slate-700 dark:text-slate-300">{field.label || 'Nuevo campo'}</span>
                             </div>
                             <div className="flex items-center gap-1.5">
-                              <label className="flex items-center gap-1 text-xs text-slate-500">
+                              <label className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
                                 <input type="checkbox" checked={field.enabled} onChange={(e) => {
                                   const arr = [...fields]; const f = arr.find((x: any) => x.name === field.name); if (f) f.enabled = e.target.checked; writeFields(arr)
                                 }} className="rounded border-slate-300" />
@@ -873,7 +873,7 @@ function PublicPageInner() {  const toast = useToast()
                                   <option value="checkbox">Checkbox</option>
                                 </select>
                               </div>
-                              <label className="flex shrink-0 items-center gap-1 text-xs text-slate-500">
+                              <label className="flex shrink-0 items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
                                 <input type="checkbox" checked={field.required} onChange={(e) => {
                                   const arr = [...fields]; const f = arr.find((x: any) => x.name === field.name); if (f) f.required = e.target.checked; writeFields(arr)
                                 }} className="rounded border-slate-300" disabled={!field.enabled} />
@@ -910,18 +910,18 @@ function PublicPageInner() {  const toast = useToast()
               <h2 className="mb-3 text-sm font-bold">Estado de publicación</h2>
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-slate-500">Estado:</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">Estado:</span>
                   {isEnabled ? (
                     <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-bold text--700 dark:text-emerald-400">Publicada</span>
                   ) : (
-                    <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-bold text-slate-500">Borrador</span>
+                    <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-bold text-slate-500 dark:text-slate-400">Borrador</span>
                   )}
                 </div>
                 {publishedAt && (
-                  <p className="text-xs text-slate-500">Publicada el {new Date(publishedAt).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Publicada el {new Date(publishedAt).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
                 )}
                 {companySlugLanding && (
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Vista pública: <a href={`/c/${companySlugLanding}`} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">/{companySlugLanding}</a>
                   </p>
                 )}
@@ -931,7 +931,7 @@ function PublicPageInner() {  const toast = useToast()
                   Generar QR
                 </Button>
                 {(!isEnabled || !companySlugLanding) && (
-                  <p className="mt-2 text-xs text-slate-500">
+                  <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                     {companySlugLanding
                       ? 'Publicá la página para generar su QR.'
                       : 'Configurá la dirección pública para generar su QR.'}
@@ -952,7 +952,7 @@ function PublicPageInner() {  const toast = useToast()
           </div>
 
           {companySlugLanding && (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Tu página: <a href={`/c/${companySlugLanding}`} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">/{companySlugLanding}</a>
             </p>
           )}
@@ -1206,7 +1206,7 @@ function PublicLandingPreview({
           <div className="space-y-4 p-5 sm:p-6">
             {modalCourse.description && (
               <div>
-                <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Descripción</h3>
+                <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide dark:text-slate-400">Descripción</h3>
                 <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">{modalCourse.description}</p>
               </div>
             )}
@@ -1215,17 +1215,17 @@ function PublicLandingPreview({
                 {modalCourse.teacherPhoto ? (
                   <img src={modalCourse.teacherPhoto} alt="" className="h-10 w-10 rounded-full object-cover" />
                 ) : (
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-slate-500">{modalCourse.teacherName.charAt(0)}</div>
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-slate-500 dark:text-slate-400">{modalCourse.teacherName.charAt(0)}</div>
                 )}
                 <div>
-                  <p className="text-xs text-slate-500">Profesor</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Profesor</p>
                   <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{modalCourse.teacherName}</p>
                 </div>
               </div>
             )}
             {modalCourse.schedule && modalCourse.schedule.length > 0 && (
               <div>
-                <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Horarios</h3>
+                <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide dark:text-slate-400">Horarios</h3>
                 <div className="mt-1 space-y-1">
                   {modalCourse.schedule.map((s: any, i: number) => (
                     <p key={i} className="text-sm text-slate-700 dark:text-slate-300">
@@ -1238,7 +1238,7 @@ function PublicLandingPreview({
             )}
             {modalCourse.additionalInfo && (
               <div>
-                <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Información adicional</h3>
+                <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide dark:text-slate-400">Información adicional</h3>
                 <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">{modalCourse.additionalInfo}</p>
               </div>
             )}
@@ -1306,7 +1306,7 @@ function PublicLandingPreview({
 
       {/* Footer */}
       <div className="border-t px-6 py-4 text-center" style={{ borderColor: `${colors.primary}20` }}>
-        <p className="text-xs" style={{ color: `${colors.text}80` }}>Gestionado con ClassClick</p>
+        <p className="text-xs" style={{ color: colors.text }}>Gestionado con ClassClick</p>
       </div>
     </div>
   )
@@ -1391,7 +1391,7 @@ function ConsultasSection({ slug }: { slug: string; whatsApp?: string }) {
       <Card className="p-5 space-y-3">
         <h2 className="text-sm font-bold">Consultas recibidas</h2>
         {inquiries.length === 0 ? (
-          <p className="text-xs text-slate-500">No hay consultas todavía.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">No hay consultas todavía.</p>
         ) : selected ? (
           <div className="space-y-3">
             <button onClick={() => setSelected(null)} className="text-xs text-blue-600 hover:underline">&larr; Volver al listado</button>
@@ -1399,12 +1399,12 @@ function ConsultasSection({ slug }: { slug: string; whatsApp?: string }) {
               <div className="space-y-2 text-sm">
                 {Object.entries(getAllResponses(selected)).map(([key, val]) => (
                   <div key={key}>
-                    <span className="text-xs text-slate-500 capitalize">{key}:</span>
+                    <span className="text-xs text-slate-500 capitalize dark:text-slate-400">{key}:</span>
                     <p className="text-slate-800 dark:text-slate-200">{String(val)}</p>
                   </div>
                 ))}
               </div>
-              <p className="mt-3 text-xs text-slate-500">Recibida el {new Date(selected.createdAtUtc).toLocaleString('es-AR')}</p>
+              <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">Recibida el {new Date(selected.createdAtUtc).toLocaleString('es-AR')}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               {getPhoneNumber(selected) && (
@@ -1432,7 +1432,7 @@ function ConsultasSection({ slug }: { slug: string; whatsApp?: string }) {
                     <p className="text-sm font-semibold text-slate-800 truncate dark:text-slate-200">
                       {getResponse(inq, 'name') || getResponse(inq, 'Nombre y apellido') || getResponse(inq, 'Nombre') || 'Anónimo'}
                     </p>
-                    <p className="mt-0.5 text-xs text-slate-500">
+                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                       {getPhoneNumber(inq) || ''}
                       {Object.values(getAllResponses(inq)).some(v => v.includes('actividad') || v.includes('fútbol') || v.includes('club'))
                         ? ` · ${getResponse(inq, 'activity') || getResponse(inq, 'Actividad de interés') || getResponse(inq, 'Actividad') || ''}` : ''}

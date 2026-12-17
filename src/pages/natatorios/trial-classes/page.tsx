@@ -433,8 +433,8 @@ export function NatatoriosTrialClassesPage() {
                         <p className="text-[11px] text-slate-400">{booking.dni ? `DNI ${booking.dni}` : booking.phone || booking.email || 'Sin contacto'}</p>
                         {booking.memberFullName && <p className="text-[11px] text-cyan-600">Socio: {booking.memberFullName}</p>}
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{booking.activityName}<br />{shortDate(booking.trialDate)}</td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{scheduleTimeLabel(booking.startTime, booking.endTime)}<br />{booking.poolName || ''}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{booking.activityName}<br />{shortDate(booking.trialDate)}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{scheduleTimeLabel(booking.startTime, booking.endTime)}<br />{booking.poolName || ''}</td>
                       <td className="px-4 py-3"><Badge variant={STATUS_TONE[booking.status]}>{STATUS_LABELS[booking.status]}</Badge></td>
                       <td className="px-4 py-3 text-xs">
                         <Badge variant={booking.paymentStatus === 'Paid' ? 'success' : booking.paymentStatus === 'Pending' ? 'warning' : 'default'}>
@@ -442,7 +442,7 @@ export function NatatoriosTrialClassesPage() {
                         </Badge>
                         {booking.amount > 0 && <p className="mt-1 text-slate-500">{money(booking.amount, booking.currency)}</p>}
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{booking.isPublicRequest ? 'Pública' : 'Administración'}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{booking.isPublicRequest ? 'Pública' : 'Administración'}</td>
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap justify-end gap-1">
                           {canManage && booking.status === 'Pending' && (
@@ -644,7 +644,7 @@ export function NatatoriosTrialClassesPage() {
           <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
             <span>
               <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">Crear inscripción</span>
-              <span className="block text-xs text-slate-500">Usa el horario de la clase de prueba y valida cupo.</span>
+              <span className="block text-xs text-slate-500 dark:text-slate-400">Usa el horario de la clase de prueba y valida cupo.</span>
             </span>
             <Switch checked={convertCreateEnrollment} onCheckedChange={setConvertCreateEnrollment} />
           </label>

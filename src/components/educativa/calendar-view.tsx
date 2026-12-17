@@ -80,7 +80,7 @@ export function EducativaCalendarView({ items, onManage, manageLabel = 'Gestiona
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="break-words font-bold text-slate-800 dark:text-slate-100">{item.title}</p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
                         {item.isAllDay ? 'Todo el día' : new Date(item.startsAtUtc).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}
                         {item.endsAtUtc && !item.isAllDay ? ` - ${new Date(item.endsAtUtc).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}` : ''}
                         {details.length > 0 ? ` · ${details.join(' · ')}` : ''}

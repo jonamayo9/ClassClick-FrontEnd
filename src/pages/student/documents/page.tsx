@@ -633,7 +633,7 @@ function DocumentsPageInner() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{d.title || 'Documento'}</p>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 mt-0.5 dark:text-slate-400">
                     {d.isRequired ? 'Obligatorio' : 'Opcional'} · {d.statusLabel}
                     {d.maxFiles > 1 && <span className="ml-1">({d.uploadedCount}/{d.maxFiles})</span>}
                   </p>
@@ -641,13 +641,13 @@ function DocumentsPageInner() {
                 <Badge variant={getStatusVariant(d.status)} className="shrink-0">{d.statusLabel}</Badge>
               </div>
               {d.notes && (
-                <p className="text-xs text-slate-500 bg-slate-50 rounded-xl p-2.5 dark:bg-slate-800/50 line-clamp-2">{d.notes}</p>
+                <p className="text-xs text-slate-500 bg-slate-50 rounded-xl p-2.5 dark:bg-slate-800/50 line-clamp-2 dark:text-slate-400">{d.notes}</p>
               )}
               {d.rejectionReason && (
                 <p className="text-xs text--700 bg-amber-50 rounded-xl p-2.5 dark:bg-amber-950/30 line-clamp-2">{d.rejectionReason}</p>
               )}
               {d.files.length > 0 && (
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
                   {d.files.map((f) => (
                     <span key={f.id} className="truncate max-w-[200px]">Archivo: {f.fileName}</span>
                   ))}
@@ -655,7 +655,7 @@ function DocumentsPageInner() {
                 </div>
               )}
               {!d.files.length && d.dueDate && (
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
                   <span>Vence: {formatDateSafe(d.dueDate)}</span>
                 </div>
               )}
@@ -683,7 +683,7 @@ function DocumentsPageInner() {
         <Card className="p-4 space-y-3">
           <div>
             <h2 className="text-sm font-bold text-slate-900 dark:text-white">Documentos e historial</h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Todos tus archivos, incluidos los de presentaciones anteriores.
             </p>
           </div>
@@ -697,7 +697,7 @@ function DocumentsPageInner() {
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{group.documentTypeName}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {group.totalFiles} archivo(s) · {group.currentFiles} vigente(s) · {group.historicalFiles} histórico(s)
                   </p>
                 </div>
@@ -765,7 +765,7 @@ function DocumentsPageInner() {
                   <div key={f.id} className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/50 flex items-center justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{f.fileName}</p>
-                      <p className="text-xs text-slate-500">{formatDateSafe(f.uploadedAtUtc)}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{formatDateSafe(f.uploadedAtUtc)}</p>
                     </div>
                     <div className="flex gap-2 shrink-0">
                       <Button variant="outline" size="sm"
@@ -1018,10 +1018,10 @@ function DocumentsPageInner() {
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{file.fileName}</p>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
                             {formatDateSafe(file.uploadedAtUtc)} · {formatBytes(file.sizeBytes)} · v{file.version}
                           </p>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
                             {file.status} · {originLabel(file.origin)}
                           </p>
                         </div>

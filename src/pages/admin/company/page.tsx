@@ -195,7 +195,7 @@ function CompanyPageInner() {
               </div>
               <div>
                 <p className="text-sm font-bold text-slate-900 dark:text-white">{form.name}</p>
-                {settings?.slug && <p className="text-xs text-slate-500">Slug: {settings.slug}</p>}
+                {settings?.slug && <p className="text-xs text-slate-500 dark:text-slate-400">Slug: {settings.slug}</p>}
               </div>
             </div>
 
@@ -218,7 +218,7 @@ function CompanyPageInner() {
                   />
                   <div>
                     <p className="text-sm font-semibold text-slate-900 dark:text-white">Mostrar en landing pública</p>
-                    <p className="text-xs text-slate-500">El logo de la institución aparecerá en la sección de instituciones de la página principal.</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">El logo de la institución aparecerá en la sección de instituciones de la página principal.</p>
                   </div>
                 </label>
               </div>
@@ -291,7 +291,7 @@ function CompanyPageInner() {
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 onChange={(e) => handleLogoFile(e.target.files)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-xs file:font-medium file:text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:file:bg-slate-700 dark:file:text-slate-500"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-xs file:font-medium file:text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:file:bg-slate-700 dark:file:text-slate-400"
               />
               {(logoPreview || logoUrl) && (
                 <div className="mt-3 flex items-center gap-4 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/30">
@@ -304,7 +304,7 @@ function CompanyPageInner() {
                     <p className="text-sm font-medium text-slate-900 dark:text-white">
                       {logoFile ? logoFile.name : 'Logo actual'}
                     </p>
-                    <p className="text-xs text-slate-500">JPG, PNG o WEBP. Máx 5 MB.</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">JPG, PNG o WEBP. Máx 5 MB.</p>
                   </div>
                   {logoPreview && (
                     <Button type="button" variant="outline" size="sm" className="ml-auto" onClick={() => { setLogoFile(null); setLogoPreview(null) }}>

@@ -554,7 +554,7 @@ export function NatatoriosInstructorsPage() {
           {detailQuery.isLoading ? (
             <div className="flex justify-center py-10"><Spinner /></div>
           ) : !detail ? (
-            <p className="text-xs text-slate-500">No se pudo cargar el detalle.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">No se pudo cargar el detalle.</p>
           ) : (
             <>
               <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">

@@ -126,7 +126,7 @@ export function NatatoriosCarnetCard({ carnet, loading, error, className, compac
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center dark:border-slate-700 dark:bg-slate-800/50">
             <UserX className="mx-auto h-8 w-8 text-slate-500" />
             <p className="mt-2 text-sm font-bold text-slate-700 dark:text-slate-200">Asistencia deshabilitada</p>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500">
+            <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
               Un administrador debe habilitar un método para este socio.
             </p>
           </div>

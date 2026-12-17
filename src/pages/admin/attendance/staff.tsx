@@ -388,7 +388,7 @@ export default function StaffAttendancePage() {
                   </div>
                   <div className="min-w-0">
                     <div className="truncate text-sm font-bold text-slate-900 dark:text-white">{s.fullName}</div>
-                    <div className="truncate text-xs text-slate-500">
+                    <div className="truncate text-xs text-slate-500 dark:text-slate-400">
                       {roleLabel(s.role)}
                       {s.courseNames.length > 0 && (
                         <>
@@ -411,7 +411,7 @@ export default function StaffAttendancePage() {
       )}
 
       {changedCount > 0 && (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-500 dark:text-slate-400">
           {changedCount} cambio(s) pendiente(s). Los cambios se guardan con el botón &quot;Guardar asistencia&quot;.
         </p>
       )}
@@ -420,13 +420,13 @@ export default function StaffAttendancePage() {
       <Card className="p-3 sm:p-4">
         <div>
           <h2 className="text-sm font-black">Previsualización diaria</h2>
-          <p className="mt-0.5 text-xs capitalize text-slate-500">{formatDateLong(date)}</p>
+          <p className="mt-0.5 text-xs capitalize text-slate-500 dark:text-slate-400">{formatDateLong(date)}</p>
         </div>
 
         <div className="mt-2 hidden overflow-x-auto md:block">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <tr className="text-left text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 <th className="py-1">Persona</th>
                 <th className="py-1">Estado</th>
               </tr>
@@ -499,7 +499,7 @@ export default function StaffAttendancePage() {
               </div>
             </div>
 
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
               El porcentaje de asistencia contempla todos los días del período. Los días sin asistencia registrada reducen el porcentaje.
             </p>
 
@@ -547,7 +547,7 @@ export default function StaffAttendancePage() {
               </table>
             </div>
 
-            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
+            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
               <span className="flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-sm bg-emerald-500" /> Presente</span>
               <span className="flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-sm bg-red-500" /> Ausente</span>
               <span className="flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-sm bg-amber-400" /> Sin registrar</span>

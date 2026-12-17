@@ -301,12 +301,12 @@ export function NatatoriosDiscountsPage() {
                       <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">
                         {discount.memberFullName}
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-500">
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
                         {discount.planName}
                       </td>
                       <td className="px-4 py-3">{discountTypeLabel[discount.discountType]}</td>
                       <td className="px-4 py-3 font-semibold">{discount.discountType === 'Percentage' ? `${discount.value}%` : money(discount.value)}</td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{shortDate(discount.startDate)} — {shortDate(discount.endDate)}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{shortDate(discount.startDate)} — {shortDate(discount.endDate)}</td>
                       <td className="px-4 py-3"><StatusBadge status={discount.isActive ? 'Active' : 'Inactive'} label={discount.isActive ? 'Activo' : 'Inactivo'} /></td>
                       <td className="px-4 py-3"><div className="flex justify-end gap-1"><Button variant="ghost" size="sm" onClick={() => openEditIndividual(discount)} disabled={!discount.isActive}><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="sm" onClick={() => setDeactivateTarget(discount)} disabled={!discount.isActive}><Power className="h-4 w-4 text-rose-500" /></Button></div></td>
                     </tr>
@@ -340,7 +340,7 @@ export function NatatoriosDiscountsPage() {
                   <tr key={scale.id}>
                     <td className="px-4 py-3 font-semibold">{scale.minMembers} o más</td>
                     <td className="px-4 py-3"><Badge variant="success">{scale.percentage}%</Badge></td>
-                    <td className="px-4 py-3 text-xs text-slate-500">{scale.description || '-'}</td>
+                    <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{scale.description || '-'}</td>
                     <td className="px-4 py-3"><StatusBadge status={scale.isActive ? 'Active' : 'Inactive'} label={scale.isActive ? 'Activa' : 'Inactiva'} /></td>
                     <td className="px-4 py-3"><div className="flex justify-end gap-1"><Button variant="ghost" size="sm" onClick={() => openEditFamily(scale)}><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="sm" onClick={() => toggleFamily(scale)}><Power className={`h-4 w-4 ${scale.isActive ? 'text-emerald-600' : 'text-slate-400'}`} /></Button></div></td>
                   </tr>
@@ -348,7 +348,7 @@ export function NatatoriosDiscountsPage() {
               </tbody>
             </table>
           </div>
-          <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500 dark:border-slate-800">
+          <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
             El descuento familiar se calcula con integrantes activos que tengan contrataciones activas elegibles. Si coincide con un descuento individual, se aplica el más favorable salvo configuración de acumulación.
           </div>
           <Pagination

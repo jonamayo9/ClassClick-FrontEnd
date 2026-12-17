@@ -100,7 +100,7 @@ export function DonutChart({ data, title, centerLabel, centerValue, loading, err
           {error ? (
             <p className="text-xs text-rose-500">No se pudieron cargar los datos.</p>
           ) : (
-            <p className="text-xs text-slate-500">Sin datos</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Sin datos</p>
           )}
         </div>
       </div>

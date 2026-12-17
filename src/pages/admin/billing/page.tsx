@@ -185,7 +185,7 @@ function BillingInner() {
                   <Badge variant={statusVariant(inv.status)}>{statusLabel(inv.status)}</Badge>
                 </div>
                 <p className="mt-1 text-sm font-black">{FMT.format(inv.amountWithLateFee || inv.totalAmount)}</p>
-                <p className="text-xs text-slate-500">Vence {fmt(inv.dueDateUtc)} · {paymentMethodLabel(inv.paymentMethod) ?? '—'}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Vence {fmt(inv.dueDateUtc)} · {paymentMethodLabel(inv.paymentMethod) ?? '—'}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <Button variant="outline" size="sm" onClick={() => setDetail(inv)}>Ver</Button>
                   {inv.hasPaymentProof && (
@@ -236,7 +236,7 @@ function BillingInner() {
       {payOpen && payInvoice && (
         <Modal open onClose={() => setPayOpen(false)} title="Pagar cargo" className="sm:max-w-md">
           <div className="px-5 py-4 sm:px-6 space-y-4">
-            <p className="text-xs text-slate-500">Período {payInvoice.period}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Período {payInvoice.period}</p>
 
             {payOptions.isLoading ? (
               <div className="flex justify-center py-8"><Spinner className="h-6 w-6 text-slate-500" /></div>
@@ -327,9 +327,9 @@ function BillingInner() {
                 )}
               </div>
               {usageDetail.isLoading ? (
-                <p className="text-xs text-slate-500">Cargando...</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Cargando...</p>
               ) : !usageDetail.data || usageDetail.data.movements.length === 0 ? (
-                <p className="text-xs text-slate-500">Sin movimientos registrados para el período {detail.period}.</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Sin movimientos registrados para el período {detail.period}.</p>
               ) : (
                 <div className="max-h-52 overflow-x-auto overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-700">
                   <table className="w-full text-xs">
@@ -431,7 +431,7 @@ function TransferDetails({
         onChange={(e) => setFile(e.target.files?.[0] ?? null)}
         className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-xs file:font-medium dark:border-slate-700 dark:bg-slate-800 dark:file:bg-slate-700"
       />
-      {file && <p className="text-xs text-slate-500">Archivo: {file.name} ({(file.size / 1024 / 1024).toFixed(2)} MB)</p>}
+      {file && <p className="text-xs text-slate-500 dark:text-slate-400">Archivo: {file.name} ({(file.size / 1024 / 1024).toFixed(2)} MB)</p>}
 
       <Button
         loading={submitting}
@@ -441,7 +441,7 @@ function TransferDetails({
       >
         Subir comprobante
       </Button>
-      <p className="text-xs text-slate-500">Realizá la transferencia y luego subí el comprobante para que podamos validar el pago.</p>
+      <p className="text-xs text-slate-500 dark:text-slate-400">Realizá la transferencia y luego subí el comprobante para que podamos validar el pago.</p>
     </div>
   )
 }
@@ -461,7 +461,7 @@ function CopyRow({
 }) {
   return (
     <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-1.5 dark:border-slate-800">
-      <span className="text-xs text-slate-500">{label}</span>
+      <span className="text-xs text-slate-500 dark:text-slate-400">{label}</span>
       <span className="flex items-center gap-2">
         <span className="text-right text-xs font-medium">{value}</span>
         <button
@@ -479,7 +479,7 @@ function CopyRow({
 function DetailRow({ label, value }: { label: string; value?: string | number | null }) {
   return (
     <div className="flex justify-between gap-2 border-b border-slate-100 pb-1.5 dark:border-slate-800">
-      <span className="text-xs text-slate-500">{label}</span>
+      <span className="text-xs text-slate-500 dark:text-slate-400">{label}</span>
       <span className="text-right text-xs font-medium">{value === undefined || value === null || value === '' ? '-' : value}</span>
     </div>
   )

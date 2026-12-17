@@ -263,7 +263,7 @@ export function EducativaManagementPage() {
             <div className="divide-y divide-slate-100 dark:divide-slate-800">
               {(templatesQuery.data ?? []).map((t) => (
                 <div key={t.id} className="flex items-center justify-between gap-2 px-4 py-3">
-                  <div><p className="font-bold text-slate-800 dark:text-slate-100">{t.name}</p><p className="text-xs text-slate-500">{t.certificateTypeName ?? 'Todos los tipos'} · v{t.version}</p></div>
+                  <div><p className="font-bold text-slate-800 dark:text-slate-100">{t.name}</p><p className="text-xs text-slate-500 dark:text-slate-400">{t.certificateTypeName ?? 'Todos los tipos'} · v{t.version}</p></div>
                   <Badge variant={t.isActive ? 'success' : 'default'}>{t.isActive ? 'Activa' : 'Inactiva'}</Badge>
                 </div>
               ))}
@@ -285,7 +285,7 @@ export function EducativaManagementPage() {
             <div className="divide-y divide-slate-100 dark:divide-slate-800">
               {(relationshipsQuery.data ?? []).map((r) => (
                 <div key={r.id} className="flex items-center justify-between px-4 py-3">
-                  <div><p className="font-bold text-slate-800 dark:text-slate-100">{r.name}</p><p className="text-xs text-slate-500">{r.code}</p></div>
+                  <div><p className="font-bold text-slate-800 dark:text-slate-100">{r.name}</p><p className="text-xs text-slate-500 dark:text-slate-400">{r.code}</p></div>
                   <Badge variant={r.isActive ? 'success' : 'default'}>{r.isActive ? 'Activa' : 'Inactiva'}</Badge>
                 </div>
               ))}

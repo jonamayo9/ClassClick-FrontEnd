@@ -259,7 +259,7 @@ function StoreInner() {
                     </div>
                     <p className="text-lg font-extrabold text-violet-700 dark:text-violet-400">{money(p.price, cur)}</p>
                     {p.requiresDeposit && p.depositAmount != null && (
-                      <p className="text-xs text-slate-500">Seña mínima: {money(p.depositAmount, cur)}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Seña mínima: {money(p.depositAmount, cur)}</p>
                     )}
                     {p.hasVariants && (
                       <div className="flex flex-wrap gap-2">
@@ -310,8 +310,8 @@ function StoreInner() {
                   <div key={`${l.productId}-${l.variantId}`} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
                     <div>
                       <p className="text-sm font-semibold text-slate-900 dark:text-white">{l.name}</p>
-                      <p className="text-xs text-slate-500">{l.variantName}</p>
-                      <p className="text-xs text-slate-500">{money(l.unitPrice, cur)}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{l.variantName}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{money(l.unitPrice, cur)}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       <button className="h-7 w-7 rounded-full border border-slate-300 dark:border-slate-600" onClick={() => updateQty(i, -1)}>−</button>
@@ -341,7 +341,7 @@ function StoreInner() {
                       className={`rounded-xl border p-3 text-left text-sm ${deliveryMethod === 'Pickup' ? 'border-violet-600 bg-violet-50 dark:bg-violet-950/40' : 'border-slate-200 dark:border-slate-700'}`}
                     >
                       <span className="font-semibold text-slate-900 dark:text-white">Retiro en la institución</span>
-                      <p className="text-xs text-slate-500">{info.pickupAddress?.addressFormatted ?? 'En la sede'}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{info.pickupAddress?.addressFormatted ?? 'En la sede'}</p>
                       <p className="text-xs font-bold text-violet-700 dark:text-violet-400">Gratis</p>
                     </button>
                   )}
@@ -351,7 +351,7 @@ function StoreInner() {
                       className={`rounded-xl border p-3 text-left text-sm ${deliveryMethod === 'HomeDelivery' ? 'border-violet-600 bg-violet-50 dark:bg-violet-950/40' : 'border-slate-200 dark:border-slate-700'}`}
                     >
                       <span className="font-semibold text-slate-900 dark:text-white">Envío a domicilio</span>
-                      <p className="text-xs text-slate-500">Calculá el costo según tu dirección</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Calculá el costo según tu dirección</p>
                     </button>
                   )}
                 </div>
@@ -414,7 +414,7 @@ function StoreInner() {
                       </div>
                     )}
                     <div className="pt-2">
-                      <p className="mb-2 text-xs font-semibold text-slate-500">Opción de pago</p>
+                      <p className="mb-2 text-xs font-semibold text-slate-500 dark:text-slate-400">Opción de pago</p>
                       <div className="space-y-1.5">
                         {preview.options.map((o) => (
                           <button

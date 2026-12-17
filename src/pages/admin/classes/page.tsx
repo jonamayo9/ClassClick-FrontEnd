@@ -576,7 +576,7 @@ function ClassTable({ classes, onEdit, onToggle, onDelete }: {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{c.courseName || 'Sin curso'}</p>
-                <p className="mt-0.5 truncate text-xs text-slate-500">{dayLabel(c.dayOfWeek)} · {formatTime(c.startTime)}–{formatTime(c.endTime)}</p>
+                <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">{dayLabel(c.dayOfWeek)} · {formatTime(c.startTime)}–{formatTime(c.endTime)}</p>
               </div>
               <StatusPill active={c.isActive} />
             </div>

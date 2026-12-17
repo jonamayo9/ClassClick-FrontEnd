@@ -75,7 +75,7 @@ export function FitnessStudentAttendancePage() {
                 <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
                   {item.modalityName ?? 'Ingreso'}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   {localDateLabel(item.attendanceDate)} · {new Date(item.occurredAtUtc).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}
                   {item.scheduleLabel ? ` · ${item.scheduleLabel}` : ''}
                 </p>

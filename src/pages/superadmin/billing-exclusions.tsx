@@ -103,18 +103,18 @@ export default function SuperAdminBillingExclusionsPage() {
           </Button>
         ) : undefined}
       >
-        <label className="min-w-[180px] flex-1 space-y-1 text-xs font-semibold text-slate-500">
+        <label className="min-w-[180px] flex-1 space-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
           Empresa
           <select value={companyId} onChange={(e) => setCompanyId(e.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
             <option value="">Todas</option>
             {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </label>
-        <label className="w-32 space-y-1 text-xs font-semibold text-slate-500">
+        <label className="w-32 space-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
           Año
           <input type="number" value={year} onChange={(e) => setYear(e.target.value)} placeholder="2026" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
         </label>
-        <label className="w-28 space-y-1 text-xs font-semibold text-slate-500">
+        <label className="w-28 space-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
           Mes
           <select value={month} onChange={(e) => setMonth(e.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
             <option value="">Todos</option>
@@ -128,7 +128,7 @@ export default function SuperAdminBillingExclusionsPage() {
       ) : isError ? (
         <Card className="space-y-3 p-6">
           <p className="text-sm font-semibold text-red-600 dark:text-red-400">No se pudieron cargar las exclusiones.</p>
-          <p className="text-xs text-slate-500">{getApiError(error)}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{getApiError(error)}</p>
           <Button variant="outline" size="sm" onClick={() => void refetch()}>Reintentar</Button>
         </Card>
       ) : (
@@ -145,7 +145,7 @@ export default function SuperAdminBillingExclusionsPage() {
                   {item.sourceOperation === 'Delete' ? 'Eliminación' : 'Cancelación'}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-slate-500">Período {item.period} · {item.invoiceNumberSnapshot}</p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Período {item.period} · {item.invoiceNumberSnapshot}</p>
               <p className="mt-1 text-xs">{item.reason}</p>
               <p className="mt-1 text-[11px] text-slate-400">{formatDate(item.createdAtUtc)}</p>
             </div>

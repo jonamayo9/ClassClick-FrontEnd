@@ -98,7 +98,7 @@ function CancellationsPageInner() {
                   return (
                     <tr key={r.id} className={bg}>
                       <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">{r.studentName}</td>
-                      <td className="px-4 py-3 text-xs text-slate-500">#{r.orderId.slice(0, 8)}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">#{r.orderId.slice(0, 8)}</td>
                       <td className="max-w-xs truncate px-4 py-3 text-sm text-slate-600 dark:text-slate-300">{r.reason}</td>
                       <td className="px-4 py-3">
                         <Badge variant={cs.variant}>{cs.label}</Badge>

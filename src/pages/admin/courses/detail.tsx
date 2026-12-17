@@ -163,7 +163,7 @@ function CourseDetailInner() {
       <div className="flex gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
         {tabs.map((t) => (
           <button key={t.key} onClick={() => setTab(t.key)}
-            className={`flex-1 rounded-lg py-2.5 text-sm font-bold transition ${tab === t.key ? 'bg-white shadow-sm dark:bg-slate-700' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-500'}`}>
+            className={`flex-1 rounded-lg py-2.5 text-sm font-bold transition ${tab === t.key ? 'bg-white shadow-sm dark:bg-slate-700' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-400'}`}>
             {t.label}
           </button>
         ))}
@@ -235,9 +235,9 @@ function CourseDetailInner() {
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{student.fullName}</p>
-                          <p className="text-xs text-slate-500 truncate">{student.email}</p>
+                          <p className="text-xs text-slate-500 truncate dark:text-slate-400">{student.email}</p>
                         </div>
-                        <div className="text-xs text-slate-500 shrink-0">
+                        <div className="text-xs text-slate-500 shrink-0 dark:text-slate-400">
                           {student.classesPerWeek}x/sem
                         </div>
                         <button onClick={() => assignMut.mutate({
@@ -275,7 +275,7 @@ function CourseDetailInner() {
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{student.fullName}</p>
-                          <p className="text-xs text-slate-500 truncate">{student.email}</p>
+                          <p className="text-xs text-slate-500 truncate dark:text-slate-400">{student.email}</p>
                         </div>
                         <button onClick={() => setAssignModal({ studentId: student.studentId, name: student.fullName })}
                           className="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-700 transition shrink-0">
@@ -304,7 +304,7 @@ function CourseDetailInner() {
                 <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Archivo</label>
                 <input ref={fileRef} type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" onChange={(e) => setUploadFile(e.target.files?.[0] ?? null)}
                   className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-xs file:font-medium dark:border-slate-700 dark:bg-slate-800 dark:file:bg-slate-700" />
-                <p className="mt-1 text-xs text-slate-500">JPG, PNG, WEBP o PDF. Máx 25 MB.</p>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">JPG, PNG, WEBP o PDF. Máx 25 MB.</p>
               </div>
               <Button type="submit" loading={uploadMutation.isPending} className="w-full bg-violet-600 text-white hover:bg-violet-700">Subir</Button>
             </form>
@@ -322,7 +322,7 @@ function CourseDetailInner() {
                   <div key={doc.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
                     <div className="min-w-0">
                       <p className="text-sm font-semibold truncate">{doc.title}</p>
-                      <p className="text-xs text-slate-500">{doc.fileName} · {formatDate(doc.uploadedAtUtc)}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{doc.fileName} · {formatDate(doc.uploadedAtUtc)}</p>
                     </div>
                     <div className="flex gap-2 shrink-0">
                       <button onClick={() => setPreviewDoc(doc)}

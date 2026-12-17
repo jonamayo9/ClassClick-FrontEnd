@@ -181,7 +181,7 @@ export function UpcomingTable({ items, loading, page, totalPages, onPageChange, 
     <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800">
       <h3 className="mb-3 text-sm font-bold text-slate-800 dark:text-slate-200">Próximos vencimientos</h3>
       {!items || items.length === 0 ? (
-        <p className="py-6 text-center text-xs text-slate-500">Sin vencimientos próximos</p>
+        <p className="py-6 text-center text-xs text-slate-500 dark:text-slate-400">Sin vencimientos próximos</p>
       ) : (
         <>
           {/* Desktop (md+): tabla compacta */}

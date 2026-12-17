@@ -138,7 +138,7 @@ export function SettingsTab() {
         </p>
 
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-          <p className="text-xs text-slate-500">Ejecutá manualmente la retención de conversaciones antiguas según los días configurados.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Ejecutá manualmente la retención de conversaciones antiguas según los días configurados.</p>
           <Button
             variant="outline"
             size="sm"

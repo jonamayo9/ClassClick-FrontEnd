@@ -167,7 +167,7 @@ function SummaryTab({ summary, timeline, loading }: { summary?: import('./hooks'
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-          <h3 className="text-xs font-bold uppercase tracking-widest text-slate-500">Ventas por origen</h3>
+          <h3 className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Ventas por origen</h3>
           {summary.byOrigin.length === 0 ? (
             <p className="mt-3 text-sm text-slate-500">Todavía no hay entradas vendidas.</p>
           ) : (
@@ -191,7 +191,7 @@ function SummaryTab({ summary, timeline, loading }: { summary?: import('./hooks'
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-          <h3 className="text-xs font-bold uppercase tracking-widest text-slate-500">Recaudación por medio</h3>
+          <h3 className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Recaudación por medio</h3>
           {summary.byPaymentMethod.length === 0 ? (
             <p className="mt-3 text-sm text-slate-500">Todavía no hay entradas vendidas.</p>
           ) : (
@@ -211,7 +211,7 @@ function SummaryTab({ summary, timeline, loading }: { summary?: import('./hooks'
 
       {/* Ingresos por horario */}
       <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-        <h3 className="text-xs font-bold uppercase tracking-widest text-slate-500">Ingresos por horario</h3>
+        <h3 className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Ingresos por horario</h3>
         {!hasCheckIns || !timeline || timeline.checkIns.length === 0 ? (
           <p className="mt-3 text-sm text-slate-500">Todavía no se registraron ingresos.</p>
         ) : (
@@ -305,7 +305,7 @@ export function SalesTab({ filter, setFilter, page, fetching, onResendAccess }: 
                     <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">{METHOD_LABEL[s.paymentMethod] ?? s.paymentMethod}</td>
                     <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">{s.origin === 'AdminDoorSale' ? 'Puerta' : 'Online'}</td>
                     <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">{STATUS_LABEL[s.status] ?? s.status}</td>
-                    <td className="px-4 py-2.5 whitespace-nowrap text-xs text-slate-500">{formatEventDate(s.createdAtUtc)} {formatEventTime(s.createdAtUtc)}</td>
+                    <td className="px-4 py-2.5 whitespace-nowrap text-xs text-slate-500 dark:text-slate-400">{formatEventDate(s.createdAtUtc)} {formatEventTime(s.createdAtUtc)}</td>
                     {onResendAccess && (
                       <td className="px-4 py-2.5">
                         {isGuest && (

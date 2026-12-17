@@ -276,8 +276,8 @@ export function NatatoriosContractsPage() {
                     <td className="px-4 py-3"><p className="font-semibold text-slate-800 dark:text-slate-100">{contract.memberFullName}</p><p className="text-xs text-slate-400">DNI {contract.memberDni}</p></td>
                     <td className="px-4 py-3">{contract.planName}</td>
                     <td className="px-4 py-3"><div className="flex flex-wrap gap-1">{contract.activities.map((activity) => <Badge key={activity.activityId} variant="info">{activity.activityName}</Badge>)}</div></td>
-                    <td className="px-4 py-3 text-xs text-slate-500">{shortDate(contract.startDate)}</td>
-                    <td className="px-4 py-3 text-xs text-slate-500">{shortDate(contract.endDate)}</td>
+                    <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{shortDate(contract.startDate)}</td>
+                    <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{shortDate(contract.endDate)}</td>
                     <td className="px-4 py-3">{money(contract.monthlyPriceSnapshot, contract.currency)}</td>
                     <td className="px-4 py-3"><StatusBadge status={contract.status} label={contractStatusLabel[contract.status]} /></td>
                     <td className="px-4 py-3">
@@ -356,10 +356,10 @@ export function NatatoriosContractsPage() {
           {selectedPlan && (
             <div className="rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-800">
               <p className="font-semibold text-slate-800 dark:text-slate-100">{selectedPlan.name}</p>
-              <p className="text-xs text-slate-500">{selectedPlan.activities.map((activity) => activity.activityName).join(' · ')}</p>
-              <p className="mt-1 text-xs text-slate-500">Precio mensual: {money(selectedPlan.monthlyPrice, selectedPlan.currency)}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{selectedPlan.activities.map((activity) => activity.activityName).join(' · ')}</p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Precio mensual: {money(selectedPlan.monthlyPrice, selectedPlan.currency)}</p>
               {selectedPlan.maxActiveContractsPerMember && (
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   Máximo de contrataciones activas por socio: {selectedPlan.maxActiveContractsPerMember}
                 </p>
               )}
@@ -410,8 +410,8 @@ function ContractDetail({ slug, detail }: { slug: string; detail: NatatoriosCont
           <p className="font-bold text-slate-900 dark:text-white">{contract.memberFullName}</p>
           <StatusBadge status={contract.status} label={contractStatusLabel[contract.status]} />
         </div>
-        <p className="text-xs text-slate-500">DNI {contract.memberDni} · {contract.planName}</p>
-        <p className="mt-1 text-xs text-slate-500">{shortDate(contract.startDate)} — {shortDate(contract.endDate)} · {money(contract.monthlyPriceSnapshot, contract.currency)} / mes</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">DNI {contract.memberDni} · {contract.planName}</p>
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{shortDate(contract.startDate)} — {shortDate(contract.endDate)} · {money(contract.monthlyPriceSnapshot, contract.currency)} / mes</p>
         <div className="mt-2 flex flex-wrap gap-1">{contract.activities.map((activity) => <Badge key={activity.activityId} variant="info">{activity.activityName}</Badge>)}</div>
       </div>
 
@@ -423,7 +423,7 @@ function ContractDetail({ slug, detail }: { slug: string; detail: NatatoriosCont
               <div key={charge.id} className="flex flex-col gap-1 rounded-xl border border-slate-200 p-3 text-sm sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
                 <div>
                   <p className="font-semibold text-slate-800 dark:text-slate-100">{charge.periodMonth}/{charge.periodYear} · {money(charge.totalAmount)}</p>
-                  <p className="text-xs text-slate-500">Saldo {money(charge.outstandingAmount)} · Vence {shortDate(charge.dueDate)}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Saldo {money(charge.outstandingAmount)} · Vence {shortDate(charge.dueDate)}</p>
                 </div>
                 <StatusBadge status={charge.status} label={chargeStatusLabel[charge.status]} />
               </div>
@@ -440,7 +440,7 @@ function ContractDetail({ slug, detail }: { slug: string; detail: NatatoriosCont
               <div key={discount.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-800">
                 <div>
                   <p className="font-semibold text-slate-800 dark:text-slate-100">{discountTypeLabel[discount.discountType]} · {discount.discountType === 'Percentage' ? `${discount.value}%` : money(discount.value)}</p>
-                  <p className="text-xs text-slate-500">{shortDate(discount.startDate)} — {shortDate(discount.endDate)} · {discount.reason || 'Sin motivo'}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{shortDate(discount.startDate)} — {shortDate(discount.endDate)} · {discount.reason || 'Sin motivo'}</p>
                 </div>
                 <StatusBadge status={discount.isActive ? 'Active' : 'Inactive'} label={discount.isActive ? 'Activo' : 'Inactivo'} />
               </div>

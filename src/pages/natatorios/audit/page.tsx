@@ -199,13 +199,13 @@ export function NatatoriosAuditPage() {
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {entries.map((entry: NatatoriosAuditEntry) => (
                     <tr key={entry.id} className="align-top">
-                      <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{dateTime(entry.createdAtUtc)}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{dateTime(entry.createdAtUtc)}</td>
                       <td className="px-4 py-3">
                         <Badge variant="info">{ENTITY_LABELS[entry.entityType] ?? entry.entityType}</Badge>
                         <p className="mt-1 font-mono text-[10px] text-slate-400">{entry.entityId}</p>
                       </td>
                       <td className="px-4 py-3 text-xs font-semibold text-slate-700 dark:text-slate-200">{entry.action}</td>
-                      <td className="max-w-[420px] px-4 py-3 text-xs text-slate-500">
+                      <td className="max-w-[420px] px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
                         <p>{entry.reason || 'Sin motivo indicado'}</p>
                         {(entry.newValuesJson || entry.previousValuesJson) && (
                           <details className="mt-1">
@@ -216,7 +216,7 @@ export function NatatoriosAuditPage() {
                           </details>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{entry.actorUserName || 'Sistema'}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{entry.actorUserName || 'Sistema'}</td>
                     </tr>
                   ))}
                 </tbody>

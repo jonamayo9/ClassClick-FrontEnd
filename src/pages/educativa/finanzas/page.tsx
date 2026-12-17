@@ -531,7 +531,7 @@ export function EducativaFinancePage() {
                 ))}
               </div>
             )}
-            <div className="flex items-center justify-between border-t border-slate-200 p-4 text-xs text-slate-500 dark:border-slate-800">
+            <div className="flex items-center justify-between border-t border-slate-200 p-4 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
               <span>{operationsQuery.data?.total ?? 0} operaciones</span>
               <div className="flex gap-2">
                 <Button size="sm" variant="outline" disabled={opPage <= 1} onClick={() => setOpPage((p) => Math.max(1, p - 1))}>Anterior</Button>
@@ -572,7 +572,7 @@ export function EducativaFinancePage() {
                 ))}
               </div>
             )}
-            <div className="flex items-center justify-between border-t border-slate-200 p-4 text-xs text-slate-500 dark:border-slate-800">
+            <div className="flex items-center justify-between border-t border-slate-200 p-4 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
               <span>{generationQuery.data?.total ?? 0} ejecuciones</span>
               <div className="flex gap-2">
                 <Button size="sm" variant="outline" disabled={generationPage <= 1} onClick={() => setGenerationPage((p) => Math.max(1, p - 1))}>Anterior</Button>
@@ -725,7 +725,7 @@ export function EducativaFinancePage() {
                 </div>
               ))}
             </div>
-            <div className="flex items-center justify-between border-t border-slate-200 p-4 text-xs text-slate-500 dark:border-slate-800">
+            <div className="flex items-center justify-between border-t border-slate-200 p-4 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
               <span>{refundsQuery.data?.total ?? 0} devoluciones</span>
               <div className="flex gap-2">
                 <Button size="sm" variant="outline" disabled={refundPage <= 1} onClick={() => setRefundPage((p) => Math.max(1, p - 1))}>Anterior</Button>
@@ -772,7 +772,7 @@ export function EducativaFinancePage() {
               ['Devengado', report?.billed], ['Cobrado', report?.collected], ['Pendiente', report?.pending], ['Deuda vencida', report?.overdue],
               ['Mora generada', report?.moraGenerated], ['Mora condonada', report?.moraWaived], ['Becas/descuentos', report?.benefits], ['Saldos a favor', report?.creditsBalance],
             ].map(([label, value]) => (
-              <Card key={String(label)} className="p-4"><p className="text-xs font-semibold text-slate-500">{label}</p><p className="mt-1 text-xl font-black text-slate-900 dark:text-white">{money(Number(value ?? 0))}</p></Card>
+              <Card key={String(label)} className="p-4"><p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{label}</p><p className="mt-1 text-xl font-black text-slate-900 dark:text-white">{money(Number(value ?? 0))}</p></Card>
             ))}
           </div>
           {[['Por sede', report?.bySite], ['Por formación', report?.byTraining], ['Por medio de pago', report?.byPaymentMethod], ['Por período', report?.byPeriod]].map(([title, rows]) => (
@@ -781,7 +781,7 @@ export function EducativaFinancePage() {
               {((rows as ReportRow[] | undefined) ?? []).length === 0 ? <EmptyState icon="📊" title="Sin datos" description="No hay movimientos para el filtro." /> : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900/60"><tr><th className="px-4 py-3">Concepto</th><th className="px-4 py-3">Devengado</th><th className="px-4 py-3">Cobrado</th><th className="px-4 py-3">Pendiente</th><th className="px-4 py-3">Vencido</th><th className="px-4 py-3">Mora</th></tr></thead>
+                    <thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900/60 dark:text-slate-400"><tr><th className="px-4 py-3">Concepto</th><th className="px-4 py-3">Devengado</th><th className="px-4 py-3">Cobrado</th><th className="px-4 py-3">Pendiente</th><th className="px-4 py-3">Vencido</th><th className="px-4 py-3">Mora</th></tr></thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                       {((rows as ReportRow[] | undefined) ?? []).map((r) => (
                         <tr key={r.key}><td className="px-4 py-3 font-semibold">{r.label}</td><td className="px-4 py-3">{money(r.billed)}</td><td className="px-4 py-3">{money(r.collected)}</td><td className="px-4 py-3">{money(r.pending)}</td><td className="px-4 py-3 text-rose-700">{money(r.overdue)}</td><td className="px-4 py-3">{money(r.mora)}</td></tr>

@@ -74,7 +74,7 @@ export function FitnessStudentSchedulesPage() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{schedule.modalityName}</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
                           {scheduleTimeLabel(schedule.startTime, schedule.endTime)}
                           {schedule.instructorName ? ` · ${schedule.instructorName}` : ''}
                         </p>

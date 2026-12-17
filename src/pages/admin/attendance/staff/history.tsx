@@ -272,7 +272,7 @@ function HistoryView({ slug, courses }: { slug: string; courses: StaffCourse[] }
                     <td className="px-4 py-2.5"><RolePill role={it.role} /></td>
                     <td className="px-4 py-2.5"><StatusPill status={it.status} /></td>
                     <td className="px-4 py-2.5 text-slate-500">{it.registeredBy ?? '—'}</td>
-                    <td className="px-4 py-2.5 text-xs text-slate-500">
+                    <td className="px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400">
                       {it.registeredAtUtc ? formatShortDate(isoDate(new Date(it.registeredAtUtc))) : '—'}
                       {' '}
                       {formatTime(it.registeredAtUtc)}
@@ -292,12 +292,12 @@ function HistoryView({ slug, courses }: { slug: string; courses: StaffCourse[] }
                     <div className="truncate font-bold text-slate-900 dark:text-white">{it.fullName}</div>
                     <div className="mt-1 flex items-center gap-1.5">
                       <RolePill role={it.role} />
-                      <span className="text-xs text-slate-500">{formatShortDate(it.date)}</span>
+                      <span className="text-xs text-slate-500 dark:text-slate-400">{formatShortDate(it.date)}</span>
                     </div>
                   </div>
                   <StatusPill status={it.status} />
                 </div>
-                <div className="mt-1.5 text-xs text-slate-500">
+                <div className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
                   Registrado por {it.registeredBy ?? '—'} · {formatTime(it.registeredAtUtc)}
                   {it.updatedAtUtc && <span className="ml-1 italic text-slate-500">· actualizado</span>}
                 </div>
@@ -350,7 +350,7 @@ function PersonDetailModal({
         <div className="mb-1 flex items-center gap-2">
           <RolePill role={row.role} />
         </div>
-        <p className="mb-3 text-xs text-slate-500">{formatShortDate(from)} — {formatShortDate(to)}</p>
+        <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">{formatShortDate(from)} — {formatShortDate(to)}</p>
 
         <div className="max-h-[55vh] overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700">
           {list.map(({ date, status }) => (
@@ -514,7 +514,7 @@ function ReportView({ slug, courses }: { slug: string; courses: StaffCourse[] })
         {preset === 'custom' ? (
           <div className="flex flex-wrap items-center gap-2">
             <div className="w-40"><DatePicker value={customFrom} onChange={setCustomFrom} /></div>
-            <span className="text-xs text-slate-500">a</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">a</span>
             <div className="w-40"><DatePicker value={customTo} onChange={setCustomTo} /></div>
           </div>
         ) : (
@@ -591,7 +591,7 @@ function ReportView({ slug, courses }: { slug: string; courses: StaffCourse[] })
         <ReportStat label="Sin registrar" value={String(report?.summary.unregisteredTotal ?? 0)} />
         <ReportStat label="% Asistencia" value={report?.summary.averagePercentage == null ? '—' : `${report.summary.averagePercentage}%`} />
       </div>
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-slate-500 dark:text-slate-400">
         El porcentaje de asistencia contempla todos los días del período. Los días sin asistencia registrada reducen el porcentaje.
       </p>
 
@@ -646,7 +646,7 @@ function ReportView({ slug, courses }: { slug: string; courses: StaffCourse[] })
                     <div className="text-[10px] text-slate-500">% asistencia</div>
                   </div>
                 </div>
-                <div className="mt-2 flex gap-3 text-xs text-slate-500">
+                <div className="mt-2 flex gap-3 text-xs text-slate-500 dark:text-slate-400">
                   <span>Presentes: <b>{row.presentCount}</b></span>
                   <span>Ausentes: <b>{row.absentCount}</b></span>
                   <span>Sin registrar: <b>{row.unregisteredCount}</b></span>
@@ -680,7 +680,7 @@ export function StaffHistoryReport({ slug, courses }: { slug: string; courses: S
             className={`-mb-px px-3 py-1.5 text-sm font-semibold transition ${
               view === v
                 ? 'border-b-2 border-violet-600 text-violet-700 dark:border-violet-400 dark:text-violet-300'
-                : 'border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-500'
+                : 'border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-400'
             }`}
           >
             {v === 'historial' ? 'Historial' : 'Reporte'}

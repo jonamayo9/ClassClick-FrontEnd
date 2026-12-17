@@ -201,7 +201,7 @@ function ChargesList({ slug, toast, qc }: { slug: string; toast: ReturnType<type
               <div>
                 <label className="mb-1 block text-sm font-medium" >{dueDaysLabel}</label>
                 <Input type="number" min="0" value={form.dueDays} onChange={(e) => setForm({ ...form, dueDays: e.target.value })} placeholder={dueDaysPlaceholder} />
-                <p className="mt-1 text-xs text-slate-500">{dueDaysHint}</p>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{dueDaysHint}</p>
               </div>
             </div>
 
@@ -388,7 +388,7 @@ function ChargesList({ slug, toast, qc }: { slug: string; toast: ReturnType<type
                   <tr key={`${c.id}-items`}>
                     <td colSpan={8} className="bg-slate-50 px-4 py-3 dark:bg-slate-800/60">
                       <div className="ml-6 space-y-1">
-                        <div className="text-xs font-medium text-slate-500">
+                        <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
                           {isMonthlyTypeName(c.name)
                             ? `Vencimiento: ${c.dueDays ? `dia ${c.dueDays} del mes` : 'usa Config. pagos'}`
                             : `Vencimiento: ${c.dueDays ?? 10} dias desde la generacion`}

@@ -141,7 +141,7 @@ export function DocumentReviewDialog({ doc, studentName, slug, onClose, onDone }
                     className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-30 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300">
                     <ChevronLeft className="h-4 w-4" />
                   </button>
-                  <span className="text-xs text-slate-500">{previewIdx + 1} de {files.length}</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">{previewIdx + 1} de {files.length}</span>
                   <button type="button" onClick={goNext} disabled={previewIdx >= files.length - 1}
                     className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-30 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300">
                     <ChevronRight className="h-4 w-4" />
@@ -196,7 +196,7 @@ export function DocumentReviewDialog({ doc, studentName, slug, onClose, onDone }
                 onClick={() => { setCurrentFileIdx(i); handlePreview(f.id, i) }}>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-slate-800 dark:text-slate-200 truncate">{f.fileName}</p>
-                  <p className="text-xs text-slate-500">{f.mimeType || '—'}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{f.mimeType || '—'}</p>
                 </div>
               </div>
             ))}

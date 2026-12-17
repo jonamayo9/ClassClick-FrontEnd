@@ -117,7 +117,7 @@ export default function DelegateDocumentsPage() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-bold text-slate-900 dark:text-white">{r.fullName}</div>
-                  <div className="truncate text-xs text-slate-500">{r.dni ? `DNI ${r.dni}` : r.email}</div>
+                  <div className="truncate text-xs text-slate-500 dark:text-slate-400">{r.dni ? `DNI ${r.dni}` : r.email}</div>
                   <div className="mt-0.5 flex flex-wrap gap-1">
                     {r.courseNames.map((c) => <span key={c} className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">{c}</span>)}
                   </div>

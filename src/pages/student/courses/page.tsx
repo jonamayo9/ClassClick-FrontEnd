@@ -34,7 +34,7 @@ export default function StudentCoursesPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h3 className="text-sm font-bold text-slate-900 dark:text-white">{c.name}</h3>
-                    {c.description && <p className="mt-0.5 text-xs text-slate-500 line-clamp-1">{c.description}</p>}
+                    {c.description && <p className="mt-0.5 text-xs text-slate-500 line-clamp-1 dark:text-slate-400">{c.description}</p>}
                   </div>
                   <Badge variant={c.isActive !== false ? 'success' : 'default'}>
                     {c.isActive !== false ? 'Activo' : 'Inactivo'}
@@ -61,7 +61,7 @@ export default function StudentCoursesPage() {
                 )}
                 {c.finalPrice != null && (
                   <p className="mt-3 text-right text-sm font-black text-slate-900 dark:text-white">
-                    {ARS_FMT.format(c.finalPrice)}{c.basePrice && c.basePrice !== c.finalPrice ? <span className="ml-1 text-xs font-normal text-slate-500 line-through">{ARS_FMT.format(c.basePrice)}</span> : ''}
+                    {ARS_FMT.format(c.finalPrice)}{c.basePrice && c.basePrice !== c.finalPrice ? <span className="ml-1 text-xs font-normal text-slate-500 line-through dark:text-slate-400">{ARS_FMT.format(c.basePrice)}</span> : ''}
                   </p>
                 )}
               </button>

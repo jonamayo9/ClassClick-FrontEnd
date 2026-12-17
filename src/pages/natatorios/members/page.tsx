@@ -407,7 +407,7 @@ export function NatatoriosMembersPage() {
                         {member.activeEnrollmentsCount}
                       </Badge>
                     </td>
-                    <td className="px-3 py-2.5 text-xs text-slate-500">{shortDate(member.joinedOn)}</td>
+                    <td className="px-3 py-2.5 text-xs text-slate-500 dark:text-slate-400">{shortDate(member.joinedOn)}</td>
                     <td className="px-3 py-2.5">
                       <div className="flex justify-end gap-1">
                         <Link to={`/natatorios/${slug}/members/${member.id}`} aria-label="Ver detalle"

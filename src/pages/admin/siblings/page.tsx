@@ -286,7 +286,7 @@ function SiblingsPageInner() {
             className={`-mb-px whitespace-nowrap border-b-2 pb-2.5 text-sm font-semibold transition ${
               tab === t.key
                 ? 'border-blue-600 text-blue-600 dark:border-blue-500 dark:text-blue-400'
-                : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-500'
+                : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-400'
             }`}
           >
             {t.label}
@@ -324,7 +324,7 @@ function SiblingsPageInner() {
               <span className="text-xs text-slate-500 dark:text-slate-400">
                 {groupsTotal} {groupsTotal === 1 ? 'grupo' : 'grupos'} {hasGroupFilters ? 'encontrados' : 'en total'}
               </span>
-              {groupsQuery.isFetching && <span className="text-xs text-slate-500">Actualizando...</span>}
+              {groupsQuery.isFetching && <span className="text-xs text-slate-500 dark:text-slate-400">Actualizando...</span>}
             </div>
           </Card>
 
@@ -398,7 +398,7 @@ function SiblingsPageInner() {
               <span className="text-xs text-slate-500 dark:text-slate-400">
                 {requestsTotal} {requestsTotal === 1 ? 'solicitud' : 'solicitudes'} {hasRequestFilters ? 'encontradas' : 'en total'}
               </span>
-              {requestsQuery.isFetching && <span className="text-xs text-slate-500">Actualizando...</span>}
+              {requestsQuery.isFetching && <span className="text-xs text-slate-500 dark:text-slate-400">Actualizando...</span>}
             </div>
           </Card>
 
@@ -673,13 +673,13 @@ function RequestsTable({ requests, onOpenDetail, onViewGroup, onReview }: {
                       <Avatar name={req.requestedByStudentFullName} />
                       <div className="min-w-0">
                         <p className="truncate font-semibold text-slate-900 dark:text-white">{req.requestedByStudentFullName}</p>
-                        <p className="truncate text-xs text-slate-500">{req.requestedByDni || '—'}</p>
+                        <p className="truncate text-xs text-slate-500 dark:text-slate-400">{req.requestedByDni || '—'}</p>
                       </div>
                     </div>
                   </td>
                   <td className="px-3 py-2">
                     <p className="truncate font-medium text-slate-700 dark:text-slate-200">{req.targetStudentFullName}</p>
-                    <p className="truncate text-xs text-slate-500">{req.targetDni || '—'}</p>
+                    <p className="truncate text-xs text-slate-500 dark:text-slate-400">{req.targetDni || '—'}</p>
                   </td>
                   <td className="px-3 py-2 text-[13px] text-slate-500 dark:text-slate-400">{formatDateShort(req.createdAtUtc)}</td>
                   <td className="px-3 py-2">
@@ -727,7 +727,7 @@ function RequestsTable({ requests, onOpenDetail, onViewGroup, onReview }: {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{req.requestedByStudentFullName}</p>
-                  <p className="truncate text-xs text-slate-500">Vincular con {req.targetStudentFullName}</p>
+                  <p className="truncate text-xs text-slate-500 dark:text-slate-400">Vincular con {req.targetStudentFullName}</p>
                 </div>
                 <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${getRequestStatusBadgeClass(req.status)}`}>
                   {getRequestStatusLabel(req.status)}
@@ -1013,7 +1013,7 @@ function GroupPanel({ open, slug, familyGroupId, onClose, onOpenStudent }: {
                         <Avatar name={member.fullName} size="lg" />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{member.fullName}</p>
-                          <p className="truncate text-xs text-slate-500">DNI {member.dni || '—'}</p>
+                          <p className="truncate text-xs text-slate-500 dark:text-slate-400">DNI {member.dni || '—'}</p>
                         </div>
                         <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
                           member.isActive
@@ -1222,7 +1222,7 @@ function SearchInput({ value, onChange, onSelect, results, selected, placeholder
       {selected && (
         <div className="mt-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-700 dark:bg-slate-800">
           <p className="text-sm font-medium text-slate-900 dark:text-white">{selected.fullName}</p>
-          <p className="text-xs text-slate-500">{selected.dni || '-'}{selected.email ? ` · ${selected.email}` : ''}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{selected.dni || '-'}{selected.email ? ` · ${selected.email}` : ''}</p>
         </div>
       )}
       {focused && !selected && results.length > 0 && (
@@ -1232,7 +1232,7 @@ function SearchInput({ value, onChange, onSelect, results, selected, placeholder
               onMouseDown={(e) => e.preventDefault()} onClick={() => onSelect(r)}
               className="flex w-full flex-col border-b border-slate-100 px-3 py-2.5 text-left last:border-b-0 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-700">
               <span className="text-sm font-medium text-slate-900 dark:text-white">{r.fullName}</span>
-              <span className="text-xs text-slate-500">{r.dni || '-'}{r.email ? ` · ${r.email}` : ''}</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">{r.dni || '-'}{r.email ? ` · ${r.email}` : ''}</span>
             </button>
           ))}
         </div>
@@ -1356,7 +1356,7 @@ function RequestDetailModal({
             <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/50">
               <div className="mb-3 flex items-center justify-between gap-3">
                 <p className="text-sm font-semibold text-slate-900 dark:text-white">Documentos adjuntos</p>
-                <p className="text-xs text-slate-500">{documents.length} archivo(s)</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{documents.length} archivo(s)</p>
               </div>
               {documentsLoading ? (
                 <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500 dark:border-slate-600 dark:bg-slate-800/30 dark:text-slate-400">

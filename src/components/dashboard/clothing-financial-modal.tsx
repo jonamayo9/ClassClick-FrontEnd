@@ -167,15 +167,15 @@ export function ClothingFinancialModal({ open, onClose, slug, from, to, fromUtc,
         {/* Totales */}
         <div className="grid grid-cols-3 gap-3">
           <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 dark:border-emerald-900/50 dark:bg-emerald-950/20">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Ingresos (bruto)</p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Ingresos (bruto)</p>
             <p className="mt-0.5 text-lg font-black text-emerald-700 dark:text-emerald-300 tabular-nums">{summary.isLoading ? '…' : ARS(s?.income ?? 0)}</p>
           </div>
           <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 dark:border-rose-900/50 dark:bg-rose-950/20">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Reembolsos</p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400">Reembolsos</p>
             <p className="mt-0.5 text-lg font-black text-rose-700 dark:text-rose-300 tabular-nums">{summary.isLoading ? '…' : ARS(s?.refunds ?? 0)}</p>
           </div>
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Neto</p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Neto</p>
             <p className="mt-0.5 text-lg font-black text-slate-900 tabular-nums dark:text-white">{summary.isLoading ? '…' : ARS(s?.net ?? 0)}</p>
           </div>
         </div>
@@ -226,18 +226,18 @@ export function ClothingFinancialModal({ open, onClose, slug, from, to, fromUtc,
                     <td className="px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white">#{r.orderNumber}</td>
                     <td className="px-3 py-2">
                       <p className="font-medium text-slate-800 dark:text-slate-100">{r.studentOrBuyer}</p>
-                      {r.studentDni && <p className="text-[11px] text-slate-400">DNI {r.studentDni}</p>}
+                      {r.studentDni && <p className="text-[11px] text-slate-500 dark:text-slate-400">DNI {r.studentDni}</p>}
                     </td>
-                    <td className="px-3 py-2 text-xs text-slate-500">{fmtDate(r.movementDateUtc)}</td>
+                    <td className="px-3 py-2 text-xs text-slate-500 dark:text-slate-400">{fmtDate(r.movementDateUtc)}</td>
                     <td className="max-w-[140px] truncate px-3 py-2 text-xs text-slate-600 dark:text-slate-300">{r.productName ?? '-'}</td>
                     <td className="px-3 py-2 text-xs text-slate-600 dark:text-slate-300">{conceptLabel[r.paymentConcept] ?? r.paymentConcept}</td>
                     <td className="px-3 py-2 text-xs text-slate-600 dark:text-slate-300">{methodLabel[r.paymentMethod] ?? r.paymentMethod}</td>
                     <td className="px-3 py-2 text-right font-semibold tabular-nums text-slate-900 dark:text-white">{moneyAny(r.amount, r.currency)}</td>
-                    <td className="px-3 py-2 text-xs text-slate-500">{r.currency}</td>
-                    <td className="px-3 py-2 text-xs text-slate-500">{r.paymentStatus}</td>
+                    <td className="px-3 py-2 text-xs text-slate-500 dark:text-slate-400">{r.currency}</td>
+                    <td className="px-3 py-2 text-xs text-slate-500 dark:text-slate-400">{r.paymentStatus}</td>
                     <td className="px-3 py-2">
                       <Badge variant={refundBadge(r.refundState)}>{refundLabel[r.refundState] ?? r.refundState}</Badge>
-                      {r.refundNote && <p className="mt-0.5 max-w-[180px] truncate text-[11px] text-slate-400" title={r.refundNote}>{r.refundNote}</p>}
+                      {r.refundNote && <p className="mt-0.5 max-w-[180px] truncate text-[11px] text-slate-500 dark:text-slate-400" title={r.refundNote}>{r.refundNote}</p>}
                     </td>
                     <td className="px-3 py-2 text-right font-semibold tabular-nums text-slate-900 dark:text-white">{moneyAny(r.net, r.currency)}</td>
                   </tr>

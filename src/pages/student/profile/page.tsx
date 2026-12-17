@@ -228,8 +228,8 @@ function ProfilePageInner() {
           </button>
           <div className="min-w-0 flex-1">
             <p className="text-base font-bold text-slate-900 dark:text-white truncate">{name}</p>
-            <p className="text-xs text-slate-500">{profile?.email}</p>
-            {profile?.dni && <p className="text-xs text-slate-500">DNI: {profile.dni}</p>}
+            <p className="text-xs text-slate-500 dark:text-slate-400">{profile?.email}</p>
+            {profile?.dni && <p className="text-xs text-slate-500 dark:text-slate-400">DNI: {profile.dni}</p>}
             {profile?.memberNumber && <Badge variant="violet" className="mt-1">N° de carnet: {profile.memberNumber}</Badge>}
           </div>
         </div>
@@ -340,7 +340,7 @@ function ProfilePageInner() {
         <div className="flex items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-bold text-slate-900 dark:text-white">Tutores</h2>
-            <p className="text-xs text-slate-500">Responsables de pago autorizados</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Responsables de pago autorizados</p>
           </div>
           <Button size="sm" className="bg-violet-600 text-white hover:bg-violet-700" onClick={() => setGuardianModal({ firstName: '', lastName: '' })}>Agregar</Button>
         </div>
@@ -361,7 +361,7 @@ function ProfilePageInner() {
                       </div>
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{g.firstName} {g.lastName}</p>
-                        <p className="text-xs text-slate-500 truncate">{g.email || g.phone || 'Sin contacto'}</p>
+                        <p className="text-xs text-slate-500 truncate dark:text-slate-400">{g.email || g.phone || 'Sin contacto'}</p>
                       </div>
                     </div>
                     <div className="flex gap-1 shrink-0">
@@ -380,7 +380,7 @@ function ProfilePageInner() {
                     {g.canPayCharges && <Badge variant="success">Puede pagar</Badge>}
                     {g.isPrimary && <Badge variant="info">Principal</Badge>}
                     {g.documentNumber && <Badge variant="default">Doc: {g.documentNumber}</Badge>}
-                    {g.whatsAppNumber && <span className="text-xs text-slate-500">WA: {g.whatsAppNumber}</span>}
+                    {g.whatsAppNumber && <span className="text-xs text-slate-500 dark:text-slate-400">WA: {g.whatsAppNumber}</span>}
                   </div>
                   {waUrl && (
                     <a href={waUrl} target="_blank" rel="noopener noreferrer"

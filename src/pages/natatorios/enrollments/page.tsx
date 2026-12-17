@@ -381,12 +381,12 @@ export function NatatoriosEnrollmentsPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{enrollment.levelName || '-'}</td>
-                    <td className="px-4 py-3 text-xs text-slate-500">
+                    <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
                       {enrollment.schedules.length === 0
                         ? 'Sin horario fijo'
                         : enrollment.schedules.map((schedule) => `${dayLabel(schedule.dayOfWeek)} ${scheduleTimeLabel(schedule.startTime, schedule.endTime)}`).join(' · ')}
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-500">{shortDate(enrollment.startDate)}</td>
+                    <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{shortDate(enrollment.startDate)}</td>
                     <td className="px-4 py-3"><StatusBadge status={enrollment.status} label={enrollmentStatusLabel[enrollment.status]} /></td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-1">
@@ -408,7 +408,7 @@ export function NatatoriosEnrollmentsPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="font-semibold text-slate-900 dark:text-white">{enrollment.memberFullName}</p>
-                    <p className="text-xs text-slate-500">{enrollment.activityName}{enrollment.levelName ? ` · ${enrollment.levelName}` : ''}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{enrollment.activityName}{enrollment.levelName ? ` · ${enrollment.levelName}` : ''}</p>
                     <p className="text-xs text-slate-400">{enrollment.schedules.length === 0 ? 'Sin horario fijo' : `${enrollment.schedules.length} horario(s)`}</p>
                   </div>
                   <StatusBadge status={enrollment.status} label={enrollmentStatusLabel[enrollment.status]} />
@@ -476,7 +476,7 @@ export function NatatoriosEnrollmentsPage() {
               {selectedMember && (
                 <div className="rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-800">
                   <p className="font-semibold text-slate-800 dark:text-slate-100">{selectedMember.fullName}</p>
-                  <p className="text-xs text-slate-500">DNI {selectedMember.dni}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">DNI {selectedMember.dni}</p>
                 </div>
               )}
             </section>
@@ -538,7 +538,7 @@ export function NatatoriosEnrollmentsPage() {
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Horarios y disponibilidad</h3>
-                  <p className="text-xs text-slate-500">Los cupos se revalidan al guardar. Si cambian, la operación puede rechazarse.</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Los cupos se revalidan al guardar. Si cambian, la operación puede rechazarse.</p>
                 </div>
                 <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 dark:border-amber-900 dark:bg-amber-950/30">
                   <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">Excepción de cupo</span>
@@ -578,7 +578,7 @@ export function NatatoriosEnrollmentsPage() {
                         <div className="flex items-start justify-between gap-2">
                           <div>
                             <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{dayLabel(schedule.dayOfWeek)} · {scheduleTimeLabel(schedule.startTime, schedule.endTime)}</p>
-                            <p className="text-xs text-slate-500">{schedule.instructorName || 'Sin profesor'} · {schedule.poolName || 'Sin pileta'}</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">{schedule.instructorName || 'Sin profesor'} · {schedule.poolName || 'Sin pileta'}</p>
                             <p className="text-[11px] text-slate-400">{schedule.spaces.map((space) => space.spaceName).join(', ') || 'Sin carril/sector'}</p>
                           </div>
                           <Badge variant={schedule.isFull ? 'danger' : selected ? 'success' : 'info'}>
@@ -606,7 +606,7 @@ export function NatatoriosEnrollmentsPage() {
                   </Button>
                 </div>
               )}
-              <p className="text-xs text-slate-500">Si la actividad permite inscripción sin horario fijo, podés continuar sin seleccionar ninguno.</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Si la actividad permite inscripción sin horario fijo, podés continuar sin seleccionar ninguno.</p>
             </section>
           )}
 
@@ -627,7 +627,7 @@ export function NatatoriosEnrollmentsPage() {
                 />
                 {form.allowCapacityOverride && <SummaryRow label="Excepción de cupo" value={form.capacityOverrideReason} />}
               </div>
-              <p className="text-xs text-slate-500">La disponibilidad puede cambiar antes de confirmar. El backend revalidará el cupo.</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">La disponibilidad puede cambiar antes de confirmar. El backend revalidará el cupo.</p>
             </section>
           )}
         </div>
@@ -696,7 +696,7 @@ function EnrollmentDetail({ slug, detail }: { slug: string; detail: NatatoriosEn
             {enrollment.schedules.map((schedule) => (
               <div key={schedule.id} className="rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-800">
                 <p className="font-semibold text-slate-800 dark:text-slate-100">{dayLabel(schedule.dayOfWeek)} · {scheduleTimeLabel(schedule.startTime, schedule.endTime)}</p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   {schedule.instructorName || 'Sin profesor'} · {schedule.poolName || 'Sin pileta'} · Ocupación {schedule.occupied}/{schedule.capacity ?? '∞'}
                 </p>
               </div>

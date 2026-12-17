@@ -821,7 +821,7 @@ export function AppLayout() {
       return (
         <div
           key={`${item.label}-planned`}
-          className={`${cls} cursor-default items-center justify-between text-slate-400 opacity-70 dark:text-slate-600`}
+          className={`${cls} cursor-default items-center justify-between text-slate-500 dark:text-slate-400 opacity-70 dark:text-slate-600`}
           aria-disabled="true"
           title="Disponible en próximas etapas"
         >
@@ -829,7 +829,7 @@ export function AppLayout() {
             <span className="flex shrink-0 items-center justify-center text-base [&>svg]:h-[17px] [&>svg]:w-[17px]">{item.icon}</span>
             {item.label}
           </span>
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 dark:bg-slate-800 dark:text-slate-500">
             Próximamente
           </span>
         </div>
@@ -917,7 +917,7 @@ export function AppLayout() {
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-slate-900 to-blue-700 text-xs font-black text-white shadow-sm">CC</span>
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-black tracking-tight sm:text-base">ClassClick</span>
-                  <span className="block truncate text-[10px] font-semibold uppercase tracking-wider text-slate-400">Centro de control</span>
+                  <span className="block truncate text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Centro de control</span>
                 </span>
               </Link>
             ) : companyList.length > 1 ? (
@@ -927,7 +927,7 @@ export function AppLayout() {
                   <LogoOrFallback src={imgUrl(companyLogo)} alt={companyName} />
                   <div className="flex items-center gap-1 min-w-0">
                     <span className="truncate text-base font-black tracking-tight sm:text-lg">{companyName}</span>
-                    <svg className="h-3.5 w-3.5 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                     </svg>
                   </div>
@@ -937,7 +937,7 @@ export function AppLayout() {
                   <>
                     <div className="fixed inset-0 z-50" onClick={() => setCompanyOpen(false)} />
                     <div className="absolute left-0 top-full z-50 mt-1 w-72 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
-                      <p className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">Cambiar empresa</p>
+                      <p className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Cambiar empresa</p>
                       <CompanySwitcherList
                         companies={companyList}
                         activeCompanySlug={activeCompanySlug}
@@ -954,7 +954,7 @@ export function AppLayout() {
               </Link>
             )}
             {superadminCrumb && (
-              <div className="hidden items-center gap-1.5 border-l border-slate-200 pl-3 text-xs text-slate-400 dark:border-slate-700 md:flex">
+              <div className="hidden items-center gap-1.5 border-l border-slate-200 pl-3 text-xs text-slate-500 dark:text-slate-400 dark:border-slate-700 md:flex">
                 <span>SuperAdmin</span>
                 <span aria-hidden="true">/</span>
                 <span className="max-w-[220px] truncate font-semibold text-slate-700 dark:text-slate-200">{superadminCrumb}</span>
@@ -988,14 +988,14 @@ export function AppLayout() {
               <div className="flex flex-col gap-4">
                 <Link to="/superadmin" className="rounded-2xl bg-gradient-to-br from-slate-900 to-blue-950 px-4 py-3 text-white transition hover:opacity-95">
                   <p className="text-sm font-black">Panel SuperAdmin</p>
-                  <p className="mt-0.5 text-[10px] text-slate-400">Control central ClassClick</p>
+                  <p className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">Control central ClassClick</p>
                 </Link>
                 {superadminSidebarGroups.map((group) => {
                   const items = superadminItems.filter((item) => group.paths.includes(item.path))
                   if (items.length === 0) return null
                   return (
                     <div key={group.name}>
-                      <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{group.name}</h3>
+                      <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">{group.name}</h3>
                       <div className="flex flex-col gap-0.5">
                         {items.map((item) => navLink(item,
                           'flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition'))}
@@ -1011,7 +1011,7 @@ export function AppLayout() {
                   'flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition'))}
                 {groupChildren.length > 0 && (
                   <>
-                    <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Empresas</h3>
+                    <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Empresas</h3>
                     {groupChildren.map((child) => (
                       <button key={child.parentCompanyId ?? child.companyId ?? child.slug} type="button" onClick={() => enterChildCompany(child)}
                         className="flex w-full items-center justify-between gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800">
@@ -1027,7 +1027,7 @@ export function AppLayout() {
             )
             : navMode === 'fitness' ? visibleFitnessGroups.map((group) => (
               <div key={group.key}>
-                <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{group.name}</h3>
+                <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">{group.name}</h3>
                 <div className="flex flex-col gap-0.5">
                   {group.items.map((item) => navLink(item,
                     'flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition'))}
@@ -1036,7 +1036,7 @@ export function AppLayout() {
             ))
             : navMode === 'natatorios' ? visibleNatatoriosGroups.map((group) => (
               <div key={group.key}>
-                <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{group.name}</h3>
+                <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">{group.name}</h3>
                 <div className="flex flex-col gap-0.5">
                   {group.items.map((item) => navLink(item,
                     'flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition'))}
@@ -1093,7 +1093,7 @@ export function AppLayout() {
             }))
             : navMode === 'admin' ? groups.map((group) => (
               <div key={group.key}>
-                <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
                   {group.name}
                 </h3>
                 <div className="flex flex-col gap-0.5">
@@ -1129,7 +1129,7 @@ export function AppLayout() {
               className="fixed bottom-0 left-0 top-14 z-40 flex w-72 max-w-[85vw] flex-col border-r border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 lg:hidden"
             >
               <div className="flex items-center justify-between border-b border-slate-200 px-4 py-2.5 dark:border-slate-800">
-                <p className="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Menú</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Menú</p>
                 <button type="button" onClick={() => setDrawerOpen(false)} data-autofocus
                   aria-label="Cerrar menú"
                   className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800">
@@ -1141,7 +1141,7 @@ export function AppLayout() {
               <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4">
                 {navMode === 'admin' ? groups.map((group) => (
                   <div key={group.key} className="mb-4">
-                    <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                    <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
                       {group.name}
                     </h3>
                     <div className="flex flex-col gap-0.5">
@@ -1157,7 +1157,7 @@ export function AppLayout() {
                       'flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition'))}
                     {groupChildren.length > 0 && (
                       <>
-                        <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Empresas</h3>
+                        <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Empresas</h3>
                         {groupChildren.map((child) => (
                           <button key={child.parentCompanyId ?? child.companyId ?? child.slug} type="button" onClick={() => enterChildCompany(child)}
                             className="flex w-full items-center justify-between gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800">
@@ -1173,7 +1173,7 @@ export function AppLayout() {
                 )
                 : navMode === 'fitness' ? visibleFitnessGroups.map((group) => (
                   <div key={group.key}>
-                    <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{group.name}</h3>
+                    <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">{group.name}</h3>
                     <div className="flex flex-col gap-0.5">
                       {group.items.map((item) => navLink(item,
                         'flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition'))}
@@ -1182,7 +1182,7 @@ export function AppLayout() {
                 ))
                 : navMode === 'natatorios' ? visibleNatatoriosGroups.map((group) => (
                   <div key={group.key}>
-                    <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{group.name}</h3>
+                    <h3 className="mb-1 px-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">{group.name}</h3>
                     <div className="flex flex-col gap-0.5">
                       {group.items.map((item) => navLink(item,
                         'flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition'))}
@@ -1268,7 +1268,7 @@ export function AppLayout() {
               <Link key={`${item.path}-${item.label}`} to={item.path}
                 aria-current={active ? 'page' : undefined}
                 className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold transition sm:text-xs ${
-                  active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
+                  active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}`}>
                 <span className="text-lg sm:text-xl">{item.icon}</span>
                 {item.label}
               </Link>
@@ -1276,7 +1276,7 @@ export function AppLayout() {
           })}
           {superadminMoreItems.length > 0 && (
             <button onClick={() => setMoreOpen(true)}
-              className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold text-slate-400 transition hover:text-slate-600 dark:hover:text-slate-300 sm:text-xs">
+              className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold text-slate-500 dark:text-slate-400 transition hover:text-slate-600 dark:hover:text-slate-300 sm:text-xs">
               <span className="text-lg sm:text-xl">⋯</span>
               Más
             </button>
@@ -1291,7 +1291,7 @@ export function AppLayout() {
               <Link key={`${item.path}-${item.label}`} to={item.path}
                 aria-current={active ? 'page' : undefined}
                 className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold transition sm:text-xs ${
-                  active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
+                  active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}`}>
                 <span className="text-lg sm:text-xl">{item.icon}</span>
                 {item.label}
               </Link>
@@ -1307,7 +1307,7 @@ export function AppLayout() {
               <Link key={`${item.path}-${item.label}`} to={item.path}
                 aria-current={active ? 'page' : undefined}
                 className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold transition sm:text-xs ${
-                  active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
+                  active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}`}>
                 <span className="flex items-center justify-center text-lg sm:text-xl [&>svg]:h-5 [&>svg]:w-5">{item.icon}</span>
                 {item.label}
               </Link>
@@ -1330,7 +1330,7 @@ export function AppLayout() {
               <Link key={`${item.path}-${item.label}`} to={item.path}
                 aria-current={active ? 'page' : undefined}
                 className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold transition sm:text-xs ${
-                  active ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
+                  active ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}`}>
                 <span className="text-lg sm:text-xl">{item.icon}</span>
                 {item.label}
               </Link>
@@ -1338,7 +1338,7 @@ export function AppLayout() {
           })}
           {fitnessHasMore && (
             <button type="button" onClick={() => setMoreOpen(true)} aria-haspopup="dialog"
-              className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold text-slate-400 transition hover:text-slate-600 dark:hover:text-slate-300 sm:text-xs">
+              className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold text-slate-500 dark:text-slate-400 transition hover:text-slate-600 dark:hover:text-slate-300 sm:text-xs">
               <span className="text-lg sm:text-xl">⋯</span>
               Más
             </button>
@@ -1353,7 +1353,7 @@ export function AppLayout() {
               <Link key={`${item.path}-${item.label}`} to={item.path}
                 aria-current={active ? 'page' : undefined}
                 className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold transition sm:text-xs ${
-                  active ? 'text-[#3478FF] dark:text-[#3B9EFF]' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
+                  active ? 'text-[#3478FF] dark:text-[#3B9EFF]' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}`}>
                 <span className="text-lg sm:text-xl">{item.icon}</span>
                 {item.label}
               </Link>
@@ -1361,7 +1361,7 @@ export function AppLayout() {
           })}
           {natatoriosHasMore && (
             <button type="button" onClick={() => setMoreOpen(true)} aria-haspopup="dialog"
-              className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold text-slate-400 transition hover:text-slate-600 dark:hover:text-slate-300 sm:text-xs">
+              className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold text-slate-500 dark:text-slate-400 transition hover:text-slate-600 dark:hover:text-slate-300 sm:text-xs">
               <span className="text-lg sm:text-xl">⋯</span>
               Más
             </button>
@@ -1376,7 +1376,7 @@ export function AppLayout() {
               <Link key={`${item.path}-${item.label}`} to={item.path}
                 aria-current={active ? 'page' : undefined}
                 className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold transition sm:text-xs ${
-                  active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
+                  active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}`}>
                 <span className="text-lg sm:text-xl">{item.icon}</span>
                 {item.label}
               </Link>
@@ -1384,7 +1384,7 @@ export function AppLayout() {
           })}
           {allItems.length > primaryItems.length && (
             <button onClick={() => setMoreOpen(true)}
-              className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold text-slate-400 transition hover:text-slate-600 dark:hover:text-slate-300 sm:text-xs">
+              className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold text-slate-500 dark:text-slate-400 transition hover:text-slate-600 dark:hover:text-slate-300 sm:text-xs">
               <span className="text-lg sm:text-xl">⋯</span>
               Más
             </button>
@@ -1401,7 +1401,7 @@ export function AppLayout() {
                   return (
                     <Link key={`${item.path}-${item.label}`} to={item.path}
                       className={`flex flex-col items-center justify-center py-1 rounded-2xl transition ${
-                        active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
+                        active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}`}>
                       <span className="text-xl">{item.icon}</span>
                       <span className="text-[10px] font-medium mt-0.5">{item.label}</span>
                     </Link>
@@ -1422,7 +1422,7 @@ export function AppLayout() {
                   return (
                     <Link key={`${item.path}-${item.label}`} to={item.path}
                       className={`flex flex-col items-center justify-center py-1 rounded-2xl transition ${
-                        active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
+                        active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}`}>
                       <span className="flex items-center justify-center text-xl [&>svg]:h-5 [&>svg]:w-5">{item.icon}</span>
                       <span className="text-[10px] font-medium mt-0.5">{item.label}</span>
                     </Link>
@@ -1443,7 +1443,7 @@ export function AppLayout() {
                   return (
                     <Link key={`${item.path}-${item.label}`} to={item.path}
                       className={`flex flex-col items-center justify-center py-1 rounded-2xl transition ${
-                        active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
+                        active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}`}>
                       <span className="flex items-center justify-center text-xl [&>svg]:h-5 [&>svg]:w-5">{item.icon}</span>
                       <span className="text-[10px] font-medium mt-0.5">{item.label}</span>
                     </Link>
@@ -1464,7 +1464,7 @@ export function AppLayout() {
                   return (
                     <Link key={`${item.path}-${item.label}`} to={item.path}
                       className={`flex flex-col items-center justify-center py-1 rounded-2xl transition ${
-                        active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
+                        active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}`}>
                       <span className="text-xl">{item.icon}</span>
                       <span className="text-[10px] font-medium mt-0.5">{item.label}</span>
                     </Link>
@@ -1481,12 +1481,12 @@ export function AppLayout() {
             <div className="pointer-events-auto mx-auto w-full max-w-md rounded-[30px] border border-slate-200 bg-white/95 backdrop-blur-xl px-3 py-2 shadow-[0_16px_40px_rgba(15,23,42,0.18)] dark:border-slate-700 dark:bg-slate-900/95">
               <div className={`grid ${showStudentPayments ? 'grid-cols-5 items-end' : 'grid-cols-4 items-center'} gap-1`}>
                 <Link to="/student"
-                  className={`flex flex-col items-center justify-center py-1 rounded-2xl transition ${location.pathname === '/student' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
+                  className={`flex flex-col items-center justify-center py-1 rounded-2xl transition ${location.pathname === '/student' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}`}>
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.9} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
                   <span className="text-[10px] font-medium mt-0.5">Inicio</span>
                 </Link>
                 <Link to="/student/courses"
-                  className={`flex flex-col items-center justify-center py-1 rounded-2xl transition ${location.pathname.startsWith('/student/courses') ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
+                  className={`flex flex-col items-center justify-center py-1 rounded-2xl transition ${location.pathname.startsWith('/student/courses') ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}`}>
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.9} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
                   <span className="text-[10px] font-medium mt-0.5">Cursos</span>
                 </Link>
@@ -1503,13 +1503,13 @@ export function AppLayout() {
                 </button>
                 {showStudentPayments && (
                   <Link to="/student/payments"
-                    className={`flex flex-col items-center justify-center py-1 rounded-2xl transition ${location.pathname.startsWith('/student/payments') ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
+                    className={`flex flex-col items-center justify-center py-1 rounded-2xl transition ${location.pathname.startsWith('/student/payments') ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}`}>
                     <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.9} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
                     <span className="text-[10px] font-medium mt-0.5">Pagos</span>
                   </Link>
                 )}
                 <Link to="/student/profile"
-                  className={`flex flex-col items-center justify-center py-1 rounded-2xl transition ${location.pathname === '/student/profile' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
+                  className={`flex flex-col items-center justify-center py-1 rounded-2xl transition ${location.pathname === '/student/profile' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}`}>
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.9} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
                   <span className="text-[10px] font-medium mt-0.5">Perfil</span>
                 </Link>
@@ -1548,7 +1548,7 @@ export function AppLayout() {
             </div>
             {isSuperAdmin ? (
               <div>
-                <h3 className="mb-2 px-1 text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                <h3 className="mb-2 px-1 text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
                   Todas las opciones
                 </h3>
                 <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
@@ -1570,7 +1570,7 @@ export function AppLayout() {
               if (group.items.every((i) => primaryItems.some((p) => p.path === i.path))) return null
               return (
                 <div key={group.key} className="mb-4">
-                  <h3 className="mb-2 px-1 text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                  <h3 className="mb-2 px-1 text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
                     {group.name}
                   </h3>
                   <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
@@ -1602,7 +1602,7 @@ export function AppLayout() {
               if (items.length === 0) return null
               return (
                 <div key={group.key} className="mb-4">
-                  <h3 className="mb-2 px-1 text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                  <h3 className="mb-2 px-1 text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
                     {group.name}
                   </h3>
                   <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
@@ -1623,7 +1623,7 @@ export function AppLayout() {
             })}
             {!isSuperAdmin && companyList.length > 1 && (
               <div className="border-t border-slate-200 pt-4 dark:border-slate-800">
-                <p className="mb-2 px-1 text-xs font-bold uppercase tracking-widest text-slate-400">Cambiar empresa</p>
+                <p className="mb-2 px-1 text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Cambiar empresa</p>
                 <div className="grid grid-cols-1 gap-1">
                   <CompanySwitcherList
                     companies={companyList}
@@ -1790,7 +1790,7 @@ function CompanySwitcherList({
                           ? 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300'
                           : hasDirect
                             ? 'text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800'
-                            : 'cursor-not-allowed text-slate-400 dark:text-slate-500'
+                            : 'cursor-not-allowed text-slate-500 dark:text-slate-400'
                       }`}
                     >
                       <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-slate-200 text-[9px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">

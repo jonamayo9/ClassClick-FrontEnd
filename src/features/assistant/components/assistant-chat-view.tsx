@@ -601,7 +601,7 @@ export function AssistantChatView({
               onKeyDown={handleKeyDown}
               placeholder={chat.canSendMessages ? 'Escribí tu consulta...' : 'Conversación en pausa'}
               aria-label="Mensaje para Clicky"
-              className="max-h-[120px] min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-sm text-[#0B1730] outline-none placeholder:text-[#7185A5] disabled:cursor-not-allowed dark:text-white dark:placeholder:text-slate-500"
+              className="max-h-[120px] min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-sm text-[#0B1730] outline-none placeholder:text-[#7185A5] disabled:cursor-not-allowed dark:text-white dark:placeholder:text-slate-400"
             />
           </div>
           <button

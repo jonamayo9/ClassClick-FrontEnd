@@ -251,16 +251,16 @@ export function NatatoriosRecoveriesPage() {
                         <p className="font-semibold text-slate-800 dark:text-slate-100">{recovery.memberFullName}</p>
                         <p className="text-[11px] text-slate-400">DNI {recovery.memberDni}</p>
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-500">
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
                         {recovery.originalActivityName}
                         {recovery.originalScheduleLabel ? ` · ${recovery.originalScheduleLabel}` : ''}
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{shortDate(recovery.originalDate)}</td>
-                      <td className="px-4 py-3 text-xs text-slate-500">
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{shortDate(recovery.originalDate)}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
                         {recovery.recoveryDate ? shortDate(recovery.recoveryDate) : '-'}
                         {recovery.recoveryScheduleLabel ? ` · ${recovery.recoveryScheduleLabel}` : ''}
                       </td>
-                      <td className="max-w-[220px] px-4 py-3 text-xs text-slate-500">
+                      <td className="max-w-[220px] px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
                         <p className="truncate" title={recovery.reason}>{recovery.reason}</p>
                         <p className="text-[10px] text-slate-400">{dateTime(recovery.requestedAtUtc)}</p>
                       </td>

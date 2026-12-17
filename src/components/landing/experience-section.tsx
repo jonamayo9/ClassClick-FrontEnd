@@ -38,7 +38,7 @@ export function ExperienceSection() {
             </SectionLink>
           </div>
 
-          <p className="mt-4 max-w-md text-xs leading-5 text-slate-500">
+          <p className="mt-4 max-w-md text-xs leading-5 text-slate-500 dark:text-slate-400">
             Capturas de demostración. No se muestran datos personales ni marcas de terceros.
           </p>
         </div>

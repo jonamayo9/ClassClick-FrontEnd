@@ -225,7 +225,7 @@ function SettingsPageInner() {
                     <ReadOnlyValue label="Alias" value={settings?.companyTransferData.alias} />
                     <ReadOnlyValue label="Titular" value={settings?.companyTransferData.holder} />
                     <ReadOnlyValue label="Banco / Billetera" value={settings?.companyTransferData.bankName} />
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       Estos datos se configuran en la empresa y no se duplican acá.
                     </p>
                   </div>
@@ -276,7 +276,7 @@ function SettingsPageInner() {
                         {settings?.mercadoPagoGeneralConnected ? 'Conectada' : 'No conectada'}
                       </p>
                     </div>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       Indumentaria utilizará la cuenta de Mercado Pago conectada en la empresa.
                     </p>
                   </div>
@@ -307,7 +307,7 @@ function SettingsPageInner() {
                         Conectar Mercado Pago
                       </Button>
                     )}
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       Esta cuenta se usa exclusivamente para compras de Indumentaria. La conexión de la empresa no se modifica.
                     </p>
                   </div>
@@ -327,7 +327,7 @@ function SettingsPageInner() {
             <div className="max-w-xs">
               <Field label="Duración (horas)" value={reservationHours} onChange={setReservationHours} placeholder="72" maxLength={4} />
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Los pedidos con adelanto aprobado no vencen automáticamente por esta regla.
             </p>
           </Card>

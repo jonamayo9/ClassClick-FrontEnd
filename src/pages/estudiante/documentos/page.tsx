@@ -305,10 +305,10 @@ function DocumentosPageInner() {
 
       {summary && (
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Card className="p-4"><p className="text-xs font-semibold text-slate-500">Aprobados</p><p className="mt-1 text-2xl font-black text-emerald-700 dark:text-emerald-400">{summary.approved}</p></Card>
-          <Card className="p-4"><p className="text-xs font-semibold text-slate-500">Pendientes</p><p className="mt-1 text-2xl font-black text-amber-700 dark:text-amber-400">{summary.pending}</p></Card>
-          <Card className="p-4"><p className="text-xs font-semibold text-slate-500">Rechazados</p><p className="mt-1 text-2xl font-black text-red-600 dark:text-red-400">{summary.rejected}</p></Card>
-          <Card className="p-4"><p className="text-xs font-semibold text-slate-500">Total requisitos</p><p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{summary.total}</p></Card>
+          <Card className="p-4"><p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Aprobados</p><p className="mt-1 text-2xl font-black text-emerald-700 dark:text-emerald-400">{summary.approved}</p></Card>
+          <Card className="p-4"><p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Pendientes</p><p className="mt-1 text-2xl font-black text-amber-700 dark:text-amber-400">{summary.pending}</p></Card>
+          <Card className="p-4"><p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Rechazados</p><p className="mt-1 text-2xl font-black text-red-600 dark:text-red-400">{summary.rejected}</p></Card>
+          <Card className="p-4"><p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Total requisitos</p><p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{summary.total}</p></Card>
         </section>
       )}
 

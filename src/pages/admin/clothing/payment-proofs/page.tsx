@@ -82,9 +82,9 @@ function PaymentProofsPageInner() {
                     <tr key={p.id} className={bg}>
                       <td className="px-4 py-3">
                         <p className="font-semibold text-slate-900 dark:text-white">{p.studentName ?? '-'}</p>
-                        {p.studentDni && <p className="text-xs text-slate-500">{p.studentDni}</p>}
+                        {p.studentDni && <p className="text-xs text-slate-500 dark:text-slate-400">{p.studentDni}</p>}
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-500">#{p.orderId.slice(0, 8)}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">#{p.orderId.slice(0, 8)}</td>
                       <td className="px-4 py-3">{proofTypeLabel(p.type)}</td>
                       <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">
                         {p.orderTotalAmount != null ? money(p.orderTotalAmount) : '-'}

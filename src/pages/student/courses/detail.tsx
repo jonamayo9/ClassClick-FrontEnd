@@ -151,7 +151,7 @@ function InfoTab({ course }: { course: StudentCourse }) {
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Precio</p>
             <p className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">
               {ARS_FMT.format(course.finalPrice)}
-              {course.basePrice && course.basePrice !== course.finalPrice ? <span className="ml-1 text-xs text-slate-500 line-through">{ARS_FMT.format(course.basePrice)}</span> : ''}
+              {course.basePrice && course.basePrice !== course.finalPrice ? <span className="ml-1 text-xs text-slate-500 line-through dark:text-slate-400">{ARS_FMT.format(course.basePrice)}</span> : ''}
             </p>
           </div>
         )}
@@ -230,7 +230,7 @@ function DocumentsTab({ documents }: { documents: { id: string; title: string; f
         <div key={d.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{d.title || d.fileName}</p>
-            {d.uploadedAtUtc && <p className="text-xs text-slate-500">{formatDate(d.uploadedAtUtc)}</p>}
+            {d.uploadedAtUtc && <p className="text-xs text-slate-500 dark:text-slate-400">{formatDate(d.uploadedAtUtc)}</p>}
           </div>
           {d.fileUrl && (
             <a href={d.fileUrl} target="_blank" rel="noopener noreferrer"

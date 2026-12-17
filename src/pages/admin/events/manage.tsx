@@ -408,7 +408,7 @@ function SettingsTab({ event, onEdit, onPublish, onCancel, onFinish, onDelete }:
         className="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800">
         <div>
           <p className="text-sm font-bold text-slate-900 dark:text-white">Editar evento</p>
-          <p className="text-xs text-slate-500">Precio, cupos, fechas, imagen, condiciones y opciones de venta.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Precio, cupos, fechas, imagen, condiciones y opciones de venta.</p>
         </div>
         <span className="text-sm font-semibold text-violet-600 dark:text-violet-400">Editar →</span>
       </button>
@@ -429,7 +429,7 @@ function SettingsTab({ event, onEdit, onPublish, onCancel, onFinish, onDelete }:
           className="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800">
           <div>
             <p className="text-sm font-bold text-slate-900 dark:text-white">Finalizar evento</p>
-            <p className="text-xs text-slate-500">Cierra la operación: sin nuevos ingresos ni ventas.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Cierra la operación: sin nuevos ingresos ni ventas.</p>
           </div>
           <span className="text-sm font-semibold text-blue-700 dark:text-blue-400">Finalizar →</span>
         </button>
@@ -672,7 +672,7 @@ function OperatorsTab({ eventId, onManage, toast }: {
               <div key={op.userId} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
                 <div>
                   <p className="text-sm font-bold text-slate-900 dark:text-white">{op.firstName} {op.lastName}</p>
-                  <p className="text-xs text-slate-500">{op.email}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{op.email}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="flex flex-wrap gap-1">
@@ -705,7 +705,7 @@ function OperatorsTab({ eventId, onManage, toast }: {
                       onClick={() => { setPicking(op); setPerms({ canCheckIn: true, canSellAtDoor: false }); setError('') }}
                       className={`flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-left text-sm transition ${already ? 'cursor-not-allowed border-slate-100 opacity-50 dark:border-slate-800' : 'border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800'}`}>
                       <span className="font-semibold text-slate-900 dark:text-white">{op.firstName} {op.lastName}</span>
-                      <span className="text-xs text-slate-500">{already ? 'Asignado' : 'Asignar'}</span>
+                      <span className="text-xs text-slate-500 dark:text-slate-400">{already ? 'Asignado' : 'Asignar'}</span>
                     </button>
                   )
                 })}

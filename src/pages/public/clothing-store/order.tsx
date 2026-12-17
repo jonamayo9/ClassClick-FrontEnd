@@ -203,27 +203,27 @@ function OrderInner() {
         <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs text-slate-500">Total original</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Total original</p>
               <p className="text-2xl font-extrabold text-slate-900 dark:text-white">{money(order.fullTotal, order.currency)}</p>
             </div>
             <div className="text-right">
-              <p className="text-xs text-slate-500">Total cobrado</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Total cobrado</p>
               <p className="text-sm font-semibold text-emerald-600">{money(order.paid, order.currency)}</p>
               {totalRefunded > 0 && (
                 <>
-                  <p className="text-xs text-slate-500">Reembolsado</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Reembolsado</p>
                   <p className="text-sm font-semibold text-rose-600">{money(totalRefunded, order.currency)}</p>
                 </>
               )}
               {hasRefund && (
                 <>
-                  <p className="text-xs text-slate-500">Neto retenido</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Neto retenido</p>
                   <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">{money(netRetained, order.currency)}</p>
                 </>
               )}
               {balanceDue > 0 && (
                 <>
-                  <p className="text-xs text-slate-500">Saldo a pagar</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Saldo a pagar</p>
                   <p className="text-sm font-semibold text-red-600">{money(balanceDue, order.currency)}</p>
                 </>
               )}
@@ -236,8 +236,8 @@ function OrderInner() {
                 {order.deliveryMethod === 'Pickup' ? 'Retiro en la institución' : 'Envío a domicilio'}
               </p>
               {order.deliveryAddressFormatted && <p className="text-slate-600 dark:text-slate-300">{order.deliveryAddressFormatted}</p>}
-              {order.deliveryZoneLabel && <p className="text-xs text-slate-500">Zona: {order.deliveryZoneLabel} · Envío {money(order.deliveryFee, order.currency)}</p>}
-              {order.deliveryInstructions && <p className="text-xs text-slate-500">Nota: {order.deliveryInstructions}</p>}
+              {order.deliveryZoneLabel && <p className="text-xs text-slate-500 dark:text-slate-400">Zona: {order.deliveryZoneLabel} · Envío {money(order.deliveryFee, order.currency)}</p>}
+              {order.deliveryInstructions && <p className="text-xs text-slate-500 dark:text-slate-400">Nota: {order.deliveryInstructions}</p>}
             </div>
           )}
 
@@ -267,7 +267,7 @@ function OrderInner() {
                     {(transfer.holder || transfer.bankName) && (
                       <p className="text-slate-600 dark:text-slate-300">{transfer.holder} · {transfer.bankName}</p>
                     )}
-                    {transfer.instructions && <p className="mt-1 text-xs text-slate-500">{transfer.instructions}</p>}
+                    {transfer.instructions && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{transfer.instructions}</p>}
                   </div>
                   {!order.hasPendingPaymentProof && (
                     !showProof ? (
@@ -304,7 +304,7 @@ function OrderInner() {
               <div key={i} className="flex items-center justify-between text-sm">
                 <div>
                   <p className="font-semibold text-slate-900 dark:text-white">{it.productName}</p>
-                  <p className="text-xs text-slate-500">{it.variantName} × {it.quantity}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{it.variantName} × {it.quantity}</p>
                 </div>
                 <span className="font-semibold text-slate-700 dark:text-slate-200">{money(it.subtotal, order.currency)}</span>
               </div>
@@ -331,7 +331,7 @@ function OrderInner() {
                     <p className="font-semibold text-slate-900 dark:text-white">
                       {PAYMENT_CONCEPT_LABELS[p.concept] ?? p.concept} · {p.method === 'MercadoPago' ? 'Mercado Pago' : 'Transferencia'}
                     </p>
-                    <p className="text-xs text-slate-500">{PAYMENT_STATE_LABELS[p.status] ?? p.status}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{PAYMENT_STATE_LABELS[p.status] ?? p.status}</p>
                   </div>
                   <span className="font-bold text-slate-700 dark:text-slate-200">{money(p.amount, order.currency)}</span>
                 </div>

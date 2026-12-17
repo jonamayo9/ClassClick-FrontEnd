@@ -38,7 +38,7 @@ export function FinalCTA() {
           </a>
         </div>
 
-        <p className="mt-4 text-xs text-slate-500">
+        <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
           ¿Ya sos cliente?{' '}
           <Link to="/login" className="font-semibold text-landing-cyan transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg">
             Ingresá al panel

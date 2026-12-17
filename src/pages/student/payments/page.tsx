@@ -528,7 +528,7 @@ function StudentChargeCard({
                 <Row key={detail.id} label={detail.description} value={money(detail.amount)} />
               ))}
               {charge.detailItems.length > 3 && (
-                <p className="pt-1 text-xs font-semibold text-slate-500">+{charge.detailItems.length - 3} items mas</p>
+                <p className="pt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">+{charge.detailItems.length - 3} items mas</p>
               )}
             </div>
           </div>
@@ -607,7 +607,7 @@ function ChargeDetailModal({ charge, onClose }: { charge: StudentBilling; onClos
             {companyLogo && <img src={companyLogo} alt="Logo" className="h-10 w-10 rounded-full object-cover" />}
             <div>
               <div className="font-bold text-slate-900 dark:text-white">{activeCompany?.name || 'Empresa'}</div>
-              <div className="text-xs text-slate-500">{formatDisplayName(charge.courseName, 'Curso')}</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">{formatDisplayName(charge.courseName, 'Curso')}</div>
             </div>
             <div className="ml-auto flex flex-wrap justify-end gap-2">
               <ChargeTypeBadge charge={charge} />
@@ -889,7 +889,7 @@ function PaymentMethodModal({
 
         {method && preview && (
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
-            <p className="text-xs font-black uppercase text-slate-500">Resumen</p>
+            <p className="text-xs font-black uppercase text-slate-500 dark:text-slate-400">Resumen</p>
             <div className="mt-3 space-y-1.5 text-sm">
               <Row label="Cuota" value={money(preview.base)} />
               {preview.surcharge > 0 && <Row label="Recargo" value={`+${money(preview.surcharge)}`} className="text--700 dark:text-amber-300" />}
@@ -1131,7 +1131,7 @@ function InfoCard({ label, value, copy, copied }: { label: string; value: string
     <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase text-slate-500">{label}</p>
+          <p className="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">{label}</p>
           <p className="mt-0.5 break-all text-sm font-semibold text-slate-900 dark:text-white">{value}</p>
         </div>
         {copy && (

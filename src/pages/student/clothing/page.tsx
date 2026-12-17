@@ -380,7 +380,7 @@ function CatalogInner() {
             {/* Variants */}
             {detailProduct.hasVariants && detailProduct.variants && detailProduct.variants.length > 0 && (
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Variantes</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 dark:text-slate-400">Variantes</p>
                 <div className="flex flex-wrap gap-2">
                   {detailProduct.variants.map((v) => {
                     const active = detailVariant === v.id
@@ -400,7 +400,7 @@ function CatalogInner() {
             {/* Personalization */}
             {detailProduct.allowsPersonalization && (
               <div>
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   {detailProduct.personalizationLabel || 'Personalización'} (máx. {detailProduct.personalizationMaxLength || 30})
                 </label>
                 <Input value={detailPersonalization}
@@ -468,7 +468,7 @@ function CatalogInner() {
             <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-700">
               <div>
                 <p className="text-base font-bold text-slate-900 dark:text-white">{buyNow ? 'Comprar ahora' : 'Carrito de compras'}</p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   {buyNow ? buyNow.product.name : `${cartCount} producto${cartCount !== 1 ? 's' : ''}`}
                 </p>
               </div>
@@ -486,14 +486,14 @@ function CatalogInner() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{buyNowLine.name}</p>
-                    {buyNowLine.variantName && <p className="text-xs text-slate-500">{buyNowLine.variantName}</p>}
+                    {buyNowLine.variantName && <p className="text-xs text-slate-500 dark:text-slate-400">{buyNowLine.variantName}</p>}
                     {buyNowLine.personalizationText && <p className="text-xs text-violet-600 truncate">📝 {buyNowLine.personalizationLabel || 'Personalización'}: {buyNowLine.personalizationText}</p>}
                     {buyNowLine.requiresDeposit && <p className="text-xs text--700">🔒 Seña: {ARS(buyNowLine.depositAmount || 0)}</p>}
                     <div className="mt-1.5 flex items-center justify-between">
                       <div className="flex items-center gap-0.5 border border-slate-200 rounded-lg overflow-hidden dark:border-slate-600">
-                        <button onClick={() => setBuyNowQty((q) => Math.max(1, q - 1))} className="flex h-7 w-7 items-center justify-center text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">−</button>
+                        <button onClick={() => setBuyNowQty((q) => Math.max(1, q - 1))} className="flex h-7 w-7 items-center justify-center text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 dark:text-slate-400">−</button>
                         <span className="flex h-7 w-8 items-center justify-center text-xs font-bold text-slate-900 dark:text-white border-x border-slate-200 dark:border-slate-600">{buyNowLine.quantity}</span>
-                        <button onClick={() => setBuyNowQty((q) => q + 1)} className="flex h-7 w-7 items-center justify-center text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">+</button>
+                        <button onClick={() => setBuyNowQty((q) => q + 1)} className="flex h-7 w-7 items-center justify-center text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 dark:text-slate-400">+</button>
                       </div>
                       <p className="text-sm font-black text-slate-900 dark:text-white">{ARS(buyNowLine.price * buyNowLine.quantity)}</p>
                     </div>
@@ -512,14 +512,14 @@ function CatalogInner() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{item.name}</p>
-                    {item.variantName && <p className="text-xs text-slate-500">{item.variantName}</p>}
+                    {item.variantName && <p className="text-xs text-slate-500 dark:text-slate-400">{item.variantName}</p>}
                     {item.personalizationText && <p className="text-xs text-violet-600 truncate">📝 {item.personalizationLabel || 'Personalización'}: {item.personalizationText}</p>}
                     {item.requiresDeposit && <p className="text-xs text--700">🔒 Seña: {ARS(item.depositAmount || 0)}</p>}
                     <div className="mt-1.5 flex items-center justify-between">
                       <div className="flex items-center gap-0.5 border border-slate-200 rounded-lg overflow-hidden dark:border-slate-600">
-                        <button onClick={() => updateQty(item.key, -1)} className="flex h-7 w-7 items-center justify-center text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">−</button>
+                        <button onClick={() => updateQty(item.key, -1)} className="flex h-7 w-7 items-center justify-center text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 dark:text-slate-400">−</button>
                         <span className="flex h-7 w-8 items-center justify-center text-xs font-bold text-slate-900 dark:text-white border-x border-slate-200 dark:border-slate-600">{item.quantity}</span>
-                        <button onClick={() => updateQty(item.key, 1)} className="flex h-7 w-7 items-center justify-center text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">+</button>
+                        <button onClick={() => updateQty(item.key, 1)} className="flex h-7 w-7 items-center justify-center text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 dark:text-slate-400">+</button>
                       </div>
                       <p className="text-sm font-black text-slate-900 dark:text-white">{ARS(item.price * item.quantity)}</p>
                     </div>
@@ -542,7 +542,7 @@ function CatalogInner() {
 
                 {(showChoice || onlyDeposit) && (
                   <div className="space-y-2">
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">¿Cuánto querés pagar ahora?</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">¿Cuánto querés pagar ahora?</p>
                     {showChoice ? (
                       <div className="grid grid-cols-2 gap-2">
                         <button onClick={() => setPayOption(1)}

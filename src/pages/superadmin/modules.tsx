@@ -79,7 +79,7 @@ function ModulesContent() {
         <h1 className="text-xl font-black sm:text-2xl">Módulos</h1>
         <Card className="space-y-3 p-6">
           <p className="text-sm font-semibold text-red-600 dark:text-red-400">No se pudieron cargar las empresas.</p>
-          <p className="text-xs text-slate-500">{getApiError(companiesError)}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{getApiError(companiesError)}</p>
           <Button variant="outline" size="sm" onClick={() => void refetchCompanies()}>Reintentar</Button>
         </Card>
       </div>
@@ -153,7 +153,7 @@ function ModulesContent() {
           />
           <div className="max-h-80 space-y-1 overflow-y-auto">
             {filteredCompanies.length === 0 ? (
-              <p className="py-4 text-center text-xs text-slate-500">Sin empresas.</p>
+              <p className="py-4 text-center text-xs text-slate-500 dark:text-slate-400">Sin empresas.</p>
             ) : filteredCompanies.map((company) => (
               <div key={company.id} className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
                 <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
@@ -211,7 +211,7 @@ function ModulesContent() {
       </div>
 
       <BulkActionBar selectedCount={selectedCompanies.length} onClear={() => setSelectedCompanies([])}>
-        <span className="text-xs text-slate-500">{selectedModuleCodes.length} cambio{selectedModuleCodes.length === 1 ? '' : 's'} de módulos</span>
+        <span className="text-xs text-slate-500 dark:text-slate-400">{selectedModuleCodes.length} cambio{selectedModuleCodes.length === 1 ? '' : 's'} de módulos</span>
         <Button
           size="sm"
           className="bg-slate-800 text-white hover:bg-slate-700"

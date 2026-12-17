@@ -210,7 +210,7 @@ export function NatatoriosAccessPage() {
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{selectedMember.fullName}</p>
-                        <p className="text-xs text-slate-500">DNI {selectedMember.dni} · {memberStatusLabel[selectedMember.status]}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">DNI {selectedMember.dni} · {memberStatusLabel[selectedMember.status]}</p>
                       </div>
                       <button
                         type="button"
@@ -280,13 +280,13 @@ export function NatatoriosAccessPage() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-lg font-bold text-slate-900 dark:text-white">{result.allowed ? 'Acceso permitido' : 'Acceso denegado'}</p>
-                  <p className="text-xs text-slate-500">{result.message}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{result.message}</p>
                 </div>
               </div>
               <div className="space-y-1 text-sm">
                 <p className="font-semibold text-slate-800 dark:text-slate-100">{result.memberFullName || 'Credencial sin socio'}</p>
-                {result.memberDni && <p className="text-xs text-slate-500">DNI {result.memberDni}</p>}
-                {result.activityName && <p className="text-xs text-slate-500">{result.activityName}{result.scheduleLabel ? ` · ${result.scheduleLabel}` : ''}</p>}
+                {result.memberDni && <p className="text-xs text-slate-500 dark:text-slate-400">DNI {result.memberDni}</p>}
+                {result.activityName && <p className="text-xs text-slate-500 dark:text-slate-400">{result.activityName}{result.scheduleLabel ? ` · ${result.scheduleLabel}` : ''}</p>}
                 {result.hasDebtWarning && <p className="text-xs font-medium text-amber-600">{result.debtWarning}</p>}
                 <p className="text-[11px] text-slate-400">{dateTime(result.occurredAtUtc)}</p>
               </div>
@@ -362,10 +362,10 @@ export function NatatoriosAccessPage() {
                       <td className="px-4 py-3">
                         <Badge variant={log.result === 'Allowed' ? 'success' : 'danger'}>{RESULT_LABELS[log.result]}</Badge>
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{log.reason || log.reasonCode}</td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{METHOD_LABELS[log.method]}</td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{log.activityName || '-'}</td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{dateTime(log.occurredAtUtc)}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{log.reason || log.reasonCode}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{METHOD_LABELS[log.method]}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{log.activityName || '-'}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{dateTime(log.occurredAtUtc)}</td>
                     </tr>
                   ))}
                 </tbody>

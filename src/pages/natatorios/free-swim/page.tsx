@@ -338,12 +338,12 @@ export function NatatoriosFreeSwimPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{slot.activityName}</p>
-                    <p className="text-xs text-slate-500">{shortDate(slot.date)} · {scheduleTimeLabel(slot.startTime, slot.endTime)}</p>
-                    <p className="text-xs text-slate-500">{slot.poolName || 'Sin pileta'} {slot.spaceName ? `· ${slot.spaceName}` : ''}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{shortDate(slot.date)} · {scheduleTimeLabel(slot.startTime, slot.endTime)}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{slot.poolName || 'Sin pileta'} {slot.spaceName ? `· ${slot.spaceName}` : ''}</p>
                   </div>
                   <Badge variant={slot.isAvailable ? 'success' : 'danger'}>{slot.isAvailable ? 'Disponible' : 'Sin cupo'}</Badge>
                 </div>
-                <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                   <span>Capacidad {slot.capacity > 0 ? slot.capacity : 'sin definir'}</span>
                   <span>Ocupado {slot.occupied}</span>
                   <span>Libre {slot.available}</span>
@@ -394,9 +394,9 @@ export function NatatoriosFreeSwimPage() {
                       {reservations.map((reservation) => (
                         <tr key={reservation.id}>
                           <td className="px-4 py-3"><p className="font-semibold text-slate-800 dark:text-slate-100">{reservation.memberFullName}</p><p className="text-[11px] text-slate-400">DNI {reservation.memberDni}</p></td>
-                          <td className="px-4 py-3 text-xs text-slate-500">{shortDate(reservation.reservationDate)} · {scheduleTimeLabel(reservation.startTime, reservation.endTime)}</td>
-                          <td className="px-4 py-3 text-xs text-slate-500">{reservation.poolName}{reservation.spaceName ? ` · ${reservation.spaceName}` : ''}</td>
-                          <td className="px-4 py-3 text-xs text-slate-500">{reservation.seats}</td>
+                          <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{shortDate(reservation.reservationDate)} · {scheduleTimeLabel(reservation.startTime, reservation.endTime)}</td>
+                          <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{reservation.poolName}{reservation.spaceName ? ` · ${reservation.spaceName}` : ''}</td>
+                          <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{reservation.seats}</td>
                           <td className="px-4 py-3"><Badge variant={STATUS_TONE[reservation.status]}>{STATUS_LABELS[reservation.status]}</Badge></td>
                           <td className="px-4 py-3"><div className="flex flex-wrap justify-end gap-1">
                             {reservation.status === 'Confirmed' && (canManage || canCheckin) && <Button variant="ghost" size="sm" onClick={() => checkIn(reservation)}><CheckCircle2 className="h-4 w-4" /> Check-in</Button>}
@@ -476,7 +476,7 @@ export function NatatoriosFreeSwimPage() {
               <label className="flex items-center justify-between gap-3">
                 <span>
                   <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">Repetir semanalmente</span>
-                  <span className="block text-xs text-slate-500">Mismo día y horario, dentro del horizonte configurado.</span>
+                  <span className="block text-xs text-slate-500 dark:text-slate-400">Mismo día y horario, dentro del horizonte configurado.</span>
                 </span>
                 <Switch checked={recurring} onCheckedChange={setRecurring} />
               </label>

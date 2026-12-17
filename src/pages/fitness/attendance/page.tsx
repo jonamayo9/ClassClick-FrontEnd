@@ -271,7 +271,7 @@ export function FitnessAttendancePage() {
                     >
                       <span>
                         <span className="block text-sm font-bold text-slate-800 dark:text-slate-100">{item.fullName}</span>
-                        <span className="block text-xs text-slate-500">
+                        <span className="block text-xs text-slate-500 dark:text-slate-400">
                           {item.memberNumber ? `Socio ${item.memberNumber}` : 'Sin número'} · {item.dni ?? 'Sin DNI'}
                         </span>
                       </span>
@@ -312,7 +312,7 @@ export function FitnessAttendancePage() {
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="text-sm font-black text-slate-900 dark:text-white">{member.fullName}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {member.memberNumber ? `Socio ${member.memberNumber}` : 'Sin número'} · {member.dni ?? 'Sin DNI'}
                   </p>
                 </div>
@@ -346,7 +346,7 @@ export function FitnessAttendancePage() {
 
                   <div className="grid gap-3 sm:grid-cols-2">
                     <label className="space-y-1">
-                      <span className="text-xs font-semibold text-slate-500">Modalidad</span>
+                      <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Modalidad</span>
                       <Select
                         value={modalityId}
                         onChange={(event) => {
@@ -365,7 +365,7 @@ export function FitnessAttendancePage() {
                       </Select>
                     </label>
                     <label className="space-y-1">
-                      <span className="text-xs font-semibold text-slate-500">Horario</span>
+                      <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Horario</span>
                       <Select
                         value={scheduleId}
                         onChange={(event) => {
@@ -418,15 +418,15 @@ export function FitnessAttendancePage() {
         <Card className="space-y-4 p-4 sm:p-5">
           <div className="flex flex-wrap items-end gap-2">
             <div className="min-w-[9.5rem] space-y-1">
-              <span className="text-xs font-semibold text-slate-500">Desde</span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Desde</span>
               <DatePicker value={from} onChange={(value) => { setFrom(value); setPage(1) }} placeholder="Desde" />
             </div>
             <div className="min-w-[9.5rem] space-y-1">
-              <span className="text-xs font-semibold text-slate-500">Hasta</span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Hasta</span>
               <DatePicker value={to} onChange={(value) => { setTo(value); setPage(1) }} placeholder="Hasta" />
             </div>
             <label className="space-y-1">
-              <span className="text-xs font-semibold text-slate-500">Resultado</span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Resultado</span>
               <Select value={resultFilter} onChange={(event) => { setResultFilter(event.target.value); setPage(1) }}>
                 <option value="">Todos</option>
                 <option value="Granted">Permitidos</option>
@@ -434,7 +434,7 @@ export function FitnessAttendancePage() {
               </Select>
             </label>
             <label className="space-y-1">
-              <span className="text-xs font-semibold text-slate-500">Método</span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Método</span>
               <Select value={methodFilter} onChange={(event) => { setMethodFilter(event.target.value); setPage(1) }}>
                 <option value="">Todos</option>
                 <option value="Manual">Manual</option>
@@ -443,7 +443,7 @@ export function FitnessAttendancePage() {
               </Select>
             </label>
             <label className="min-w-[180px] flex-1 space-y-1">
-              <span className="text-xs font-semibold text-slate-500">Buscar</span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Buscar</span>
               <Input
                 value={historySearch}
                 onChange={(event) => { setHistorySearch(event.target.value); setPage(1) }}
@@ -476,7 +476,7 @@ export function FitnessAttendancePage() {
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {items.map((item: FitnessAttendance) => (
                     <tr key={item.id} className="transition-colors duration-150 hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                      <td className="px-3 py-2.5 align-top text-xs text-slate-500">
+                      <td className="px-3 py-2.5 align-top text-xs text-slate-500 dark:text-slate-400">
                         {localDateLabel(item.attendanceDate)}
                         <span className="block">{new Date(item.occurredAtUtc).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}</span>
                       </td>

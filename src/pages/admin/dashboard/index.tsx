@@ -414,7 +414,7 @@ export function AdminDashboard() {
     { key: 'studentName', header: 'Alumno', render: (r: any) => (
       <div>
         <p className="font-semibold text-slate-800 dark:text-slate-200">{r.studentName}</p>
-        <p className="text-xs text-slate-500">{r.email}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{r.email}</p>
       </div>
     ) },
     { key: 'dni', header: 'DNI', render: (r: any) => r.dni ?? '—' },
@@ -427,7 +427,7 @@ export function AdminDashboard() {
     { key: 'studentName', header: 'Alumno', render: (r: any) => (
       <div>
         <p className="font-semibold text-slate-800 dark:text-slate-200">{r.studentName}</p>
-        <p className="text-xs text-slate-500">{r.email}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{r.email}</p>
       </div>
     ) },
     { key: 'dni', header: 'DNI', render: (r: any) => r.dni ?? '—' },
@@ -443,7 +443,7 @@ export function AdminDashboard() {
     { key: 'dueDateUtc', header: 'Vencimiento', render: (r: any) => fmtDateUtc(r.dueDateUtc) },
     { key: 'status', header: 'Estado', render: (r: any) => chargeStatusBadge(r.status) },
     { key: 'amount', header: 'Importe', align: 'right', render: (r: any) => money(r.amount) },
-    { key: 'currency', header: 'Moneda', render: () => <span className="text-xs text-slate-500">ARS</span> },
+    { key: 'currency', header: 'Moneda', render: () => <span className="text-xs text-slate-500 dark:text-slate-400">ARS</span> },
     { key: 'balance', header: 'Saldo', align: 'right', render: (r: any) => <span className="font-semibold text-slate-900 dark:text-white">{money(r.balance)}</span> },
   ]
 
@@ -451,14 +451,14 @@ export function AdminDashboard() {
     { key: 'studentName', header: 'Alumno / Origen', render: (r: any) => (
       <div>
         <p className="font-semibold text-slate-800 dark:text-slate-200">{r.studentName ?? r.payerName ?? '—'}</p>
-        <p className="text-xs text-slate-500">{r.concept}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{r.concept}</p>
       </div>
     ) },
     { key: 'period', header: 'Período', render: (r: any) => r.period || '—' },
     { key: 'paidAtUtc', header: 'Fecha', render: (r: any) => fmtDateUtc(r.paidAtUtc) },
     { key: 'paymentMethod', header: 'Medio de pago', render: (r: any) => paymentMethodLabel(r.paymentMethod) },
     { key: 'amount', header: 'Importe', align: 'right', render: (r: any) => money(r.amount) },
-    { key: 'currency', header: 'Moneda', render: () => <span className="text-xs text-slate-500">ARS</span> },
+    { key: 'currency', header: 'Moneda', render: () => <span className="text-xs text-slate-500 dark:text-slate-400">ARS</span> },
     { key: 'status', header: 'Estado', render: (r: any) => paymentStatusBadge(r.status) },
   ]
 

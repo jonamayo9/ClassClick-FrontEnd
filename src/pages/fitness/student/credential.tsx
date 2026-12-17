@@ -39,7 +39,7 @@ export function FitnessStudentCredentialPage() {
         <div className="flex flex-wrap items-center justify-between gap-2 text-left">
           <div>
             <p className="text-lg font-black text-slate-900 dark:text-white">{name}</p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               {home?.memberNumber ? `Socio ${home.memberNumber}` : 'Socio'} · {home?.companyName ?? ''}
             </p>
           </div>
@@ -79,7 +79,7 @@ export function FitnessStudentCredentialPage() {
       <Card className="space-y-2">
         <Badge variant="info">QR</Badge>
         <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100">Identificación segura</h2>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-500 dark:text-slate-400">
           El backend valida institución, socio, membresía y vigencia al escanear la credencial.
           No se registra asistencia sin la validación del servidor.
         </p>

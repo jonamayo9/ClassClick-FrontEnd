@@ -128,7 +128,7 @@ export function NotificationsBell() {
             tabIndex={-1}
             className="fixed right-3 top-14 z-50 w-[min(20rem,calc(100vw-1.5rem))] origin-top-right animate-slide-up overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:right-6">
             <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-700">
-              <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Notificaciones</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Notificaciones</p>
               <div className="flex gap-2">
                 {unread > 0 && (
                   <button onClick={async () => { try { await apiService.post('/api/notifications/read-all'); setUnread(0); notifications.forEach((n) => n.isRead = true) } catch { /* */ } }}
@@ -168,7 +168,7 @@ export function NotificationsBell() {
                         <p className={`text-sm ${!n.isRead ? 'font-bold text-slate-900 dark:text-white' : 'font-medium text-slate-700 dark:text-slate-300'}`}>{n.title}</p>
                         {!n.isRead && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-violet-500" />}
                       </div>
-                      {n.message && <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">{n.message}</p>}
+                      {n.message && <p className="mt-0.5 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">{n.message}</p>}
                       {n.createdAtUtc && <p className="mt-1 text-[10px] text-slate-400">{formatDate(n.createdAtUtc)}</p>}
                     </button>
                     <button onClick={async (e) => { e.stopPropagation(); try { await apiService.del(`/api/notifications/${n.id}`); setNotifications((p) => p.filter((x) => x.id !== n.id)); if (!n.isRead) setUnread((p) => Math.max(0, p - 1)) } catch { /* */ } }}

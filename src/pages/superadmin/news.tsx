@@ -210,18 +210,18 @@ function NewsInner() {
           <Button variant="outline" size="sm" onClick={() => { setSearch(''); setTypeFilter(''); setStatusFilter('') }}>Limpiar filtros</Button>
         ) : undefined}
       >
-        <label className="min-w-[200px] flex-1 space-y-1 text-xs font-semibold text-slate-500">
+        <label className="min-w-[200px] flex-1 space-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
           Buscar
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Título o mensaje..." />
         </label>
-        <label className="min-w-[140px] space-y-1 text-xs font-semibold text-slate-500">
+        <label className="min-w-[140px] space-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
           Tipo
           <Select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="w-full">
             <option value="">Todos</option>
             {NEWS_TYPE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </Select>
         </label>
-        <label className="min-w-[140px] space-y-1 text-xs font-semibold text-slate-500">
+        <label className="min-w-[140px] space-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
           Estado
           <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-full">
             <option value="">Todos</option>

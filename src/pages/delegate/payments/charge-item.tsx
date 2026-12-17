@@ -36,7 +36,7 @@ export function ChargeItem({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <div className="font-bold text-slate-900 dark:text-white">{charge.studentFullName}</div>
-          <div className="text-xs text-slate-500">
+          <div className="text-xs text-slate-500 dark:text-slate-400">
             {charge.courseName} · {charge.month}/{charge.year} · vence {formatDate(charge.dueDateUtc)}
           </div>
         </div>
@@ -47,7 +47,7 @@ export function ChargeItem({
         </div>
       </div>
 
-      <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-slate-500">
+      <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">
         {charge.paidAtUtc && <span>Pagado: {formatDate(charge.paidAtUtc)}</span>}
         {methodLabel !== '—' && <span>Método: {methodLabel}</span>}
         {charge.hasProof && (

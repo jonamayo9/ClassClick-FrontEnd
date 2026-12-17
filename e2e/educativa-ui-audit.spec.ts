@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { mockApi, collectErrors } from './support/mock-api'
 import { seedSession, type SessionOptions } from './support/session'
+import { scanContrastDetailed } from './support/contrast'
 
 /**
  * Auditoría visual/funcional de Educativa Web/PWA.
@@ -175,85 +176,9 @@ async function applyTheme(page: Page, theme: 'light' | 'dark') {
   }, theme)
 }
 
-/** Escanea contraste de texto visible (WCAG AA aproximado, sin gradientes/imágenes). */
 async function scanContrast(page: Page) {
-  return page.evaluate(() => {
-    const canvas = document.createElement('canvas')
-    canvas.width = 1
-    canvas.height = 1
-    const ctx = canvas.getContext('2d', { willReadFrequently: true })
-    function parseColor(c: string): [number, number, number, number] | null {
-      if (!c) return null
-      const m = c.match(/rgba?\(([^)]+)\)/)
-      if (m) {
-        const p = m[1].split(/[,\s/]+/).filter(Boolean).map(Number)
-        return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]
-      }
-      // Tailwind 4 usa oklch()/color-mix(): se resuelve el color real por canvas.
-      if (!ctx) return null
-      try {
-        ctx.clearRect(0, 0, 1, 1)
-        ctx.fillStyle = '#000000'
-        ctx.fillStyle = c
-        ctx.fillRect(0, 0, 1, 1)
-        const d = ctx.getImageData(0, 0, 1, 1).data
-        return [d[0], d[1], d[2], d[3] / 255]
-      } catch {
-        return null
-      }
-    }
-    function lum(r: number, g: number, b: number) {
-      const f = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4) }
-      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
-    }
-    function ratio(a: number[], b: number[]) {
-      const l1 = lum(a[0], a[1], a[2]), l2 = lum(b[0], b[1], b[2])
-      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
-    }
-    function bgOf(el: Element | null): [number, number, number, number] | null {
-      let cur: Element | null = el
-      let gradient = false
-      while (cur) {
-        const cs = getComputedStyle(cur)
-        if (cs.backgroundImage && cs.backgroundImage !== 'none' && cs.backgroundImage.includes('gradient')) gradient = true
-        const c = parseColor(cs.backgroundColor)
-        if (c && c[3] > 0.5) return gradient ? null : c
-        cur = cur.parentElement
-      }
-      return gradient ? null : [255, 255, 255, 1]
-    }
-    const fails: string[] = []
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
-    let node: Node | null
-    const seen = new Set<string>()
-    while ((node = walker.nextNode())) {
-      const text = (node.textContent || '').trim()
-      if (!text || text.length < 2) continue
-      const el = node.parentElement
-      if (!el) continue
-      const cs = getComputedStyle(el)
-      if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) < 0.5) continue
-      const rect = el.getBoundingClientRect()
-      if (rect.width === 0 || rect.height === 0) continue
-      if (el.closest('[aria-hidden="true"]')) continue
-      const fg = parseColor(cs.color)
-      const bg = bgOf(el)
-      if (!fg || !bg) continue
-      const size = parseFloat(cs.fontSize)
-      const bold = Number(cs.fontWeight) >= 700
-      const large = size >= 24 || (size >= 18.66 && bold)
-      const required = large ? 3 : 4.5
-      const r = ratio(fg, bg)
-      if (r < required) {
-        const key = `${cs.color}|${bg.join(',')}|${size}`
-        if (!seen.has(key)) {
-          seen.add(key)
-          fails.push(`${text.slice(0, 40)} :: ${cs.color} on rgb(${bg[0]},${bg[1]},${bg[2]}) = ${r.toFixed(2)} (req ${required})`)
-        }
-      }
-    }
-    return fails
-  })
+  const detailed = await scanContrastDetailed(page)
+  return detailed.map((f) => `${f.text} :: ${f.color} on ${f.bg} = ${f.ratio} (req ${f.required}) [${f.cls}]`)
 }
 
 async function auditRoutes(
@@ -404,5 +329,35 @@ test.describe('Educativa UI audit', () => {
     fs.mkdirSync(path.join(OUT, 'matrix'), { recursive: true })
     fs.writeFileSync(path.join(OUT, 'audit-matrix.json'), JSON.stringify(report, null, 2))
     console.log(`[matrix] casos=${report.length} overflow=${report.filter(r => r.overflow > 2).length} console=${report.filter(r => r.consoleErrors > 0).length} contrast=${report.filter(r => r.contrastFailures > 0).length}`)
+  })
+
+  test('contraste detalle (pantallas clave, claro y oscuro)', async ({ browser }) => {
+    const keys: Array<{ role: string; session: SessionOptions; routes: RouteDef[] }> = [
+      { role: 'admin', session: { role: 'admin', vertical: 'Educativa', slug: SLUG }, routes: ADMIN_ROUTES.filter((r) => r.shot) },
+      { role: 'estudiante', session: { role: 'student', vertical: 'Educativa', slug: SLUG }, routes: STUDENT_ROUTES.filter((r) => r.shot) },
+      { role: 'familia', session: { role: 'guardian', vertical: 'Educativa', slug: SLUG }, routes: FAMILY_ROUTES.filter((r) => r.shot) },
+      { role: 'docente', session: { role: 'docente', vertical: 'Educativa', slug: SLUG }, routes: DOCENTE_ROUTES.filter((r) => r.shot) },
+    ]
+    const detail: Array<{ role: string; name: string; theme: string; fails: Array<Record<string, unknown>> }> = []
+    for (const theme of ['light', 'dark'] as const) {
+      for (const entry of keys) {
+        const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: theme })
+        const page = await context.newPage()
+        await applyTheme(page, theme)
+        const session = await seedSession(page, entry.session)
+        await mockApi(page, { company: session.company, user: session.user })
+        for (const route of entry.routes) {
+          await page.goto(route.path, { waitUntil: 'domcontentloaded', timeout: 30000 })
+          await page.waitForLoadState('networkidle', { timeout: 4000 }).catch(() => {})
+          await page.waitForTimeout(250)
+          const fails = await scanContrastDetailed(page)
+          if (fails.length) detail.push({ role: entry.role, name: route.name, theme, fails })
+        }
+        await context.close()
+      }
+    }
+    fs.writeFileSync(path.join(OUT, 'contrast-detail.json'), JSON.stringify(detail, null, 2))
+    const total = detail.reduce((a, d) => a + d.fails.length, 0)
+    console.log(`[contrast] rutas con fallas=${detail.length} fallas=${total} dark=${detail.filter(d => d.theme === 'dark').length} light=${detail.filter(d => d.theme === 'light').length}`)
   })
 })

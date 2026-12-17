@@ -340,14 +340,14 @@ export function NatatoriosBillingPage() {
                 {charges.map((charge) => (
                   <tr key={charge.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                     <td className="px-3 py-3"><p className="font-semibold text-slate-800 dark:text-slate-100">{charge.memberFullName}</p><p className="text-[11px] text-slate-400">DNI {charge.memberDni}</p></td>
-                    <td className="px-3 py-3 text-xs text-slate-500">{charge.periodMonth}/{charge.periodYear}</td>
-                    <td className="px-3 py-3 text-xs text-slate-500">{charge.planName}</td>
+                    <td className="px-3 py-3 text-xs text-slate-500 dark:text-slate-400">{charge.periodMonth}/{charge.periodYear}</td>
+                    <td className="px-3 py-3 text-xs text-slate-500 dark:text-slate-400">{charge.planName}</td>
                     <td className="px-3 py-3 text-right">{money(charge.originalAmount, charge.currency)}</td>
                     <td className="px-3 py-3 text-right text-emerald-600">{money(charge.discountAmount, charge.currency)}</td>
                     <td className="px-3 py-3 text-right font-semibold">{money(charge.finalAmount, charge.currency)}</td>
                     <td className="px-3 py-3 text-right">{money(charge.paidAmount, charge.currency)}</td>
                     <td className="px-3 py-3 text-right font-semibold text-amber-600">{money(charge.outstandingAmount, charge.currency)}</td>
-                    <td className="px-3 py-3 text-xs text-slate-500">{shortDate(charge.dueDate)}</td>
+                    <td className="px-3 py-3 text-xs text-slate-500 dark:text-slate-400">{shortDate(charge.dueDate)}</td>
                     <td className="px-3 py-3"><StatusBadge status={charge.status} label={chargeStatusLabel[charge.status]} /></td>
                     <td className="px-3 py-3">
                       <div className="flex justify-end gap-1">
@@ -393,7 +393,7 @@ export function NatatoriosBillingPage() {
             <div className="rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-800">
               <p className="font-semibold text-slate-800 dark:text-slate-100">Resultado</p>
               <p>Creadas: {generateResult.generated} · Existentes: {generateResult.existing} · Omitidas: {generateResult.omitted} · Errores: {generateResult.errors}</p>
-              {generateResult.messages.length > 0 && <ul className="mt-2 list-inside list-disc text-xs text-slate-500">{generateResult.messages.map((message) => <li key={message}>{message}</li>)}</ul>}
+              {generateResult.messages.length > 0 && <ul className="mt-2 list-inside list-disc text-xs text-slate-500 dark:text-slate-400">{generateResult.messages.map((message) => <li key={message}>{message}</li>)}</ul>}
             </div>
           )}
         </div>
@@ -484,7 +484,7 @@ function ChargeDetail({ charge }: { charge: NatatoriosCharge }) {
           <p className="font-bold text-slate-900 dark:text-white">{charge.memberFullName}</p>
           <StatusBadge status={charge.status} label={chargeStatusLabel[charge.status]} />
         </div>
-        <p className="text-xs text-slate-500">DNI {charge.memberDni} · {charge.planName} · {charge.periodMonth}/{charge.periodYear}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">DNI {charge.memberDni} · {charge.planName} · {charge.periodMonth}/{charge.periodYear}</p>
         <div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
           <Amount label="Original" value={money(charge.originalAmount, charge.currency)} />
           <Amount label="Descuento" value={money(charge.discountAmount, charge.currency)} />

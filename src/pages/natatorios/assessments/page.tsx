@@ -493,7 +493,7 @@ export function NatatoriosAssessmentsPage() {
                 {modalCriteria.map((criterion: NatatoriosAssessmentCriterion) => (
                   <div key={criterion.id} className="rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-800">
                     <p className="font-semibold text-slate-800 dark:text-slate-100">{criterion.name}</p>
-                    <p className="text-xs text-slate-500">{criterion.activityName || 'General'}{criterion.description ? ` · ${criterion.description}` : ''}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{criterion.activityName || 'General'}{criterion.description ? ` · ${criterion.description}` : ''}</p>
                   </div>
                 ))}
               </div>
@@ -563,10 +563,10 @@ export function NatatoriosAssessmentsPage() {
                           <p className="font-semibold text-slate-800 dark:text-slate-100">{assessment.memberFullName}</p>
                           <p className="text-[11px] text-slate-400">DNI {assessment.memberDni}</p>
                         </td>
-                        <td className="px-4 py-3 text-xs text-slate-500">{assessment.activityName}</td>
-                        <td className="px-4 py-3 text-xs text-slate-500">{shortDate(assessment.assessmentDate)}</td>
-                        <td className="px-4 py-3 text-xs text-slate-500">{assessment.currentLevelName || '-'}</td>
-                        <td className="px-4 py-3 text-xs text-slate-500">{assessment.recommendedLevelName || '-'}</td>
+                        <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{assessment.activityName}</td>
+                        <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{shortDate(assessment.assessmentDate)}</td>
+                        <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{assessment.currentLevelName || '-'}</td>
+                        <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{assessment.recommendedLevelName || '-'}</td>
                         <td className="px-4 py-3"><Badge variant={STATUS_TONE[assessment.status]}>{STATUS_LABELS[assessment.status]}</Badge></td>
                         <td className="px-4 py-3">
                           <div className="flex flex-wrap justify-end gap-1">
@@ -646,12 +646,12 @@ export function NatatoriosAssessmentsPage() {
                         <td className="px-4 py-3">
                           <p className="font-semibold text-slate-800 dark:text-slate-100">{item.memberFullName}</p>
                         </td>
-                        <td className="px-4 py-3 text-xs text-slate-500">{item.activityName}</td>
-                        <td className="px-4 py-3 text-xs text-slate-500">{item.fromLevelName || 'Sin nivel'}</td>
+                        <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{item.activityName}</td>
+                        <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{item.fromLevelName || 'Sin nivel'}</td>
                         <td className="px-4 py-3 text-xs font-semibold text-slate-700 dark:text-slate-200">{item.toLevelName}</td>
-                        <td className="px-4 py-3 text-xs text-slate-500">{shortDate(item.effectiveDate)}</td>
-                        <td className="px-4 py-3 text-xs text-slate-500">{item.changedByName || 'Sistema'}</td>
-                        <td className="max-w-[240px] truncate px-4 py-3 text-xs text-slate-500" title={item.reason ?? undefined}>{item.reason || '—'}</td>
+                        <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{shortDate(item.effectiveDate)}</td>
+                        <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{item.changedByName || 'Sistema'}</td>
+                        <td className="max-w-[240px] truncate px-4 py-3 text-xs text-slate-500 dark:text-slate-400" title={item.reason ?? undefined}>{item.reason || '—'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -826,8 +826,8 @@ export function NatatoriosAssessmentsPage() {
           <div className="space-y-4 p-5 sm:p-6">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant={STATUS_TONE[detailTarget.status]}>{STATUS_LABELS[detailTarget.status]}</Badge>
-              <span className="text-xs text-slate-500">{shortDate(detailTarget.assessmentDate)}</span>
-              <span className="text-xs text-slate-500">{detailTarget.evaluatorName || 'Sin evaluador'}</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">{shortDate(detailTarget.assessmentDate)}</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">{detailTarget.evaluatorName || 'Sin evaluador'}</span>
             </div>
             <div className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
               <p><span className="text-slate-400">Nivel actual:</span> {detailTarget.currentLevelName || '-'}</p>
@@ -933,7 +933,7 @@ export function NatatoriosAssessmentsPage() {
                     <p className="font-semibold text-slate-800 dark:text-slate-100">
                       {item.fromLevelName || 'Sin nivel'} → {item.toLevelName}
                     </p>
-                    <p className="text-xs text-slate-500">{item.reason || 'Sin motivo'} · {item.changedByName || 'Sistema'}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{item.reason || 'Sin motivo'} · {item.changedByName || 'Sistema'}</p>
                   </div>
                   <span className="shrink-0 text-xs text-slate-400">{shortDate(item.effectiveDate)}</span>
                 </div>

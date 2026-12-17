@@ -117,7 +117,7 @@ export function SearchableCombobox({
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{option.label}</span>
-                  {option.description && <span className="block truncate text-xs text-slate-500">{option.description}</span>}
+                  {option.description && <span className="block truncate text-xs text-slate-500 dark:text-slate-400">{option.description}</span>}
                 </span>
               </button>
             ))}

@@ -84,7 +84,7 @@ export function Pagination({
           </Button>
           {pageItems(page, totalPages).map((item, i) =>
             item === 'gap' ? (
-              <span key={`gap-${i}`} className="px-1 text-xs text-slate-500">
+              <span key={`gap-${i}`} className="px-1 text-xs text-slate-500 dark:text-slate-400">
                 …
               </span>
             ) : (

@@ -403,7 +403,7 @@ function AnnouncementTable({ items, onOpen, onEdit, onToggle, onDelete }: {
               >
                 <td className="px-3 py-3">
                   <p className="font-semibold text-slate-900 transition group-hover:text-blue-600 dark:text-white">{item.title || 'Sin título'}</p>
-                  <p className="mt-0.5 line-clamp-2 max-w-[420px] text-xs text-slate-500">{previewText(item)}</p>
+                  <p className="mt-0.5 line-clamp-2 max-w-[420px] text-xs text-slate-500 dark:text-slate-400">{previewText(item)}</p>
                 </td>
                 <td className="px-3 py-3"><AnnouncementThumb item={item} /></td>
                 <td className="px-3 py-3"><ScopeBadge item={item} /></td>
@@ -442,7 +442,7 @@ function AnnouncementTable({ items, onOpen, onEdit, onToggle, onDelete }: {
               <AnnouncementThumb item={item} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{item.title || 'Sin título'}</p>
-                <p className="line-clamp-2 text-xs text-slate-500">{previewText(item)}</p>
+                <p className="line-clamp-2 text-xs text-slate-500 dark:text-slate-400">{previewText(item)}</p>
               </div>
               <Badge variant={item.isActive ? 'success' : 'default'}>{item.isActive ? 'Activa' : 'Inactiva'}</Badge>
             </div>
@@ -583,7 +583,7 @@ function AnnouncementDrawer({ open, item, onClose, onEdit, onToggle, onDelete }:
                 <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Imagen</p>
                   {imageError ? (
-                    <p className="mt-2 text-xs text-slate-500">No se pudo cargar la imagen.</p>
+                    <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">No se pudo cargar la imagen.</p>
                   ) : (
                     <img src={src} alt="" onError={() => setImageError(true)} className="mt-2 w-full rounded-xl object-cover" />
                   )}
@@ -759,7 +759,7 @@ function AnnouncementModal({ mode, item, courses, onClose }: {
           {scope === 'courses' && (
             <div className={`mt-2 rounded-xl border p-3 ${errors.courses ? 'border-red-400 dark:border-red-500/70' : 'border-slate-200 dark:border-slate-700'}`}>
               {courses.length === 0 ? (
-                <p className="text-xs text-slate-500">No hay cursos disponibles.</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">No hay cursos disponibles.</p>
               ) : (
                 <div className="flex flex-wrap gap-2">
                   {courses.map((c) => (
@@ -788,9 +788,9 @@ function AnnouncementModal({ mode, item, courses, onClose }: {
             type="file"
             accept="image/jpeg,image/png,image/webp"
             onChange={(e) => { setImage(e.target.files?.[0] ?? null); setRemoveImage(false) }}
-            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-xs file:font-medium file:text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:file:bg-slate-700 dark:file:text-slate-500"
+            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-xs file:font-medium file:text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:file:bg-slate-700 dark:file:text-slate-400"
           />
-          <p className="mt-1 text-xs text-slate-500">JPG, PNG o WEBP. Máx 5 MB.</p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">JPG, PNG o WEBP. Máx 5 MB.</p>
         </Field>
 
         {imagePreview && (

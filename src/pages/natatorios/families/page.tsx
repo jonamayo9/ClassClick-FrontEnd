@@ -427,7 +427,7 @@ export function NatatoriosFamiliesPage() {
                     <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{group.primaryResponsibleName || 'Sin responsable principal'}</td>
                     <td className="px-4 py-3 text-center"><Badge variant="info">{group.memberCount}</Badge></td>
                     <td className="px-4 py-3"><StatusBadge status={group.isActive ? 'Active' : 'Inactive'} label={group.isActive ? 'Activo' : 'Inactivo'} /></td>
-                    <td className="px-4 py-3 text-xs text-slate-500">{shortDate(group.createdAtUtc)}</td>
+                    <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">{shortDate(group.createdAtUtc)}</td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-1">
                         <Button variant="ghost" size="sm" onClick={() => setDetailId(group.id)} title="Ver detalle"><Eye className="h-4 w-4" /></Button>
@@ -446,7 +446,7 @@ export function NatatoriosFamiliesPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <button className="text-left font-semibold text-slate-900 dark:text-white" onClick={() => setDetailId(group.id)}>{group.name}</button>
-                    <p className="text-xs text-slate-500">{group.primaryResponsibleName || 'Sin responsable principal'} · {group.memberCount} integrante(s)</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{group.primaryResponsibleName || 'Sin responsable principal'} · {group.memberCount} integrante(s)</p>
                   </div>
                   <StatusBadge status={group.isActive ? 'Active' : 'Inactive'} label={group.isActive ? 'Activo' : 'Inactivo'} />
                 </div>
@@ -496,7 +496,7 @@ export function NatatoriosFamiliesPage() {
           <div className="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2.5 dark:border-slate-800">
             <div>
               <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">Grupo activo</p>
-              <p className="text-xs text-slate-500">Un grupo inactivo no aplica beneficios futuros.</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Un grupo inactivo no aplica beneficios futuros.</p>
             </div>
             <Switch checked={groupForm.isActive} onCheckedChange={(value) => setGroupForm({ ...groupForm, isActive: value })} />
           </div>
@@ -562,7 +562,7 @@ export function NatatoriosFamiliesPage() {
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={detail.isActive ? 'Active' : 'Inactive'} label={detail.isActive ? 'Activo' : 'Inactivo'} />
               {detail.primaryResponsibleName && <Badge variant="success">Principal: {detail.primaryResponsibleName}</Badge>}
-              {detail.description && <span className="text-xs text-slate-500">{detail.description}</span>}
+              {detail.description && <span className="text-xs text-slate-500 dark:text-slate-400">{detail.description}</span>}
             </div>
 
             <section>
@@ -610,7 +610,7 @@ export function NatatoriosFamiliesPage() {
                     <div key={member.linkId} className="flex flex-col gap-1 rounded-xl border border-slate-200 p-3 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
                       <div>
                         <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{member.fullName}</p>
-                        <p className="text-xs text-slate-500">DNI {member.dni} · Alta {shortDate(member.joinedOn)} {member.leftOn ? `· Baja ${shortDate(member.leftOn)}` : ''}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">DNI {member.dni} · Alta {shortDate(member.joinedOn)} {member.leftOn ? `· Baja ${shortDate(member.leftOn)}` : ''}</p>
                       </div>
                       <div className="flex items-center gap-2">
                         <StatusBadge status={member.isActive ? 'Active' : 'Inactive'} label={member.isActive ? 'Activo' : 'Inactivo'} />
@@ -666,7 +666,7 @@ export function NatatoriosFamiliesPage() {
                     <div key={`${responsible.id}-${responsible.familyLinkId}`} className="flex flex-col gap-1 rounded-xl border border-slate-200 p-3 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
                       <div>
                         <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{responsible.fullName}</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
                           {responsible.relationship || 'Responsable'} · {responsible.phone || responsible.email || 'Sin contacto'}
                         </p>
                       </div>
@@ -730,7 +730,7 @@ export function NatatoriosFamiliesPage() {
           <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
             <span>
               <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">Habilitar portal familiar</span>
-              <span className="block text-xs text-slate-500">Requiere una cuenta vinculada.</span>
+              <span className="block text-xs text-slate-500 dark:text-slate-400">Requiere una cuenta vinculada.</span>
             </span>
             <Switch checked={accountPortal} onCheckedChange={setAccountPortal} disabled={!accountUser && !accountTarget?.userId} />
           </label>

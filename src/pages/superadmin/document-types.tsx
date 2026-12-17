@@ -143,7 +143,7 @@ function DocumentTypesInner() {
           <Button size="sm" onClick={() => { resetForm(); setShowForm(true) }} className="bg-slate-800 text-white hover:bg-slate-700">Nuevo tipo</Button>
         ) : undefined}
       >
-        <label className="min-w-[220px] flex-1 space-y-1 text-xs font-semibold text-slate-500">
+        <label className="min-w-[220px] flex-1 space-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
           Empresa
           <Select value={selectedSlug} onChange={(e) => setSelectedSlug(e.target.value)} className="w-full max-w-xs">
             <option value="">Seleccionar empresa</option>
@@ -161,7 +161,7 @@ function DocumentTypesInner() {
       ) : isError ? (
         <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900">
           <p className="text-sm font-semibold text-red-600">No se pudieron cargar los tipos documentales.</p>
-          <p className="text-xs text-slate-500">{getApiError(error)}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{getApiError(error)}</p>
           <Button variant="outline" size="sm" onClick={() => void refetch()}>Reintentar</Button>
         </div>
       ) : (
@@ -179,7 +179,7 @@ function DocumentTypesInner() {
                 </div>
                 <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${d.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>{d.isActive ? 'Activo' : 'Inactivo'}</span>
               </div>
-              <p className="mt-2 text-xs text-slate-500">Requerido: {d.isRequired ? 'Sí' : 'No'} · Vencimiento: {d.hasExpiration ? `${d.expirationWarningDays}d` : '-'} · {d.maxFileSizeMb} MB</p>
+              <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Requerido: {d.isRequired ? 'Sí' : 'No'} · Vencimiento: {d.hasExpiration ? `${d.expirationWarningDays}d` : '-'} · {d.maxFileSizeMb} MB</p>
               <div className="mt-2 flex justify-end gap-1">
                 <Button variant="ghost" size="sm" onClick={() => openEdit(d)}>Editar</Button>
                 {d.isActive && <Button variant="ghost" size="sm" className="text-red-500" onClick={() => deactivateMutation.mutate(d.id)}>Desactivar</Button>}

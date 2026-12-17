@@ -53,19 +53,19 @@ export function ClothingFinancialDashboardCard({ slug, from, to, fromUtc, toUtc 
           </Button>
         </div>
         {isError ? (
-          <p className="mt-3 text-xs text-slate-400">No se pudieron calcular los movimientos del período.</p>
+          <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">No se pudieron calcular los movimientos del período.</p>
         ) : (
           <div className="mt-3 grid grid-cols-3 gap-3">
             <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 dark:border-emerald-900/50 dark:bg-emerald-950/20">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Ingresos</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Ingresos</p>
               <p className="mt-0.5 text-lg font-black text-emerald-700 dark:text-emerald-300 tabular-nums">{isLoading ? '…' : ARS(data?.income ?? 0)}</p>
             </div>
             <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 dark:border-rose-900/50 dark:bg-rose-950/20">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Reembolsos</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400">Reembolsos</p>
               <p className="mt-0.5 text-lg font-black text-rose-700 dark:text-rose-300 tabular-nums">{isLoading ? '…' : ARS(data?.refunds ?? 0)}</p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Neto</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Neto</p>
               <p className="mt-0.5 text-lg font-black text-slate-900 tabular-nums dark:text-white">{isLoading ? '…' : ARS(data?.net ?? 0)}</p>
             </div>
           </div>

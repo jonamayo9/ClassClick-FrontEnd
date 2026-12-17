@@ -201,14 +201,14 @@ function RegistrationInner() {
               <div className="flex items-center justify-between mb-3">
                 <div>
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white">Tutores</h3>
-                  <p className="text-xs text-slate-500">Opcional — responsables de pago</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Opcional — responsables de pago</p>
                 </div>
                 <Button type="button" variant="outline" size="sm" onClick={addGuardian}>Agregar</Button>
               </div>
               {guardians.map((g, i) => (
                 <div key={i} className="mb-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">
                   <div className="flex items-center justify-between mb-2">
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Tutor {i + 1}</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tutor {i + 1}</p>
                     {guardians.length > 1 && (
                       <button type="button" onClick={() => removeGuardian(i)}
                         className="text-xs font-semibold text--700 hover:text-rose-500">Eliminar</button>

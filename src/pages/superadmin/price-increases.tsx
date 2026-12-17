@@ -336,7 +336,7 @@ function PriceIncreasesInner() {
       </header>
 
       <FilterBar>
-        <label className="min-w-[180px] flex-1 space-y-1 text-xs font-semibold text-slate-500 sm:max-w-xs">
+        <label className="min-w-[180px] flex-1 space-y-1 text-xs font-semibold text-slate-500 sm:max-w-xs dark:text-slate-400">
           <span>Estado</span>
           <Select
             value={statusFilter}

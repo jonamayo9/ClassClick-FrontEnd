@@ -64,7 +64,7 @@ export function FitnessStudentMembershipsPage() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-lg font-black text-slate-900 dark:text-white">{membership.planName}</h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Desde {localDateLabel(membership.startDate)}
                 {membership.endDate ? ` · Hasta ${localDateLabel(membership.endDate)}` : ' · Vigencia abierta'}
               </p>
@@ -88,7 +88,7 @@ export function FitnessStudentMembershipsPage() {
                     {coverage.status === 'Active' ? 'Activa' : 'Cancelada'}
                   </Badge>
                 </div>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   {coverage.isUnlimitedPass
                     ? 'Pase libre'
                     : coverage.weeklyFrequency

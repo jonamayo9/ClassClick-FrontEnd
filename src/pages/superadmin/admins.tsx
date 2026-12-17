@@ -227,7 +227,7 @@ function AdminsInner() {
         </div>
         <Card className="space-y-3 p-6">
           <p className="text-sm font-semibold text-red-600 dark:text-red-400">No se pudieron cargar los administradores.</p>
-          <p className="break-words text-xs text-slate-500">{getApiError(adminsQuery.error)}</p>
+          <p className="break-words text-xs text-slate-500 dark:text-slate-400">{getApiError(adminsQuery.error)}</p>
           <Button variant="outline" size="sm" onClick={() => void adminsQuery.refetch()}>Reintentar</Button>
         </Card>
       </div>
@@ -264,7 +264,7 @@ function AdminsInner() {
                 <Button size="sm" onClick={() => { resetForm(); setShowForm(true) }} className="bg-slate-800 text-white hover:bg-slate-700">Nuevo admin</Button>
               )}
             >
-              <label className="min-w-[200px] flex-1 space-y-1 text-xs font-semibold text-slate-500">
+              <label className="min-w-[200px] flex-1 space-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
                 Empresa
                 <Select value={companyFilter} onChange={(e) => setCompanyFilter(e.target.value)} className="w-full max-w-xs">
                   <option value="">Todas las empresas</option>

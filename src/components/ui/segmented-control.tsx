@@ -24,7 +24,7 @@ export function SegmentedControl({ options, value, onChange, className }: Segmen
             'flex-1 rounded-lg py-2.5 text-sm font-bold transition',
             value === opt.value
               ? 'bg-white shadow-sm dark:bg-slate-700'
-              : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-500'
+              : 'text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-slate-100'
           )}
         >
           {opt.label}

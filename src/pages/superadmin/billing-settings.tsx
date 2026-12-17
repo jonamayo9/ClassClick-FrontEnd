@@ -86,7 +86,7 @@ function BillingSettingsInner() {
         </div>
         <Card className="space-y-3 p-6">
           <p className="text-sm font-semibold text-red-600 dark:text-red-400">No se pudo cargar la configuración de ClassClick.</p>
-          <p className="text-xs text-slate-500">No se muestran valores por defecto para evitar sobrescribir la configuración real.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">No se muestran valores por defecto para evitar sobrescribir la configuración real.</p>
           <Button variant="outline" size="sm" onClick={() => void refetch()}>Reintentar</Button>
         </Card>
       </div>
@@ -172,7 +172,7 @@ function BillingSettingsInner() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4 dark:border-slate-700">
-          <p className="text-xs text-slate-500">Actualizado: {settings?.updatedAtUtc ? new Date(settings.updatedAtUtc).toLocaleString('es-AR') : 'Sin fecha'}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Actualizado: {settings?.updatedAtUtc ? new Date(settings.updatedAtUtc).toLocaleString('es-AR') : 'Sin fecha'}</p>
           <Button loading={save.isPending} onClick={() => save.mutate()} className="bg-slate-800 text-white hover:bg-slate-700">
             Guardar
           </Button>

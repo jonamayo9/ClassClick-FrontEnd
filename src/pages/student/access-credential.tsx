@@ -83,7 +83,7 @@ export default function StudentAccessCredentialPage() {
             <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
               {remaining > 0 ? `Válido por ${remaining}s` : 'Generando nuevo código...'}
             </p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               {isFetching ? 'Renovando credencial...' : `Se renueva automáticamente cada ${data.seconds}s. No compartas una captura: el código es de un solo uso.`}
             </p>
           </div>
@@ -95,17 +95,17 @@ export default function StudentAccessCredentialPage() {
         <Card className="space-y-2">
           <Badge variant="info">QR</Badge>
           <h3 className="text-sm font-bold">Cualquier celular</h3>
-          <p className="text-xs text-slate-500">Funciona en Android e iPhone a través de la cámara del lector o de la recepción web.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Funciona en Android e iPhone a través de la cámara del lector o de la recepción web.</p>
         </Card>
         <Card className="space-y-2">
           <Badge variant="violet">NFC</Badge>
           <h3 className="text-sm font-bold">Android HCE</h3>
-          <p className="text-xs text-slate-500">Si tenés la app Android complementaria, podés acercar tu celular al lector de recepción. Requiere Android compatible.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Si tenés la app Android complementaria, podés acercar tu celular al lector de recepción. Requiere Android compatible.</p>
         </Card>
         <Card className="space-y-2">
           <Badge variant="default">Física</Badge>
           <h3 className="text-sm font-bold">Tarjeta o llavero</h3>
-          <p className="text-xs text-slate-500">Para alumnos sin celular, la institución puede entregar una credencial NFC compatible.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Para alumnos sin celular, la institución puede entregar una credencial NFC compatible.</p>
         </Card>
       </div>
 

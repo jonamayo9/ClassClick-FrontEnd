@@ -132,12 +132,12 @@ export function NatatoriosFinanceSettingsPage() {
             <div>
               <FieldLabel required>Día de vencimiento</FieldLabel>
               <Input type="number" min="1" max="28" value={form.dueDay} onChange={(e) => setForm({ ...form, dueDay: e.target.value })} />
-              <p className="mt-1 text-xs text-slate-500">Se usa para generar la fecha de vencimiento de cada cuota.</p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Se usa para generar la fecha de vencimiento de cada cuota.</p>
             </div>
             <div>
               <FieldLabel required>Días de gracia</FieldLabel>
               <Input type="number" min="0" value={form.graceDays} onChange={(e) => setForm({ ...form, graceDays: e.target.value })} />
-              <p className="mt-1 text-xs text-slate-500">Días posteriores al vencimiento antes de marcar la cuota como vencida.</p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Días posteriores al vencimiento antes de marcar la cuota como vencida.</p>
             </div>
           </div>
         </Card>
@@ -160,7 +160,7 @@ export function NatatoriosFinanceSettingsPage() {
                 <option value="Warn">Advertir</option>
                 <option value="Block">Bloquear</option>
               </Select>
-              <p className="mt-1 text-xs text-slate-500">La política se aplica al control de acceso: “Bloquear” impide el ingreso con deuda vencida; “Advertir” permite el ingreso con una advertencia.</p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">La política se aplica al control de acceso: “Bloquear” impide el ingreso con deuda vencida; “Advertir” permite el ingreso con una advertencia.</p>
             </div>
           </div>
         </Card>
@@ -183,7 +183,7 @@ function ToggleRow({ label, description, checked, onChange }: { label: string; d
     <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-2.5 dark:border-slate-800">
       <div>
         <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">{label}</p>
-        <p className="text-xs text-slate-500">{description}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{description}</p>
       </div>
       <Switch checked={checked} onCheckedChange={onChange} />
     </div>

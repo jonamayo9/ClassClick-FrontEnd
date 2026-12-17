@@ -55,7 +55,7 @@ function ToggleRow({ label, description, checked, onChange }: { label: string; d
     <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
       <div>
         <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{label}</p>
-        <p className="text-xs text-slate-500">{description}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{description}</p>
       </div>
       <Switch checked={checked} onCheckedChange={onChange} />
     </div>

@@ -76,7 +76,7 @@ export function BillingProofPreviewModal({ open, onClose, period, load }: Billin
   return (
     <Modal open={open} onClose={onClose} title="Comprobante de pago" className="sm:max-w-2xl">
       <div className="px-5 py-4 sm:px-6 space-y-4">
-        <p className="text-xs text-slate-500">Período {period}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">Período {period}</p>
 
         {state.status === 'loading' && (
           <div className="flex items-center justify-center gap-2 py-12 text-sm text-slate-500">
