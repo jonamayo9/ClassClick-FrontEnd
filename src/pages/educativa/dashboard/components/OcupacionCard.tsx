@@ -93,7 +93,7 @@ export function OcupacionCard({ dash, loading, onSegmentClick, onGeneralClick, o
             <p className="text-xs font-bold text-blue-800 dark:text-blue-300">
               La ocupación actual es del {hasData ? Math.round(pct) : 0}%
             </p>
-            <p className="mt-0.5 text-[11px] leading-snug text-blue-700/90 dark:text-blue-400/90">
+            <p className="mt-0.5 text-[11px] leading-snug text-blue-800 dark:text-blue-300">
               Hay {available} cupo{available === 1 ? '' : 's'} disponible{available === 1 ? '' : 's'} en comisiones activas.
             </p>
           </div>

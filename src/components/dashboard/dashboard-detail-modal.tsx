@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { apiService, getApiError } from '@/lib/api'
 import { Modal } from '@/components/ui/modal'
@@ -7,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { SelectField } from '@/components/ui/select-field'
 import { Pagination } from '@/components/ui/pagination'
 import { useToast } from '@/components/ui/toast'
-import { Search, FileText, FileSpreadsheet, Inbox } from 'lucide-react'
+import { Search, FileText, FileSpreadsheet, Inbox, ArrowRight } from 'lucide-react'
 
 export interface DetailColumn<T = Record<string, unknown>> {
   key: string
@@ -74,6 +75,8 @@ export interface DashboardDetailSpec {
   exportEnabled?: boolean
   /** Formato soportado por el endpoint. Por defecto xlsx/pdf (Deportiva). */
   exportFormat?: 'csv' | 'xlsx' | 'pdf'
+  /** Acceso secundario al módulo relacionado (la KPI siempre abre el detalle). */
+  secondaryLink?: { label: string; to: string }
 }
 
 interface DashboardDetailModalProps {
@@ -210,7 +213,7 @@ export function DashboardDetailModal({ open, onClose, spec, onBack }: DashboardD
           </span>
           <span className="text-base font-black text-blue-600 dark:text-blue-400 sm:text-lg">
             {spec?.value}
-            {spec?.valueLabel && <span className="ml-1.5 text-xs font-semibold text-slate-400">{spec.valueLabel}</span>}
+            {spec?.valueLabel && <span className="ml-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">{spec.valueLabel}</span>}
           </span>
         </div>
       }
@@ -229,11 +232,24 @@ export function DashboardDetailModal({ open, onClose, spec, onBack }: DashboardD
           </div>
         )}
 
+        {spec?.secondaryLink && (
+          <div className="flex justify-end">
+            <Link
+              to={spec.secondaryLink.to}
+              onClick={onClose}
+              className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 transition hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
+            >
+              {spec.secondaryLink.label}
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        )}
+
         {!isGeneralState && (
           <div className="flex flex-wrap items-center gap-2">
             {spec?.filters?.some((f) => f.kind === 'search') && (
               <div className="relative min-w-[180px] flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
                 <Input
                   value={search}
                   onChange={(e) => { setSearch(e.target.value); setPage(1) }}
@@ -311,7 +327,7 @@ export function DashboardDetailModal({ open, onClose, spec, onBack }: DashboardD
             No se pudo cargar el detalle.
           </p>
         ) : items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-2 py-10 text-slate-400">
+          <div className="flex flex-col items-center justify-center gap-2 py-10 text-slate-500 dark:text-slate-400">
             <Inbox className="h-8 w-8" aria-hidden="true" />
             <p className="text-sm">{spec?.emptyText ?? 'Sin registros para los filtros seleccionados.'}</p>
           </div>
@@ -320,7 +336,7 @@ export function DashboardDetailModal({ open, onClose, spec, onBack }: DashboardD
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 text-[10px] uppercase tracking-widest text-slate-400 dark:border-slate-700">
+                  <tr className="border-b border-slate-200 text-[10px] uppercase tracking-widest text-slate-500 dark:border-slate-700 dark:text-slate-400">
                     {spec!.columns.map((col) => (
                       <th key={col.key} className={`px-3 py-2.5 font-bold ${col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left'}`}>
                         {col.header}
@@ -359,7 +375,7 @@ const GENERAL_STATE_STYLE: Record<string, { color: string; text: string; bg: str
   ok: { color: '#22c55e', text: 'text-emerald-700 dark:text-emerald-300', bg: 'bg-emerald-50 dark:bg-emerald-950/20', ring: 'stroke-emerald-500' },
   warning: { color: '#f59e0b', text: 'text-amber-700 dark:text-amber-300', bg: 'bg-amber-50 dark:bg-amber-950/20', ring: 'stroke-amber-500' },
   danger: { color: '#ef4444', text: 'text-rose-700 dark:text-rose-300', bg: 'bg-rose-50 dark:bg-rose-950/20', ring: 'stroke-rose-500' },
-  insufficient: { color: '#94a3b8', text: 'text-slate-400', bg: 'bg-slate-50 dark:bg-slate-800/50', ring: 'stroke-slate-400' },
+  insufficient: { color: '#94a3b8', text: 'text-slate-500 dark:text-slate-400', bg: 'bg-slate-50 dark:bg-slate-800/50', ring: 'stroke-slate-400' },
 }
 
 const FACTOR_STATUS_STYLE: Record<string, string> = {
@@ -416,7 +432,7 @@ function GeneralStateBody({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-[10px] uppercase tracking-widest text-slate-400 dark:border-slate-700">
+              <tr className="border-b border-slate-200 text-[10px] uppercase tracking-widest text-slate-500 dark:border-slate-700 dark:text-slate-400">
                 <th className="px-3 py-2 font-bold">Factor</th>
                 <th className="px-3 py-2 text-right font-bold">Valor actual</th>
                 <th className="px-3 py-2 text-right font-bold">Peso</th>
@@ -458,7 +474,7 @@ function GeneralStateBody({
             {state.penalties.map((p) => (
               <div key={p.type} className="flex items-center justify-between gap-2 text-xs">
                 <span className="text-slate-700 dark:text-slate-300">{p.description}</span>
-                <span className="shrink-0 font-semibold text-rose-600 dark:text-rose-400">-{p.points} puntos</span>
+                <span className="shrink-0 font-semibold text-rose-700 dark:text-rose-400">-{p.points} puntos</span>
               </div>
             ))}
           </div>

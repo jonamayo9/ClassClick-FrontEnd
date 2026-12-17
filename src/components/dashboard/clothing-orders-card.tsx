@@ -37,12 +37,17 @@ interface DashboardSummary {
 const ARS = (n: number) =>
   new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(n)
 
-function statChip(label: string, value: number, cls: string) {
+function statChip(label: string, value: number, cls: string, to: string) {
   return (
-    <div className={`flex flex-col rounded-lg px-3 py-1.5 ${cls}`}>
-      <span className="text-[10px] font-bold uppercase tracking-wider opacity-70">{label}</span>
+    <Link
+      to={to}
+      title={`Ver pedidos · ${label}`}
+      aria-label={`Ver pedidos: ${label} (${value})`}
+      className={`flex flex-col rounded-lg px-3 py-1.5 transition hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${cls}`}
+    >
+      <span className="text-[10px] font-bold uppercase tracking-wider">{label}</span>
       <span className="text-sm font-black">{value}</span>
-    </div>
+    </Link>
   )
 }
 
@@ -77,9 +82,9 @@ export function ClothingOrdersDashboardCard({ slug, vertical }: { slug: string; 
           <p className="text-sm text-slate-500 dark:text-slate-400">Comprobantes, pagos y preparación de la tienda.</p>
         </div>
         <div className="grid grid-cols-3 gap-2">
-          {statChip('Nuevos', counts.newOrders, 'bg-amber-50 text-amber-700 dark:bg-amber-950/20 dark:text-amber-300')}
-          {statChip('En revisión', counts.inReview, 'bg-orange-50 text-orange-700 dark:bg-orange-950/20 dark:text-orange-300')}
-          {statChip('En preparación', counts.inPreparation, 'bg-sky-50 text-sky-700 dark:bg-sky-950/20 dark:text-sky-300')}
+          {statChip('Nuevos', counts.newOrders, 'bg-amber-50 text-amber-800 dark:bg-amber-950/20 dark:text-amber-300', `${ordersBase}?status=pending`)}
+          {statChip('En revisión', counts.inReview, 'bg-orange-50 text-orange-800 dark:bg-orange-950/20 dark:text-orange-300', `${ordersBase}?view=review`)}
+          {statChip('En preparación', counts.inPreparation, 'bg-sky-50 text-sky-800 dark:bg-sky-950/20 dark:text-sky-300', `${ordersBase}?view=preparation`)}
         </div>
         <Link
           to={ordersBase}
@@ -146,12 +151,12 @@ export function ClothingOrdersDashboardCard({ slug, vertical }: { slug: string; 
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Pagado</p>
-              <p className="mt-0.5 text-base font-black text-emerald-600 dark:text-emerald-400">{ARS(selected.paid)}</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Pagado</p>
+              <p className="mt-0.5 text-base font-black text-emerald-700 dark:text-emerald-400">{ARS(selected.paid)}</p>
             </div>
             <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Saldo</p>
-              <p className="mt-0.5 text-base font-black text-rose-600 dark:text-rose-400">{ARS(selected.balance)}</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Saldo</p>
+              <p className="mt-0.5 text-base font-black text-rose-700 dark:text-rose-400">{ARS(selected.balance)}</p>
             </div>
           </div>
           <div className="flex flex-wrap gap-1.5">

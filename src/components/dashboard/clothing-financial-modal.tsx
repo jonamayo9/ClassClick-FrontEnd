@@ -83,7 +83,7 @@ function refundBadge(state: string) {
  * Modal de detalle financiero de Indumentaria (ingresos y reintegros reales).
  * Paginación desde backend (25/página) y export del conjunto completo filtrado.
  */
-export function ClothingFinancialModal({ open, onClose, slug, from, to, fromUtc, toUtc }: {
+export function ClothingFinancialModal({ open, onClose, slug, from, to, fromUtc, toUtc, initialKind = 'income' }: {
   open: boolean
   onClose: () => void
   slug: string
@@ -91,17 +91,18 @@ export function ClothingFinancialModal({ open, onClose, slug, from, to, fromUtc,
   to: string
   fromUtc?: string
   toUtc?: string
+  initialKind?: 'income' | 'refunds'
 }) {
   const toast = useToast()
-  const [kind, setKind] = useState<'income' | 'refunds'>('income')
+  const [kind, setKind] = useState<'income' | 'refunds'>(initialKind)
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const [exporting, setExporting] = useState<'xlsx' | 'pdf' | null>(null)
   const [params, setParams] = useState('')
 
   useEffect(() => {
-    if (open) { setPage(1); setSearch(''); setKind('income'); setParams('') }
-  }, [open])
+    if (open) { setPage(1); setSearch(''); setKind(initialKind); setParams('') }
+  }, [open, initialKind])
 
   const qs = `?${clothingFinancialPeriodQs(from, to, fromUtc, toUtc)}`
 

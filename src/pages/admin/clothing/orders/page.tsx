@@ -60,9 +60,11 @@ function fmtDateTime(v: string | null | undefined) { if (!v) return '-'; return 
 
 function OrdersPageInner() {
   const [search, setSearch] = useState('')
-  const [filterStatus, setFilterStatus] = useState('')
-  const [filterPayment, setFilterPayment] = useState('')
-  const [filterDelivery, setFilterDelivery] = useState('')
+  // Deep-link desde dashboard/tarjetas: ?status=, ?payment=, ?delivery=, ?view=review|preparation
+  const [filterStatus, setFilterStatus] = useState(() => new URLSearchParams(window.location.search).get('status') ?? '')
+  const [filterPayment, setFilterPayment] = useState(() => new URLSearchParams(window.location.search).get('payment') ?? '')
+  const [filterDelivery, setFilterDelivery] = useState(() => new URLSearchParams(window.location.search).get('delivery') ?? '')
+  const [viewFilter, setViewFilter] = useState(() => new URLSearchParams(window.location.search).get('view') ?? '')
   // Deep-link desde banners/notificaciones: /orders?order={orderId} abre el detalle.
   const [detailOrderId, setDetailOrderId] = useState<string | null>(() => {
     const sp = new URLSearchParams(window.location.search)
@@ -100,13 +102,16 @@ function OrdersPageInner() {
   const [returnQuantity, setReturnQuantity] = useState('1')
 
   const filtered = useMemo(() => {
+    let list = orders
+    if (viewFilter === 'review') list = list.filter((o) => o.hasPendingPaymentProof)
+    else if (viewFilter === 'preparation') list = list.filter((o) => (o.deliveryStatus ?? DeliveryStatus.NotStarted) === DeliveryStatus.InPreparation)
     const text = search.trim().toLowerCase()
-    if (!text) return orders
-    return orders.filter((o) => {
+    if (!text) return list
+    return list.filter((o) => {
       const haystack = `${o.id} ${o.studentName} ${o.studentDni ?? ''}`.toLowerCase()
       return haystack.includes(text)
     })
-  }, [orders, search])
+  }, [orders, search, viewFilter])
 
   const detailOrder = detailOrderId ? orders.find((o) => o.id === detailOrderId) ?? null : null
 
@@ -195,7 +200,18 @@ function OrdersPageInner() {
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h2 className="text-base font-bold text-slate-900 dark:text-white">Pedidos</h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">{filtered.length} pedidos</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              {filtered.length} pedidos
+              {viewFilter && (
+                <button
+                  type="button"
+                  onClick={() => setViewFilter('')}
+                  className="ml-2 inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 transition hover:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-300"
+                >
+                  Filtro: {viewFilter === 'review' ? 'En revisión' : 'En preparación'} · Quitar
+                </button>
+              )}
+            </p>
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4 lg:w-[880px]">
             <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar alumno, DNI o pedido" />

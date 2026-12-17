@@ -42,15 +42,26 @@ export function EduKpiCard({
 
   const isPositive = variation !== null && variation !== undefined && (variation.startsWith('+') || !variation.startsWith('-'))
 
+  function onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (!clickable) return
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      handleClick()
+    }
+  }
+
   if (variant === 'academic') {
     return (
       <div
         onClick={handleClick}
+        onKeyDown={onKeyDown}
+        role={clickable ? 'button' : undefined}
+        tabIndex={clickable ? 0 : undefined}
         title={tooltip}
         className={cn(
           card,
           cardHover,
-          'relative flex min-h-[96px] flex-col justify-between gap-2 overflow-hidden p-3.5',
+          'relative flex min-h-[96px] flex-col justify-between gap-2 overflow-hidden p-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
           clickable && 'cursor-pointer',
         )}
       >
@@ -82,11 +93,14 @@ export function EduKpiCard({
   return (
     <div
       onClick={handleClick}
+      onKeyDown={onKeyDown}
+      role={clickable ? 'button' : undefined}
+      tabIndex={clickable ? 0 : undefined}
       title={tooltip}
       className={cn(
         card,
         cardHover,
-        'relative flex min-h-[105px] items-start gap-3 overflow-hidden p-4',
+        'relative flex min-h-[105px] items-start gap-3 overflow-hidden p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
         clickable && 'cursor-pointer',
       )}
     >

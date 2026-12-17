@@ -5,7 +5,7 @@ import { apiService } from '@/lib/api'
 import { DateRangePicker } from '@/components/ui/date-picker'
 import { DashboardSkeleton } from '@/pages/admin/dashboard/components/DashboardSkeleton'
 import {
-  Users, FilePlus, CircleDollarSign, ReceiptText, TriangleAlert, Building2,
+  Users, UserX, FilePlus, CircleDollarSign, ReceiptText, TriangleAlert, Building2,
   GraduationCap, BookOpen, ClipboardCheck, UsersRound, CalendarDays, Clock, BadgeCheck,
   Download, ChevronDown, FileText, FileSpreadsheet, ArrowRight,
 } from 'lucide-react'
@@ -370,6 +370,68 @@ export function EducativaDashboardPage() {
     { key: 'sin', header: 'Sin registrar', align: 'right', render: (r: any) => r.sinRegistrar },
   ]
 
+  // ---- Columnas de KPIs de gestión (detalle real de cada KPI) ----
+  const studentsWithoutEnrollmentColumns: DetailColumn[] = [
+    { key: 'student', header: 'Alumno', render: (r: any) => (
+      <div>
+        <p className="font-semibold text-slate-800 dark:text-slate-200">{r.studentName}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{r.email ?? '—'}</p>
+      </div>
+    ) },
+    { key: 'dni', header: 'DNI', render: (r: any) => r.dni ?? '—' },
+    { key: 'phone', header: 'Teléfono', render: (r: any) => r.phone ?? '—' },
+    { key: 'registered', header: 'Alta', render: (r: any) => fmtDate(r.registeredAtUtc) },
+  ]
+
+  const trainingColumns: DetailColumn[] = [
+    { key: 'training', header: 'Formación', render: (r: any) => <span className="font-semibold text-slate-800 dark:text-slate-200">{r.trainingName}</span> },
+    { key: 'type', header: 'Tipo', render: (r: any) => r.trainingTypeName ?? '—' },
+    { key: 'category', header: 'Categoría', render: (r: any) => r.categoryName ?? '—' },
+    { key: 'commissions', header: 'Comisiones activas', align: 'right', render: (r: any) => r.activeCommissions ?? 0 },
+    { key: 'students', header: 'Alumnos activos', align: 'right', render: (r: any) => r.activeStudents ?? 0 },
+    { key: 'created', header: 'Creada', render: (r: any) => fmtDate(r.createdAtUtc) },
+  ]
+
+  const commissionColumns: DetailColumn[] = [
+    { key: 'training', header: 'Formación', render: (r: any) => r.trainingName },
+    { key: 'commission', header: 'Comisión', render: (r: any) => <span className="font-semibold text-slate-800 dark:text-slate-200">{r.commissionName}</span> },
+    { key: 'site', header: 'Sede', render: (r: any) => r.siteName ?? '—' },
+    { key: 'docente', header: 'Docente', render: (r: any) => r.docenteName ?? '—' },
+    { key: 'start', header: 'Inicio', render: (r: any) => fmtDate(r.startDate) },
+    { key: 'end', header: 'Fin', render: (r: any) => fmtDate(r.endDate) },
+    { key: 'capacity', header: 'Cupo', align: 'right', render: (r: any) => r.capacity ?? 'Sin límite' },
+    { key: 'occupied', header: 'Inscriptos', align: 'right', render: (r: any) => <span className="font-semibold">{r.occupied ?? 0}</span> },
+    { key: 'status', header: 'Estado', render: (r: any) => (
+      <span className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold ${r.isActive ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>
+        {r.isActive ? 'Activa' : 'Inactiva'}
+      </span>
+    ) },
+  ]
+
+  const docenteColumns: DetailColumn[] = [
+    { key: 'name', header: 'Nombre', render: (r: any) => <span className="font-semibold text-slate-800 dark:text-slate-200">{r.fullName}</span> },
+    { key: 'email', header: 'Email', render: (r: any) => r.email ?? '—' },
+    { key: 'commissions', header: 'Comisiones', align: 'right', render: (r: any) => r.commissionCount ?? 0 },
+    { key: 'students', header: 'Alumnos', align: 'right', render: (r: any) => r.studentCount ?? 0 },
+  ]
+
+  const classColumns: DetailColumn[] = [
+    { key: 'training', header: 'Formación', render: (r: any) => r.trainingName },
+    { key: 'commission', header: 'Comisión', render: (r: any) => r.commissionName },
+    { key: 'day', header: 'Día', render: (r: any) => r.dayLabel ?? '—' },
+    { key: 'time', header: 'Horario', render: (r: any) => r.timeLabel ?? '—' },
+    { key: 'occurrences', header: 'Cantidad', align: 'right', render: (r: any) => <span className="font-semibold">{r.occurrences ?? 0}</span> },
+  ]
+
+  const graduateColumns: DetailColumn[] = [
+    { key: 'student', header: 'Alumno', render: (r: any) => <span className="font-semibold text-slate-800 dark:text-slate-200">{r.studentName}</span> },
+    { key: 'email', header: 'Email', render: (r: any) => r.email ?? '—' },
+    { key: 'dni', header: 'DNI', render: (r: any) => r.dni ?? '—' },
+    { key: 'training', header: 'Formación', render: (r: any) => r.trainingName },
+    { key: 'commission', header: 'Comisión', render: (r: any) => r.commissionName },
+    { key: 'completed', header: 'Fecha', render: (r: any) => fmtDate(r.completedAtUtc) },
+  ]
+
   // ---- Builders de specs ----
   const paymentsBase = (from: string, to: string) => ({
     endpoint: `/api/educativa/${slug}/financial/payments?status=Approved&fromUtc=${argDayStartUtc(from)}&toUtc=${argDayStartUtc(to)}`,
@@ -453,6 +515,106 @@ export function EducativaDashboardPage() {
     })
   }
 
+  function openStudentsWithoutEnrollment() {
+    openDetail({
+      title: 'Alumnos sin inscripción',
+      value: d?.studentsWithoutEnrollment ?? 0,
+      valueLabel: 'alumnos',
+      periodLabel: periodChip,
+      endpoint: `/api/educativa/${slug}/dashboard/detail/students-without-enrollment?fromUtc=${argDayStartUtc(dateFrom)}&toUtc=${argDayStartUtc(dateTo)}`,
+      filters: [
+        { kind: 'search', param: 'search', label: 'Búsqueda' },
+      ],
+      columns: studentsWithoutEnrollmentColumns,
+      emptyText: 'No hay alumnos activos sin inscripción a ningún curso en el período.',
+      secondaryLink: { label: 'Ir a Alumnos', to: `/educativa/${slug}/alumnos` },
+    })
+  }
+
+  function openTrainings() {
+    openDetail({
+      title: 'Formaciones activas',
+      value: d?.activeTrainings ?? 0,
+      valueLabel: 'formaciones',
+      periodLabel: periodChip,
+      endpoint: `/api/educativa/${slug}/dashboard/detail/trainings`,
+      filters: [
+        { kind: 'search', param: 'search', label: 'Búsqueda' },
+      ],
+      columns: trainingColumns,
+      emptyText: 'No hay formaciones activas.',
+      secondaryLink: { label: 'Ir a Formaciones', to: `/educativa/${slug}/formaciones` },
+    })
+  }
+
+  function openCommissions() {
+    openDetail({
+      title: 'Comisiones activas',
+      value: d?.activeCommissions ?? 0,
+      valueLabel: 'comisiones',
+      periodLabel: periodChip,
+      endpoint: `/api/educativa/${slug}/dashboard/detail/commissions`,
+      filters: [
+        { kind: 'search', param: 'search', label: 'Búsqueda' },
+        { kind: 'select', param: 'trainingId', label: 'Formación', options: formationOptions },
+        { kind: 'select', param: 'commissionId', label: 'Comisión', options: commissionOptions },
+      ],
+      columns: commissionColumns,
+      emptyText: 'No hay comisiones para los filtros seleccionados.',
+      secondaryLink: { label: 'Ir a Comisiones', to: `/educativa/${slug}/commissions` },
+    })
+  }
+
+  function openDocentes() {
+    openDetail({
+      title: 'Docentes',
+      value: d?.activeDocentes ?? 0,
+      valueLabel: 'docentes',
+      periodLabel: periodChip,
+      endpoint: `/api/educativa/${slug}/dashboard/detail/docentes`,
+      filters: [
+        { kind: 'search', param: 'search', label: 'Búsqueda' },
+      ],
+      columns: docenteColumns,
+      emptyText: 'No hay docentes para los filtros seleccionados.',
+      secondaryLink: { label: 'Ir a Docentes', to: `/educativa/${slug}/docentes` },
+    })
+  }
+
+  function openClasses() {
+    openDetail({
+      title: 'Clases del período',
+      value: d?.classesInPeriod ?? 0,
+      valueLabel: 'clases',
+      periodLabel: periodChip,
+      endpoint: `/api/educativa/${slug}/dashboard/detail/classes?fromUtc=${argDayStartUtc(dateFrom)}&toUtc=${argDayStartUtc(dateTo)}`,
+      filters: [
+        { kind: 'search', param: 'search', label: 'Búsqueda' },
+        { kind: 'select', param: 'trainingId', label: 'Formación', options: formationOptions },
+        { kind: 'select', param: 'commissionId', label: 'Comisión', options: commissionOptions },
+      ],
+      columns: classColumns,
+      emptyText: 'No hay clases en el período seleccionado.',
+      secondaryLink: { label: 'Ir a Clases', to: `/educativa/${slug}/classes` },
+    })
+  }
+
+  function openGraduates() {
+    openDetail({
+      title: 'Graduados',
+      value: d?.graduates ?? 0,
+      valueLabel: 'graduados',
+      periodLabel: periodChip,
+      endpoint: `/api/educativa/${slug}/dashboard/detail/graduates`,
+      filters: [
+        { kind: 'search', param: 'search', label: 'Búsqueda' },
+      ],
+      columns: graduateColumns,
+      emptyText: 'No hay graduados para los filtros seleccionados.',
+      secondaryLink: { label: 'Ir a Graduados', to: `/educativa/${slug}/graduados` },
+    })
+  }
+
   function openRevenue(from?: string, to?: string, opts?: { title?: string; value?: string }) {
     const { endpoint, exportBase } = paymentsBase(from ?? dateFrom, to ?? dateTo)
     openDetail({
@@ -501,7 +663,8 @@ export function EducativaDashboardPage() {
   }
 
   function openInReview() {
-    openDetail(buildPaymentStatusSpec('InReview', 'Pagos en revisión', d?.pendingReviewPayments ?? 0))
+    const spec = buildPaymentStatusSpec('InReview', 'Pagos en revisión', d?.pendingReviewPayments ?? 0)
+    openDetail({ ...spec, secondaryLink: { label: 'Ir a Pagos y cuotas', to: `/educativa/${slug}/pagos` } })
   }
 
   function openGeneralState() {
@@ -812,6 +975,9 @@ export function EducativaDashboardPage() {
         hasAttendanceSetup={!!d?.hasAttendanceSetup}
         attention={fin ? { overdue: fin.overdue, pending: fin.pending, pendingAmount: fin.pendingAmount, overdueAmount: fin.overdueAmount } : null}
         onVerDetalle={openGeneralState}
+        onAcademicClick={() => openAttendance()}
+        onFinancialClick={() => openCuotas()}
+        onOperativeClick={openOccupancy}
       />
 
       {/* Avisos administrativos: Indumentaria y Cuotas */}
@@ -823,7 +989,7 @@ export function EducativaDashboardPage() {
         subtitle="Información clave del período seleccionado."
         right={periodToolbar}
       >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3 min-[1704px]:grid-cols-6">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
           <EduKpiCard
             icon={<Users className="h-5 w-5" strokeWidth={2} />}
             label="Alumnos activos"
@@ -831,6 +997,14 @@ export function EducativaDashboardPage() {
             color="violet"
             onClick={openStudents}
             tooltip="Ver detalle de inscripciones activas"
+          />
+          <EduKpiCard
+            icon={<UserX className="h-5 w-5" strokeWidth={2} />}
+            label="Alumnos sin inscripción"
+            value={d?.studentsWithoutEnrollment ?? 0}
+            color="amber"
+            onClick={openStudentsWithoutEnrollment}
+            tooltip="Ver alumnos activos sin inscripción a ningún curso"
           />
           <EduKpiCard
             icon={<FilePlus className="h-5 w-5" strokeWidth={2} />}
@@ -893,8 +1067,9 @@ export function EducativaDashboardPage() {
             label="Formaciones activas"
             value={d?.activeTrainings ?? 0}
             color="blue"
-            linkLabel="Ver formaciones"
-            onClick={() => navigate(`/educativa/${slug}/formaciones`)}
+            linkLabel="Ver detalle"
+            onClick={openTrainings}
+            tooltip="Ver detalle de formaciones activas"
           />
           <EduKpiCard
             variant="academic"
@@ -902,8 +1077,9 @@ export function EducativaDashboardPage() {
             label="Comisiones activas"
             value={d?.activeCommissions ?? 0}
             color="emerald"
-            linkLabel="Ver comisiones"
-            onClick={() => navigate(`/educativa/${slug}/commissions`)}
+            linkLabel="Ver detalle"
+            onClick={openCommissions}
+            tooltip="Ver detalle de comisiones activas"
           />
           <EduKpiCard
             variant="academic"
@@ -911,8 +1087,9 @@ export function EducativaDashboardPage() {
             label="Docentes"
             value={d?.activeDocentes ?? 0}
             color="cyan"
-            linkLabel="Ver docentes"
-            onClick={() => navigate(`/educativa/${slug}/docentes`)}
+            linkLabel="Ver detalle"
+            onClick={openDocentes}
+            tooltip="Ver detalle de docentes"
           />
           <EduKpiCard
             variant="academic"
@@ -920,8 +1097,9 @@ export function EducativaDashboardPage() {
             label="Clases del período"
             value={d?.classesInPeriod ?? 0}
             color="amber"
-            linkLabel="Ver clases"
-            onClick={() => navigate(`/educativa/${slug}/classes`)}
+            linkLabel="Ver detalle"
+            onClick={openClasses}
+            tooltip="Ver detalle de clases del período"
           />
           <EduKpiCard
             variant="academic"
@@ -929,8 +1107,9 @@ export function EducativaDashboardPage() {
             label="Graduados"
             value={d?.graduates ?? 0}
             color="violet"
-            linkLabel="Ver graduados"
-            onClick={() => navigate(`/educativa/${slug}/graduados`)}
+            linkLabel="Ver detalle"
+            onClick={openGraduates}
+            tooltip="Ver detalle de graduados"
           />
           <EduKpiCard
             variant="academic"
@@ -938,8 +1117,9 @@ export function EducativaDashboardPage() {
             label="Pagos en revisión"
             value={d?.pendingReviewPayments ?? 0}
             color="rose"
-            linkLabel="Ver pagos en revisión"
-            onClick={() => navigate(`/educativa/${slug}/pagos`)}
+            linkLabel="Ver detalle"
+            onClick={openInReview}
+            tooltip="Ver detalle de pagos en revisión"
           />
         </div>
       </EduSection>

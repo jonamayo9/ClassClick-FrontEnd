@@ -23,6 +23,9 @@ interface EstadoGeneralHeroProps {
   hasAttendanceSetup?: boolean
   attention?: EstadoGeneralAttention | null
   onVerDetalle: () => void
+  onAcademicClick?: () => void
+  onFinancialClick?: () => void
+  onOperativeClick?: () => void
 }
 
 const SEVERITY_STYLE: Record<string, { color: string; label: string; box: string; iconBox: string; icon: React.ElementType; message: string }> = {
@@ -62,7 +65,7 @@ const SEVERITY_STYLE: Record<string, { color: string; label: string; box: string
 
 const money = (v?: number) => `$${(v ?? 0).toLocaleString('es-AR')}`
 
-function ScoreRing({ state }: { state: GeneralStateData | undefined }) {
+function ScoreRing({ state, onClick }: { state: GeneralStateData | undefined; onClick?: () => void }) {
   if (!state) return null
   const s = SEVERITY_STYLE[state.severity] ?? SEVERITY_STYLE.insufficient
   const size = 148
@@ -73,7 +76,13 @@ function ScoreRing({ state }: { state: GeneralStateData | undefined }) {
 
   return (
     <div className="relative flex flex-col items-center">
-      <div className="relative" style={{ width: size, height: size }}>
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label="Ver detalle del Estado General de la Institución"
+        className="relative rounded-full transition hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
+        style={{ width: size, height: size }}
+      >
         {/* halo muy sutil del color semántico en cards destacadas */}
         <div
           className="absolute inset-0 rounded-full blur-2xl"
@@ -120,7 +129,7 @@ function ScoreRing({ state }: { state: GeneralStateData | undefined }) {
             </div>
           )}
         </div>
-      </div>
+      </button>
     </div>
   )
 }
@@ -131,15 +140,22 @@ function Indicator({
   value,
   color,
   hasData,
+  onClick,
 }: {
   icon: React.ReactNode
   label: string
   value: number
   color: string
   hasData: boolean
+  onClick?: () => void
 }) {
   return (
-    <div className="min-w-0 rounded-xl border border-slate-200 bg-white/70 p-3 dark:border-white/10 dark:bg-white/[0.03]">
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`Ver detalle de ${label}`}
+      className="w-full min-w-0 rounded-xl border border-slate-200 bg-white/70 p-3 text-left transition hover:border-blue-300 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-blue-500/40 dark:hover:bg-white/[0.06]"
+    >
       <div className="flex min-w-0 items-center gap-2.5">
         <span
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
@@ -160,7 +176,7 @@ function Indicator({
           style={{ width: hasData ? `${Math.min(100, Math.max(0, value))}%` : '0%', backgroundColor: color }}
         />
       </div>
-    </div>
+    </button>
   )
 }
 
@@ -179,6 +195,9 @@ export function EstadoGeneralHero({
   hasAttendanceSetup,
   attention,
   onVerDetalle,
+  onAcademicClick,
+  onFinancialClick,
+  onOperativeClick,
 }: EstadoGeneralHeroProps) {
   if (loading && !state) {
     return (
@@ -241,6 +260,7 @@ export function EstadoGeneralHero({
           value={academicValue}
           color="#22c55e"
           hasData={academicData}
+          onClick={onAcademicClick ?? onVerDetalle}
         />
       )}
       <Indicator
@@ -249,6 +269,7 @@ export function EstadoGeneralHero({
         value={financialFactor?.hasData ? financialFactor.value : 0}
         color="#f59e0b"
         hasData={!!financialFactor?.hasData}
+        onClick={onFinancialClick ?? onVerDetalle}
       />
       <Indicator
         icon={<Settings className="h-4 w-4" aria-hidden="true" />}
@@ -256,11 +277,12 @@ export function EstadoGeneralHero({
         value={occupancyPercent ?? 0}
         color="#3b82f6"
         hasData={hasOccupancyData ?? false}
+        onClick={onOperativeClick ?? onVerDetalle}
       />
     </div>
   )
 
-  const scoreZone = <ScoreRing state={state} />
+  const scoreZone = <ScoreRing state={state} onClick={onVerDetalle} />
 
   const titleZone = (
     <div className="min-w-0">
@@ -284,7 +306,7 @@ export function EstadoGeneralHero({
         </span>
         <div className="min-w-0">
           <p className="text-[13px] font-bold leading-snug text-slate-800 dark:text-slate-100">{s.message}</p>
-          <p className={cn('mt-2 text-[10px] font-bold uppercase tracking-wider', muted)}>Principal atención</p>
+          <p className="mt-2 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Principal atención</p>
           <p className="mt-0.5 text-xs font-medium text-slate-700 dark:text-slate-300">{attentionLine}</p>
           {!hasData && missingLabel && (
             <p className="mt-1.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400">{missingLabel}</p>

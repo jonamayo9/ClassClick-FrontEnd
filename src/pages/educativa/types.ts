@@ -647,6 +647,8 @@ export interface EducativaCertificateHistoryStep {
 
 export interface EducativaDashboard {
   activeStudents: number
+  /** Alumnos activos sin inscripción a ninguna formación/comisión. */
+  studentsWithoutEnrollment: number
   newEnrollments: number
   revenue: number
   debt: number

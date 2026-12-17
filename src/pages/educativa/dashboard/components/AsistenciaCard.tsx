@@ -92,7 +92,7 @@ export function AsistenciaCard({ summary, loading, onSegmentClick, onGeneralClic
               <p className="text-xs font-bold text-amber-800 dark:text-amber-300">
                 {sinRegistrar} asistencia{sinRegistrar === 1 ? '' : 's'} pendiente{sinRegistrar === 1 ? '' : 's'} de registrar
               </p>
-              <p className="mt-0.5 text-[11px] leading-snug text-amber-700/90 dark:text-amber-400/90">
+              <p className="mt-0.5 text-[11px] leading-snug text-amber-800 dark:text-amber-300">
                 Todavía no se cargó asistencia para estas clases.
               </p>
             </div>

@@ -39,14 +39,23 @@ export function CertificacionesCard({
         <p className={cn('mt-1 max-w-[240px] text-xs leading-snug', muted)}>
           Aún no se registraron solicitudes o certificados emitidos.
         </p>
-        <button
-          type="button"
-          onClick={onVerCertificaciones}
-          className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-blue-600/40 bg-transparent px-4 py-2 text-xs font-bold text-blue-600 transition hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10"
-        >
-          Ver certificaciones
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <button
+            type="button"
+            onClick={onGeneralClick}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-blue-500"
+          >
+            Ver detalle
+          </button>
+          <button
+            type="button"
+            onClick={onVerCertificaciones}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-blue-600/40 bg-transparent px-4 py-2 text-xs font-bold text-blue-600 transition hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10"
+          >
+            Ver certificaciones
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
       </div>
     )
   }
